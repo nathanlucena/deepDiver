@@ -1,0 +1,134 @@
+# DeepDiver
+
+Jogo mobile 2D (Android, tela vertical) de um mergulhador que caça peixes num mar de 4 andares. Feito em Unity 6 com URP e 2D Renderer.
+
+## Requisitos
+
+- Unity **6000.7.0f1** (Unity 6.7). Use exatamente essa versão: outra versão migra o projeto.
+- Git com **Git LFS** (`git lfs install` uma vez na máquina). Imagens e áudios vão pelo LFS.
+- Para gerar o APK: o módulo **Android Build Support** (com OpenJDK e Android SDK & NDK Tools) no Unity Hub. Ele não é necessário para testar no PC.
+
+## Abrir o projeto
+
+1. Clone com o LFS instalado: `git lfs install` e depois `git clone https://github.com/nathanlucena/deepDiver.git`. Se você clonou antes de instalar o LFS, rode `git lfs pull`.
+2. No Unity Hub: **Projects > Add > Add project from disk** e escolha a pasta `deepDiver` (o projeto fica na raiz do repositório).
+3. Abra com a versão 6000.7.0f1. Na primeira vez a Unity importa tudo e cria a pasta `Library/`, o que leva alguns minutos. `Library/`, `Temp/`, `Logs/` e `UserSettings/` ficam fora do git.
+
+## Pastas
+
+| Pasta | Conteúdo |
+|---|---|
+| `Assets/Scripts` | Código do jogo (namespace `DeepDiver.*`) |
+| `Assets/Scenes` | Cenas (`Fase_Teste` é a de teste) |
+| `Assets/Prefabs` | Prefabs |
+| `Assets/Sprites` | Pixel art (`.png`, `.aseprite`, pelo LFS) |
+| `Assets/Audio` | Sons e músicas (`.wav`, `.mp3`, `.ogg`, pelo LFS) |
+| `Assets/Tiles` | Tiles e paletas de Tilemap |
+| `Assets/Input` | Mapa de ações `Controles.inputactions` e a classe gerada `Controles.cs` |
+| `Assets/Settings` | Assets do URP e a `ConfiguracaoFaseTeste` |
+| `Assets/Editor` | Scripts de editor (menu **DeepDiver**) |
+
+As pastas vazias têm um `.gitkeep`, para o `.meta` da pasta não ficar órfão num clone novo.
+
+## Testar no PC (Play Mode e Device Simulator)
+
+1. Abra `Assets/Scenes/Fase_Teste.unity`.
+2. Na aba **Game**, use o menu do canto superior esquerdo (onde está escrito "Game") e troque para **Simulator**. O mesmo está em **Window > General > Device Simulator**.
+3. No menu de aparelhos da barra do Simulator, escolha o aparelho de referência: **Huawei P40 Pro** (1200 x 2640, cerca de 20:9). A lista que vem com a Unity não tem um aparelho de exatamente 20:9, e esse é o mais próximo.
+4. Confira que a orientação está em retrato (botão de girar na barra do Simulator).
+5. Aperte **Play**. Clicar com o mouse na tela do aparelho simulado gera toque no Input System (um dedo só; o Simulator não faz multitoque).
+6. Teclado: as setas e o espaço funcionam direto no Play Mode, com a janela do Game ou do Simulator em foco.
+
+### Trocar de aparelho e conferir as proporções
+
+A câmera tem de mostrar a área inteira da fase (as duas paredes, o chão e a superfície) em qualquer proporção em retrato. Confira estas:
+
+| Proporção | Como ver |
+|---|---|
+| 16:9 | Game view com resolução fixa **1080x1920** (menu de resolução > **+** > Fixed Resolution) |
+| 19,5:9 | Simulator > **Google Pixel 5** (1080 x 2340) |
+| 20:9 | Simulator > **Huawei P40 Pro** (cerca de 19,8:9), ou Game view com **1080x2400** |
+
+Para trocar de aparelho, use o menu de aparelhos na barra do Simulator; a câmera se ajusta sozinha quando a resolução muda, inclusive fora do Play Mode. O contorno ciano (gizmo da câmera, visível na Scene view) marca a área da fase.
+
+### Mouse como toque fora do Simulator
+
+O mapa `Controles` já tem o mouse junto do toque (posição e botão esquerdo), então ele funciona na aba Game comum. Para scripts que lerem o toque pelo **EnhancedTouch** (a braçada, por exemplo), ligue **Window > Analysis > Input Debugger > Options > Simulate Touch Input From Mouse or Pen**.
+
+## Controles (`Assets/Input/Controles.inputactions`)
+
+Mapa de ações **Jogo**. A classe C# gerada é `DeepDiver.Entrada.Controles` (`Assets/Input/Controles.cs`).
+
+| Ação | Tipo | Toque | Teclado e mouse |
+|---|---|---|---|
+| `PosicaoToque` | Value (Vector2) | `<Touchscreen>/primaryTouch/position` | `<Mouse>/position` |
+| `PressaoToque` | Button | `<Touchscreen>/primaryTouch/press` | `<Mouse>/leftButton` |
+| `Direcao` | Value (Vector2, composto 2D) | não tem | Setas cima, baixo, esquerda e direita |
+| `Acao` | Button | não tem | Espaço |
+
+Esquemas de controle: `Toque` (Touchscreen) e `TecladoMouse` (Keyboard e Mouse). Active Input Handling = **Input System Package (New)**, sem o Input Manager antigo.
+
+## Câmera e unidade da pixel art
+
+- A unidade de referência é **16 pixels por unidade**. Importe os sprites com **Pixels Per Unit = 16**, **Filter Mode = Point (no filter)** e **Compression = None**.
+- A área da fase é **180 x 320 pixels** da arte (11,25 x 20 unidades), com os 4 andares de 80 pixels cada. Os valores ficam no asset `Assets/Settings/ConfiguracaoFaseTeste.asset` (tipo `ConfiguracaoFase`, criado em **Create > DeepDiver > Configuração da fase**).
+- `CameraVerticalFixa` (na Main Camera) deixa a câmera ortográfica e calcula o tamanho por `max(altura / 2, largura / (2 x aspecto))`. Em telas mais altas que 9:16 a largura manda, então as paredes nunca são cortadas e sobra fundo em cima e embaixo.
+
+## Camadas e matriz de colisão 2D
+
+Camadas (Project Settings > Tags and Layers):
+
+| Número | Camada |
+|---|---|
+| 6 | Mergulhador |
+| 7 | Peixe |
+| 8 | Chao |
+| 9 | Parede |
+| 10 | Ataque |
+| 11 | Coletavel |
+
+Matriz (Project Settings > Physics 2D > Layer Collision Matrix). "Sim" quer dizer que as duas camadas colidem:
+
+| | Default | Mergulhador | Peixe | Chao | Parede | Ataque | Coletavel |
+|---|---|---|---|---|---|---|---|
+| **Default** | Sim | Sim | Sim | Sim | Sim | Não | Não |
+| **Mergulhador** | Sim | Sim | Sim | Sim | Sim | Não | **Sim** |
+| **Peixe** | Sim | Sim | **Não** | Sim | Sim | **Sim** | Não |
+| **Chao** | Sim | Sim | Sim | Sim | Sim | Não | Não |
+| **Parede** | Sim | Sim | Sim | Sim | Sim | Não | Não |
+| **Ataque** | Não | Não | **Sim** | Não | Não | Não | Não |
+| **Coletavel** | Não | **Sim** | Não | Não | Não | Não | Não |
+
+Regras: Ataque só colide com Peixe; Coletavel só com Mergulhador; Peixe não colide com Peixe. As camadas padrão da Unity (TransparentFX, Ignore Raycast, Water, UI) seguem a mesma regra: colidem com tudo, menos com Ataque e Coletavel.
+
+Esta é a matriz do Physics 2D clássico (Rigidbody2D e Collider2D). O pacote `com.unity.2d.physics`, que veio com o template, tem configurações próprias (`PhysicsCoreSettings2D`) que o jogo não usa por enquanto.
+
+## Build Android
+
+O Player Settings já está pronto: nome **DeepDiver**, pacote `com.nathanlucena.deepdiver`, só **Portrait**, **IL2CPP**, **ARM64** e Android mínimo 8.0 (API 26, o mínimo da Unity 6.7). Para gerar o APK:
+
+1. Instale no Unity Hub: **Installs > 6000.7.0f1 > Add modules > Android Build Support** (com OpenJDK e Android SDK & NDK Tools).
+2. **File > Build Profiles > Android > Switch Platform**.
+3. Confira em **Project Settings > Player > Android** se os valores acima continuam lá.
+
+## Menu DeepDiver (scripts de editor)
+
+Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
+
+| Menu | Método | O que faz |
+|---|---|---|
+| DeepDiver > Configuração > Player Settings do Android | `DeepDiver.EditorTools.ConfigurarBuildAndroid.Configurar` | Nome, pacote, retrato, IL2CPP, ARM64 e API mínima |
+| DeepDiver > Configuração > Camadas e matriz de colisão 2D | `DeepDiver.EditorTools.ConfigurarFisica2D.Configurar` | Camadas 6 a 11 e a matriz acima |
+| DeepDiver > Cena > Criar Fase_Teste | `DeepDiver.EditorTools.CriarFaseTeste.Criar` | Cria a cena de teste (não sobrescreve se ela existir) |
+
+Exemplo de batchmode (com o Editor fechado):
+
+```
+"C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe" -batchmode -nographics -quit -projectPath "C:\Users\Nathan\projects\deepDiver" -logFile "C:\Users\Nathan\projects\deepDiver\Logs\batch.log"
+```
+
+## Git
+
+- Branch por sprint (`DIVE-S1-projeto-base`) e commits `tipo(DIVE-N): mensagem`.
+- Asset Serialization = **Force Text** e Version Control = **Visible Meta Files**: cenas e prefabs são texto, e todo asset tem `.meta` commitado junto.
+- O LFS cobre `*.png`, `*.psd`, `*.aseprite`, `*.ase`, `*.wav`, `*.mp3`, `*.ogg` e outros binários (veja o `.gitattributes`). Confira com `git lfs ls-files`.
