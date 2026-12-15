@@ -180,6 +180,14 @@ A lista em `Assets/Settings/ConfigFaseTeste.asset` diz com que peixes a `Fase_Te
 
 A posição é sorteada a cada partida, e nenhum peixe nasce na parede ou em cima de outro. Com esses valores cabem 9 peixes por andar, e 4 no andar em que o mergulhador começa. Se a lista pedir mais, a fase cria os que couberem e avisa no Console.
 
+## Fim da fase
+
+O objeto `GerenciadorDaFase` da cena conta os peixes vivos e decide o fim da fase, que acontece uma vez só:
+
+- **Vitória:** quando o último peixe morre, o jogo pausa, o evento `AoVencer` dispara e o Console mostra `[Fase] Vitória`. Ainda não há tela de vitória: para jogar de novo, pare e dê Play outra vez.
+
+Com o jogo pausado, os gestos e as teclas não fazem nada.
+
 ## Câmera e unidade da pixel art
 
 - A unidade de referência é **16 pixels por unidade**. Importe os sprites com **Pixels Per Unit = 16**, **Filter Mode = Point (no filter)** e **Compression = None**.

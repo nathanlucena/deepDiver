@@ -13,10 +13,19 @@ namespace DeepDiver.Cenario
                  "O primeiro é o andar 1 (topo) e o último é o fundo. Use valores inteiros: cada tile tem 1 unidade.")]
         [SerializeField] private float[] alturasDosAndares = { 6f, 1f, -4f, -9f };
 
+        /// <summary>Dispara quando um peixe entra nesta fase.</summary>
+        public event Action<Peixe> AoPeixeNascer;
+
         /// <summary>Dispara quando um peixe desta fase morre.</summary>
         public event Action<Peixe> AoPeixeMorrer;
 
         public int QuantidadeDeAndares => alturasDosAndares.Length;
+
+        /// <summary>O peixe chama ao ser posto num andar.</summary>
+        public void AvisarNascimento(Peixe peixe)
+        {
+            AoPeixeNascer?.Invoke(peixe);
+        }
 
         /// <summary>O peixe chama ao morrer.</summary>
         public void AvisarMorte(Peixe peixe)

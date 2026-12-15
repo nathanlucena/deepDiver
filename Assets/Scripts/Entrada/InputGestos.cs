@@ -161,8 +161,15 @@ namespace DeepDiver.Entrada
             return EventSystem.current.IsPointerOverGameObject(id);
         }
 
+        // Com o jogo pausado (fim de fase, por exemplo) os gestos não valem.
+        private static bool JogoPausado => Time.timeScale == 0f;
+
         private void Tocar()
         {
+            if (JogoPausado)
+            {
+                return;
+            }
             if (logDeTeste)
             {
                 Debug.Log("[Gestos] Toque");
@@ -172,6 +179,10 @@ namespace DeepDiver.Entrada
 
         private void Deslizar(Direcao direcao)
         {
+            if (JogoPausado)
+            {
+                return;
+            }
             if (logDeTeste)
             {
                 Debug.Log($"[Gestos] Deslize: {direcao}");

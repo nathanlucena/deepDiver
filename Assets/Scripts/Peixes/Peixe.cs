@@ -64,6 +64,7 @@ namespace DeepDiver.Peixes
             Andar = andar;
             transform.position = new Vector3(x, fase.AlturaDoAndar(andar) + config.AlturaDoNado, 0f);
             Virar(sentidoInicial);
+            fase.AvisarNascimento(this);
         }
 
         private void FixedUpdate()
