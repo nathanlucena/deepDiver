@@ -38,6 +38,8 @@ namespace DeepDiver.EditorTools
         public static void Montar()
         {
             MontarMergulhador(CriarClips("mergulhador", "Mergulhador"));
+            MontarPeixe("PeixePassivo", CriarClips("peixe-passivo", "PeixePassivo"));
+            MontarPeixe("PeixeAgressivo", CriarClips("peixe-agressivo", "PeixeAgressivo"));
             AssetDatabase.SaveAssets();
             Debug.Log("[DeepDiver] Animações montadas.");
         }
@@ -97,6 +99,22 @@ namespace DeepDiver.EditorTools
                 Configurar(dano.AddTransition(estado), true)
                     .AddCondition(AnimatorConditionMode.Equals, (int)destino, "Movimento");
             }
+        }
+
+        // Sem transições: o peixe vivo só nada, e o EfeitoDeDerrota começa direto no Dano.
+        private static void MontarPeixe(string nome, Dictionary<string, AnimationClip> clips)
+        {
+            string caminho = $"{Pasta}/{nome}/{nome}.controller";
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(caminho) != null)
+            {
+                return;
+            }
+            AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(caminho);
+            AnimatorStateMachine maquina = controller.layers[0].stateMachine;
+            AnimatorState nadando = maquina.AddState("Nadando");
+            nadando.motion = clips["nadando"];
+            maquina.AddState("Dano").motion = clips["dano"];
+            maquina.defaultState = nadando;
         }
 
         // Pixel art troca de quadro na hora, sem misturar duas animações.
