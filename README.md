@@ -127,7 +127,7 @@ A faca é um sprite separado, o filho `Visual/DesenhoDaFaca`, e os clips movem a
 
 ### Bolhas
 
-O filho `Visual/Bolhas` é um Particle System com as três bolhas da pixel art, sem giro e no tamanho original. O componente `BolhasMergulhador` solta poucas enquanto ele nada e uma rajada na braçada (campo **Bolhas Na Bracada**, 7). O ritmo, a velocidade e o tempo de vida ficam no próprio Particle System, com no máximo 24 bolhas ao mesmo tempo.
+O filho `Visual/Bolhas` é um Particle System com as três bolhas da pixel art, sem giro e no tamanho original. O componente `BolhasMergulhador` solta poucas enquanto ele nada e uma rajada em dois momentos: na braçada (campo **Bolhas Na Bracada**, 7) e a cada dano (campo **Bolhas No Dano**, 5). Zero desliga a rajada. Contato durante a invulnerabilidade não é dano, então não solta bolhas. O ritmo, a velocidade e o tempo de vida ficam no próprio Particle System, com no máximo 24 bolhas ao mesmo tempo.
 
 ### Física da água
 

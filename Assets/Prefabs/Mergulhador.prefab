@@ -479,6 +479,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Jogador.BolhasMergulhador
   bolhas: {fileID: 841633524162628000}
   bolhasNaBracada: 7
+  bolhasNoDano: 5
 --- !u!1 &3300998275410225334
 GameObject:
   m_ObjectHideFlags: 0
