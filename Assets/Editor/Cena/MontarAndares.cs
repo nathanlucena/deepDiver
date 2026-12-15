@@ -29,7 +29,7 @@ namespace DeepDiver.EditorTools
 
         // Colunas de rocha além da parede visível. Em 16:9 a câmera mostra um pouco mais
         // que a largura da fase, e essa sobra evita a fresta entre a parede e a borda da tela.
-        private const int ColunasDeSobra = 2;
+        public const int ColunasDeSobra = 2;
 
         // Cor que multiplica a arte para ela escurecer com a profundidade: do branco (arte pura) ao
         // azul-marinho, um valor por andar. Do quarto andar em diante vale o último.
@@ -55,28 +55,39 @@ namespace DeepDiver.EditorTools
         [MenuItem("DeepDiver/Cena/Montar andares e paredes")]
         public static void MontarNaFaseTeste()
         {
-            Scene cena = SceneManager.GetActiveScene();
-            if (cena.path != CriarFaseTeste.CaminhoCena)
+            if (!AbrirFaseTeste(out Scene cena, out GameObject raiz, out ConfiguracaoFase configuracao))
             {
-                if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-                {
-                    return;
-                }
-                cena = EditorSceneManager.OpenScene(CriarFaseTeste.CaminhoCena, OpenSceneMode.Single);
-            }
-
-            var raiz = GameObject.Find("Fase");
-            var configuracao = AssetDatabase.LoadAssetAtPath<ConfiguracaoFase>(CriarFaseTeste.CaminhoConfiguracao);
-            if (raiz == null || configuracao == null)
-            {
-                Debug.LogError("[DeepDiver] Faltou o objeto Fase ou a ConfiguracaoFaseTeste. Nada foi alterado.");
                 return;
             }
-
             Montar(raiz, configuracao);
             EditorSceneManager.MarkSceneDirty(cena);
             EditorSceneManager.SaveScene(cena);
             Debug.Log("[DeepDiver] Andares e paredes montados.");
+        }
+
+        /// <summary>Abre a Fase_Teste, se preciso. Devolve falso se o usuário cancelou ou se falta algo.</summary>
+        public static bool AbrirFaseTeste(out Scene cena, out GameObject raiz, out ConfiguracaoFase configuracao)
+        {
+            raiz = null;
+            configuracao = null;
+            cena = SceneManager.GetActiveScene();
+            if (cena.path != CriarFaseTeste.CaminhoCena)
+            {
+                if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                {
+                    return false;
+                }
+                cena = EditorSceneManager.OpenScene(CriarFaseTeste.CaminhoCena, OpenSceneMode.Single);
+            }
+
+            raiz = GameObject.Find("Fase");
+            configuracao = AssetDatabase.LoadAssetAtPath<ConfiguracaoFase>(CriarFaseTeste.CaminhoConfiguracao);
+            if (raiz == null || configuracao == null)
+            {
+                Debug.LogError("[DeepDiver] Faltou o objeto Fase ou a ConfiguracaoFaseTeste. Nada foi alterado.");
+                return false;
+            }
+            return true;
         }
 
         public static void Montar(GameObject raiz, ConfiguracaoFase configuracao)

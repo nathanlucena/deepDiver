@@ -245,6 +245,12 @@ A areia e a rocha são Rule Tiles do tipo `TileDeTerreno`: a borda recortada só
 
 O cenário escurece com a profundidade por uma tinta azulada nos tiles: 0%, 12%, 26% e 40% do andar 1 ao 4. Os valores e a posição dos enfeites ficam no começo de `Assets/Editor/Cena/MontarAndares.cs`.
 
+### Fundo
+
+O objeto `Fase/Fundo` tem uma faixa por andar, cada uma com o seu tom de azul, e três raios de luz no andar 1, que balançam devagar (componente `BalancoDaLuz`). Ele é só desenho, atrás de tudo. **DeepDiver > Cena > Montar fundo** apaga e refaz esse objeto pela lista de alturas: rode depois de mudar a altura de um andar.
+
+Em telas mais altas que a fase sobra espaço em cima e embaixo. Em cima, a faixa `Acima` continua o primeiro tom por mais 5 unidades (cobre até 9:24). Embaixo aparece a cor da câmera, que é o último tom. O fundo tem 15 unidades de largura e a câmera mostra 11,25 em 16:9.
+
 As alturas ficam na lista **Alturas Dos Andares** do componente `Fase`, do topo para o fundo:
 
 | Andar | Altura do chão |
@@ -258,7 +264,7 @@ O chão dos andares 1 a 3 é de sentido único (Platform Effector 2D com **Use O
 
 O objeto `Superficie` tem um Box Collider 2D na borda de cima da fase (altura 10), para o mergulhador nunca sair da água. Ele fica na camada Default, que colide com o mergulhador mas não conta como chão nem como parede.
 
-Para mudar a altura de um andar, edite a lista com números inteiros e rode **DeepDiver > Cena > Montar andares e paredes**, que apaga e repinta os tiles e os enfeites. Pintura feita à mão nesses Tilemaps se perde.
+Para mudar a altura de um andar, edite a lista com números inteiros e rode **DeepDiver > Cena > Montar andares e paredes**, que apaga e repinta os tiles e os enfeites. Depois rode **Montar fundo**. Pintura feita à mão nesses Tilemaps se perde.
 
 ## Camadas e matriz de colisão 2D
 
@@ -305,8 +311,9 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 |---|---|---|
 | DeepDiver > Configuração > Player Settings do Android | `DeepDiver.EditorTools.ConfigurarBuildAndroid.Configurar` | Nome, pacote, retrato, IL2CPP, ARM64 e API mínima |
 | DeepDiver > Configuração > Camadas e matriz de colisão 2D | `DeepDiver.EditorTools.ConfigurarFisica2D.Configurar` | Camadas 6 a 11 e a matriz acima |
-| DeepDiver > Cena > Criar Fase_Teste | `DeepDiver.EditorTools.CriarFaseTeste.Criar` | Cria o cenário de teste: câmera, luz, andares e paredes (não sobrescreve se a cena existir) |
+| DeepDiver > Cena > Criar Fase_Teste | `DeepDiver.EditorTools.CriarFaseTeste.Criar` | Cria o cenário de teste: câmera, luz, andares, paredes e fundo (não sobrescreve se a cena existir) |
 | DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta os andares, as paredes e os enfeites pela lista de alturas |
+| DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz o fundo e os raios de luz pela lista de alturas e ajusta a cor da câmera |
 | DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art e corte das folhas em quadros |
 
 Exemplo de batchmode (com o Editor fechado):

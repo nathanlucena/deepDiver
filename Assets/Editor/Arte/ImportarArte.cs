@@ -38,6 +38,12 @@ namespace DeepDiver.EditorTools
             new Folha("Cenario/tile-rocha", 16),
             new Folha("Cenario/alga-balanco", 8, SpriteAlignment.BottomCenter),
             new Folha("Cenario/coral", 0, SpriteAlignment.BottomCenter),
+            new Folha("Cenario/fundo-andar-1"),
+            new Folha("Cenario/fundo-andar-2"),
+            new Folha("Cenario/fundo-andar-3"),
+            new Folha("Cenario/fundo-andar-4"),
+            new Folha("Cenario/raio-fino"),
+            new Folha("Cenario/raio-largo"),
         };
 
         [MenuItem("DeepDiver/Arte/Configurar importação")]
