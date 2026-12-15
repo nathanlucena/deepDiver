@@ -88,6 +88,8 @@ O prefab `Assets/Prefabs/Mergulhador.prefab` é um quadrado laranja com um visor
 | Deslize para o lado, parado | Seta esquerda ou direita | Volta a nadar nessa direção |
 | Deslize para o lado oposto, nadando | Seta oposta | Para. Deslizar para o mesmo lado não muda nada |
 
+Ao bater numa parede ele para. Encostado nela, o deslize em direção à parede não faz nada, e o deslize para o lado livre volta a nadar.
+
 A velocidade do nado fica em `Assets/Settings/ConfigMergulhador.asset` (**Velocidade Nado**, 2,5 unidades por segundo).
 
 ## Câmera e unidade da pixel art

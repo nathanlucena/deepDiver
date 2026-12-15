@@ -156,6 +156,9 @@ MonoBehaviour:
   config: {fileID: 11400000, guid: 2aea17e6c3e9bd4488ecd5d6717e0a7e, type: 2}
   gestos: {fileID: 0}
   visual: {fileID: 3406882738937896604}
+  camadaParede:
+    serializedVersion: 2
+    m_Bits: 512
 --- !u!1 &6317065514327211048
 GameObject:
   m_ObjectHideFlags: 0
