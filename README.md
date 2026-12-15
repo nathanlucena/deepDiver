@@ -87,7 +87,8 @@ O prefab `Assets/Prefabs/Mergulhador.prefab` é um quadrado laranja com um visor
 |---|---|---|
 | Deslize para o lado, parado | Seta esquerda ou direita | Volta a nadar nessa direção |
 | Deslize para o lado oposto, nadando | Seta oposta | Para. Deslizar para o mesmo lado não muda nada |
-| Deslize para cima | Seta para cima | Braçada: sobe um andar. Só apoiado num chão, e não no andar 1. O nado para os lados continua |
+| Deslize para cima, andares 2 a 4 | Seta para cima | Braçada: sobe um andar. Só apoiado num chão. O nado para os lados continua |
+| Deslize para cima, andar 1 | Seta para cima | Pulo: sobe e volta para o mesmo andar, para se esquivar. Só apoiado num chão. O nado para os lados continua |
 | Deslize para baixo | Seta para baixo | Mergulho: atravessa o chão e desce um andar. Só apoiado num chão, e não no andar 4 |
 
 O toque na tela e o espaço não fazem nada no jogo: a faca ataca sozinha (veja [Faca](#faca)). O evento `AoTocar` continua existindo, sem ninguém ouvindo.
@@ -100,6 +101,7 @@ Os valores do movimento ficam em `Assets/Settings/ConfigMergulhador.asset`:
 |---|---|---|
 | Velocidade Nado | 2,5 | Unidades por segundo para os lados |
 | Impulso Bracada | 17 | Velocidade inicial da subida (massa 1) |
+| Impulso Pulo No Topo | 9,5 | Velocidade inicial do pulo no andar 1 (massa 1) |
 | Impulso Mergulho | 5 | Velocidade inicial da descida, somada ao peso |
 | Tempo Chao Desligado | 0,3 | Segundos com o chão desligado. Se ele ainda estiver no meio do chão, o chão só volta depois que ele sai |
 
@@ -124,7 +126,9 @@ Medido em simulação no Play Mode, com toques simulados, e depois conferido à 
 - A braçada sobe 5,9 unidades, 0,9 acima do chão de cima. Subir leva cerca de 1,8 s e descer, 1,5 s.
 - Com essa água, o Impulso Bracada sobe exatamente um andar entre **15 e 26**. Com 14 ele não alcança o andar de cima, e com 28 sobe dois.
 
-Se mudar a gravidade, a resistência ou a altura dos andares, teste a braçada de novo: com Escala Gravidade 0,6 ou Resistencia 2,2 o impulso mínimo passa para 16.
+O pulo no andar 1, com Impulso Pulo No Topo **9,5**, sobe 2,8 unidades e dura 2,5 s. Com 9 ele sobe 2,6. A partir de 10 ele encosta na superfície, que fica 3 unidades acima, e volta: aumentar mais só deixa o pulo mais rápido.
+
+Se mudar a gravidade, a resistência ou a altura dos andares, teste a braçada e o pulo de novo: com Escala Gravidade 0,6 ou Resistencia 2,2 o impulso mínimo passa para 16.
 
 ## Combate
 
@@ -230,6 +234,8 @@ As alturas ficam na lista **Alturas Dos Andares** do componente `Fase`, do topo 
 | 4 (fundo) | -9 |
 
 O chão dos andares 1 a 3 é de sentido único (Platform Effector 2D com **Use One Way**): dá para atravessar vindo de baixo e ficar em pé por cima. O componente `PlataformaAndar` desliga um desses chãos por um instante, só para o corpo que pediu. O chão do andar 4 é sólido dos dois lados.
+
+O objeto `Superficie` tem um Box Collider 2D na borda de cima da fase (altura 10), para o mergulhador nunca sair da água. Ele fica na camada Default, que colide com o mergulhador mas não conta como chão nem como parede.
 
 Para mudar a altura de um andar, edite a lista com números inteiros e rode **DeepDiver > Cena > Montar andares e paredes**, que apaga e repinta os tiles. Pintura feita à mão nesses Tilemaps se perde.
 

@@ -127,11 +127,9 @@ namespace DeepDiver.Jogador
 
         private void DarBracada()
         {
+            // No andar do topo não há para onde subir: vira um pulo que volta para o mesmo chão.
             bool noTopo = AndarAtual == 1;
-            if (!noTopo)
-            {
-                corpo.AddForceY(config.ImpulsoBracada, ForceMode2D.Impulse);
-            }
+            corpo.AddForceY(noTopo ? config.ImpulsoPuloNoTopo : config.ImpulsoBracada, ForceMode2D.Impulse);
         }
 
         private void DarMergulho(RaycastHit2D chao)
