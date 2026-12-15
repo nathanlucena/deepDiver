@@ -1,0 +1,24 @@
+# parede de rocha 16x16, repete nos quatro lados, luz de cima à esquerda
+paleta:
+. = transparente
+k = #1f1d3d contorno
+d = #34345c rocha escura
+n = #4b4f7d rocha sombra
+m = #6f7aa3 rocha
+grade:
+kmmmmmnkkmmmmnnk
+kmnnnnndkmnnnndk
+knnnnnddknnnnddk
+knnnnddkknnndddk
+kddddddkkddddkkk
+kkkkkkkkkkkkkkkk
+mmmnkkmmmmmnkkmm
+nnnnkmmnnnnndkmn
+nnddkmnnnnnndknn
+nnddknnnnnnddknn
+dddkknnnnnddkkdd
+kkkkkkddddddkkkk
+kkmmnkkkkkkkkmmk
+kmmnndkmmmnkkmnk
+knnnddknnnndkndk
+kkddkkkkdddkkkkk

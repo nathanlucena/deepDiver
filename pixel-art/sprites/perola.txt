@@ -1,0 +1,16 @@
+# perola 8x8, luz de cima à esquerda
+paleta:
+. = transparente
+k = #1b1a33 contorno
+c = #b9a9d6 sombra
+w = #ffffff brilho
+e = #f3e6f0 base
+grade:
+..kkkk..
+.keeeek.
+kewweeek
+kewweeck
+keeeeeck
+keeeecck
+.keccck.
+..kkkk..

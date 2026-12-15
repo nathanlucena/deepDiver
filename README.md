@@ -23,10 +23,11 @@ Jogo mobile 2D (Android, tela vertical) de um mergulhador que caça peixes num m
 | `Assets/Prefabs` | Prefabs |
 | `Assets/Sprites` | Pixel art (`.png`, `.aseprite`, pelo LFS) |
 | `Assets/Audio` | Sons e músicas (`.wav`, `.mp3`, `.ogg`, pelo LFS) |
-| `Assets/Tiles` | Tiles e paletas de Tilemap |
+| `Assets/Tiles` | Tiles do cenário: `Areia` e `Rocha` (Rule Tile), `Alga` e `Coral` |
 | `Assets/Input` | Mapa de ações `Controles.inputactions` e a classe gerada `Controles.cs` |
 | `Assets/Settings` | Assets do URP e a `ConfiguracaoFaseTeste` |
 | `Assets/Editor` | Scripts de editor (menu **DeepDiver**) |
+| `pixel-art` | Fontes da arte e dos sons: desenhos em texto e os scripts Python que geram os arquivos |
 
 As pastas vazias têm um `.gitkeep`, para o `.meta` da pasta não ficar órfão num clone novo.
 
@@ -220,9 +221,29 @@ Com o jogo pausado, os gestos e as teclas não fazem nada.
 - A área da fase é **176 x 320 pixels** da arte (11 x 20 tiles de 16 px), com os 4 andares de 80 pixels cada. A largura era 180 px, que dá 11,25 tiles. Com 11 tiles inteiros, cada parede tem 1 tile completo visível em qualquer proporção. Em 16:9 a câmera mostra 11,25 unidades, então as paredes têm 2 colunas de rocha a mais de cada lado, que cobrem essa sobra sem deixar fresta. Os valores ficam no asset `Assets/Settings/ConfiguracaoFaseTeste.asset` (tipo `ConfiguracaoFase`, criado em **Create > DeepDiver > Configuração da fase**).
 - `CameraVerticalFixa` (na Main Camera) deixa a câmera ortográfica e calcula o tamanho por `max(altura / 2, largura / (2 x aspecto))`. Em telas mais altas que 9:16 a largura manda, então as paredes nunca são cortadas e sobra fundo em cima e embaixo.
 
+## Arte
+
+Os desenhos são grades de texto em `pixel-art/sprites/*.txt` (uma letra por pixel, com a paleta no começo). Os scripts em `pixel-art/ferramentas` montam os quadros e gravam os PNG direto em `Assets/Sprites`. Eles só usam a biblioteca padrão do Python 3.
+
+| Script | O que gera |
+|---|---|
+| `cenario.py` | Tiles, algas, corais, fundos, raios de luz, bolhas e pérola |
+
+Para mudar um desenho, edite o `.txt` (ou o script, no caso das bordas e dos fundos) e rode na raiz do projeto:
+
+```
+python pixel-art/ferramentas/cenario.py
+```
+
+A Unity reimporta sozinha ao voltar para o Editor. O `cenario.py` aceita o caminho de um PNG no fim da linha, para gravar uma prévia ampliada. Imagem nova, ou folha com outro número de quadros: acrescente na lista de `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**, que aplica 16 pixels por unidade, Point, sem compressão, sem mipmap e Full Rect, e corta as folhas em quadros.
+
 ## Andares e paredes
 
-A fase é um conjunto de Tilemaps dentro de `Fase/Grade`: `Paredes` (camada Parede) e um `Chao_Andar_N` por andar (camada Chao), cada um com Tilemap Collider 2D e Composite Collider 2D. O chão de cada andar tem o próprio colisor, para poder ser desligado sozinho.
+A fase é um conjunto de Tilemaps dentro de `Fase/Grade`: `Paredes` (camada Parede) e um `Chao_Andar_N` por andar (camada Chao), cada um com Tilemap Collider 2D e Composite Collider 2D. O chão de cada andar tem o próprio colisor, para poder ser desligado sozinho. O Tilemap `Enfeites` tem as algas e os corais e não tem colisor.
+
+A areia e a rocha são Rule Tiles do tipo `TileDeTerreno`: a borda recortada só aparece virada para a água. Ele considera vizinho o terreno de qualquer Tilemap da mesma grade, por isso o chão encosta na parede sem fresta. O colisor é sempre a célula inteira (Collider Type = Grid), sem seguir o recorte do desenho. Uma areia com concha aparece em cerca de 1 a cada 6 tiles.
+
+O cenário escurece com a profundidade por uma tinta azulada nos tiles: 0%, 12%, 26% e 40% do andar 1 ao 4. Os valores e a posição dos enfeites ficam no começo de `Assets/Editor/Cena/MontarAndares.cs`.
 
 As alturas ficam na lista **Alturas Dos Andares** do componente `Fase`, do topo para o fundo:
 
@@ -237,7 +258,7 @@ O chão dos andares 1 a 3 é de sentido único (Platform Effector 2D com **Use O
 
 O objeto `Superficie` tem um Box Collider 2D na borda de cima da fase (altura 10), para o mergulhador nunca sair da água. Ele fica na camada Default, que colide com o mergulhador mas não conta como chão nem como parede.
 
-Para mudar a altura de um andar, edite a lista com números inteiros e rode **DeepDiver > Cena > Montar andares e paredes**, que apaga e repinta os tiles. Pintura feita à mão nesses Tilemaps se perde.
+Para mudar a altura de um andar, edite a lista com números inteiros e rode **DeepDiver > Cena > Montar andares e paredes**, que apaga e repinta os tiles e os enfeites. Pintura feita à mão nesses Tilemaps se perde.
 
 ## Camadas e matriz de colisão 2D
 
@@ -285,7 +306,8 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 | DeepDiver > Configuração > Player Settings do Android | `DeepDiver.EditorTools.ConfigurarBuildAndroid.Configurar` | Nome, pacote, retrato, IL2CPP, ARM64 e API mínima |
 | DeepDiver > Configuração > Camadas e matriz de colisão 2D | `DeepDiver.EditorTools.ConfigurarFisica2D.Configurar` | Camadas 6 a 11 e a matriz acima |
 | DeepDiver > Cena > Criar Fase_Teste | `DeepDiver.EditorTools.CriarFaseTeste.Criar` | Cria o cenário de teste: câmera, luz, andares e paredes (não sobrescreve se a cena existir) |
-| DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta os andares e as paredes pela lista de alturas |
+| DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta os andares, as paredes e os enfeites pela lista de alturas |
+| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art e corte das folhas em quadros |
 
 Exemplo de batchmode (com o Editor fechado):
 

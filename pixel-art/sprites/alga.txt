@@ -1,0 +1,28 @@
+# alga 8x20
+paleta:
+. = transparente
+k = #14353d contorno
+G = #1f6e5a sombra
+g = #3da86a base
+h = #a6dc6a luz
+grade:
+...kk...
+..khgk..
+..khgk..
+...khgk.
+...khgGk
+...khgGk
+..khgGk.
+.khgGk..
+.khgGk..
+khgGk...
+khgGk...
+.khgGk..
+.khgGk..
+..khgGk.
+...khgGk
+...khgGk
+..khgGk.
+.khgGk..
+.khgGk..
+.khgGk..
