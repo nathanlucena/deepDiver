@@ -29,6 +29,9 @@ namespace DeepDiver.Peixes
 
         public int Andar { get; private set; }
 
+        /// <summary>Largura do colisor, em unidades. Funciona também no prefab, antes do Awake.</summary>
+        public float Largura => GetComponent<BoxCollider2D>().size.x;
+
         /// <summary>1 = virado para a direita, -1 = virado para a esquerda.</summary>
         public int Sentido => sentido;
 

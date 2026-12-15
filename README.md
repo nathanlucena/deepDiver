@@ -169,6 +169,17 @@ Os valores ficam em `Assets/Settings/ConfigPeixePassivo.asset` (tipo `ConfigPeix
 | Velocidade | 1,5 | Unidades por segundo |
 | Altura Do Nado | 0,5 | Altura do centro do peixe acima do chão do andar |
 
+### Peixes de cada fase (`ConfigFase`)
+
+A lista em `Assets/Settings/ConfigFaseTeste.asset` diz com que peixes a `Fase_Teste` começa. Cada linha tem o **andar** (1 é o topo), o **tipo** (arraste o prefab do peixe) e a **quantidade**. Para outra fase, crie um asset em **Create > DeepDiver > Config dos peixes da fase** e ligue no componente `PosicionadorDePeixes` do objeto `Fase`. Não confunda com a `ConfiguracaoFaseTeste`, que guarda o tamanho da fase para a câmera.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| Folga Entre Peixes | 0,2 | Espaço livre mínimo entre dois peixes ao nascer |
+| Distancia Do Mergulhador | 2,5 | Distância mínima até o mergulhador, no andar em que ele começa |
+
+A posição é sorteada a cada partida, e nenhum peixe nasce na parede ou em cima de outro. Com esses valores cabem 9 peixes por andar, e 4 no andar em que o mergulhador começa. Se a lista pedir mais, a fase cria os que couberem e avisa no Console.
+
 ## Câmera e unidade da pixel art
 
 - A unidade de referência é **16 pixels por unidade**. Importe os sprites com **Pixels Per Unit = 16**, **Filter Mode = Point (no filter)** e **Compression = None**.

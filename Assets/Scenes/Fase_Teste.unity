@@ -224,6 +224,7 @@ GameObject:
   m_Component:
   - component: {fileID: 346528673}
   - component: {fileID: 346528674}
+  - component: {fileID: 346528675}
   m_Layer: 0
   m_Name: Fase
   m_TagString: Untagged
@@ -265,6 +266,24 @@ MonoBehaviour:
   - 1
   - -4
   - -9
+--- !u!114 &346528675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 346528672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44dde5d71507ca346ae902b73a931e49, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.PosicionadorDePeixes
+  config: {fileID: 11400000, guid: 1ce44e8cfa497044e85e983ba0783274, type: 2}
+  fase: {fileID: 346528674}
+  mergulhador: {fileID: 952552296}
+  camadaParede:
+    serializedVersion: 2
+    m_Bits: 512
 --- !u!1 &444178803
 GameObject:
   m_ObjectHideFlags: 0
@@ -798,6 +817,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a78c541eccfdb134790fab6b305488c5, type: 3}
+--- !u!4 &952552296 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4336356391660188727, guid: a78c541eccfdb134790fab6b305488c5, type: 3}
+  m_PrefabInstance: {fileID: 952552295}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1032022480
 GameObject:
   m_ObjectHideFlags: 0
