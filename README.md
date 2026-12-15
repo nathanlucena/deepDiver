@@ -53,7 +53,7 @@ Para trocar de aparelho, use o menu de aparelhos na barra do Simulator; a câmer
 
 ### Mouse como toque fora do Simulator
 
-O mapa `Controles` já tem o mouse junto do toque (posição e botão esquerdo), então ele funciona na aba Game comum. Para scripts que lerem o toque pelo **EnhancedTouch** (a braçada, por exemplo), ligue **Window > Analysis > Input Debugger > Options > Simulate Touch Input From Mouse or Pen**.
+O mapa `Controles` já tem o mouse junto do toque (posição e botão esquerdo), então arrastar e clicar funciona na aba Game comum, sem ligar nada.
 
 ## Controles (`Assets/Input/Controles.inputactions`)
 
@@ -65,14 +65,87 @@ Mapa de ações **Jogo**. A classe C# gerada é `DeepDiver.Entrada.Controles` (`
 | `PressaoToque` | Button | `<Touchscreen>/primaryTouch/press` | `<Mouse>/leftButton` |
 | `Direcao` | Value (Vector2, composto 2D) | não tem | Setas cima, baixo, esquerda e direita |
 | `Acao` | Button | não tem | Espaço |
+| `DeslizeEsquerda`, `DeslizeDireita`, `DeslizeCima`, `DeslizeBaixo` | Button | não tem | Uma seta cada |
 
 Esquemas de controle: `Toque` (Touchscreen) e `TecladoMouse` (Keyboard e Mouse). Active Input Handling = **Input System Package (New)**, sem o Input Manager antigo.
+
+### Gestos (`InputGestos`)
+
+O objeto `Gestos` da cena lê o dedo (ou o mouse) e avisa pelos eventos `AoTocar` e `AoDeslizar(Direcao)`, quando o dedo solta a tela. Deslocamento menor que a distância mínima é toque; a partir dela é deslize na direção do maior eixo.
+
+A distância mínima fica em `Assets/Settings/ConfigGestos.asset`, em **polegadas** (0,2, cerca de 5 mm), para o gesto ter o mesmo tamanho no dedo em telas de resoluções diferentes. Quando o aparelho não informa o dpi, vale o **Dpi Padrao** (320).
+
+No teclado, cada seta vale um deslize e o espaço vale um toque, pelos mesmos eventos. Cada aperto gera um gesto só, mesmo com outra seta já pressionada. Por isso as setas usam as ações `Deslize...`, e não a `Direcao`, que soma as quatro teclas num vetor.
+
+Com **Log De Teste** ligado no componente, o Console mostra cada gesto lido (`[Gestos] Deslize: Cima`).
+
+## Mergulhador
+
+O prefab `Assets/Prefabs/Mergulhador.prefab` é um quadrado laranja com um visor que mostra para que lado ele está virado. Ele começa no andar 1 nadando para a direita.
+
+| Gesto | Tecla | O que faz |
+|---|---|---|
+| Deslize para o lado, parado | Seta esquerda ou direita | Volta a nadar nessa direção |
+| Deslize para o lado oposto, nadando | Seta oposta | Para. Deslizar para o mesmo lado não muda nada |
+| Deslize para cima | Seta para cima | Braçada: sobe um andar. Só apoiado num chão, e não no andar 1. O nado para os lados continua |
+| Deslize para baixo | Seta para baixo | Mergulho: atravessa o chão e desce um andar. Só apoiado num chão, e não no andar 4 |
+
+Ao bater numa parede ele para. Encostado nela, o deslize em direção à parede não faz nada, e o deslize para o lado livre volta a nadar.
+
+Os valores do movimento ficam em `Assets/Settings/ConfigMergulhador.asset`:
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| Velocidade Nado | 2,5 | Unidades por segundo para os lados |
+| Impulso Bracada | 17 | Velocidade inicial da subida (massa 1) |
+| Impulso Mergulho | 5 | Velocidade inicial da descida, somada ao peso |
+| Tempo Chao Desligado | 0,3 | Segundos com o chão desligado. Se ele ainda estiver no meio do chão, o chão só volta depois que ele sai |
+
+### Física da água
+
+Os valores ficam em `Assets/Settings/ConfigAgua.asset` e valem na hora, até com o jogo rodando. O Gravity Scale e o Linear Damping do Rigidbody2D no prefab são sobrescritos por eles.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| Escala Gravidade | 0,5 | Menor = afunda mais devagar |
+| Resistencia | 2 | Maior = afunda mais devagar e a braçada sobe menos |
+
+O nado para os lados não perde velocidade com a resistência.
+
+### Calibração da braçada
+
+Valores finais: Escala Gravidade **0,5**, Resistencia **2**, Impulso Bracada **17**, Impulso Mergulho **5**, Tempo Chao Desligado **0,3 s**, distância entre andares **5 unidades**, massa 1 e passo de física de 0,02 s.
+
+Medido em simulação no Play Mode, com toques simulados, e depois conferido à mão no Device Simulator:
+
+- 20 de 20 subidas seguidas e 18 de 18 descidas no andar certo, parado e nadando, a 30, 50 e 60 quadros por segundo.
+- A braçada sobe 5,9 unidades, 0,9 acima do chão de cima. Subir leva cerca de 1,8 s e descer, 1,5 s.
+- Com essa água, o Impulso Bracada sobe exatamente um andar entre **15 e 26**. Com 14 ele não alcança o andar de cima, e com 28 sobe dois.
+
+Se mudar a gravidade, a resistência ou a altura dos andares, teste a braçada de novo: com Escala Gravidade 0,6 ou Resistencia 2,2 o impulso mínimo passa para 16.
 
 ## Câmera e unidade da pixel art
 
 - A unidade de referência é **16 pixels por unidade**. Importe os sprites com **Pixels Per Unit = 16**, **Filter Mode = Point (no filter)** e **Compression = None**.
-- A área da fase é **180 x 320 pixels** da arte (11,25 x 20 unidades), com os 4 andares de 80 pixels cada. Os valores ficam no asset `Assets/Settings/ConfiguracaoFaseTeste.asset` (tipo `ConfiguracaoFase`, criado em **Create > DeepDiver > Configuração da fase**).
+- A área da fase é **176 x 320 pixels** da arte (11 x 20 tiles de 16 px), com os 4 andares de 80 pixels cada. A largura era 180 px, que dá 11,25 tiles. Com 11 tiles inteiros, cada parede tem 1 tile completo visível em qualquer proporção. Em 16:9 a câmera mostra 11,25 unidades, então as paredes têm 2 colunas de rocha a mais de cada lado, que cobrem essa sobra sem deixar fresta. Os valores ficam no asset `Assets/Settings/ConfiguracaoFaseTeste.asset` (tipo `ConfiguracaoFase`, criado em **Create > DeepDiver > Configuração da fase**).
 - `CameraVerticalFixa` (na Main Camera) deixa a câmera ortográfica e calcula o tamanho por `max(altura / 2, largura / (2 x aspecto))`. Em telas mais altas que 9:16 a largura manda, então as paredes nunca são cortadas e sobra fundo em cima e embaixo.
+
+## Andares e paredes
+
+A fase é um conjunto de Tilemaps dentro de `Fase/Grade`: `Paredes` (camada Parede) e um `Chao_Andar_N` por andar (camada Chao), cada um com Tilemap Collider 2D e Composite Collider 2D. O chão de cada andar tem o próprio colisor, para poder ser desligado sozinho.
+
+As alturas ficam na lista **Alturas Dos Andares** do componente `Fase`, do topo para o fundo:
+
+| Andar | Altura do chão |
+|---|---|
+| 1 (topo) | 6 |
+| 2 | 1 |
+| 3 | -4 |
+| 4 (fundo) | -9 |
+
+O chão dos andares 1 a 3 é de sentido único (Platform Effector 2D com **Use One Way**): dá para atravessar vindo de baixo e ficar em pé por cima. O componente `PlataformaAndar` desliga um desses chãos por um instante, só para o corpo que pediu. O chão do andar 4 é sólido dos dois lados.
+
+Para mudar a altura de um andar, edite a lista com números inteiros e rode **DeepDiver > Cena > Montar andares e paredes**, que apaga e repinta os tiles. Pintura feita à mão nesses Tilemaps se perde.
 
 ## Camadas e matriz de colisão 2D
 
@@ -119,7 +192,8 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 |---|---|---|
 | DeepDiver > Configuração > Player Settings do Android | `DeepDiver.EditorTools.ConfigurarBuildAndroid.Configurar` | Nome, pacote, retrato, IL2CPP, ARM64 e API mínima |
 | DeepDiver > Configuração > Camadas e matriz de colisão 2D | `DeepDiver.EditorTools.ConfigurarFisica2D.Configurar` | Camadas 6 a 11 e a matriz acima |
-| DeepDiver > Cena > Criar Fase_Teste | `DeepDiver.EditorTools.CriarFaseTeste.Criar` | Cria a cena de teste (não sobrescreve se ela existir) |
+| DeepDiver > Cena > Criar Fase_Teste | `DeepDiver.EditorTools.CriarFaseTeste.Criar` | Cria o cenário de teste: câmera, luz, andares e paredes (não sobrescreve se a cena existir) |
+| DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta os andares e as paredes pela lista de alturas |
 
 Exemplo de batchmode (com o Editor fechado):
 

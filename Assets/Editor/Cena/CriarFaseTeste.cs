@@ -9,7 +9,7 @@ namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Cria a cena Fase_Teste (DIVE-5): câmera vertical fixa, luz global 2D,
-    /// paredes, chão e as linhas dos 4 andares. Não sobrescreve a cena se ela existir.
+    /// superfície, paredes e o chão dos 4 andares. Não sobrescreve a cena se ela existir.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.CriarFaseTeste.Criar
     /// </summary>
@@ -18,8 +18,6 @@ namespace DeepDiver.EditorTools
         public const string CaminhoCena = "Assets/Scenes/Fase_Teste.unity";
         public const string CaminhoConfiguracao = "Assets/Settings/ConfiguracaoFaseTeste.asset";
         private const string SpriteBase = "UI/Skin/UISprite.psd";
-        private const float Espessura = 0.5f;
-        private const int Andares = 4;
 
         [MenuItem("DeepDiver/Cena/Criar Fase_Teste")]
         public static void Criar()
@@ -103,55 +101,27 @@ namespace DeepDiver.EditorTools
 
         private static void CriarFase(ConfiguracaoFase configuracao)
         {
-            Sprite sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>(SpriteBase);
             float largura = configuracao.LarguraEmUnidades;
             float altura = configuracao.AlturaEmUnidades;
             Vector2 centro = configuracao.Centro;
-            var raiz = new GameObject("Fase").transform;
-            raiz.position = new Vector3(centro.x, centro.y, 0f);
+            var raiz = new GameObject("Fase");
+            raiz.transform.position = new Vector3(centro.x, centro.y, 0f);
 
-            int parede = LayerMask.NameToLayer("Parede");
-            int chao = LayerMask.NameToLayer("Chao");
-            var corParede = new Color(0.35f, 0.40f, 0.45f);
-
-            CriarBloco(raiz, "Parede_Esquerda", sprite, corParede, parede, true,
-                new Vector2(-largura * 0.5f + Espessura * 0.5f, 0f), new Vector2(Espessura, altura));
-            CriarBloco(raiz, "Parede_Direita", sprite, corParede, parede, true,
-                new Vector2(largura * 0.5f - Espessura * 0.5f, 0f), new Vector2(Espessura, altura));
-            CriarBloco(raiz, "Chao", sprite, new Color(0.76f, 0.66f, 0.45f), chao, true,
-                new Vector2(0f, -altura * 0.5f + Espessura * 0.5f), new Vector2(largura, Espessura));
-            CriarBloco(raiz, "Superficie", sprite, new Color(0.55f, 0.85f, 1f, 0.6f), 0, false,
-                new Vector2(0f, altura * 0.5f - 0.05f), new Vector2(largura, 0.1f));
-
-            // Linhas de referência entre os andares (sem colisor).
-            float alturaAndar = altura / Andares;
-            for (int i = 1; i < Andares; i++)
-            {
-                float y = altura * 0.5f - alturaAndar * i;
-                CriarBloco(raiz, $"Limite_Andar_{i}_{i + 1}", sprite, new Color(1f, 1f, 1f, 0.15f), 0, false,
-                    new Vector2(0f, y), new Vector2(largura - Espessura * 2f, 0.05f));
-            }
+            CriarSuperficie(raiz.transform, new Vector2(0f, altura * 0.5f - 0.05f), new Vector2(largura, 0.1f));
+            MontarAndares.Montar(raiz, configuracao);
         }
 
-        private static void CriarBloco(Transform pai, string nome, Sprite sprite, Color cor, int camada,
-            bool comColisor, Vector2 posicao, Vector2 tamanho)
+        private static void CriarSuperficie(Transform pai, Vector2 posicao, Vector2 tamanho)
         {
-            var objeto = new GameObject(nome);
-            objeto.layer = camada < 0 ? 0 : camada;
+            var objeto = new GameObject("Superficie");
             objeto.transform.SetParent(pai, false);
             objeto.transform.localPosition = posicao;
 
             var renderer = objeto.AddComponent<SpriteRenderer>();
-            renderer.sprite = sprite;
+            renderer.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>(SpriteBase);
             renderer.drawMode = SpriteDrawMode.Sliced;
             renderer.size = tamanho;
-            renderer.color = cor;
-
-            if (comColisor)
-            {
-                var colisor = objeto.AddComponent<BoxCollider2D>();
-                colisor.size = tamanho;
-            }
+            renderer.color = new Color(0.55f, 0.85f, 1f, 0.6f);
         }
     }
 }

@@ -41,6 +41,42 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "DeslizeEsquerda",
+                    "type": "Button",
+                    "id": "f469cc64-daa3-4b27-88fd-ce2dd842efe7",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "DeslizeDireita",
+                    "type": "Button",
+                    "id": "e74c98fe-7992-4b1f-b456-971480dbf163",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "DeslizeCima",
+                    "type": "Button",
+                    "id": "bfca0db0-99a5-46a9-b36b-325d3a8c2c17",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "DeslizeBaixo",
+                    "type": "Button",
+                    "id": "8a8b74fc-094e-4a61-bd0b-1737233a05b1",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -151,6 +187,50 @@
                     "processors": "",
                     "groups": "TecladoMouse",
                     "action": "Acao",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "1768572d-e4d9-4fe2-8266-1c142a231a59",
+                    "path": "<Keyboard>/leftArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "TecladoMouse",
+                    "action": "DeslizeEsquerda",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3d003158-afe2-441a-80bf-21dc7885c301",
+                    "path": "<Keyboard>/rightArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "TecladoMouse",
+                    "action": "DeslizeDireita",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "9e9cef2e-6726-4ff8-a33e-a625c5e76ea3",
+                    "path": "<Keyboard>/upArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "TecladoMouse",
+                    "action": "DeslizeCima",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "13be0e5e-8218-4bf2-9dab-b0c3371ab56c",
+                    "path": "<Keyboard>/downArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "TecladoMouse",
+                    "action": "DeslizeBaixo",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

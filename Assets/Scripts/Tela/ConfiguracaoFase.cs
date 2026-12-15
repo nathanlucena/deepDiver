@@ -13,7 +13,7 @@ namespace DeepDiver.Tela
         [SerializeField, Min(1)] private int pixelsPorUnidade = 16;
 
         [Tooltip("Largura da área da fase em pixels da arte, de parede a parede.")]
-        [SerializeField, Min(1)] private int larguraEmPixels = 180;
+        [SerializeField, Min(1)] private int larguraEmPixels = 176;
 
         [Tooltip("Altura da área da fase em pixels da arte, da superfície ao fundo (os 4 andares).")]
         [SerializeField, Min(1)] private int alturaEmPixels = 320;
