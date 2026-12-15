@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DeepDiver.Jogador;
 using DeepDiver.Peixes;
 using UnityEngine;
 
@@ -17,7 +18,7 @@ namespace DeepDiver.Cenario
 
         [SerializeField] private ConfigFase config;
         [SerializeField] private Fase fase;
-        [SerializeField] private Transform mergulhador;
+        [SerializeField] private Mergulhador mergulhador;
         [SerializeField] private LayerMask camadaParede;
 
         private void Start()
@@ -52,7 +53,7 @@ namespace DeepDiver.Cenario
                 vagas.RemoveAt(sorteada);
 
                 Peixe peixe = Instantiate(grupo.tipo, transform);
-                peixe.Nascer(fase, grupo.andar, x, Random.value < 0.5f ? -1 : 1);
+                peixe.Nascer(fase, mergulhador, grupo.andar, x, Random.value < 0.5f ? -1 : 1);
             }
 
             if (cabem < grupo.quantidade)
@@ -76,11 +77,12 @@ namespace DeepDiver.Cenario
 
             int quantidade = Mathf.FloorToInt((direita.point.x - esquerda.point.x) / tamanho + 0.001f);
             float sobra = direita.point.x - esquerda.point.x - quantidade * tamanho;
-            bool andarDoMergulhador = fase.AndarNaAltura(mergulhador.position.y) == andar;
+            Vector3 posicaoDoMergulhador = mergulhador.transform.position;
+            bool andarDoMergulhador = fase.AndarNaAltura(posicaoDoMergulhador.y) == andar;
             for (int i = 0; i < quantidade; i++)
             {
                 float x = esquerda.point.x + sobra * 0.5f + (i + 0.5f) * tamanho;
-                if (!andarDoMergulhador || Mathf.Abs(x - mergulhador.position.x) >= config.DistanciaDoMergulhador)
+                if (!andarDoMergulhador || Mathf.Abs(x - posicaoDoMergulhador.x) >= config.DistanciaDoMergulhador)
                 {
                     vagas.Add(x);
                 }

@@ -21,9 +21,15 @@ MonoBehaviour:
     quantidade: 2
   - andar: 3
     tipo: {fileID: 4038671948053934234, guid: a80ad273780c034449d6d83709208229, type: 3}
-    quantidade: 2
+    quantidade: 1
+  - andar: 3
+    tipo: {fileID: 2717783350768363543, guid: 18182f1cab89bed4a9d771eb9a19f2df, type: 3}
+    quantidade: 1
   - andar: 4
     tipo: {fileID: 4038671948053934234, guid: a80ad273780c034449d6d83709208229, type: 3}
-    quantidade: 2
+    quantidade: 1
+  - andar: 4
+    tipo: {fileID: 2717783350768363543, guid: 18182f1cab89bed4a9d771eb9a19f2df, type: 3}
+    quantidade: 1
   folgaEntrePeixes: 0.2
   distanciaDoMergulhador: 2.5

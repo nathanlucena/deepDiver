@@ -1,5 +1,6 @@
 using DeepDiver.Cenario;
 using DeepDiver.Combate;
+using DeepDiver.Jogador;
 using UnityEngine;
 
 namespace DeepDiver.Peixes
@@ -37,6 +38,8 @@ namespace DeepDiver.Peixes
 
         protected Rigidbody2D Corpo { get; private set; }
         protected Fase Fase { get; private set; }
+        protected Mergulhador Mergulhador { get; private set; }
+        protected ConfigPeixe Config => config;
 
         protected virtual void Awake()
         {
@@ -58,9 +61,10 @@ namespace DeepDiver.Peixes
         }
 
         /// <summary>Põe o peixe num andar. Chame logo depois de instanciar.</summary>
-        public void Nascer(Fase fase, int andar, float x, int sentidoInicial)
+        public void Nascer(Fase fase, Mergulhador mergulhador, int andar, float x, int sentidoInicial)
         {
             Fase = fase;
+            Mergulhador = mergulhador;
             Andar = andar;
             transform.position = new Vector3(x, fase.AlturaDoAndar(andar) + config.AlturaDoNado, 0f);
             Virar(sentidoInicial);

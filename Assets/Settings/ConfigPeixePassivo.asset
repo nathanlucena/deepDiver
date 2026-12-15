@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: ConfigPeixePassivo
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Peixes.ConfigPeixe
   velocidade: 1.5
+  velocidadePerseguicao: 2
   alturaDoNado: 0.5

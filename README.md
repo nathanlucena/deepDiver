@@ -159,14 +159,18 @@ Os peixes nadam na horizontal no andar em que nasceram e viram ao chegar na pare
 | Prefab | Cor | Vida | O que faz |
 |---|---|---|---|
 | `Assets/Prefabs/PeixePassivo.prefab` | Verde | 1 | Patrulha o andar. Não causa dano |
+| `Assets/Prefabs/PeixeAgressivo.prefab` | Vermelho | 1 | Patrulha o andar. Com o mergulhador no mesmo andar, nada na direção dele. Encostar causa 1 de dano |
 
-A faca tira 1 de vida de cada peixe por golpe, e o peixe some quando a vida acaba. A vida de cada tipo fica em `Assets/Settings/VidaPeixePassivo.asset`.
+A faca tira 1 de vida de cada peixe por golpe, e o peixe some quando a vida acaba. A vida de cada tipo fica em `VidaPeixePassivo.asset` e `VidaPeixeAgressivo.asset`, em `Assets/Settings`.
 
-Os valores ficam em `Assets/Settings/ConfigPeixePassivo.asset` (tipo `ConfigPeixe`):
+Enquanto o peixe agressivo estiver encostado, o mergulhador leva outro dano sempre que a invulnerabilidade acaba, mesmo parado. O andar do mergulhador é o último em que ele se apoiou: na braçada e no mergulho, só muda quando ele pousa.
+
+O movimento fica em `ConfigPeixePassivo.asset` e `ConfigPeixeAgressivo.asset` (tipo `ConfigPeixe`):
 
 | Campo | Valor | Efeito |
 |---|---|---|
-| Velocidade | 1,5 | Unidades por segundo |
+| Velocidade | 1,5 | Unidades por segundo na patrulha |
+| Velocidade Perseguicao | 2 | Unidades por segundo ao perseguir. Só o agressivo usa. Abaixo de 2,5 o mergulhador consegue fugir nadando |
 | Altura Do Nado | 0,5 | Altura do centro do peixe acima do chão do andar |
 
 ### Peixes de cada fase (`ConfigFase`)

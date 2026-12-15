@@ -56,6 +56,12 @@ namespace DeepDiver.Jogador
 
         public EstadoMergulhador Estado => estado;
 
+        /// <summary>
+        /// Último andar em que ele se apoiou. Durante a braçada e o mergulho continua sendo o de
+        /// origem, até pousar no outro: assim os peixes não mudam de ideia no meio do caminho.
+        /// </summary>
+        public int AndarAtual { get; private set; } = 1;
+
         /// <summary>1 = virado para a direita, -1 = virado para a esquerda.</summary>
         public int Sentido => sentido;
 
@@ -84,6 +90,7 @@ namespace DeepDiver.Jogador
 
         private void Start()
         {
+            AndarAtual = fase.AndarNaAltura(corpo.position.y);
             Nadar(sentido);
         }
 
@@ -92,7 +99,12 @@ namespace DeepDiver.Jogador
             // Aplicado a cada passo para o ajuste no Inspector valer com o jogo rodando.
             agua.AplicarEm(corpo);
             corpo.linearVelocityX = estado == EstadoMergulhador.Nadando ? sentido * VelocidadeCompensada() : 0f;
-            AtenderPedido();
+            bool apoiado = EstaApoiado(out RaycastHit2D chao);
+            if (apoiado)
+            {
+                AndarAtual = fase.AndarNaAltura(chao.point.y);
+            }
+            AtenderPedido(apoiado, chao);
             if (pediuAtaque)
             {
                 pediuAtaque = false;
@@ -101,11 +113,11 @@ namespace DeepDiver.Jogador
         }
 
         // O pedido vale só para o passo seguinte ao gesto: no ar ele é descartado.
-        private void AtenderPedido()
+        private void AtenderPedido(bool apoiado, RaycastHit2D chao)
         {
             Pedido atual = pedido;
             pedido = Pedido.Nenhum;
-            if (atual == Pedido.Nenhum || !EstaApoiado(out RaycastHit2D chao))
+            if (!apoiado)
             {
                 return;
             }
@@ -113,7 +125,7 @@ namespace DeepDiver.Jogador
             switch (atual)
             {
                 case Pedido.Bracada:
-                    DarBracada(chao);
+                    DarBracada();
                     break;
                 case Pedido.Mergulho:
                     DarMergulho(chao);
@@ -121,9 +133,9 @@ namespace DeepDiver.Jogador
             }
         }
 
-        private void DarBracada(RaycastHit2D chao)
+        private void DarBracada()
         {
-            bool noTopo = fase.AndarNaAltura(chao.point.y) == 1;
+            bool noTopo = AndarAtual == 1;
             if (!noTopo)
             {
                 corpo.AddForceY(config.ImpulsoBracada, ForceMode2D.Impulse);
