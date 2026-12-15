@@ -87,8 +87,11 @@ O prefab `Assets/Prefabs/Mergulhador.prefab` é um quadrado laranja com um visor
 |---|---|---|
 | Deslize para o lado, parado | Seta esquerda ou direita | Volta a nadar nessa direção |
 | Deslize para o lado oposto, nadando | Seta oposta | Para. Deslizar para o mesmo lado não muda nada |
-| Deslize para cima | Seta para cima | Braçada: sobe um andar. Só apoiado num chão, e não no andar 1. O nado para os lados continua |
+| Deslize para cima, andares 2 a 4 | Seta para cima | Braçada: sobe um andar. Só apoiado num chão. O nado para os lados continua |
+| Deslize para cima, andar 1 | Seta para cima | Pulo: sobe e volta para o mesmo andar, para se esquivar. Só apoiado num chão. O nado para os lados continua |
 | Deslize para baixo | Seta para baixo | Mergulho: atravessa o chão e desce um andar. Só apoiado num chão, e não no andar 4 |
+
+O toque na tela e o espaço não fazem nada no jogo: a faca ataca sozinha (veja [Faca](#faca)). O evento `AoTocar` continua existindo, sem ninguém ouvindo.
 
 Ao bater numa parede ele para. Encostado nela, o deslize em direção à parede não faz nada, e o deslize para o lado livre volta a nadar.
 
@@ -98,6 +101,7 @@ Os valores do movimento ficam em `Assets/Settings/ConfigMergulhador.asset`:
 |---|---|---|
 | Velocidade Nado | 2,5 | Unidades por segundo para os lados |
 | Impulso Bracada | 17 | Velocidade inicial da subida (massa 1) |
+| Impulso Pulo No Topo | 9,5 | Velocidade inicial do pulo no andar 1 (massa 1) |
 | Impulso Mergulho | 5 | Velocidade inicial da descida, somada ao peso |
 | Tempo Chao Desligado | 0,3 | Segundos com o chão desligado. Se ele ainda estiver no meio do chão, o chão só volta depois que ele sai |
 
@@ -122,7 +126,93 @@ Medido em simulação no Play Mode, com toques simulados, e depois conferido à 
 - A braçada sobe 5,9 unidades, 0,9 acima do chão de cima. Subir leva cerca de 1,8 s e descer, 1,5 s.
 - Com essa água, o Impulso Bracada sobe exatamente um andar entre **15 e 26**. Com 14 ele não alcança o andar de cima, e com 28 sobe dois.
 
-Se mudar a gravidade, a resistência ou a altura dos andares, teste a braçada de novo: com Escala Gravidade 0,6 ou Resistencia 2,2 o impulso mínimo passa para 16.
+O pulo no andar 1, com Impulso Pulo No Topo **9,5**, sobe 2,8 unidades e dura 2,5 s. Com 9 ele sobe 2,6. A partir de 10 ele encosta na superfície, que fica 3 unidades acima, e volta: aumentar mais só deixa o pulo mais rápido.
+
+Se mudar a gravidade, a resistência ou a altura dos andares, teste a braçada e o pulo de novo: com Escala Gravidade 0,6 ou Resistencia 2,2 o impulso mínimo passa para 16.
+
+## Combate
+
+### Vida e dano
+
+O componente `Vida` serve para o mergulhador e para os peixes. Cada dano tira 1 de vida, faz piscar e deixa invulnerável por um instante. Quando a vida chega a zero, ele avisa pelo evento `AoMorrer`, uma vez só.
+
+Os valores do mergulhador ficam em `Assets/Settings/VidaMergulhador.asset` (tipo `ConfigVida`):
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| Vida Maxima | 3 | Quantos golpes ele aguenta |
+| Tempo Invulneravel | 1 | Segundos sem levar dano depois de um golpe |
+| Intervalo Piscar | 0,1 | Segundos entre aparecer e sumir enquanto pisca |
+
+### Faca
+
+A faca está sempre ativa: atinge todo peixe que entrar na área na frente do mergulhador, sem toque nem tecla. Vale nadando, parado, na braçada e no mergulho, e a área muda de lado na hora em que ele vira. Por trás ela não atinge, e com o mergulhador morto ela é guardada.
+
+A faca é o filho `Faca` do prefab `Mergulhador`, na camada Ataque, com o componente `Arma`. O retângulo amarelo mostra a área do golpe o tempo todo: desligue **Mostrar Golpe** na `Arma` para escondê-lo. Os valores ficam em `Assets/Settings/ConfigFaca.asset` (tipo `ConfigArma`):
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| Tamanho Do Golpe | 1,3 x 0,8 | Largura e altura da área do golpe |
+| Centro Do Golpe | 0,65 e 0 | Posição em relação ao centro do mergulhador, virado para a direita |
+
+## Peixes
+
+Os peixes nadam na horizontal no andar em que nasceram e viram ao chegar na parede. Eles atravessam o mergulhador sem empurrar: o corpo é Kinematic e o colisor é Trigger.
+
+| Prefab | Cor | Vida | O que faz |
+|---|---|---|---|
+| `Assets/Prefabs/PeixePassivo.prefab` | Verde | 1 | Patrulha o andar, sem perseguir. Encostar causa 1 de dano |
+| `Assets/Prefabs/PeixeAgressivo.prefab` | Vermelho | 1 | Patrulha o andar. Com o mergulhador no mesmo andar, nada na direção dele. Encostar causa 1 de dano |
+
+A faca tira 1 de vida do peixe, que some quando a vida acaba. Um peixe com mais de 1 de vida só leva outro golpe quando a invulnerabilidade dele termina (campo **Tempo Invulneravel**, 0,3 s). A vida de cada tipo fica em `VidaPeixePassivo.asset` e `VidaPeixeAgressivo.asset`, em `Assets/Settings`.
+
+O dano dos dois vem do componente `DanoAoEncostar`. Enquanto um peixe estiver encostado, o mergulhador leva outro dano sempre que a invulnerabilidade acaba, mesmo parado. De frente a faca mata o peixe antes do contato. O perigo é o peixe que vem por trás e pousar em cima de um deles.
+
+O andar do mergulhador é o último em que ele se apoiou: na braçada e no mergulho, só muda quando ele pousa.
+
+O movimento fica em `ConfigPeixePassivo.asset` e `ConfigPeixeAgressivo.asset` (tipo `ConfigPeixe`):
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| Velocidade | 1,5 | Unidades por segundo na patrulha |
+| Velocidade Perseguicao | 2 | Unidades por segundo ao perseguir. Só o agressivo usa. Abaixo de 2,5 o mergulhador consegue fugir nadando |
+| Altura Do Nado | 0,5 | Altura do centro do peixe acima do chão do andar |
+
+### Peixes de cada fase (`ConfigFase`)
+
+A lista em `Assets/Settings/ConfigFaseTeste.asset` diz com que peixes a `Fase_Teste` começa. Cada linha tem o **andar** (1 é o topo), o **tipo** (arraste o prefab do peixe) e a **quantidade**. Para outra fase, crie um asset em **Create > DeepDiver > Config dos peixes da fase** e ligue no componente `PosicionadorDePeixes` do objeto `Fase`. Não confunda com a `ConfiguracaoFaseTeste`, que guarda o tamanho da fase para a câmera.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| Folga Entre Peixes | 0,2 | Espaço livre mínimo entre dois peixes ao nascer |
+| Distancia Do Mergulhador | 2,5 | Distância mínima até o mergulhador, no andar em que ele começa |
+
+A posição é sorteada a cada partida, e nenhum peixe nasce na parede ou em cima de outro. Com esses valores cabem 9 peixes por andar, e 4 no andar em que o mergulhador começa. Se a lista pedir mais, a fase cria os que couberem e avisa no Console.
+
+## Pérolas
+
+Todo peixe derrotado solta uma pérola (`Assets/Prefabs/Perola.prefab`), que nasce onde ele morreu e afunda devagar até perto do chão do andar. O mergulhador coleta ao encostar. "Pérola" é um nome provisório.
+
+O total fica guardado no aparelho com PlayerPrefs: continua depois de fechar o jogo e não zera na derrota. A chave está numa constante só, em `Assets/Scripts/Coletaveis/CarteiraDePerolas.cs`. Ainda não há contador na tela: o total aparece no Console a cada coleta.
+
+A vitória pausa o jogo na hora em que o último peixe morre, então a pérola dele aparece, mas não dá para coletar.
+
+Os valores ficam em `Assets/Settings/ConfigPerola.asset`:
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| Valor | 1 | Quanto cada pérola soma no total |
+| Velocidade De Queda | 0,5 | Unidades por segundo ao afundar |
+| Altura De Repouso | 0,2 | Altura acima do chão em que ela para |
+
+## Fim da fase
+
+O objeto `GerenciadorDaFase` da cena conta os peixes vivos e decide o fim da fase, que acontece uma vez só:
+
+- **Vitória:** quando o último peixe morre, o jogo pausa, o evento `AoVencer` dispara e o Console mostra `[Fase] Vitória`. Ainda não há tela de vitória: para jogar de novo, pare e dê Play outra vez.
+- **Derrota:** quando o mergulhador morre, o evento `AoPerder` dispara, o Console mostra `[Fase] Derrota` e a fase recomeça do zero depois de 2 segundos (campo **Tempo Para Recomecar**). Morto, ele não responde aos gestos.
+
+Com o jogo pausado, os gestos e as teclas não fazem nada.
 
 ## Câmera e unidade da pixel art
 
@@ -144,6 +234,8 @@ As alturas ficam na lista **Alturas Dos Andares** do componente `Fase`, do topo 
 | 4 (fundo) | -9 |
 
 O chão dos andares 1 a 3 é de sentido único (Platform Effector 2D com **Use One Way**): dá para atravessar vindo de baixo e ficar em pé por cima. O componente `PlataformaAndar` desliga um desses chãos por um instante, só para o corpo que pediu. O chão do andar 4 é sólido dos dois lados.
+
+O objeto `Superficie` tem um Box Collider 2D na borda de cima da fase (altura 10), para o mergulhador nunca sair da água. Ele fica na camada Default, que colide com o mergulhador mas não conta como chão nem como parede.
 
 Para mudar a altura de um andar, edite a lista com números inteiros e rode **DeepDiver > Cena > Montar andares e paredes**, que apaga e repinta os tiles. Pintura feita à mão nesses Tilemaps se perde.
 

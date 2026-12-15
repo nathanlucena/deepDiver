@@ -1,4 +1,5 @@
 using DeepDiver.Cenario;
+using DeepDiver.Combate;
 using DeepDiver.Entrada;
 using UnityEngine;
 
@@ -7,19 +8,21 @@ namespace DeepDiver.Jogador
     public enum EstadoMergulhador
     {
         Parado,
-        Nadando
+        Nadando,
+        Morto
     }
 
     /// <summary>
     /// Mergulhador que nada sozinho para os lados e responde aos gestos.
     /// </summary>
-    [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
+    [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(Vida))]
     public class Mergulhador : MonoBehaviour
     {
         [SerializeField] private ConfigMergulhador config;
         [SerializeField] private ConfigAgua agua;
         [SerializeField] private InputGestos gestos;
         [SerializeField] private Fase fase;
+        [SerializeField] private Arma arma;
 
         [Tooltip("Filho com os sprites. É espelhado para virar o mergulhador.")]
         [SerializeField] private Transform visual;
@@ -45,11 +48,18 @@ namespace DeepDiver.Jogador
         private ContactFilter2D filtroChao;
         private Rigidbody2D corpo;
         private Collider2D colisor;
+        private Vida vida;
         private EstadoMergulhador estado = EstadoMergulhador.Parado;
         private int sentido = 1;
         private Pedido pedido = Pedido.Nenhum;
 
         public EstadoMergulhador Estado => estado;
+
+        /// <summary>
+        /// Último andar em que ele se apoiou. Durante a braçada e o mergulho continua sendo o de
+        /// origem, até pousar no outro: assim os peixes não mudam de ideia no meio do caminho.
+        /// </summary>
+        public int AndarAtual { get; private set; } = 1;
 
         /// <summary>1 = virado para a direita, -1 = virado para a esquerda.</summary>
         public int Sentido => sentido;
@@ -58,6 +68,7 @@ namespace DeepDiver.Jogador
         {
             corpo = GetComponent<Rigidbody2D>();
             colisor = GetComponent<Collider2D>();
+            vida = GetComponent<Vida>();
             filtroParede = CriarFiltro(camadaParede);
             filtroChao = CriarFiltro(camadaChao);
         }
@@ -65,15 +76,18 @@ namespace DeepDiver.Jogador
         private void OnEnable()
         {
             gestos.AoDeslizar += AoDeslizar;
+            vida.AoMorrer += Morrer;
         }
 
         private void OnDisable()
         {
             gestos.AoDeslizar -= AoDeslizar;
+            vida.AoMorrer -= Morrer;
         }
 
         private void Start()
         {
+            AndarAtual = fase.AndarNaAltura(corpo.position.y);
             Nadar(sentido);
         }
 
@@ -82,15 +96,20 @@ namespace DeepDiver.Jogador
             // Aplicado a cada passo para o ajuste no Inspector valer com o jogo rodando.
             agua.AplicarEm(corpo);
             corpo.linearVelocityX = estado == EstadoMergulhador.Nadando ? sentido * VelocidadeCompensada() : 0f;
-            AtenderPedido();
+            bool apoiado = EstaApoiado(out RaycastHit2D chao);
+            if (apoiado)
+            {
+                AndarAtual = fase.AndarNaAltura(chao.point.y);
+            }
+            AtenderPedido(apoiado, chao);
         }
 
         // O pedido vale só para o passo seguinte ao gesto: no ar ele é descartado.
-        private void AtenderPedido()
+        private void AtenderPedido(bool apoiado, RaycastHit2D chao)
         {
             Pedido atual = pedido;
             pedido = Pedido.Nenhum;
-            if (atual == Pedido.Nenhum || !EstaApoiado(out RaycastHit2D chao))
+            if (!apoiado)
             {
                 return;
             }
@@ -98,7 +117,7 @@ namespace DeepDiver.Jogador
             switch (atual)
             {
                 case Pedido.Bracada:
-                    DarBracada(chao);
+                    DarBracada();
                     break;
                 case Pedido.Mergulho:
                     DarMergulho(chao);
@@ -106,13 +125,11 @@ namespace DeepDiver.Jogador
             }
         }
 
-        private void DarBracada(RaycastHit2D chao)
+        private void DarBracada()
         {
-            bool noTopo = fase.AndarNaAltura(chao.point.y) == 1;
-            if (!noTopo)
-            {
-                corpo.AddForceY(config.ImpulsoBracada, ForceMode2D.Impulse);
-            }
+            // No andar do topo não há para onde subir: vira um pulo que volta para o mesmo chão.
+            bool noTopo = AndarAtual == 1;
+            corpo.AddForceY(noTopo ? config.ImpulsoPuloNoTopo : config.ImpulsoBracada, ForceMode2D.Impulse);
         }
 
         private void DarMergulho(RaycastHit2D chao)
@@ -169,8 +186,20 @@ namespace DeepDiver.Jogador
             }
         }
 
+        // Morto, ele só afunda até o chão: guarda a arma, esquece o que foi pedido e ignora os gestos.
+        private void Morrer()
+        {
+            MudarEstado(EstadoMergulhador.Morto);
+            pedido = Pedido.Nenhum;
+            arma.enabled = false;
+        }
+
         private void AoDeslizar(Direcao direcao)
         {
+            if (estado == EstadoMergulhador.Morto)
+            {
+                return;
+            }
             switch (direcao)
             {
                 case Direcao.Esquerda:
@@ -219,6 +248,7 @@ namespace DeepDiver.Jogador
         {
             sentido = lado;
             visual.localScale = new Vector3(lado, 1f, 1f);
+            arma.Virar(lado);
             MudarEstado(EstadoMergulhador.Nadando);
         }
 

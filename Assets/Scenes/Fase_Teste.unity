@@ -168,6 +168,53 @@ Grid:
   m_CellGap: {x: 0, y: 0, z: 0}
   m_CellLayout: 0
   m_CellSwizzle: 0
+--- !u!1 &180051604
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 180051606}
+  - component: {fileID: 180051605}
+  m_Layer: 0
+  m_Name: GerenciadorDaFase
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &180051605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180051604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5a640c85d1ac38498777ead67c087d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.GerenciadorDaFase
+  fase: {fileID: 346528674}
+  vidaDoMergulhador: {fileID: 952552297}
+  tempoParaRecomecar: 2
+--- !u!4 &180051606
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180051604}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &304131127
 GameObject:
   m_ObjectHideFlags: 0
@@ -224,6 +271,7 @@ GameObject:
   m_Component:
   - component: {fileID: 346528673}
   - component: {fileID: 346528674}
+  - component: {fileID: 346528675}
   m_Layer: 0
   m_Name: Fase
   m_TagString: Untagged
@@ -265,6 +313,24 @@ MonoBehaviour:
   - 1
   - -4
   - -9
+--- !u!114 &346528675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 346528672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44dde5d71507ca346ae902b73a931e49, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.PosicionadorDePeixes
+  config: {fileID: 11400000, guid: 1ce44e8cfa497044e85e983ba0783274, type: 2}
+  fase: {fileID: 346528674}
+  mergulhador: {fileID: 952552296}
+  camadaParede:
+    serializedVersion: 2
+    m_Bits: 512
 --- !u!1 &444178803
 GameObject:
   m_ObjectHideFlags: 0
@@ -275,6 +341,7 @@ GameObject:
   m_Component:
   - component: {fileID: 444178804}
   - component: {fileID: 444178805}
+  - component: {fileID: 444178806}
   m_Layer: 0
   m_Name: Superficie
   m_TagString: Untagged
@@ -357,6 +424,52 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!61 &444178806
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 444178803}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 1.05}
+  m_SpriteTilingProperty:
+    border: {x: 0.049999997, y: 0.049999997, z: 0.049999997, w: 0.049999997}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 0.16, y: 0.16}
+    newSize: {x: 11, y: 0.1}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 1
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 11, y: 2}
+  m_EdgeRadius: 0
 --- !u!1 &790177854
 GameObject:
   m_ObjectHideFlags: 0
@@ -798,6 +911,28 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a78c541eccfdb134790fab6b305488c5, type: 3}
+--- !u!114 &952552296 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9097417973284636238, guid: a78c541eccfdb134790fab6b305488c5, type: 3}
+  m_PrefabInstance: {fileID: 952552295}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 198e8f5725156eb4e960f193f0e74171, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Jogador.Mergulhador
+--- !u!114 &952552297 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9205845618132601865, guid: a78c541eccfdb134790fab6b305488c5, type: 3}
+  m_PrefabInstance: {fileID: 952552295}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70973bc1cc789ff4bbbfa71e6f9fe341, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Combate.Vida
 --- !u!1 &1032022480
 GameObject:
   m_ObjectHideFlags: 0
@@ -1196,7 +1331,7 @@ PlatformEffector2D:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1032022480}
   m_Enabled: 1
-  m_UseColliderMask: 1
+  m_UseColliderMask: 0
   m_ColliderMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -1605,7 +1740,7 @@ PlatformEffector2D:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1382029737}
   m_Enabled: 1
-  m_UseColliderMask: 1
+  m_UseColliderMask: 0
   m_ColliderMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -3521,7 +3656,7 @@ PlatformEffector2D:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1619032089}
   m_Enabled: 1
-  m_UseColliderMask: 1
+  m_UseColliderMask: 0
   m_ColliderMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -3751,3 +3886,4 @@ SceneRoots:
   - {fileID: 346528673}
   - {fileID: 304131129}
   - {fileID: 952552295}
+  - {fileID: 180051606}

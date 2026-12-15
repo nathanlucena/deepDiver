@@ -18,6 +18,7 @@ namespace DeepDiver.EditorTools
         public const string CaminhoCena = "Assets/Scenes/Fase_Teste.unity";
         public const string CaminhoConfiguracao = "Assets/Settings/ConfiguracaoFaseTeste.asset";
         private const string SpriteBase = "UI/Skin/UISprite.psd";
+        private const float EspessuraDoLimite = 2f;
 
         [MenuItem("DeepDiver/Cena/Criar Fase_Teste")]
         public static void Criar()
@@ -122,6 +123,17 @@ namespace DeepDiver.EditorTools
             renderer.drawMode = SpriteDrawMode.Sliced;
             renderer.size = tamanho;
             renderer.color = new Color(0.55f, 0.85f, 1f, 0.6f);
+            TornarSolida(objeto, tamanho);
+        }
+
+        // Limite de cima da fase: o mergulhador nunca sai da água. Fica na camada Default, que
+        // colide com ele mas não é Chao nem Parede, então não apoia um pulo nem para o nado.
+        private static void TornarSolida(GameObject superficie, Vector2 tamanho)
+        {
+            var colisor = superficie.AddComponent<BoxCollider2D>();
+            // A face de baixo do colisor fica na borda de cima do desenho, o limite da fase.
+            colisor.size = new Vector2(tamanho.x, EspessuraDoLimite);
+            colisor.offset = new Vector2(0f, (tamanho.y + EspessuraDoLimite) * 0.5f);
         }
     }
 }

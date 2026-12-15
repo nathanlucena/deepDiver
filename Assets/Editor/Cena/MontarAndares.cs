@@ -129,6 +129,9 @@ namespace DeepDiver.EditorTools
             efetor.surfaceArc = 170f;
             efetor.useSideFriction = false;
             efetor.useSideBounce = false;
+            // Ligada, a máscara do efetor passa por cima da matriz de colisão 2D do projeto, e o
+            // chão encostaria até nas camadas que não colidem com ele (Ataque e Coletavel).
+            efetor.useColliderMask = false;
             // Sem o Used By Effector o efetor não faz nada.
             chao.GetComponent<CompositeCollider2D>().usedByEffector = true;
 
