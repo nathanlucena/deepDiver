@@ -436,6 +436,7 @@ MonoBehaviour:
   camadaParede:
     serializedVersion: 2
     m_Bits: 512
+  perola: {fileID: 8399973939702241781, guid: 13e26fa85a4e57a4ea64bf2f4dc5ae82, type: 3}
 --- !u!114 &1581238473829617229
 MonoBehaviour:
   m_ObjectHideFlags: 0

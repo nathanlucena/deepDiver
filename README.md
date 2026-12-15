@@ -184,6 +184,22 @@ A lista em `Assets/Settings/ConfigFaseTeste.asset` diz com que peixes a `Fase_Te
 
 A posição é sorteada a cada partida, e nenhum peixe nasce na parede ou em cima de outro. Com esses valores cabem 9 peixes por andar, e 4 no andar em que o mergulhador começa. Se a lista pedir mais, a fase cria os que couberem e avisa no Console.
 
+## Pérolas
+
+Todo peixe derrotado solta uma pérola (`Assets/Prefabs/Perola.prefab`), que nasce onde ele morreu e afunda devagar até perto do chão do andar. O mergulhador coleta ao encostar. "Pérola" é um nome provisório.
+
+O total fica guardado no aparelho com PlayerPrefs: continua depois de fechar o jogo e não zera na derrota. A chave está numa constante só, em `Assets/Scripts/Coletaveis/CarteiraDePerolas.cs`. Ainda não há contador na tela: o total aparece no Console a cada coleta.
+
+A vitória pausa o jogo na hora em que o último peixe morre, então a pérola dele aparece, mas não dá para coletar.
+
+Os valores ficam em `Assets/Settings/ConfigPerola.asset`:
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| Valor | 1 | Quanto cada pérola soma no total |
+| Velocidade De Queda | 0,5 | Unidades por segundo ao afundar |
+| Altura De Repouso | 0,2 | Altura acima do chão em que ela para |
+
 ## Fim da fase
 
 O objeto `GerenciadorDaFase` da cena conta os peixes vivos e decide o fim da fase, que acontece uma vez só:
