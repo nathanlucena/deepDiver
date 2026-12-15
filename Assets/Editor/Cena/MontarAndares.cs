@@ -73,6 +73,8 @@ namespace DeepDiver.EditorTools
             Pintar(paredes, tileParede, colunas - 1, 0, 1 + ColunasDeSobra, linhas);
             AtualizarColisor(paredes);
 
+            ApagarAndaresSobrando(grade, fase.QuantidadeDeAndares);
+
             // Um Tilemap por andar: cada chão precisa do próprio colisor.
             float base0 = grade.position.y;
             for (int andar = 1; andar <= fase.QuantidadeDeAndares; andar++)
@@ -85,6 +87,34 @@ namespace DeepDiver.EditorTools
                 {
                     TornarSentidoUnico(chao.gameObject);
                 }
+                else
+                {
+                    TornarSolido(chao.gameObject);
+                }
+            }
+        }
+
+        // Sobram quando a lista de alturas fica menor do que na montagem anterior.
+        private static void ApagarAndaresSobrando(Transform grade, int quantidade)
+        {
+            for (int andar = quantidade + 1; grade.Find($"Chao_Andar_{andar}") is Transform sobra; andar++)
+            {
+                Object.DestroyImmediate(sobra.gameObject);
+            }
+        }
+
+        // O fundo não se atravessa. Ele pode ter sido um andar do meio na montagem anterior.
+        private static void TornarSolido(GameObject chao)
+        {
+            chao.GetComponent<CompositeCollider2D>().usedByEffector = false;
+            // A PlataformaAndar sai primeiro porque exige o efetor.
+            if (chao.TryGetComponent(out PlataformaAndar plataforma))
+            {
+                Object.DestroyImmediate(plataforma);
+            }
+            if (chao.TryGetComponent(out PlatformEffector2D efetor))
+            {
+                Object.DestroyImmediate(efetor);
             }
         }
 
