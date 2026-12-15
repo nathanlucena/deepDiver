@@ -1,5 +1,6 @@
+using System;
+using DeepDiver.Peixes;
 using UnityEngine;
-
 namespace DeepDiver.Cenario
 {
     /// <summary>
@@ -12,7 +13,16 @@ namespace DeepDiver.Cenario
                  "O primeiro é o andar 1 (topo) e o último é o fundo. Use valores inteiros: cada tile tem 1 unidade.")]
         [SerializeField] private float[] alturasDosAndares = { 6f, 1f, -4f, -9f };
 
+        /// <summary>Dispara quando um peixe desta fase morre.</summary>
+        public event Action<Peixe> AoPeixeMorrer;
+
         public int QuantidadeDeAndares => alturasDosAndares.Length;
+
+        /// <summary>O peixe chama ao morrer.</summary>
+        public void AvisarMorte(Peixe peixe)
+        {
+            AoPeixeMorrer?.Invoke(peixe);
+        }
 
         /// <summary>Altura do chão no mundo. O andar 1 é o do topo.</summary>
         public float AlturaDoAndar(int andar)

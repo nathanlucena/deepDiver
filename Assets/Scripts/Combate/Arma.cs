@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DeepDiver.Combate
@@ -18,6 +19,10 @@ namespace DeepDiver.Combate
         [SerializeField] private bool mostrarGolpe = true;
         [SerializeField] private SpriteRenderer desenhoDoGolpe;
 
+        private readonly Collider2D[] alcancados = new Collider2D[16];
+        private readonly List<Vida> golpeados = new List<Vida>(16);
+        private ContactFilter2D alvos;
+        private int sentidoDoGolpe = 1;
         private float ativaAte = float.NegativeInfinity;
         private float proximoAtaque = float.NegativeInfinity;
 
@@ -26,11 +31,18 @@ namespace DeepDiver.Combate
         private void Awake()
         {
             desenhoDoGolpe.enabled = false;
+            // Quem leva o golpe sai da matriz de colisão da camada deste objeto (Ataque).
+            alvos = new ContactFilter2D { useTriggers = true };
+            alvos.SetLayerMask(Physics2D.GetLayerCollisionMask(gameObject.layer));
         }
 
         private void FixedUpdate()
         {
-            if (desenhoDoGolpe.enabled && !Ativa)
+            if (Ativa)
+            {
+                Golpear();
+            }
+            else if (desenhoDoGolpe.enabled)
             {
                 desenhoDoGolpe.enabled = false;
             }
@@ -50,8 +62,26 @@ namespace DeepDiver.Combate
             float folga = Time.fixedDeltaTime * 0.5f;
             proximoAtaque = Time.fixedTime + config.Intervalo - folga;
             ativaAte = Time.fixedTime + config.Duracao - folga;
+            sentidoDoGolpe = sentido;
+            golpeados.Clear();
             MostrarGolpe(sentido);
             return true;
+        }
+
+        // Consulta a área a cada passo, em vez de usar um colisor Trigger: assim quem já estava
+        // dentro também é atingido, e o golpe não entra nas checagens de parede do mergulhador.
+        private void Golpear()
+        {
+            Vector2 centro = portador.position + config.CentroDoGolpe(sentidoDoGolpe);
+            int total = Physics2D.OverlapBox(centro, config.TamanhoDoGolpe, 0f, alvos, alcancados);
+            for (int i = 0; i < total; i++)
+            {
+                // Cada golpe tira vida de cada alvo uma vez só.
+                if (alcancados[i].TryGetComponent(out Vida vida) && !golpeados.Contains(vida) && vida.ReceberDano())
+                {
+                    golpeados.Add(vida);
+                }
+            }
         }
 
         private void MostrarGolpe(int sentido)

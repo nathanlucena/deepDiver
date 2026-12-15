@@ -1,4 +1,5 @@
 using DeepDiver.Cenario;
+using DeepDiver.Combate;
 using UnityEngine;
 
 namespace DeepDiver.Peixes
@@ -7,7 +8,7 @@ namespace DeepDiver.Peixes
     /// Peixe que nada de parede a parede no andar em que nasceu. O corpo é Kinematic e o
     /// colisor é Trigger: ele não sente gravidade e não empurra o mergulhador.
     /// </summary>
-    [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
+    [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D), typeof(Vida))]
     public class Peixe : MonoBehaviour
     {
         // Distância da parede em que ele vira, em unidades.
@@ -22,6 +23,7 @@ namespace DeepDiver.Peixes
 
         private readonly RaycastHit2D[] batidas = new RaycastHit2D[1];
         private BoxCollider2D colisor;
+        private Vida vida;
         private ContactFilter2D filtroParede;
         private int sentido = 1;
 
@@ -37,8 +39,19 @@ namespace DeepDiver.Peixes
         {
             Corpo = GetComponent<Rigidbody2D>();
             colisor = GetComponent<BoxCollider2D>();
+            vida = GetComponent<Vida>();
             filtroParede = new ContactFilter2D { useTriggers = false };
             filtroParede.SetLayerMask(camadaParede);
+        }
+
+        private void OnEnable()
+        {
+            vida.AoMorrer += Morrer;
+        }
+
+        private void OnDisable()
+        {
+            vida.AoMorrer -= Morrer;
         }
 
         /// <summary>Põe o peixe num andar. Chame logo depois de instanciar.</summary>
@@ -63,6 +76,14 @@ namespace DeepDiver.Peixes
                 Virar(-sentido);
             }
             return sentido * config.Velocidade;
+        }
+
+        private void Morrer()
+        {
+            // O Destroy só vale no fim do quadro: desativar já tira o peixe da física.
+            gameObject.SetActive(false);
+            Destroy(gameObject);
+            Fase.AvisarMorte(this);
         }
 
         protected bool TemParede(int lado)

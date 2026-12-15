@@ -156,9 +156,11 @@ A faca é o filho `Faca` do prefab `Mergulhador`, na camada Ataque, com o compon
 
 Os peixes nadam na horizontal no andar em que nasceram e viram ao chegar na parede. Eles atravessam o mergulhador sem empurrar: o corpo é Kinematic e o colisor é Trigger.
 
-| Prefab | Cor | O que faz |
-|---|---|---|
-| `Assets/Prefabs/PeixePassivo.prefab` | Verde | Patrulha o andar. Não causa dano |
+| Prefab | Cor | Vida | O que faz |
+|---|---|---|---|
+| `Assets/Prefabs/PeixePassivo.prefab` | Verde | 1 | Patrulha o andar. Não causa dano |
+
+A faca tira 1 de vida de cada peixe por golpe, e o peixe some quando a vida acaba. A vida de cada tipo fica em `Assets/Settings/VidaPeixePassivo.asset`.
 
 Os valores ficam em `Assets/Settings/ConfigPeixePassivo.asset` (tipo `ConfigPeixe`):
 
