@@ -22,11 +22,14 @@ Jogo mobile 2D (Android, tela vertical) de um mergulhador que caça peixes num m
 | `Assets/Scenes` | Cenas (`Fase_Teste` é a de teste) |
 | `Assets/Prefabs` | Prefabs |
 | `Assets/Sprites` | Pixel art (`.png`, `.aseprite`, pelo LFS) |
+| `Assets/Animacoes` | Clips de animação e Animator Controllers |
+| `Assets/Materiais` | Materiais (o das bolhas) |
 | `Assets/Audio` | Sons e músicas (`.wav`, `.mp3`, `.ogg`, pelo LFS) |
-| `Assets/Tiles` | Tiles e paletas de Tilemap |
+| `Assets/Tiles` | Tiles do cenário: `Areia` e `Rocha` (Rule Tile), `Alga` e `Coral` |
 | `Assets/Input` | Mapa de ações `Controles.inputactions` e a classe gerada `Controles.cs` |
 | `Assets/Settings` | Assets do URP e a `ConfiguracaoFaseTeste` |
 | `Assets/Editor` | Scripts de editor (menu **DeepDiver**) |
+| `pixel-art` | Fontes da arte e dos sons: desenhos em texto e os scripts Python que geram os arquivos |
 
 As pastas vazias têm um `.gitkeep`, para o `.meta` da pasta não ficar órfão num clone novo.
 
@@ -81,7 +84,7 @@ Com **Log De Teste** ligado no componente, o Console mostra cada gesto lido (`[G
 
 ## Mergulhador
 
-O prefab `Assets/Prefabs/Mergulhador.prefab` é um quadrado laranja com um visor que mostra para que lado ele está virado. Ele começa no andar 1 nadando para a direita.
+O prefab é `Assets/Prefabs/Mergulhador.prefab`. Ele começa no andar 1 nadando para a direita.
 
 | Gesto | Tecla | O que faz |
 |---|---|---|
@@ -104,6 +107,27 @@ Os valores do movimento ficam em `Assets/Settings/ConfigMergulhador.asset`:
 | Impulso Pulo No Topo | 9,5 | Velocidade inicial do pulo no andar 1 (massa 1) |
 | Impulso Mergulho | 5 | Velocidade inicial da descida, somada ao peso |
 | Tempo Chao Desligado | 0,3 | Segundos com o chão desligado. Se ele ainda estiver no meio do chão, o chão só volta depois que ele sai |
+
+### Animações
+
+O componente `AnimacaoMergulhador` escuta os eventos do mergulhador, da `Vida` e da `Arma` e comanda o Animator do filho `Visual`. Ele só cuida do desenho: nenhuma regra do jogo depende dele.
+
+| Animação | Quando toca |
+|---|---|
+| Parado, Nadando | Apoiado num chão, conforme o estado do mergulhador |
+| Bracada | Da braçada (ou do pulo no topo) até ele se apoiar de novo |
+| Mergulho | Do mergulho até ele se apoiar de novo |
+| Ataque | Uma vez, quando a faca acerta alguém. Outro acerto no meio recomeça a animação. Depois volta para a animação da hora |
+| Dano | Uma vez, a cada dano. Tem prioridade sobre o ataque |
+| Morto | Quando a vida acaba, até a fase recomeçar |
+
+Parâmetros do Animator: `Movimento` (número do enum `MovimentoAnimado`) e os gatilhos `Ataque` e `Dano`.
+
+A faca é um sprite separado, o filho `Visual/DesenhoDaFaca`, e os clips movem a posição dele quadro a quadro. Para mudar o desenho da arma, troque o sprite desse objeto.
+
+### Bolhas
+
+O filho `Visual/Bolhas` é um Particle System com as três bolhas da pixel art, sem giro e no tamanho original. O componente `BolhasMergulhador` solta poucas enquanto ele nada e uma rajada na braçada (campo **Bolhas Na Bracada**, 7). O ritmo, a velocidade e o tempo de vida ficam no próprio Particle System, com no máximo 24 bolhas ao mesmo tempo.
 
 ### Física da água
 
@@ -148,7 +172,7 @@ Os valores do mergulhador ficam em `Assets/Settings/VidaMergulhador.asset` (tipo
 
 A faca está sempre ativa: atinge todo peixe que entrar na área na frente do mergulhador, sem toque nem tecla. Vale nadando, parado, na braçada e no mergulho, e a área muda de lado na hora em que ele vira. Por trás ela não atinge, e com o mergulhador morto ela é guardada.
 
-A faca é o filho `Faca` do prefab `Mergulhador`, na camada Ataque, com o componente `Arma`. O retângulo amarelo mostra a área do golpe o tempo todo: desligue **Mostrar Golpe** na `Arma` para escondê-lo. Os valores ficam em `Assets/Settings/ConfigFaca.asset` (tipo `ConfigArma`):
+A faca é o filho `Faca` do prefab `Mergulhador`, na camada Ataque, com o componente `Arma`. A área do golpe é maior que o desenho da faca: ligue **Mostrar Golpe** na `Arma` para vê-la como um retângulo amarelo. Os valores ficam em `Assets/Settings/ConfigFaca.asset` (tipo `ConfigArma`):
 
 | Campo | Valor | Efeito |
 |---|---|---|
@@ -161,10 +185,14 @@ Os peixes nadam na horizontal no andar em que nasceram e viram ao chegar na pare
 
 | Prefab | Cor | Vida | O que faz |
 |---|---|---|---|
-| `Assets/Prefabs/PeixePassivo.prefab` | Verde | 1 | Patrulha o andar, sem perseguir. Encostar causa 1 de dano |
+| `Assets/Prefabs/PeixePassivo.prefab` | Amarelo com listra azul | 1 | Patrulha o andar, sem perseguir. Encostar causa 1 de dano |
 | `Assets/Prefabs/PeixeAgressivo.prefab` | Vermelho | 1 | Patrulha o andar. Com o mergulhador no mesmo andar, nada na direção dele. Encostar causa 1 de dano |
 
-A faca tira 1 de vida do peixe, que some quando a vida acaba. Um peixe com mais de 1 de vida só leva outro golpe quando a invulnerabilidade dele termina (campo **Tempo Invulneravel**, 0,3 s). A vida de cada tipo fica em `VidaPeixePassivo.asset` e `VidaPeixeAgressivo.asset`, em `Assets/Settings`.
+A faca tira 1 de vida do peixe, que some quando a vida acaba. Um peixe com mais de 1 de vida só leva outro golpe quando a invulnerabilidade dele termina (campo **Tempo Invulneravel**, 0,3 s).
+
+Ao morrer, ele dá lugar ao prefab `PeixePassivoDerrotado` ou `PeixeAgressivoDerrotado` (componente `EfeitoDeDerrota`): toca a animação de dano, sobe um pouco e some em 0,5 s. É só desenho, sem colisor e sem contar como peixe, e funciona com o jogo pausado pela vitória.
+
+A vida de cada tipo fica em `VidaPeixePassivo.asset` e `VidaPeixeAgressivo.asset`, em `Assets/Settings`.
 
 O dano dos dois vem do componente `DanoAoEncostar`. Enquanto um peixe estiver encostado, o mergulhador leva outro dano sempre que a invulnerabilidade acaba, mesmo parado. De frente a faca mata o peixe antes do contato. O perigo é o peixe que vem por trás e pousar em cima de um deles.
 
@@ -214,15 +242,74 @@ O objeto `GerenciadorDaFase` da cena conta os peixes vivos e decide o fim da fas
 
 Com o jogo pausado, os gestos e as teclas não fazem nada.
 
+## Sons
+
+O objeto `GerenciadorDeAudio` da cena escuta os eventos do jogo e toca os efeitos de `Assets/Audio`. Cada som também tem um método público (`TocarBracada`, `TocarPerola` e assim por diante).
+
+| Som | Quando toca |
+|---|---|
+| `bracada` | Braçada e pulo no andar do topo |
+| `mergulho` | Mergulho para o andar de baixo |
+| `ataque` e `acerto` | Juntos, quando a faca acerta alguém |
+| `dano` | A cada dano no mergulhador, inclusive o último |
+| `perola` | Ao coletar uma pérola |
+| `vitoria` | No último peixe, mesmo com o jogo pausado |
+| `derrota` | Quando a vida acaba. Dura 1,3 s e termina antes de a fase recomeçar |
+
+A faca está sempre ativa e não há comando de ataque. Por isso o golpe de ar (`ataque`) não toca sozinho: ele soa só quando acerta, baixo, por baixo do `acerto`.
+
+Os volumes ficam em `Assets/Settings/ConfigAudio.asset`:
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| Volume Dos Efeitos | 0,8 | Todos os efeitos |
+| Volume Do Golpe | 0,35 | Volume do golpe de ar em relação aos outros efeitos |
+| Volume Do Ambiente | 0,35 | Som de água ao fundo, separado dos efeitos. Vale na hora, com o jogo rodando |
+| Tempo De Transicao | 3 | Segundos do silêncio ao volume máximo do ambiente. Com 0,35 de volume, a subida leva cerca de 1 s |
+
+O som de água (`ambiente`, 12 s) toca sem parar e começa do silêncio. Na derrota ele some antes de a fase recomeçar, e a cena nova o começa de novo, então nunca há dois ao mesmo tempo. Na vitória ele continua.
+
+Os WAV são gerados por `python pixel-art/ferramentas/sons.py`, que usa só a biblioteca padrão do Python 3. Som novo em `Assets/Audio`: rode **DeepDiver > Arte > Configurar sons** para aplicar os ajustes de importação.
+
 ## Câmera e unidade da pixel art
 
 - A unidade de referência é **16 pixels por unidade**. Importe os sprites com **Pixels Per Unit = 16**, **Filter Mode = Point (no filter)** e **Compression = None**.
 - A área da fase é **176 x 320 pixels** da arte (11 x 20 tiles de 16 px), com os 4 andares de 80 pixels cada. A largura era 180 px, que dá 11,25 tiles. Com 11 tiles inteiros, cada parede tem 1 tile completo visível em qualquer proporção. Em 16:9 a câmera mostra 11,25 unidades, então as paredes têm 2 colunas de rocha a mais de cada lado, que cobrem essa sobra sem deixar fresta. Os valores ficam no asset `Assets/Settings/ConfiguracaoFaseTeste.asset` (tipo `ConfiguracaoFase`, criado em **Create > DeepDiver > Configuração da fase**).
 - `CameraVerticalFixa` (na Main Camera) deixa a câmera ortográfica e calcula o tamanho por `max(altura / 2, largura / (2 x aspecto))`. Em telas mais altas que 9:16 a largura manda, então as paredes nunca são cortadas e sobra fundo em cima e embaixo.
 
+## Arte
+
+Os desenhos são grades de texto em `pixel-art/sprites/*.txt` (uma letra por pixel, com a paleta no começo). Os scripts em `pixel-art/ferramentas` montam os quadros e gravam os PNG direto em `Assets/Sprites`. Eles só usam a biblioteca padrão do Python 3.
+
+| Script | O que gera |
+|---|---|
+| `cenario.py` | Tiles, algas, corais, fundos, raios de luz, bolhas e pérola |
+| `personagens.py` | Quadros do mergulhador e dos peixes, a faca e o `pixel-art/animacoes.json` |
+
+Para mudar um desenho, edite o `.txt` (ou o script, no caso das bordas e dos fundos) e rode na raiz do projeto:
+
+```
+python pixel-art/ferramentas/cenario.py
+python pixel-art/ferramentas/personagens.py
+```
+
+A Unity reimporta sozinha ao voltar para o Editor. Os dois aceitam o caminho de um PNG no fim da linha, para gravar uma prévia ampliada. Imagem nova, ou folha com outro número de quadros: acrescente na lista de `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**, que aplica 16 pixels por unidade, Point, sem compressão, sem mipmap e Full Rect, e corta as folhas em quadros.
+
+O `animacoes.json` diz os quadros, a velocidade e a posição da faca em cada animação. Quando ele mudar, rode **DeepDiver > Arte > Montar animações**, que atualiza os clips em `Assets/Animacoes`. Os Animator Controllers são criados só na primeira vez; depois, mude as transições na janela **Animator**.
+
 ## Andares e paredes
 
-A fase é um conjunto de Tilemaps dentro de `Fase/Grade`: `Paredes` (camada Parede) e um `Chao_Andar_N` por andar (camada Chao), cada um com Tilemap Collider 2D e Composite Collider 2D. O chão de cada andar tem o próprio colisor, para poder ser desligado sozinho.
+A fase é um conjunto de Tilemaps dentro de `Fase/Grade`: `Paredes` (camada Parede) e um `Chao_Andar_N` por andar (camada Chao), cada um com Tilemap Collider 2D e Composite Collider 2D. O chão de cada andar tem o próprio colisor, para poder ser desligado sozinho. O Tilemap `Enfeites` tem as algas e os corais e não tem colisor.
+
+A areia e a rocha são Rule Tiles do tipo `TileDeTerreno`: a borda recortada só aparece virada para a água. Ele considera vizinho o terreno de qualquer Tilemap da mesma grade, por isso o chão encosta na parede sem fresta. O colisor é sempre a célula inteira (Collider Type = Grid), sem seguir o recorte do desenho. Uma areia com concha aparece em cerca de 1 a cada 6 tiles.
+
+O cenário escurece com a profundidade por uma tinta azulada nos tiles: 0%, 12%, 26% e 40% do andar 1 ao 4. Os valores e a posição dos enfeites ficam no começo de `Assets/Editor/Cena/MontarAndares.cs`.
+
+### Fundo
+
+O objeto `Fase/Fundo` tem uma faixa por andar, cada uma com o seu tom de azul, e três raios de luz no andar 1, que balançam devagar (componente `BalancoDaLuz`). Ele é só desenho, atrás de tudo. **DeepDiver > Cena > Montar fundo** apaga e refaz esse objeto pela lista de alturas: rode depois de mudar a altura de um andar.
+
+Em telas mais altas que a fase sobra espaço em cima e embaixo. Em cima, a faixa `Acima` continua o primeiro tom por mais 5 unidades (cobre até 9:24). Embaixo aparece a cor da câmera, que é o último tom. O fundo tem 15 unidades de largura e a câmera mostra 11,25 em 16:9.
 
 As alturas ficam na lista **Alturas Dos Andares** do componente `Fase`, do topo para o fundo:
 
@@ -237,7 +324,7 @@ O chão dos andares 1 a 3 é de sentido único (Platform Effector 2D com **Use O
 
 O objeto `Superficie` tem um Box Collider 2D na borda de cima da fase (altura 10), para o mergulhador nunca sair da água. Ele fica na camada Default, que colide com o mergulhador mas não conta como chão nem como parede.
 
-Para mudar a altura de um andar, edite a lista com números inteiros e rode **DeepDiver > Cena > Montar andares e paredes**, que apaga e repinta os tiles. Pintura feita à mão nesses Tilemaps se perde.
+Para mudar a altura de um andar, edite a lista com números inteiros e rode **DeepDiver > Cena > Montar andares e paredes**, que apaga e repinta os tiles e os enfeites. Depois rode **Montar fundo**. Pintura feita à mão nesses Tilemaps se perde.
 
 ## Camadas e matriz de colisão 2D
 
@@ -284,8 +371,12 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 |---|---|---|
 | DeepDiver > Configuração > Player Settings do Android | `DeepDiver.EditorTools.ConfigurarBuildAndroid.Configurar` | Nome, pacote, retrato, IL2CPP, ARM64 e API mínima |
 | DeepDiver > Configuração > Camadas e matriz de colisão 2D | `DeepDiver.EditorTools.ConfigurarFisica2D.Configurar` | Camadas 6 a 11 e a matriz acima |
-| DeepDiver > Cena > Criar Fase_Teste | `DeepDiver.EditorTools.CriarFaseTeste.Criar` | Cria o cenário de teste: câmera, luz, andares e paredes (não sobrescreve se a cena existir) |
-| DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta os andares e as paredes pela lista de alturas |
+| DeepDiver > Cena > Criar Fase_Teste | `DeepDiver.EditorTools.CriarFaseTeste.Criar` | Cria o cenário de teste: câmera, luz, andares, paredes e fundo (não sobrescreve se a cena existir) |
+| DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta os andares, as paredes e os enfeites pela lista de alturas |
+| DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz o fundo e os raios de luz pela lista de alturas e ajusta a cor da câmera |
+| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art e corte das folhas em quadros |
+| DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Ajustes de importação dos sons |
+| DeepDiver > Arte > Montar animações | `DeepDiver.EditorTools.MontarAnimacoes.Montar` | Atualiza os clips pelo `pixel-art/animacoes.json` |
 
 Exemplo de batchmode (com o Editor fechado):
 

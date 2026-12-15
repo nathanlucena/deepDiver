@@ -1,0 +1,14 @@
+# faca 12x6, luz de cima
+paleta:
+. = transparente
+k = #1b1a33 contorno
+g = #8fa3b8 lamina
+w = #e8f4f2 brilho
+m = #8a4a30 cabo
+grade:
+...k........
+kkkkkkkkkkk.
+kmmkwwwwwwwk
+kmmkgggggkk.
+kkkkkkkkk...
+...k........

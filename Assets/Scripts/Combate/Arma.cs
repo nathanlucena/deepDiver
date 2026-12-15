@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace DeepDiver.Combate
@@ -15,9 +16,12 @@ namespace DeepDiver.Combate
         [SerializeField] private Rigidbody2D portador;
 
         [Header("Depuração")]
-        [Tooltip("Mostra a área do golpe.")]
-        [SerializeField] private bool mostrarGolpe = true;
+        [Tooltip("Mostra a área do golpe, que é maior que o desenho da faca.")]
+        [SerializeField] private bool mostrarGolpe;
         [SerializeField] private SpriteRenderer desenhoDoGolpe;
+
+        /// <summary>Dispara quando o golpe tira vida de alguém, uma vez por passo mesmo com vários alvos.</summary>
+        public event Action AoAcertar;
 
         private readonly Collider2D[] alcancados = new Collider2D[16];
         private ContactFilter2D alvos;
@@ -48,13 +52,18 @@ namespace DeepDiver.Combate
         {
             Vector2 centro = portador.position + config.CentroDoGolpe(sentido);
             int total = Physics2D.OverlapBox(centro, config.TamanhoDoGolpe, 0f, alvos, alcancados);
+            bool acertou = false;
             for (int i = 0; i < total; i++)
             {
                 // Quem tem mais de 1 de vida só leva outro golpe no fim da invulnerabilidade.
                 if (alcancados[i].TryGetComponent(out Vida vida))
                 {
-                    vida.ReceberDano();
+                    acertou |= vida.ReceberDano();
                 }
+            }
+            if (acertou)
+            {
+                AoAcertar?.Invoke();
             }
         }
 

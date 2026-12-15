@@ -9,7 +9,7 @@ namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Cria a cena Fase_Teste (DIVE-5): câmera vertical fixa, luz global 2D,
-    /// superfície, paredes e o chão dos 4 andares. Não sobrescreve a cena se ela existir.
+    /// superfície, paredes, o chão dos 4 andares e o fundo. Não sobrescreve a cena se ela existir.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.CriarFaseTeste.Criar
     /// </summary>
@@ -76,7 +76,6 @@ namespace DeepDiver.EditorTools
             var camera = objeto.AddComponent<Camera>();
             camera.orthographic = true;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0.04f, 0.16f, 0.30f);
             camera.nearClipPlane = 0.3f;
             camera.farClipPlane = 100f;
             objeto.AddComponent<AudioListener>();
@@ -110,6 +109,7 @@ namespace DeepDiver.EditorTools
 
             CriarSuperficie(raiz.transform, new Vector2(0f, altura * 0.5f - 0.05f), new Vector2(largura, 0.1f));
             MontarAndares.Montar(raiz, configuracao);
+            MontarFundo.Montar(raiz, configuracao);
         }
 
         private static void CriarSuperficie(Transform pai, Vector2 posicao, Vector2 tamanho)

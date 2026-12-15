@@ -26,6 +26,9 @@ namespace DeepDiver.Peixes
         [Tooltip("Pérola que ele solta ao morrer.")]
         [SerializeField] private Perola perola;
 
+        [Tooltip("Imagem que aparece no lugar dele ao morrer.")]
+        [SerializeField] private EfeitoDeDerrota efeitoDeDerrota;
+
         private readonly RaycastHit2D[] batidas = new RaycastHit2D[1];
         private BoxCollider2D colisor;
         private Vida vida;
@@ -95,6 +98,7 @@ namespace DeepDiver.Peixes
             // O Destroy só vale no fim do quadro: desativar já tira o peixe da física.
             gameObject.SetActive(false);
             Destroy(gameObject);
+            Instantiate(efeitoDeDerrota, Corpo.position, Quaternion.identity).Virar(sentido);
             Instantiate(perola, Corpo.position, Quaternion.identity).Soltar(Fase.AlturaDoAndar(Andar));
             Fase.AvisarMorte(this);
         }

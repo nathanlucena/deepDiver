@@ -1,0 +1,21 @@
+# coral de enfeite 14x13
+paleta:
+. = transparente
+k = #1b1a33 contorno
+R = #a03a78 sombra
+r = #ee6a9a base
+l = #ffb3b8 luz
+grade:
+..kk......kk..
+.klrk.kk.klrk.
+.klrkklrkklrk.
+.klrkklrkkrRk.
+..krrklrkrrk..
+kk.krrlrrrk...
+klk.klrrRkkkk.
+krrkklrRkkklrk
+.krrrlrRkklrRk
+..kkrlrRrrrRk.
+....klrRRkkk..
+....klrRk.....
+...klrrRRk....

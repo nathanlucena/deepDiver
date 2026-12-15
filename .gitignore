@@ -66,3 +66,8 @@ tmpinst-dir.stamp
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Pixel art: rascunhos e saída antiga. As imagens e os sons do jogo ficam em Assets.
+/pixel-art/amostra/
+/pixel-art/saida/
+__pycache__/
