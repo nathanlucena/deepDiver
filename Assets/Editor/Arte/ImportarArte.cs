@@ -49,6 +49,7 @@ namespace DeepDiver.EditorTools
             new Folha("Personagens/peixe-passivo", 20),
             new Folha("Personagens/peixe-agressivo", 20),
             new Folha("Coletaveis/perola"),
+            new Folha("Efeitos/bolhas", 8),
         };
 
         [MenuItem("DeepDiver/Arte/Configurar importação")]

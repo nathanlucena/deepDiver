@@ -23,6 +23,7 @@ Jogo mobile 2D (Android, tela vertical) de um mergulhador que caça peixes num m
 | `Assets/Prefabs` | Prefabs |
 | `Assets/Sprites` | Pixel art (`.png`, `.aseprite`, pelo LFS) |
 | `Assets/Animacoes` | Clips de animação e Animator Controllers |
+| `Assets/Materiais` | Materiais (o das bolhas) |
 | `Assets/Audio` | Sons e músicas (`.wav`, `.mp3`, `.ogg`, pelo LFS) |
 | `Assets/Tiles` | Tiles do cenário: `Areia` e `Rocha` (Rule Tile), `Alga` e `Coral` |
 | `Assets/Input` | Mapa de ações `Controles.inputactions` e a classe gerada `Controles.cs` |
@@ -123,6 +124,10 @@ O componente `AnimacaoMergulhador` escuta os eventos do mergulhador, da `Vida` e
 Parâmetros do Animator: `Movimento` (número do enum `MovimentoAnimado`) e os gatilhos `Ataque` e `Dano`.
 
 A faca é um sprite separado, o filho `Visual/DesenhoDaFaca`, e os clips movem a posição dele quadro a quadro. Para mudar o desenho da arma, troque o sprite desse objeto.
+
+### Bolhas
+
+O filho `Visual/Bolhas` é um Particle System com as três bolhas da pixel art, sem giro e no tamanho original. O componente `BolhasMergulhador` solta poucas enquanto ele nada e uma rajada na braçada (campo **Bolhas Na Bracada**, 7). O ritmo, a velocidade e o tempo de vida ficam no próprio Particle System, com no máximo 24 bolhas ao mesmo tempo.
 
 ### Física da água
 
