@@ -92,6 +92,17 @@ Ao bater numa parede ele para. Encostado nela, o deslize em direção à parede 
 
 A velocidade do nado fica em `Assets/Settings/ConfigMergulhador.asset` (**Velocidade Nado**, 2,5 unidades por segundo).
 
+### Física da água
+
+Os valores ficam em `Assets/Settings/ConfigAgua.asset` e valem na hora, até com o jogo rodando. O Gravity Scale e o Linear Damping do Rigidbody2D no prefab são sobrescritos por eles.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| Escala Gravidade | 0,5 | Menor = afunda mais devagar |
+| Resistencia | 2 | Maior = afunda mais devagar e a braçada sobe menos |
+
+O nado para os lados não perde velocidade com a resistência.
+
 ## Câmera e unidade da pixel art
 
 - A unidade de referência é **16 pixels por unidade**. Importe os sprites com **Pixels Per Unit = 16**, **Filter Mode = Point (no filter)** e **Compression = None**.

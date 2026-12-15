@@ -154,6 +154,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Jogador.Mergulhador
   config: {fileID: 11400000, guid: 2aea17e6c3e9bd4488ecd5d6717e0a7e, type: 2}
+  agua: {fileID: 11400000, guid: 39ce59543de3f084e8340cd5a6c6a4b6, type: 2}
   gestos: {fileID: 0}
   visual: {fileID: 3406882738937896604}
   camadaParede:

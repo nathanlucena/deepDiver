@@ -16,6 +16,7 @@ namespace DeepDiver.Jogador
     public class Mergulhador : MonoBehaviour
     {
         [SerializeField] private ConfigMergulhador config;
+        [SerializeField] private ConfigAgua agua;
         [SerializeField] private InputGestos gestos;
 
         [Tooltip("Filho com os sprites. É espelhado para virar o mergulhador.")]
@@ -60,10 +61,21 @@ namespace DeepDiver.Jogador
 
         private void FixedUpdate()
         {
-            corpo.linearVelocityX = estado == EstadoMergulhador.Nadando ? sentido * config.VelocidadeNado : 0f;
+            // Aplicado a cada passo para o ajuste no Inspector valer com o jogo rodando.
+            agua.AplicarEm(corpo);
+            corpo.linearVelocityX = estado == EstadoMergulhador.Nadando ? sentido * VelocidadeCompensada() : 0f;
         }
 
         private void OnCollisionEnter2D(Collision2D colisao) => PararNaParede(colisao);
+
+        /// <summary>
+        /// A física divide a velocidade por (1 + dt * resistência) em cada passo. Compensar antes
+        /// faz o nado ter a velocidade exata da config, qualquer que seja a resistência da água.
+        /// </summary>
+        private float VelocidadeCompensada()
+        {
+            return config.VelocidadeNado * (1f + Time.fixedDeltaTime * corpo.linearDamping);
+        }
 
         // O Stay cobre quem volta a nadar sem ter desencostado da parede.
         private void OnCollisionStay2D(Collision2D colisao) => PararNaParede(colisao);
