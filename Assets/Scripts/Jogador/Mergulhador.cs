@@ -1,3 +1,4 @@
+using System;
 using DeepDiver.Cenario;
 using DeepDiver.Combate;
 using DeepDiver.Entrada;
@@ -53,7 +54,16 @@ namespace DeepDiver.Jogador
         private int sentido = 1;
         private Pedido pedido = Pedido.Nenhum;
 
+        /// <summary>Dispara na braçada, que sobe um andar, e no pulo do andar do topo.</summary>
+        public event Action AoDarBracada;
+
+        /// <summary>Dispara quando ele atravessa o chão para descer um andar.</summary>
+        public event Action AoMergulhar;
+
         public EstadoMergulhador Estado => estado;
+
+        /// <summary>Verdadeiro com os pés num chão. Fica falso já no passo da braçada ou do mergulho.</summary>
+        public bool Apoiado { get; private set; }
 
         /// <summary>
         /// Último andar em que ele se apoiou. Durante a braçada e o mergulho continua sendo o de
@@ -101,6 +111,7 @@ namespace DeepDiver.Jogador
             {
                 AndarAtual = fase.AndarNaAltura(chao.point.y);
             }
+            Apoiado = apoiado;
             AtenderPedido(apoiado, chao);
         }
 
@@ -130,6 +141,8 @@ namespace DeepDiver.Jogador
             // No andar do topo não há para onde subir: vira um pulo que volta para o mesmo chão.
             bool noTopo = AndarAtual == 1;
             corpo.AddForceY(noTopo ? config.ImpulsoPuloNoTopo : config.ImpulsoBracada, ForceMode2D.Impulse);
+            Apoiado = false;
+            AoDarBracada?.Invoke();
         }
 
         private void DarMergulho(RaycastHit2D chao)
@@ -139,6 +152,8 @@ namespace DeepDiver.Jogador
             {
                 plataforma.DesligarPara(colisor, config.TempoChaoDesligado);
                 corpo.AddForceY(-config.ImpulsoMergulho, ForceMode2D.Impulse);
+                Apoiado = false;
+                AoMergulhar?.Invoke();
             }
         }
 

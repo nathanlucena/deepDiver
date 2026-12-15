@@ -44,6 +44,8 @@ namespace DeepDiver.EditorTools
             new Folha("Cenario/fundo-andar-4"),
             new Folha("Cenario/raio-fino"),
             new Folha("Cenario/raio-largo"),
+            new Folha("Personagens/mergulhador", 32),
+            new Folha("Personagens/faca"),
         };
 
         [MenuItem("DeepDiver/Arte/Configurar importação")]

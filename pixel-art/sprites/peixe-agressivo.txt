@@ -1,0 +1,23 @@
+# peixe agressivo 18x13, luz de cima
+paleta:
+. = transparente
+k = #1b1a33 contorno
+R = #7d1f4a sombra
+r = #d9304a base
+l = #ff7a5c luz
+y = #ffe25a olho
+w = #e8f4f2 dentes
+grade:
+......kk.kk.......
+.....klkklrk......
+kk..kkllllllkkk...
+klk.kllllllrrkkkk.
+krrkrrrrrrrrykkrk.
+.krrrrrrrrrryykrrk
+.kRrrrrrrrrrrrrrrk
+.krrRrrrrrkkkkkkkk
+kRrkRRrrrkwwkwwkwk
+kRk.kRRRRkkwkkwkk.
+kk...kRRRRkkkkkk..
+......kkRRRRRRk...
+........kkkkkk....

@@ -14,6 +14,9 @@ namespace DeepDiver.Combate
         [Tooltip("Objeto com os sprites que piscam ao levar dano.")]
         [SerializeField] private Transform visual;
 
+        /// <summary>Dispara a cada dano que tira vida, inclusive o último.</summary>
+        public event Action AoReceberDano;
+
         /// <summary>Dispara uma vez só, quando a vida chega a zero.</summary>
         public event Action AoMorrer;
 
@@ -52,6 +55,7 @@ namespace DeepDiver.Combate
             }
 
             Atual--;
+            AoReceberDano?.Invoke();
             if (EstaMorto)
             {
                 AoMorrer?.Invoke();

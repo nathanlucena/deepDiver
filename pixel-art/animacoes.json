@@ -1,0 +1,212 @@
+{
+ "mergulhador": {
+  "quadro": [
+   32,
+   24
+  ],
+  "animacoes": {
+   "parado": {
+    "fps": 4,
+    "repete": true,
+    "quadros": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "faca_px": [
+     [
+      14,
+      -3
+     ],
+     [
+      14,
+      -2
+     ],
+     [
+      14,
+      -2
+     ],
+     [
+      14,
+      -3
+     ]
+    ]
+   },
+   "nadando": {
+    "fps": 8,
+    "repete": true,
+    "quadros": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "faca_px": [
+     [
+      14,
+      -3
+     ],
+     [
+      14,
+      -3
+     ],
+     [
+      14,
+      -3
+     ],
+     [
+      14,
+      -2
+     ]
+    ]
+   },
+   "bracada": {
+    "fps": 10,
+    "repete": false,
+    "quadros": [
+     8,
+     9,
+     10
+    ],
+    "faca_px": [
+     [
+      14,
+      -1
+     ],
+     [
+      14,
+      -1
+     ],
+     [
+      14,
+      -1
+     ]
+    ]
+   },
+   "mergulho": {
+    "fps": 8,
+    "repete": true,
+    "quadros": [
+     11,
+     12
+    ],
+    "faca_px": [
+     [
+      14,
+      -5
+     ],
+     [
+      14,
+      -5
+     ]
+    ]
+   },
+   "ataque": {
+    "fps": 12,
+    "repete": false,
+    "quadros": [
+     13,
+     14,
+     15
+    ],
+    "faca_px": [
+     [
+      17,
+      -3
+     ],
+     [
+      17,
+      -3
+     ],
+     [
+      14,
+      -3
+     ]
+    ]
+   },
+   "dano": {
+    "fps": 8,
+    "repete": false,
+    "quadros": [
+     16,
+     17
+    ],
+    "faca_px": [
+     [
+      10,
+      -8
+     ],
+     [
+      10,
+      -9
+     ]
+    ]
+   },
+   "morto": {
+    "fps": 1,
+    "repete": false,
+    "quadros": [
+     18
+    ],
+    "faca_px": [
+     null
+    ]
+   }
+  }
+ },
+ "peixe-passivo": {
+  "quadro": [
+   20,
+   16
+  ],
+  "animacoes": {
+   "nadando": {
+    "fps": 6,
+    "repete": true,
+    "quadros": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "dano": {
+    "fps": 10,
+    "repete": false,
+    "quadros": [
+     4,
+     5,
+     6
+    ]
+   }
+  }
+ },
+ "peixe-agressivo": {
+  "quadro": [
+   20,
+   16
+  ],
+  "animacoes": {
+   "nadando": {
+    "fps": 8,
+    "repete": true,
+    "quadros": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "dano": {
+    "fps": 10,
+    "repete": false,
+    "quadros": [
+     4,
+     5,
+     6
+    ]
+   }
+  }
+ }
+}

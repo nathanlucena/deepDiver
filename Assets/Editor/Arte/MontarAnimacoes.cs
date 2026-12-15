@@ -1,0 +1,220 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.RegularExpressions;
+using DeepDiver.Jogador;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+
+namespace DeepDiver.EditorTools
+{
+    /// <summary>
+    /// Cria os clips e os Animator Controllers a partir do pixel-art/animacoes.json, gerado junto com
+    /// os quadros. Rodar de novo atualiza os clips no lugar. Um Controller que já existe não muda:
+    /// depois de criado, ele é editado na janela Animator.
+    /// Rodar pelo menu ou em batchmode:
+    /// -executeMethod DeepDiver.EditorTools.MontarAnimacoes.Montar
+    /// </summary>
+    public static class MontarAnimacoes
+    {
+        public const string Pasta = "Assets/Animacoes";
+        public const string NomeDaFaca = "DesenhoDaFaca";
+        private const string CaminhoDados = "pixel-art/animacoes.json";
+        private const float PixelsPorUnidade = 16f;
+
+        private class Animacao
+        {
+            public string Nome;
+            public float QuadrosPorSegundo;
+            public bool Repete;
+            public int[] Quadros;
+
+            /// <summary>Centro da faca em cada quadro, em pixels. Vazio para quem não tem faca, e nulo no quadro sem ela.</summary>
+            public Vector2?[] Faca;
+        }
+
+        [MenuItem("DeepDiver/Arte/Montar animações")]
+        public static void Montar()
+        {
+            MontarMergulhador(CriarClips("mergulhador", "Mergulhador"));
+            AssetDatabase.SaveAssets();
+            Debug.Log("[DeepDiver] Animações montadas.");
+        }
+
+        private static void MontarMergulhador(Dictionary<string, AnimationClip> clips)
+        {
+            string caminho = $"{Pasta}/Mergulhador/Mergulhador.controller";
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(caminho) != null)
+            {
+                return;
+            }
+            AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(caminho);
+            controller.AddParameter("Movimento", AnimatorControllerParameterType.Int);
+            controller.AddParameter("Ataque", AnimatorControllerParameterType.Trigger);
+            controller.AddParameter("Dano", AnimatorControllerParameterType.Trigger);
+
+            AnimatorStateMachine maquina = controller.layers[0].stateMachine;
+            AnimatorState Estado(string nome, string clip)
+            {
+                AnimatorState estado = maquina.AddState(nome);
+                estado.motion = clips[clip];
+                return estado;
+            }
+
+            var movimentos = new Dictionary<MovimentoAnimado, AnimatorState>
+            {
+                { MovimentoAnimado.Parado, Estado("Parado", "parado") },
+                { MovimentoAnimado.Nadando, Estado("Nadando", "nadando") },
+                { MovimentoAnimado.Bracada, Estado("Bracada", "bracada") },
+                { MovimentoAnimado.Mergulho, Estado("Mergulho", "mergulho") },
+            };
+            AnimatorState ataque = Estado("Ataque", "ataque");
+            AnimatorState dano = Estado("Dano", "dano");
+            AnimatorState morto = Estado("Morto", "morto");
+            maquina.defaultState = movimentos[MovimentoAnimado.Nadando];
+
+            // De qualquer estado, nesta ordem: morto vence dano, e dano vence o resto.
+            AnimatorStateTransition morrer = Configurar(maquina.AddAnyStateTransition(morto), false);
+            morrer.AddCondition(AnimatorConditionMode.Equals, (int)MovimentoAnimado.Morto, "Movimento");
+            AnimatorStateTransition levarDano = Configurar(maquina.AddAnyStateTransition(dano), false);
+            levarDano.AddCondition(AnimatorConditionMode.If, 0f, "Dano");
+
+            foreach ((MovimentoAnimado destino, AnimatorState estado) in movimentos)
+            {
+                Configurar(estado.AddTransition(ataque), false).AddCondition(AnimatorConditionMode.If, 0f, "Ataque");
+                foreach ((MovimentoAnimado origem, AnimatorState anterior) in movimentos)
+                {
+                    if (origem != destino)
+                    {
+                        Configurar(anterior.AddTransition(estado), false)
+                            .AddCondition(AnimatorConditionMode.Equals, (int)destino, "Movimento");
+                    }
+                }
+                // O ataque e o dano tocam inteiros e voltam para o movimento da hora.
+                Configurar(ataque.AddTransition(estado), true)
+                    .AddCondition(AnimatorConditionMode.Equals, (int)destino, "Movimento");
+                Configurar(dano.AddTransition(estado), true)
+                    .AddCondition(AnimatorConditionMode.Equals, (int)destino, "Movimento");
+            }
+        }
+
+        // Pixel art troca de quadro na hora, sem misturar duas animações.
+        private static AnimatorStateTransition Configurar(AnimatorStateTransition transicao, bool esperaAcabar)
+        {
+            transicao.hasExitTime = esperaAcabar;
+            transicao.exitTime = 1f;
+            transicao.duration = 0f;
+            transicao.hasFixedDuration = true;
+            transicao.canTransitionToSelf = false;
+            return transicao;
+        }
+
+        private static Dictionary<string, AnimationClip> CriarClips(string personagem, string pasta)
+        {
+            Directory.CreateDirectory($"{Pasta}/{pasta}");
+            AssetDatabase.Refresh();
+            var clips = new Dictionary<string, AnimationClip>();
+            foreach (Animacao animacao in Ler(personagem))
+            {
+                string caminho = $"{Pasta}/{pasta}/{pasta}_{animacao.Nome}.anim";
+                var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(caminho);
+                if (clip == null)
+                {
+                    clip = new AnimationClip();
+                    AssetDatabase.CreateAsset(clip, caminho);
+                }
+                Preencher(clip, animacao, $"Personagens/{personagem}");
+                clips.Add(animacao.Nome, clip);
+            }
+            return clips;
+        }
+
+        private static void Preencher(AnimationClip clip, Animacao animacao, string folha)
+        {
+            clip.ClearCurves();
+            clip.frameRate = animacao.QuadrosPorSegundo;
+            var quadros = new ObjectReferenceKeyframe[animacao.Quadros.Length];
+            for (int i = 0; i < quadros.Length; i++)
+            {
+                quadros[i] = new ObjectReferenceKeyframe
+                {
+                    time = i / animacao.QuadrosPorSegundo,
+                    value = ImportarArte.Quadro(folha, animacao.Quadros[i])
+                };
+            }
+            AnimationUtility.SetObjectReferenceCurve(clip,
+                EditorCurveBinding.PPtrCurve("", typeof(SpriteRenderer), "m_Sprite"), quadros);
+
+            if (animacao.Faca.Length > 0)
+            {
+                // Sem a faca no quadro, a posição não importa: o objeto fica desligado. Desliga o
+                // objeto, e não o sprite, porque quem liga e desliga o sprite é a Vida, ao piscar.
+                PorCurva(clip, animacao, typeof(Transform), "m_LocalPosition.x", faca => (faca ?? Vector2.zero).x / PixelsPorUnidade);
+                PorCurva(clip, animacao, typeof(Transform), "m_LocalPosition.y", faca => (faca ?? Vector2.zero).y / PixelsPorUnidade);
+                PorCurva(clip, animacao, typeof(Transform), "m_LocalPosition.z", _ => 0f);
+                PorCurva(clip, animacao, typeof(GameObject), "m_IsActive", faca => faca.HasValue ? 1f : 0f);
+            }
+
+            AnimationClipSettings ajustes = AnimationUtility.GetAnimationClipSettings(clip);
+            ajustes.loopTime = animacao.Repete;
+            AnimationUtility.SetAnimationClipSettings(clip, ajustes);
+            EditorUtility.SetDirty(clip);
+        }
+
+        private static void PorCurva(AnimationClip clip, Animacao animacao, Type tipo, string propriedade, Func<Vector2?, float> valor)
+        {
+            var curva = new AnimationCurve();
+            // A chave a mais, no fim, faz o último quadro durar tanto quanto os outros.
+            for (int i = 0; i <= animacao.Faca.Length; i++)
+            {
+                Vector2? faca = animacao.Faca[Mathf.Min(i, animacao.Faca.Length - 1)];
+                curva.AddKey(new Keyframe(i / animacao.QuadrosPorSegundo, valor(faca)));
+            }
+            for (int i = 0; i < curva.length; i++)
+            {
+                AnimationUtility.SetKeyLeftTangentMode(curva, i, AnimationUtility.TangentMode.Constant);
+                AnimationUtility.SetKeyRightTangentMode(curva, i, AnimationUtility.TangentMode.Constant);
+            }
+            AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(NomeDaFaca, tipo, propriedade), curva);
+        }
+
+        // O JsonUtility não lê um objeto com nomes livres como chave. O arquivo é gerado sempre com
+        // os campos nesta ordem, então duas expressões bastam.
+        private static List<Animacao> Ler(string personagem)
+        {
+            string json = Regex.Replace(File.ReadAllText(CaminhoDados), @"\s", "");
+            string trecho = Regex.Match(json, $"\"{personagem}\":{{\"quadro\".*?}}}}}}").Value;
+            var animacoes = new List<Animacao>();
+            foreach (Match item in Regex.Matches(trecho,
+                         "\"(\\w+)\":{\"fps\":(\\d+),\"repete\":(true|false),\"quadros\":\\[([\\d,]+)\\](?:,\"faca_px\":\\[(.*?)\\])?}"))
+            {
+                animacoes.Add(new Animacao
+                {
+                    Nome = item.Groups[1].Value,
+                    QuadrosPorSegundo = int.Parse(item.Groups[2].Value),
+                    Repete = item.Groups[3].Value == "true",
+                    Quadros = Array.ConvertAll(item.Groups[4].Value.Split(','), int.Parse),
+                    Faca = LerFaca(item.Groups[5].Value),
+                });
+            }
+            if (animacoes.Count == 0)
+            {
+                Debug.LogError($"[DeepDiver] Nenhuma animação de {personagem} em {CaminhoDados}.");
+            }
+            return animacoes;
+        }
+
+        private static Vector2?[] LerFaca(string lista)
+        {
+            var posicoes = new List<Vector2?>();
+            foreach (Match item in Regex.Matches(lista, @"null|\[(-?\d+),(-?\d+)\]"))
+            {
+                posicoes.Add(item.Value == "null"
+                    ? null
+                    : new Vector2(int.Parse(item.Groups[1].Value), int.Parse(item.Groups[2].Value)));
+            }
+            return posicoes.ToArray();
+        }
+    }
+}

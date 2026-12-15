@@ -22,6 +22,7 @@ Jogo mobile 2D (Android, tela vertical) de um mergulhador que caça peixes num m
 | `Assets/Scenes` | Cenas (`Fase_Teste` é a de teste) |
 | `Assets/Prefabs` | Prefabs |
 | `Assets/Sprites` | Pixel art (`.png`, `.aseprite`, pelo LFS) |
+| `Assets/Animacoes` | Clips de animação e Animator Controllers |
 | `Assets/Audio` | Sons e músicas (`.wav`, `.mp3`, `.ogg`, pelo LFS) |
 | `Assets/Tiles` | Tiles do cenário: `Areia` e `Rocha` (Rule Tile), `Alga` e `Coral` |
 | `Assets/Input` | Mapa de ações `Controles.inputactions` e a classe gerada `Controles.cs` |
@@ -82,7 +83,7 @@ Com **Log De Teste** ligado no componente, o Console mostra cada gesto lido (`[G
 
 ## Mergulhador
 
-O prefab `Assets/Prefabs/Mergulhador.prefab` é um quadrado laranja com um visor que mostra para que lado ele está virado. Ele começa no andar 1 nadando para a direita.
+O prefab é `Assets/Prefabs/Mergulhador.prefab`. Ele começa no andar 1 nadando para a direita.
 
 | Gesto | Tecla | O que faz |
 |---|---|---|
@@ -105,6 +106,23 @@ Os valores do movimento ficam em `Assets/Settings/ConfigMergulhador.asset`:
 | Impulso Pulo No Topo | 9,5 | Velocidade inicial do pulo no andar 1 (massa 1) |
 | Impulso Mergulho | 5 | Velocidade inicial da descida, somada ao peso |
 | Tempo Chao Desligado | 0,3 | Segundos com o chão desligado. Se ele ainda estiver no meio do chão, o chão só volta depois que ele sai |
+
+### Animações
+
+O componente `AnimacaoMergulhador` escuta os eventos do mergulhador, da `Vida` e da `Arma` e comanda o Animator do filho `Visual`. Ele só cuida do desenho: nenhuma regra do jogo depende dele.
+
+| Animação | Quando toca |
+|---|---|
+| Parado, Nadando | Apoiado num chão, conforme o estado do mergulhador |
+| Bracada | Da braçada (ou do pulo no topo) até ele se apoiar de novo |
+| Mergulho | Do mergulho até ele se apoiar de novo |
+| Ataque | Uma vez, quando a faca acerta alguém. Depois volta para a animação da hora |
+| Dano | Uma vez, a cada dano. Tem prioridade sobre o ataque |
+| Morto | Quando a vida acaba, até a fase recomeçar |
+
+Parâmetros do Animator: `Movimento` (número do enum `MovimentoAnimado`) e os gatilhos `Ataque` e `Dano`.
+
+A faca é um sprite separado, o filho `Visual/DesenhoDaFaca`, e os clips movem a posição dele quadro a quadro. Para mudar o desenho da arma, troque o sprite desse objeto.
 
 ### Física da água
 
@@ -149,7 +167,7 @@ Os valores do mergulhador ficam em `Assets/Settings/VidaMergulhador.asset` (tipo
 
 A faca está sempre ativa: atinge todo peixe que entrar na área na frente do mergulhador, sem toque nem tecla. Vale nadando, parado, na braçada e no mergulho, e a área muda de lado na hora em que ele vira. Por trás ela não atinge, e com o mergulhador morto ela é guardada.
 
-A faca é o filho `Faca` do prefab `Mergulhador`, na camada Ataque, com o componente `Arma`. O retângulo amarelo mostra a área do golpe o tempo todo: desligue **Mostrar Golpe** na `Arma` para escondê-lo. Os valores ficam em `Assets/Settings/ConfigFaca.asset` (tipo `ConfigArma`):
+A faca é o filho `Faca` do prefab `Mergulhador`, na camada Ataque, com o componente `Arma`. A área do golpe é maior que o desenho da faca: ligue **Mostrar Golpe** na `Arma` para vê-la como um retângulo amarelo. Os valores ficam em `Assets/Settings/ConfigFaca.asset` (tipo `ConfigArma`):
 
 | Campo | Valor | Efeito |
 |---|---|---|
@@ -228,14 +246,18 @@ Os desenhos são grades de texto em `pixel-art/sprites/*.txt` (uma letra por pix
 | Script | O que gera |
 |---|---|
 | `cenario.py` | Tiles, algas, corais, fundos, raios de luz, bolhas e pérola |
+| `personagens.py` | Quadros do mergulhador e dos peixes, a faca e o `pixel-art/animacoes.json` |
 
 Para mudar um desenho, edite o `.txt` (ou o script, no caso das bordas e dos fundos) e rode na raiz do projeto:
 
 ```
 python pixel-art/ferramentas/cenario.py
+python pixel-art/ferramentas/personagens.py
 ```
 
-A Unity reimporta sozinha ao voltar para o Editor. O `cenario.py` aceita o caminho de um PNG no fim da linha, para gravar uma prévia ampliada. Imagem nova, ou folha com outro número de quadros: acrescente na lista de `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**, que aplica 16 pixels por unidade, Point, sem compressão, sem mipmap e Full Rect, e corta as folhas em quadros.
+A Unity reimporta sozinha ao voltar para o Editor. Os dois aceitam o caminho de um PNG no fim da linha, para gravar uma prévia ampliada. Imagem nova, ou folha com outro número de quadros: acrescente na lista de `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**, que aplica 16 pixels por unidade, Point, sem compressão, sem mipmap e Full Rect, e corta as folhas em quadros.
+
+O `animacoes.json` diz os quadros, a velocidade e a posição da faca em cada animação. Quando ele mudar, rode **DeepDiver > Arte > Montar animações**, que atualiza os clips em `Assets/Animacoes`. Os Animator Controllers são criados só na primeira vez; depois, mude as transições na janela **Animator**.
 
 ## Andares e paredes
 
@@ -315,6 +337,7 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 | DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta os andares, as paredes e os enfeites pela lista de alturas |
 | DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz o fundo e os raios de luz pela lista de alturas e ajusta a cor da câmera |
 | DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art e corte das folhas em quadros |
+| DeepDiver > Arte > Montar animações | `DeepDiver.EditorTools.MontarAnimacoes.Montar` | Atualiza os clips pelo `pixel-art/animacoes.json` |
 
 Exemplo de batchmode (com o Editor fechado):
 
