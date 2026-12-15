@@ -185,6 +185,7 @@ A posição é sorteada a cada partida, e nenhum peixe nasce na parede ou em cim
 O objeto `GerenciadorDaFase` da cena conta os peixes vivos e decide o fim da fase, que acontece uma vez só:
 
 - **Vitória:** quando o último peixe morre, o jogo pausa, o evento `AoVencer` dispara e o Console mostra `[Fase] Vitória`. Ainda não há tela de vitória: para jogar de novo, pare e dê Play outra vez.
+- **Derrota:** quando o mergulhador morre, o evento `AoPerder` dispara, o Console mostra `[Fase] Derrota` e a fase recomeça do zero depois de 2 segundos (campo **Tempo Para Recomecar**). Morto, ele não responde aos gestos.
 
 Com o jogo pausado, os gestos e as teclas não fazem nada.
 

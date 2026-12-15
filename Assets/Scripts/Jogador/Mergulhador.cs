@@ -8,13 +8,14 @@ namespace DeepDiver.Jogador
     public enum EstadoMergulhador
     {
         Parado,
-        Nadando
+        Nadando,
+        Morto
     }
 
     /// <summary>
     /// Mergulhador que nada sozinho para os lados e responde aos gestos.
     /// </summary>
-    [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
+    [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(Vida))]
     public class Mergulhador : MonoBehaviour
     {
         [SerializeField] private ConfigMergulhador config;
@@ -47,6 +48,7 @@ namespace DeepDiver.Jogador
         private ContactFilter2D filtroChao;
         private Rigidbody2D corpo;
         private Collider2D colisor;
+        private Vida vida;
         private EstadoMergulhador estado = EstadoMergulhador.Parado;
         private int sentido = 1;
         private Pedido pedido = Pedido.Nenhum;
@@ -61,6 +63,7 @@ namespace DeepDiver.Jogador
         {
             corpo = GetComponent<Rigidbody2D>();
             colisor = GetComponent<Collider2D>();
+            vida = GetComponent<Vida>();
             filtroParede = CriarFiltro(camadaParede);
             filtroChao = CriarFiltro(camadaChao);
         }
@@ -69,12 +72,14 @@ namespace DeepDiver.Jogador
         {
             gestos.AoDeslizar += AoDeslizar;
             gestos.AoTocar += AoTocar;
+            vida.AoMorrer += Morrer;
         }
 
         private void OnDisable()
         {
             gestos.AoDeslizar -= AoDeslizar;
             gestos.AoTocar -= AoTocar;
+            vida.AoMorrer -= Morrer;
         }
 
         private void Start()
@@ -179,13 +184,28 @@ namespace DeepDiver.Jogador
             }
         }
 
+        // Morto, ele só afunda até o chão: esquece o que foi pedido e não ouve mais os gestos.
+        private void Morrer()
+        {
+            MudarEstado(EstadoMergulhador.Morto);
+            pedido = Pedido.Nenhum;
+            pediuAtaque = false;
+        }
+
         private void AoTocar()
         {
-            pediuAtaque = true;
+            if (estado != EstadoMergulhador.Morto)
+            {
+                pediuAtaque = true;
+            }
         }
 
         private void AoDeslizar(Direcao direcao)
         {
+            if (estado == EstadoMergulhador.Morto)
+            {
+                return;
+            }
             switch (direcao)
             {
                 case Direcao.Esquerda:
