@@ -157,12 +157,14 @@ Os peixes nadam na horizontal no andar em que nasceram e viram ao chegar na pare
 
 | Prefab | Cor | Vida | O que faz |
 |---|---|---|---|
-| `Assets/Prefabs/PeixePassivo.prefab` | Verde | 1 | Patrulha o andar. Não causa dano |
+| `Assets/Prefabs/PeixePassivo.prefab` | Verde | 1 | Patrulha o andar, sem perseguir. Encostar causa 1 de dano |
 | `Assets/Prefabs/PeixeAgressivo.prefab` | Vermelho | 1 | Patrulha o andar. Com o mergulhador no mesmo andar, nada na direção dele. Encostar causa 1 de dano |
 
 A faca tira 1 de vida do peixe, que some quando a vida acaba. Um peixe com mais de 1 de vida só leva outro golpe quando a invulnerabilidade dele termina (campo **Tempo Invulneravel**, 0,3 s). A vida de cada tipo fica em `VidaPeixePassivo.asset` e `VidaPeixeAgressivo.asset`, em `Assets/Settings`.
 
-Enquanto o peixe agressivo estiver encostado, o mergulhador leva outro dano sempre que a invulnerabilidade acaba, mesmo parado. O andar do mergulhador é o último em que ele se apoiou: na braçada e no mergulho, só muda quando ele pousa.
+O dano dos dois vem do componente `DanoAoEncostar`. Enquanto um peixe estiver encostado, o mergulhador leva outro dano sempre que a invulnerabilidade acaba, mesmo parado. De frente a faca mata o peixe antes do contato. O perigo é o peixe que vem por trás e pousar em cima de um deles.
+
+O andar do mergulhador é o último em que ele se apoiou: na braçada e no mergulho, só muda quando ele pousa.
 
 O movimento fica em `ConfigPeixePassivo.asset` e `ConfigPeixeAgressivo.asset` (tipo `ConfigPeixe`):
 
