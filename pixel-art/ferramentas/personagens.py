@@ -75,7 +75,7 @@ def quadro(perto, longe, braco, outro=None, tilt=0, dy=0, rosto=None, faca=(20, 
     por(*partes(perto))
     por(0, 0, TRONCO)
     if rosto == "dor":
-        por(16, 4, ["ikick", "iikic", "ikick"][:3])
+        por(16, 4, ["ikick", "iikic", "ikick"])
     por(*BRACO[braco])
     desvio = lambda cx: dy - (round((cx - 16) / 16 * tilt) if tilt else 0)
     s = [["."] * L for _ in range(A)]
@@ -123,7 +123,6 @@ def cauda(g, col, quanto):
     fora = {col - 1 - i for i in range(quanto)}
     return ["." * quanto + "".join(c for x, c in enumerate(l) if x not in fora) for l in g]
 def boca_aberta(g, col, lin):
-    s = [l for l in g[:lin]] + [g[lin - 1][:0] + "." * col + g[lin][col:].replace("w", "k")] + [None]
     alto = len(g) + 1
     sai = [["."] * len(g[0]) for _ in range(alto)]
     for y, l in enumerate(g):
