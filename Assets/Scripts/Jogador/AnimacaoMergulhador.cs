@@ -65,20 +65,38 @@ namespace DeepDiver.Jogador
             MovimentoAnimado movimento = LerMovimento();
             animator.SetInteger(Movimento, (int)movimento);
 
-            // O dano tem prioridade: não deixa o ataque começar junto nem interromper.
-            if (movimento != MovimentoAnimado.Morto)
+            // O dano tem prioridade: não deixa o ataque começar junto nem interromper. Um ataque ainda
+            // não consumido é esquecido, para a estocada não tocar depois, sem peixe na frente.
+            if (movimento == MovimentoAnimado.Morto)
             {
-                if (levouDano)
-                {
-                    animator.SetTrigger(Dano);
-                }
-                else if (acertou && animator.GetCurrentAnimatorStateInfo(0).shortNameHash != Dano)
-                {
-                    animator.SetTrigger(Ataque);
-                }
+                animator.ResetTrigger(Ataque);
+                animator.ResetTrigger(Dano);
+            }
+            else if (levouDano)
+            {
+                animator.ResetTrigger(Ataque);
+                animator.SetTrigger(Dano);
+            }
+            else if (acertou)
+            {
+                TocarAtaque();
             }
             levouDano = false;
             acertou = false;
+        }
+
+        private void TocarAtaque()
+        {
+            int atual = animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
+            if (atual == Ataque)
+            {
+                // Sem transição do ataque para ele mesmo, o gatilho ficaria guardado até o fim: recomeça na hora.
+                animator.Play(Ataque, 0, 0f);
+            }
+            else if (atual != Dano)
+            {
+                animator.SetTrigger(Ataque);
+            }
         }
 
         // A braçada e o mergulho valem até ele voltar a se apoiar num chão.

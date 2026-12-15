@@ -117,7 +117,7 @@ O componente `AnimacaoMergulhador` escuta os eventos do mergulhador, da `Vida` e
 | Parado, Nadando | Apoiado num chão, conforme o estado do mergulhador |
 | Bracada | Da braçada (ou do pulo no topo) até ele se apoiar de novo |
 | Mergulho | Do mergulho até ele se apoiar de novo |
-| Ataque | Uma vez, quando a faca acerta alguém. Depois volta para a animação da hora |
+| Ataque | Uma vez, quando a faca acerta alguém. Outro acerto no meio recomeça a animação. Depois volta para a animação da hora |
 | Dano | Uma vez, a cada dano. Tem prioridade sobre o ataque |
 | Morto | Quando a vida acaba, até a fase recomeçar |
 
