@@ -808,6 +808,8 @@ GameObject:
   - component: {fileID: 1032022484}
   - component: {fileID: 1032022483}
   - component: {fileID: 1032022482}
+  - component: {fileID: 1032022488}
+  - component: {fileID: 1032022487}
   m_Layer: 8
   m_Name: Chao_Andar_1
   m_TagString: Untagged
@@ -899,7 +901,7 @@ CompositeCollider2D:
     serializedVersion: 2
     m_Bits: 4294967295
   m_IsTrigger: 0
-  m_UsedByEffector: 0
+  m_UsedByEffector: 1
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
@@ -1170,6 +1172,37 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!114 &1032022487
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1032022480}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09e146566cd89224cb6483a807e0f096, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.PlataformaAndar
+--- !u!251 &1032022488
+PlatformEffector2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1032022480}
+  m_Enabled: 1
+  m_UseColliderMask: 1
+  m_ColliderMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RotationalOffset: 0
+  m_UseOneWay: 1
+  m_UseOneWayGrouping: 0
+  m_SurfaceArc: 170
+  m_UseSideFriction: 0
+  m_UseSideBounce: 0
+  m_SideArc: 1
 --- !u!1 &1382029737
 GameObject:
   m_ObjectHideFlags: 0
@@ -1184,6 +1217,8 @@ GameObject:
   - component: {fileID: 1382029741}
   - component: {fileID: 1382029740}
   - component: {fileID: 1382029739}
+  - component: {fileID: 1382029745}
+  - component: {fileID: 1382029744}
   m_Layer: 8
   m_Name: Chao_Andar_3
   m_TagString: Untagged
@@ -1275,7 +1310,7 @@ CompositeCollider2D:
     serializedVersion: 2
     m_Bits: 4294967295
   m_IsTrigger: 0
-  m_UsedByEffector: 0
+  m_UsedByEffector: 1
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
@@ -1546,6 +1581,37 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!114 &1382029744
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1382029737}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09e146566cd89224cb6483a807e0f096, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.PlataformaAndar
+--- !u!251 &1382029745
+PlatformEffector2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1382029737}
+  m_Enabled: 1
+  m_UseColliderMask: 1
+  m_ColliderMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RotationalOffset: 0
+  m_UseOneWay: 1
+  m_UseOneWayGrouping: 0
+  m_SurfaceArc: 170
+  m_UseSideFriction: 0
+  m_UseSideBounce: 0
+  m_SideArc: 1
 --- !u!1 &1530789510
 GameObject:
   m_ObjectHideFlags: 0
@@ -3067,6 +3133,8 @@ GameObject:
   - component: {fileID: 1619032093}
   - component: {fileID: 1619032092}
   - component: {fileID: 1619032091}
+  - component: {fileID: 1619032097}
+  - component: {fileID: 1619032096}
   m_Layer: 8
   m_Name: Chao_Andar_2
   m_TagString: Untagged
@@ -3158,7 +3226,7 @@ CompositeCollider2D:
     serializedVersion: 2
     m_Bits: 4294967295
   m_IsTrigger: 0
-  m_UsedByEffector: 0
+  m_UsedByEffector: 1
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
@@ -3429,6 +3497,37 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!114 &1619032096
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1619032089}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09e146566cd89224cb6483a807e0f096, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.PlataformaAndar
+--- !u!251 &1619032097
+PlatformEffector2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1619032089}
+  m_Enabled: 1
+  m_UseColliderMask: 1
+  m_ColliderMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RotationalOffset: 0
+  m_UseOneWay: 1
+  m_UseOneWayGrouping: 0
+  m_SurfaceArc: 170
+  m_UseSideFriction: 0
+  m_UseSideBounce: 0
+  m_SideArc: 1
 --- !u!1 &1824846346
 GameObject:
   m_ObjectHideFlags: 0

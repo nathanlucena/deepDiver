@@ -122,6 +122,8 @@ As alturas ficam na lista **Alturas Dos Andares** do componente `Fase`, do topo 
 | 3 | -4 |
 | 4 (fundo) | -9 |
 
+O chão dos andares 1 a 3 é de sentido único (Platform Effector 2D com **Use One Way**): dá para atravessar vindo de baixo e ficar em pé por cima. O componente `PlataformaAndar` desliga um desses chãos por um instante, só para o corpo que pediu. O chão do andar 4 é sólido dos dois lados.
+
 Para mudar a altura de um andar, edite a lista com números inteiros e rode **DeepDiver > Cena > Montar andares e paredes**, que apaga e repinta os tiles. Pintura feita à mão nesses Tilemaps se perde.
 
 ## Camadas e matriz de colisão 2D

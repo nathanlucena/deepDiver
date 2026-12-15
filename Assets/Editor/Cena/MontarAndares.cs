@@ -81,6 +81,30 @@ namespace DeepDiver.EditorTools
                 int linha = Mathf.RoundToInt(fase.AlturaDoAndar(andar) - base0) - 1;
                 Pintar(chao, tileChao, 1, linha, colunas - 2, 1);
                 AtualizarColisor(chao);
+                if (andar < fase.QuantidadeDeAndares)
+                {
+                    TornarSentidoUnico(chao.gameObject);
+                }
+            }
+        }
+
+        // Todos os andares, menos o fundo: atravessa vindo de baixo e fica em pé por cima.
+        private static void TornarSentidoUnico(GameObject chao)
+        {
+            if (!chao.TryGetComponent(out PlatformEffector2D efetor))
+            {
+                efetor = chao.AddComponent<PlatformEffector2D>();
+            }
+            efetor.useOneWay = true;
+            efetor.surfaceArc = 170f;
+            efetor.useSideFriction = false;
+            efetor.useSideBounce = false;
+            // Sem o Used By Effector o efetor não faz nada.
+            chao.GetComponent<CompositeCollider2D>().usedByEffector = true;
+
+            if (!chao.TryGetComponent(out PlataformaAndar _))
+            {
+                chao.AddComponent<PlataformaAndar>();
             }
         }
 
