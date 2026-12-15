@@ -784,6 +784,162 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 11, y: 2}
   m_EdgeRadius: 0
+--- !u!1 &531435914
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 531435917}
+  - component: {fileID: 531435916}
+  - component: {fileID: 531435915}
+  m_Layer: 0
+  m_Name: GerenciadorDeAudio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &531435915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 531435914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6575f063c77abb442925730a9fc09eff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Audio.GerenciadorDeAudio
+  config: {fileID: 11400000, guid: 0fe7c1d674a2cec4284777798d3ff1c5, type: 2}
+  mergulhador: {fileID: 952552296}
+  vidaDoMergulhador: {fileID: 952552297}
+  arma: {fileID: 952552298}
+  gerenciadorDaFase: {fileID: 180051605}
+  saidaDosEfeitos: {fileID: 531435916}
+  bracada: {fileID: 8300000, guid: b0057c8900e637b47be6c305fbd8dc87, type: 3}
+  mergulho: {fileID: 8300000, guid: 210230d6fff4d97479ab8a4b5f379a66, type: 3}
+  ataque: {fileID: 8300000, guid: b15ce63d272e723499e3b50e7e0797fb, type: 3}
+  acerto: {fileID: 8300000, guid: 83aa5bfae0a03ae4c8f4ab592c65a352, type: 3}
+  dano: {fileID: 8300000, guid: 8014570b27d37c842ba1fde3e0b8f476, type: 3}
+  perola: {fileID: 8300000, guid: 7c2ea6c146496a44883aba35fb5faf54, type: 3}
+  vitoria: {fileID: 8300000, guid: 21ec2ee0477038341a351e0c4b9ffb32, type: 3}
+  derrota: {fileID: 8300000, guid: cd7e21869cae6a944ae392fd99ba786b, type: 3}
+--- !u!82 &531435916
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 531435914}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!4 &531435917
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 531435914}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &546647051
 GameObject:
   m_ObjectHideFlags: 0
@@ -1437,6 +1593,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 70973bc1cc789ff4bbbfa71e6f9fe341, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Combate.Vida
+--- !u!114 &952552298 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2217682915581207397, guid: a78c541eccfdb134790fab6b305488c5, type: 3}
+  m_PrefabInstance: {fileID: 952552295}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a46abc2893c0b45a660346d49397b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Combate.Arma
 --- !u!1 &1032022480
 GameObject:
   m_ObjectHideFlags: 0
@@ -5060,3 +5227,4 @@ SceneRoots:
   - {fileID: 304131129}
   - {fileID: 952552295}
   - {fileID: 180051606}
+  - {fileID: 531435917}

@@ -242,6 +242,31 @@ O objeto `GerenciadorDaFase` da cena conta os peixes vivos e decide o fim da fas
 
 Com o jogo pausado, os gestos e as teclas não fazem nada.
 
+## Sons
+
+O objeto `GerenciadorDeAudio` da cena escuta os eventos do jogo e toca os efeitos de `Assets/Audio`. Cada som também tem um método público (`TocarBracada`, `TocarPerola` e assim por diante).
+
+| Som | Quando toca |
+|---|---|
+| `bracada` | Braçada e pulo no andar do topo |
+| `mergulho` | Mergulho para o andar de baixo |
+| `ataque` e `acerto` | Juntos, quando a faca acerta alguém |
+| `dano` | A cada dano no mergulhador, inclusive o último |
+| `perola` | Ao coletar uma pérola |
+| `vitoria` | No último peixe, mesmo com o jogo pausado |
+| `derrota` | Quando a vida acaba. Dura 1,3 s e termina antes de a fase recomeçar |
+
+A faca está sempre ativa e não há comando de ataque. Por isso o golpe de ar (`ataque`) não toca sozinho: ele soa só quando acerta, baixo, por baixo do `acerto`.
+
+Os volumes ficam em `Assets/Settings/ConfigAudio.asset`:
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| Volume Dos Efeitos | 0,8 | Todos os efeitos |
+| Volume Do Golpe | 0,35 | Volume do golpe de ar em relação aos outros efeitos |
+
+Os WAV são gerados por `python pixel-art/ferramentas/sons.py`, que usa só a biblioteca padrão do Python 3. Som novo em `Assets/Audio`: rode **DeepDiver > Arte > Configurar sons** para aplicar os ajustes de importação.
+
 ## Câmera e unidade da pixel art
 
 - A unidade de referência é **16 pixels por unidade**. Importe os sprites com **Pixels Per Unit = 16**, **Filter Mode = Point (no filter)** e **Compression = None**.
@@ -346,6 +371,7 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 | DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta os andares, as paredes e os enfeites pela lista de alturas |
 | DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz o fundo e os raios de luz pela lista de alturas e ajusta a cor da câmera |
 | DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art e corte das folhas em quadros |
+| DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Ajustes de importação dos sons |
 | DeepDiver > Arte > Montar animações | `DeepDiver.EditorTools.MontarAnimacoes.Montar` | Atualiza os clips pelo `pixel-art/animacoes.json` |
 
 Exemplo de batchmode (com o Editor fechado):
