@@ -112,6 +112,18 @@ Os valores ficam em `Assets/Settings/ConfigAgua.asset` e valem na hora, até com
 
 O nado para os lados não perde velocidade com a resistência.
 
+### Calibração da braçada
+
+Valores finais: Escala Gravidade **0,5**, Resistencia **2**, Impulso Bracada **17**, Impulso Mergulho **5**, Tempo Chao Desligado **0,3 s**, distância entre andares **5 unidades**, massa 1 e passo de física de 0,02 s.
+
+Medido em simulação no Play Mode, com toques simulados (falta o teste à mão no Device Simulator):
+
+- 20 de 20 subidas seguidas e 18 de 18 descidas no andar certo, parado e nadando, a 30, 50 e 60 quadros por segundo.
+- A braçada sobe 5,9 unidades, 0,9 acima do chão de cima. Subir leva cerca de 1,8 s e descer, 1,5 s.
+- Com essa água, o Impulso Bracada sobe exatamente um andar entre **15 e 26**. Com 14 ele não alcança o andar de cima, e com 28 sobe dois.
+
+Se mudar a gravidade, a resistência ou a altura dos andares, teste a braçada de novo: com Escala Gravidade 0,6 ou Resistencia 2,2 o impulso mínimo passa para 16.
+
 ## Câmera e unidade da pixel art
 
 - A unidade de referência é **16 pixels por unidade**. Importe os sprites com **Pixels Per Unit = 16**, **Filter Mode = Point (no filter)** e **Compression = None**.
