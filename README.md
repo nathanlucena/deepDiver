@@ -124,6 +124,20 @@ Medido em simulação no Play Mode, com toques simulados, e depois conferido à 
 
 Se mudar a gravidade, a resistência ou a altura dos andares, teste a braçada de novo: com Escala Gravidade 0,6 ou Resistencia 2,2 o impulso mínimo passa para 16.
 
+## Combate
+
+### Vida e dano
+
+O componente `Vida` serve para o mergulhador e para os peixes. Cada dano tira 1 de vida, faz piscar e deixa invulnerável por um instante. Quando a vida chega a zero, ele avisa pelo evento `AoMorrer`, uma vez só.
+
+Os valores do mergulhador ficam em `Assets/Settings/VidaMergulhador.asset` (tipo `ConfigVida`):
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| Vida Maxima | 3 | Quantos golpes ele aguenta |
+| Tempo Invulneravel | 1 | Segundos sem levar dano depois de um golpe |
+| Intervalo Piscar | 0,1 | Segundos entre aparecer e sumir enquanto pisca |
+
 ## Câmera e unidade da pixel art
 
 - A unidade de referência é **16 pixels por unidade**. Importe os sprites com **Pixels Per Unit = 16**, **Filter Mode = Point (no filter)** e **Compression = None**.

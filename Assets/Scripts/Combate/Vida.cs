@@ -1,0 +1,73 @@
+using System;
+using UnityEngine;
+
+namespace DeepDiver.Combate
+{
+    /// <summary>
+    /// Vida de quem leva dano: o mergulhador e os peixes. Cada dano tira 1, faz piscar e
+    /// deixa invulnerável por um instante.
+    /// </summary>
+    public class Vida : MonoBehaviour
+    {
+        [SerializeField] private ConfigVida config;
+
+        [Tooltip("Objeto com os sprites que piscam ao levar dano.")]
+        [SerializeField] private Transform visual;
+
+        /// <summary>Dispara uma vez só, quando a vida chega a zero.</summary>
+        public event Action AoMorrer;
+
+        private SpriteRenderer[] sprites;
+        private float invulneravelAte;
+        private bool piscando;
+
+        public int Atual { get; private set; }
+        public bool EstaMorto => Atual <= 0;
+        public bool EstaInvulneravel => Time.time < invulneravelAte;
+
+        private void Awake()
+        {
+            Atual = config.VidaMaxima;
+            sprites = visual.GetComponentsInChildren<SpriteRenderer>();
+        }
+
+        private void Update()
+        {
+            if (!piscando)
+            {
+                return;
+            }
+            piscando = EstaInvulneravel;
+            float resta = invulneravelAte - Time.time;
+            bool apagado = piscando && Mathf.FloorToInt(resta / config.IntervaloPiscar) % 2 == 1;
+            MostrarSprites(!apagado);
+        }
+
+        /// <summary>Tira 1 de vida. Devolve falso se estava invulnerável ou morto.</summary>
+        public bool ReceberDano()
+        {
+            if (EstaMorto || EstaInvulneravel)
+            {
+                return false;
+            }
+
+            Atual--;
+            if (EstaMorto)
+            {
+                AoMorrer?.Invoke();
+                return true;
+            }
+            invulneravelAte = Time.time + config.TempoInvulneravel;
+            piscando = true;
+            return true;
+        }
+
+        private void MostrarSprites(bool mostrar)
+        {
+            foreach (SpriteRenderer sprite in sprites)
+            {
+                sprite.enabled = mostrar;
+            }
+        }
+    }
+}

@@ -45,6 +45,7 @@ GameObject:
   - component: {fileID: 1178601421678173946}
   - component: {fileID: 5526994894323701503}
   - component: {fileID: 9097417973284636238}
+  - component: {fileID: 9205845618132601865}
   m_Layer: 6
   m_Name: Mergulhador
   m_TagString: Untagged
@@ -164,6 +165,20 @@ MonoBehaviour:
   camadaChao:
     serializedVersion: 2
     m_Bits: 256
+--- !u!114 &9205845618132601865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2033528851174788873}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70973bc1cc789ff4bbbfa71e6f9fe341, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Combate.Vida
+  config: {fileID: 11400000, guid: 1587465cf650b6e43968037a232aa2be, type: 2}
+  visual: {fileID: 3406882738937896604}
 --- !u!1 &6317065514327211048
 GameObject:
   m_ObjectHideFlags: 0
