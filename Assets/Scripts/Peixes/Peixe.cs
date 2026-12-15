@@ -1,0 +1,81 @@
+using DeepDiver.Cenario;
+using UnityEngine;
+
+namespace DeepDiver.Peixes
+{
+    /// <summary>
+    /// Peixe que nada de parede a parede no andar em que nasceu. O corpo é Kinematic e o
+    /// colisor é Trigger: ele não sente gravidade e não empurra o mergulhador.
+    /// </summary>
+    [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
+    public class Peixe : MonoBehaviour
+    {
+        // Distância da parede em que ele vira, em unidades.
+        private const float FolgaDaParede = 0.05f;
+
+        [SerializeField] private ConfigPeixe config;
+
+        [Tooltip("Filho com os sprites. É espelhado para virar o peixe.")]
+        [SerializeField] private Transform visual;
+
+        [SerializeField] private LayerMask camadaParede;
+
+        private readonly RaycastHit2D[] batidas = new RaycastHit2D[1];
+        private BoxCollider2D colisor;
+        private ContactFilter2D filtroParede;
+        private int sentido = 1;
+
+        public int Andar { get; private set; }
+
+        /// <summary>1 = virado para a direita, -1 = virado para a esquerda.</summary>
+        public int Sentido => sentido;
+
+        protected Rigidbody2D Corpo { get; private set; }
+        protected Fase Fase { get; private set; }
+
+        protected virtual void Awake()
+        {
+            Corpo = GetComponent<Rigidbody2D>();
+            colisor = GetComponent<BoxCollider2D>();
+            filtroParede = new ContactFilter2D { useTriggers = false };
+            filtroParede.SetLayerMask(camadaParede);
+        }
+
+        /// <summary>Põe o peixe num andar. Chame logo depois de instanciar.</summary>
+        public void Nascer(Fase fase, int andar, float x, int sentidoInicial)
+        {
+            Fase = fase;
+            Andar = andar;
+            transform.position = new Vector3(x, fase.AlturaDoAndar(andar) + config.AlturaDoNado, 0f);
+            Virar(sentidoInicial);
+        }
+
+        private void FixedUpdate()
+        {
+            Corpo.linearVelocity = new Vector2(Nadar(), 0f);
+        }
+
+        /// <summary>Velocidade horizontal deste passo. Aqui, patrulha de parede a parede.</summary>
+        protected virtual float Nadar()
+        {
+            if (TemParede(sentido))
+            {
+                Virar(-sentido);
+            }
+            return sentido * config.Velocidade;
+        }
+
+        protected bool TemParede(int lado)
+        {
+            // O Rigidbody2D.Cast não projeta colisores Trigger, por isso a caixa é projetada à mão.
+            return Physics2D.BoxCast(Corpo.position, colisor.size, 0f, new Vector2(lado, 0f),
+                filtroParede, batidas, FolgaDaParede) > 0;
+        }
+
+        protected void Virar(int lado)
+        {
+            sentido = lado;
+            visual.localScale = new Vector3(lado, 1f, 1f);
+        }
+    }
+}

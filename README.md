@@ -152,6 +152,21 @@ A faca é o filho `Faca` do prefab `Mergulhador`, na camada Ataque, com o compon
 | Duracao | 0,2 | Segundos com o golpe ativo |
 | Intervalo | 0,5 | Tempo mínimo entre o começo de dois ataques |
 
+## Peixes
+
+Os peixes nadam na horizontal no andar em que nasceram e viram ao chegar na parede. Eles atravessam o mergulhador sem empurrar: o corpo é Kinematic e o colisor é Trigger.
+
+| Prefab | Cor | O que faz |
+|---|---|---|
+| `Assets/Prefabs/PeixePassivo.prefab` | Verde | Patrulha o andar. Não causa dano |
+
+Os valores ficam em `Assets/Settings/ConfigPeixePassivo.asset` (tipo `ConfigPeixe`):
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| Velocidade | 1,5 | Unidades por segundo |
+| Altura Do Nado | 0,5 | Altura do centro do peixe acima do chão do andar |
+
 ## Câmera e unidade da pixel art
 
 - A unidade de referência é **16 pixels por unidade**. Importe os sprites com **Pixels Per Unit = 16**, **Filter Mode = Point (no filter)** e **Compression = None**.
