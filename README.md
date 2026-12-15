@@ -53,7 +53,7 @@ Para trocar de aparelho, use o menu de aparelhos na barra do Simulator; a câmer
 
 ### Mouse como toque fora do Simulator
 
-O mapa `Controles` já tem o mouse junto do toque (posição e botão esquerdo), então ele funciona na aba Game comum. Para scripts que lerem o toque pelo **EnhancedTouch** (a braçada, por exemplo), ligue **Window > Analysis > Input Debugger > Options > Simulate Touch Input From Mouse or Pen**.
+O mapa `Controles` já tem o mouse junto do toque (posição e botão esquerdo), então arrastar e clicar funciona na aba Game comum, sem ligar nada.
 
 ## Controles (`Assets/Input/Controles.inputactions`)
 
@@ -67,6 +67,14 @@ Mapa de ações **Jogo**. A classe C# gerada é `DeepDiver.Entrada.Controles` (`
 | `Acao` | Button | não tem | Espaço |
 
 Esquemas de controle: `Toque` (Touchscreen) e `TecladoMouse` (Keyboard e Mouse). Active Input Handling = **Input System Package (New)**, sem o Input Manager antigo.
+
+### Gestos (`InputGestos`)
+
+O objeto `Gestos` da cena lê o dedo (ou o mouse) e avisa pelos eventos `AoTocar` e `AoDeslizar(Direcao)`, quando o dedo solta a tela. Deslocamento menor que a distância mínima é toque; a partir dela é deslize na direção do maior eixo.
+
+A distância mínima fica em `Assets/Settings/ConfigGestos.asset`, em **polegadas** (0,2, cerca de 5 mm), para o gesto ter o mesmo tamanho no dedo em telas de resoluções diferentes. Quando o aparelho não informa o dpi, vale o **Dpi Padrao** (320).
+
+Com **Log De Teste** ligado no componente, o Console mostra cada gesto lido (`[Gestos] Deslize: Cima`).
 
 ## Câmera e unidade da pixel art
 
