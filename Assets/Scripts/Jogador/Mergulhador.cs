@@ -13,7 +13,7 @@ namespace DeepDiver.Jogador
     /// <summary>
     /// Mergulhador que nada sozinho para os lados e responde aos gestos.
     /// </summary>
-    [RequireComponent(typeof(Rigidbody2D))]
+    [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
     public class Mergulhador : MonoBehaviour
     {
         [SerializeField] private ConfigMergulhador config;
@@ -36,13 +36,15 @@ namespace DeepDiver.Jogador
         private enum Pedido
         {
             Nenhum,
-            Bracada
+            Bracada,
+            Mergulho
         }
 
         private readonly RaycastHit2D[] batidas = new RaycastHit2D[4];
         private ContactFilter2D filtroParede;
         private ContactFilter2D filtroChao;
         private Rigidbody2D corpo;
+        private Collider2D colisor;
         private EstadoMergulhador estado = EstadoMergulhador.Parado;
         private int sentido = 1;
         private Pedido pedido = Pedido.Nenhum;
@@ -55,6 +57,7 @@ namespace DeepDiver.Jogador
         private void Awake()
         {
             corpo = GetComponent<Rigidbody2D>();
+            colisor = GetComponent<Collider2D>();
             filtroParede = CriarFiltro(camadaParede);
             filtroChao = CriarFiltro(camadaChao);
         }
@@ -97,6 +100,9 @@ namespace DeepDiver.Jogador
                 case Pedido.Bracada:
                     DarBracada(chao);
                     break;
+                case Pedido.Mergulho:
+                    DarMergulho(chao);
+                    break;
             }
         }
 
@@ -106,6 +112,16 @@ namespace DeepDiver.Jogador
             if (!noTopo)
             {
                 corpo.AddForceY(config.ImpulsoBracada, ForceMode2D.Impulse);
+            }
+        }
+
+        private void DarMergulho(RaycastHit2D chao)
+        {
+            // O chão do fundo não tem PlataformaAndar, então no último andar nada acontece.
+            if (chao.collider.TryGetComponent(out PlataformaAndar plataforma))
+            {
+                plataforma.DesligarPara(colisor, config.TempoChaoDesligado);
+                corpo.AddForceY(-config.ImpulsoMergulho, ForceMode2D.Impulse);
             }
         }
 
@@ -165,6 +181,9 @@ namespace DeepDiver.Jogador
                     break;
                 case Direcao.Cima:
                     pedido = Pedido.Bracada;
+                    break;
+                case Direcao.Baixo:
+                    pedido = Pedido.Mergulho;
                     break;
             }
         }

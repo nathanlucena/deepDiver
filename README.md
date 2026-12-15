@@ -88,6 +88,7 @@ O prefab `Assets/Prefabs/Mergulhador.prefab` é um quadrado laranja com um visor
 | Deslize para o lado, parado | Seta esquerda ou direita | Volta a nadar nessa direção |
 | Deslize para o lado oposto, nadando | Seta oposta | Para. Deslizar para o mesmo lado não muda nada |
 | Deslize para cima | Seta para cima | Braçada: sobe um andar. Só apoiado num chão, e não no andar 1. O nado para os lados continua |
+| Deslize para baixo | Seta para baixo | Mergulho: atravessa o chão e desce um andar. Só apoiado num chão, e não no andar 4 |
 
 Ao bater numa parede ele para. Encostado nela, o deslize em direção à parede não faz nada, e o deslize para o lado livre volta a nadar.
 
@@ -97,6 +98,8 @@ Os valores do movimento ficam em `Assets/Settings/ConfigMergulhador.asset`:
 |---|---|---|
 | Velocidade Nado | 2,5 | Unidades por segundo para os lados |
 | Impulso Bracada | 17 | Velocidade inicial da subida (massa 1) |
+| Impulso Mergulho | 5 | Velocidade inicial da descida, somada ao peso |
+| Tempo Chao Desligado | 0,3 | Segundos com o chão desligado. Se ele ainda estiver no meio do chão, o chão só volta depois que ele sai |
 
 ### Física da água
 

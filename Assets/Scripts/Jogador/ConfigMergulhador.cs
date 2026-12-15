@@ -11,7 +11,15 @@ namespace DeepDiver.Jogador
         [Tooltip("Impulso para cima da braçada. Com massa 1, é a velocidade inicial da subida.")]
         [SerializeField, Min(0f)] private float impulsoBracada = 17f;
 
+        [Tooltip("Impulso para baixo do mergulho, somado ao peso.")]
+        [SerializeField, Min(0f)] private float impulsoMergulho = 5f;
+
+        [Tooltip("Tempo mínimo, em segundos, com o chão do andar desligado no mergulho.")]
+        [SerializeField, Min(0f)] private float tempoChaoDesligado = 0.3f;
+
         public float VelocidadeNado => velocidadeNado;
         public float ImpulsoBracada => impulsoBracada;
+        public float ImpulsoMergulho => impulsoMergulho;
+        public float TempoChaoDesligado => tempoChaoDesligado;
     }
 }
