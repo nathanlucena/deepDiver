@@ -79,6 +79,16 @@ No teclado, cada seta vale um deslize e o espaço vale um toque, pelos mesmos ev
 
 Com **Log De Teste** ligado no componente, o Console mostra cada gesto lido (`[Gestos] Deslize: Cima`).
 
+## Mergulhador
+
+O prefab `Assets/Prefabs/Mergulhador.prefab` é um quadrado laranja com um visor que mostra para que lado ele está virado. Ele começa no andar 1 nadando para a direita.
+
+| Gesto | Tecla | O que faz |
+|---|---|---|
+| Deslize para o lado, parado | Seta esquerda ou direita | Volta a nadar nessa direção |
+
+A velocidade do nado fica em `Assets/Settings/ConfigMergulhador.asset` (**Velocidade Nado**, 2,5 unidades por segundo).
+
 ## Câmera e unidade da pixel art
 
 - A unidade de referência é **16 pixels por unidade**. Importe os sprites com **Pixels Per Unit = 16**, **Filter Mode = Point (no filter)** e **Compression = None**.
