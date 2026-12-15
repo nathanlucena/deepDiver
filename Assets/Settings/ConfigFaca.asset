@@ -14,5 +14,3 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Combate.ConfigArma
   tamanhoDoGolpe: {x: 1.3, y: 0.8}
   centroDoGolpe: {x: 0.65, y: 0}
-  duracao: 0.2
-  intervalo: 0.5

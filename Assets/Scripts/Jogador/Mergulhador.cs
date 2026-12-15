@@ -52,7 +52,6 @@ namespace DeepDiver.Jogador
         private EstadoMergulhador estado = EstadoMergulhador.Parado;
         private int sentido = 1;
         private Pedido pedido = Pedido.Nenhum;
-        private bool pediuAtaque;
 
         public EstadoMergulhador Estado => estado;
 
@@ -77,14 +76,12 @@ namespace DeepDiver.Jogador
         private void OnEnable()
         {
             gestos.AoDeslizar += AoDeslizar;
-            gestos.AoTocar += AoTocar;
             vida.AoMorrer += Morrer;
         }
 
         private void OnDisable()
         {
             gestos.AoDeslizar -= AoDeslizar;
-            gestos.AoTocar -= AoTocar;
             vida.AoMorrer -= Morrer;
         }
 
@@ -105,11 +102,6 @@ namespace DeepDiver.Jogador
                 AndarAtual = fase.AndarNaAltura(chao.point.y);
             }
             AtenderPedido(apoiado, chao);
-            if (pediuAtaque)
-            {
-                pediuAtaque = false;
-                arma.Atacar(sentido);
-            }
         }
 
         // O pedido vale só para o passo seguinte ao gesto: no ar ele é descartado.
@@ -196,20 +188,12 @@ namespace DeepDiver.Jogador
             }
         }
 
-        // Morto, ele só afunda até o chão: esquece o que foi pedido e não ouve mais os gestos.
+        // Morto, ele só afunda até o chão: guarda a arma, esquece o que foi pedido e ignora os gestos.
         private void Morrer()
         {
             MudarEstado(EstadoMergulhador.Morto);
             pedido = Pedido.Nenhum;
-            pediuAtaque = false;
-        }
-
-        private void AoTocar()
-        {
-            if (estado != EstadoMergulhador.Morto)
-            {
-                pediuAtaque = true;
-            }
+            arma.enabled = false;
         }
 
         private void AoDeslizar(Direcao direcao)
@@ -266,6 +250,7 @@ namespace DeepDiver.Jogador
         {
             sentido = lado;
             visual.localScale = new Vector3(lado, 1f, 1f);
+            arma.Virar(lado);
             MudarEstado(EstadoMergulhador.Nadando);
         }
 

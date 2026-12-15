@@ -85,11 +85,12 @@ O prefab `Assets/Prefabs/Mergulhador.prefab` é um quadrado laranja com um visor
 
 | Gesto | Tecla | O que faz |
 |---|---|---|
-| Toque | Espaço | Ataca com a faca para o lado em que está virado |
 | Deslize para o lado, parado | Seta esquerda ou direita | Volta a nadar nessa direção |
 | Deslize para o lado oposto, nadando | Seta oposta | Para. Deslizar para o mesmo lado não muda nada |
 | Deslize para cima | Seta para cima | Braçada: sobe um andar. Só apoiado num chão, e não no andar 1. O nado para os lados continua |
 | Deslize para baixo | Seta para baixo | Mergulho: atravessa o chão e desce um andar. Só apoiado num chão, e não no andar 4 |
+
+O toque na tela e o espaço não fazem nada no jogo: a faca ataca sozinha (veja [Faca](#faca)). O evento `AoTocar` continua existindo, sem ninguém ouvindo.
 
 Ao bater numa parede ele para. Encostado nela, o deslize em direção à parede não faz nada, e o deslize para o lado livre volta a nadar.
 
@@ -141,16 +142,14 @@ Os valores do mergulhador ficam em `Assets/Settings/VidaMergulhador.asset` (tipo
 
 ### Faca
 
-Tocar na tela (ou apertar espaço) dá um golpe curto para o lado em que o mergulhador está virado. Toque antes do fim do intervalo é ignorado.
+A faca está sempre ativa: atinge todo peixe que entrar na área na frente do mergulhador, sem toque nem tecla. Vale nadando, parado, na braçada e no mergulho, e a área muda de lado na hora em que ele vira. Por trás ela não atinge, e com o mergulhador morto ela é guardada.
 
-A faca é o filho `Faca` do prefab `Mergulhador`, na camada Ataque, com o componente `Arma`. O retângulo amarelo mostra a área do golpe enquanto ele está ativo: desligue **Mostrar Golpe** na `Arma` para escondê-lo. Os valores ficam em `Assets/Settings/ConfigFaca.asset` (tipo `ConfigArma`):
+A faca é o filho `Faca` do prefab `Mergulhador`, na camada Ataque, com o componente `Arma`. O retângulo amarelo mostra a área do golpe o tempo todo: desligue **Mostrar Golpe** na `Arma` para escondê-lo. Os valores ficam em `Assets/Settings/ConfigFaca.asset` (tipo `ConfigArma`):
 
 | Campo | Valor | Efeito |
 |---|---|---|
 | Tamanho Do Golpe | 1,3 x 0,8 | Largura e altura da área do golpe |
 | Centro Do Golpe | 0,65 e 0 | Posição em relação ao centro do mergulhador, virado para a direita |
-| Duracao | 0,2 | Segundos com o golpe ativo |
-| Intervalo | 0,5 | Tempo mínimo entre o começo de dois ataques |
 
 ## Peixes
 
@@ -161,7 +160,7 @@ Os peixes nadam na horizontal no andar em que nasceram e viram ao chegar na pare
 | `Assets/Prefabs/PeixePassivo.prefab` | Verde | 1 | Patrulha o andar. Não causa dano |
 | `Assets/Prefabs/PeixeAgressivo.prefab` | Vermelho | 1 | Patrulha o andar. Com o mergulhador no mesmo andar, nada na direção dele. Encostar causa 1 de dano |
 
-A faca tira 1 de vida de cada peixe por golpe, e o peixe some quando a vida acaba. A vida de cada tipo fica em `VidaPeixePassivo.asset` e `VidaPeixeAgressivo.asset`, em `Assets/Settings`.
+A faca tira 1 de vida do peixe, que some quando a vida acaba. Um peixe com mais de 1 de vida só leva outro golpe quando a invulnerabilidade dele termina (campo **Tempo Invulneravel**, 0,3 s). A vida de cada tipo fica em `VidaPeixePassivo.asset` e `VidaPeixeAgressivo.asset`, em `Assets/Settings`.
 
 Enquanto o peixe agressivo estiver encostado, o mergulhador leva outro dano sempre que a invulnerabilidade acaba, mesmo parado. O andar do mergulhador é o último em que ele se apoiou: na braçada e no mergulho, só muda quando ele pousa.
 
