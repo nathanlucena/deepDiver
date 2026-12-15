@@ -86,6 +86,7 @@ O prefab `Assets/Prefabs/Mergulhador.prefab` é um quadrado laranja com um visor
 | Gesto | Tecla | O que faz |
 |---|---|---|
 | Deslize para o lado, parado | Seta esquerda ou direita | Volta a nadar nessa direção |
+| Deslize para o lado oposto, nadando | Seta oposta | Para. Deslizar para o mesmo lado não muda nada |
 
 A velocidade do nado fica em `Assets/Settings/ConfigMergulhador.asset` (**Velocidade Nado**, 2,5 unidades por segundo).
 

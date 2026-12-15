@@ -74,6 +74,10 @@ namespace DeepDiver.Jogador
             {
                 Nadar(lado);
             }
+            else if (lado != sentido)
+            {
+                MudarEstado(EstadoMergulhador.Parado);
+            }
         }
 
         private void Nadar(int lado)
