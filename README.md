@@ -116,7 +116,7 @@ O nado para os lados não perde velocidade com a resistência.
 
 Valores finais: Escala Gravidade **0,5**, Resistencia **2**, Impulso Bracada **17**, Impulso Mergulho **5**, Tempo Chao Desligado **0,3 s**, distância entre andares **5 unidades**, massa 1 e passo de física de 0,02 s.
 
-Medido em simulação no Play Mode, com toques simulados (falta o teste à mão no Device Simulator):
+Medido em simulação no Play Mode, com toques simulados, e depois conferido à mão no Device Simulator:
 
 - 20 de 20 subidas seguidas e 18 de 18 descidas no andar certo, parado e nadando, a 30, 50 e 60 quadros por segundo.
 - A braçada sobe 5,9 unidades, 0,9 acima do chão de cima. Subir leva cerca de 1,8 s e descer, 1,5 s.
