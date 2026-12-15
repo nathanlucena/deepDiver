@@ -12,6 +12,9 @@ namespace DeepDiver.Audio
     /// </summary>
     public class GerenciadorDeAudio : MonoBehaviour
     {
+        // O primeiro quadro depois de carregar a cena é longo e pularia a subida do volume.
+        private const float MaiorQuadro = 0.1f;
+
         [SerializeField] private ConfigAudio config;
 
         [Header("Quem faz barulho")]
@@ -31,6 +34,10 @@ namespace DeepDiver.Audio
         [SerializeField] private AudioClip vitoria;
         [SerializeField] private AudioClip derrota;
 
+        [Header("Ambiente")]
+        [SerializeField] private AudioSource saidaDoAmbiente;
+        [SerializeField] private AudioClip ambiente;
+
         private void OnEnable()
         {
             mergulhador.AoDarBracada += TocarBracada;
@@ -40,6 +47,7 @@ namespace DeepDiver.Audio
             CarteiraDePerolas.AoSomar += TocarPerola;
             gerenciadorDaFase.AoVencer += TocarVitoria;
             gerenciadorDaFase.AoPerder += TocarDerrota;
+            TocarAmbiente();
         }
 
         private void OnDisable()
@@ -51,6 +59,24 @@ namespace DeepDiver.Audio
             CarteiraDePerolas.AoSomar -= TocarPerola;
             gerenciadorDaFase.AoVencer -= TocarVitoria;
             gerenciadorDaFase.AoPerder -= TocarDerrota;
+        }
+
+        // Este objeto morre com a cena: ao recomeçar há sempre um ambiente só, que volta do silêncio.
+        // Na derrota ele some antes, para o recarregamento não cortar o som no meio.
+        private void Update()
+        {
+            float alvo = gerenciadorDaFase.Estado == EstadoDaFase.Perdida ? 0f : config.VolumeDoAmbiente;
+            float passo = Mathf.Min(Time.unscaledDeltaTime, MaiorQuadro) / config.TempoDeTransicao;
+            saidaDoAmbiente.volume = Mathf.MoveTowards(saidaDoAmbiente.volume, alvo, passo);
+        }
+
+        /// <summary>Começa o som de água, do silêncio e sem parar.</summary>
+        public void TocarAmbiente()
+        {
+            saidaDoAmbiente.clip = ambiente;
+            saidaDoAmbiente.loop = true;
+            saidaDoAmbiente.volume = 0f;
+            saidaDoAmbiente.Play();
         }
 
         public void TocarBracada() => Tocar(bracada);

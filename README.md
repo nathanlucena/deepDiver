@@ -264,6 +264,10 @@ Os volumes ficam em `Assets/Settings/ConfigAudio.asset`:
 |---|---|---|
 | Volume Dos Efeitos | 0,8 | Todos os efeitos |
 | Volume Do Golpe | 0,35 | Volume do golpe de ar em relação aos outros efeitos |
+| Volume Do Ambiente | 0,35 | Som de água ao fundo, separado dos efeitos. Vale na hora, com o jogo rodando |
+| Tempo De Transicao | 3 | Segundos do silêncio ao volume máximo do ambiente. Com 0,35 de volume, a subida leva cerca de 1 s |
+
+O som de água (`ambiente`, 12 s) toca sem parar e começa do silêncio. Na derrota ele some antes de a fase recomeçar, e a cena nova o começa de novo, então nunca há dois ao mesmo tempo. Na vitória ele continua.
 
 Os WAV são gerados por `python pixel-art/ferramentas/sons.py`, que usa só a biblioteca padrão do Python 3. Som novo em `Assets/Audio`: rode **DeepDiver > Arte > Configurar sons** para aplicar os ajustes de importação.
 

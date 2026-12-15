@@ -14,3 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Audio.ConfigAudio
   volumeDosEfeitos: 0.8
   volumeDoGolpe: 0.35
+  volumeDoAmbiente: 0.35
+  tempoDeTransicao: 3
