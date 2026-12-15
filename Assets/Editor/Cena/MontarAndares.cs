@@ -36,6 +36,8 @@ namespace DeepDiver.EditorTools
         private static readonly Color AzulMarinho = new Color32(16, 30, 70, 255);
         private static readonly float[] Escurecimento = { 0f, 0.12f, 0.26f, 0.40f };
 
+        private const float QuadrosPorSegundoDaAlga = 1.5f;
+
         private enum Enfeite
         {
             Alga,
@@ -132,7 +134,9 @@ namespace DeepDiver.EditorTools
                 }
             }
 
-            PorEnfeites(ObterTilemapDeEnfeites(grade), linhasDosChaos, colunas);
+            Tilemap enfeites = ObterTilemapDeEnfeites(grade);
+            enfeites.animationFrameRate = QuadrosPorSegundoDaAlga;
+            PorEnfeites(enfeites, linhasDosChaos, colunas);
             AcabarVisual(grade, linhasDosChaos);
         }
 
@@ -160,7 +164,6 @@ namespace DeepDiver.EditorTools
                 {
                     if (mapa.HasTile(celula))
                     {
-                        mapa.SetTileFlags(celula, TileFlags.None);
                         mapa.SetColor(celula, TintaDaLinha(celula.y, linhasDosChaos));
                     }
                 }
@@ -360,9 +363,10 @@ namespace DeepDiver.EditorTools
             {
                 ImportarArte.Quadro("Cenario/alga-balanco", 0), ImportarArte.Quadro("Cenario/alga-balanco", 1)
             };
-            // Quadros por segundo. A variação faz cada alga balançar no próprio ritmo.
-            tile.m_MinSpeed = 1.2f;
-            tile.m_MaxSpeed = 1.8f;
+            // Sem faixa de velocidade: ela é sorteada a cada abertura da cena, e o valor sorteado
+            // apareceria como mudança no git toda vez que a cena fosse salva.
+            tile.m_MinSpeed = 1f;
+            tile.m_MaxSpeed = 1f;
             tile.m_TileColliderType = Tile.ColliderType.None;
             return Salvar(tile);
         }

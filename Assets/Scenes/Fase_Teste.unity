@@ -371,7 +371,7 @@ Tilemap:
       m_AnimatedSprites:
       - {fileID: -6706264944737512456, guid: 00e02dee473a41e4082de7b7a089f02f, type: 3}
       - {fileID: 479058591, guid: 00e02dee473a41e4082de7b7a089f02f, type: 3}
-      m_AnimationSpeed: 1.3259691
+      m_AnimationSpeed: 1
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 2, y: 6, z: 0}
@@ -380,7 +380,7 @@ Tilemap:
       m_AnimatedSprites:
       - {fileID: -6706264944737512456, guid: 00e02dee473a41e4082de7b7a089f02f, type: 3}
       - {fileID: 479058591, guid: 00e02dee473a41e4082de7b7a089f02f, type: 3}
-      m_AnimationSpeed: 1.6367644
+      m_AnimationSpeed: 1
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 3, y: 6, z: 0}
@@ -389,7 +389,7 @@ Tilemap:
       m_AnimatedSprites:
       - {fileID: -6706264944737512456, guid: 00e02dee473a41e4082de7b7a089f02f, type: 3}
       - {fileID: 479058591, guid: 00e02dee473a41e4082de7b7a089f02f, type: 3}
-      m_AnimationSpeed: 1.32661
+      m_AnimationSpeed: 1
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 9, y: 11, z: 0}
@@ -398,7 +398,7 @@ Tilemap:
       m_AnimatedSprites:
       - {fileID: -6706264944737512456, guid: 00e02dee473a41e4082de7b7a089f02f, type: 3}
       - {fileID: 479058591, guid: 00e02dee473a41e4082de7b7a089f02f, type: 3}
-      m_AnimationSpeed: 1.2691301
+      m_AnimationSpeed: 1
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 1, y: 16, z: 0}
@@ -407,7 +407,7 @@ Tilemap:
       m_AnimatedSprites:
       - {fileID: -6706264944737512456, guid: 00e02dee473a41e4082de7b7a089f02f, type: 3}
       - {fileID: 479058591, guid: 00e02dee473a41e4082de7b7a089f02f, type: 3}
-      m_AnimationSpeed: 1.454284
+      m_AnimationSpeed: 1
       m_AnimationTimeOffset: 0
       m_Flags: 0
   m_TileAssetArray:
@@ -458,7 +458,7 @@ Tilemap:
     m_RefCount: 2
     m_Data: {r: 0.88752943, g: 0.89411765, b: 0.91294116, a: 1}
   m_TileObjectToInstantiateArray: []
-  m_AnimationFrameRate: 1
+  m_AnimationFrameRate: 1.5
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Origin: {x: 0, y: 0, z: 0}
   m_Size: {x: 10, y: 17, z: 1}
