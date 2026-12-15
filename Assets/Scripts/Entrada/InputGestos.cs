@@ -93,6 +93,14 @@ namespace DeepDiver.Entrada
             {
                 return;
             }
+            // O sistema interrompeu o toque (voltar pela borda da tela, por exemplo): não é gesto.
+            if (ponteiro is Touchscreen tela
+                && tela.primaryTouch.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Canceled)
+            {
+                ponteiro = null;
+                comecou = false;
+                return;
+            }
             fim = ponteiro.position.ReadValue();
             terminou = true;
         }
