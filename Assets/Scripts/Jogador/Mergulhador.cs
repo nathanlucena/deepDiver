@@ -1,3 +1,4 @@
+using DeepDiver.Cenario;
 using DeepDiver.Entrada;
 using UnityEngine;
 
@@ -18,20 +19,33 @@ namespace DeepDiver.Jogador
         [SerializeField] private ConfigMergulhador config;
         [SerializeField] private ConfigAgua agua;
         [SerializeField] private InputGestos gestos;
+        [SerializeField] private Fase fase;
 
         [Tooltip("Filho com os sprites. É espelhado para virar o mergulhador.")]
         [SerializeField] private Transform visual;
 
         [SerializeField] private LayerMask camadaParede;
+        [SerializeField] private LayerMask camadaChao;
 
-        // Folga da checagem de parede encostada, em unidades.
+        // Folga da checagem de parede encostada e de chão sob os pés, em unidades.
         private const float FolgaContato = 0.05f;
+
+        // Acima disso ele está subindo ou afundando, mesmo que passe rente a um chão.
+        private const float VelocidadeApoiado = 0.1f;
+
+        private enum Pedido
+        {
+            Nenhum,
+            Bracada
+        }
 
         private readonly RaycastHit2D[] batidas = new RaycastHit2D[4];
         private ContactFilter2D filtroParede;
+        private ContactFilter2D filtroChao;
         private Rigidbody2D corpo;
         private EstadoMergulhador estado = EstadoMergulhador.Parado;
         private int sentido = 1;
+        private Pedido pedido = Pedido.Nenhum;
 
         public EstadoMergulhador Estado => estado;
 
@@ -42,6 +56,7 @@ namespace DeepDiver.Jogador
         {
             corpo = GetComponent<Rigidbody2D>();
             filtroParede = CriarFiltro(camadaParede);
+            filtroChao = CriarFiltro(camadaChao);
         }
 
         private void OnEnable()
@@ -64,6 +79,54 @@ namespace DeepDiver.Jogador
             // Aplicado a cada passo para o ajuste no Inspector valer com o jogo rodando.
             agua.AplicarEm(corpo);
             corpo.linearVelocityX = estado == EstadoMergulhador.Nadando ? sentido * VelocidadeCompensada() : 0f;
+            AtenderPedido();
+        }
+
+        // O pedido vale só para o passo seguinte ao gesto: no ar ele é descartado.
+        private void AtenderPedido()
+        {
+            Pedido atual = pedido;
+            pedido = Pedido.Nenhum;
+            if (atual == Pedido.Nenhum || !EstaApoiado(out RaycastHit2D chao))
+            {
+                return;
+            }
+
+            switch (atual)
+            {
+                case Pedido.Bracada:
+                    DarBracada(chao);
+                    break;
+            }
+        }
+
+        private void DarBracada(RaycastHit2D chao)
+        {
+            bool noTopo = fase.AndarNaAltura(chao.point.y) == 1;
+            if (!noTopo)
+            {
+                corpo.AddForceY(config.ImpulsoBracada, ForceMode2D.Impulse);
+            }
+        }
+
+        private bool EstaApoiado(out RaycastHit2D chao)
+        {
+            chao = default;
+            if (Mathf.Abs(corpo.linearVelocityY) > VelocidadeApoiado)
+            {
+                return false;
+            }
+            int total = corpo.Cast(Vector2.down, filtroChao, batidas, FolgaContato);
+            for (int i = 0; i < total; i++)
+            {
+                // Distância 0 é estar dentro do colisor, atravessando a plataforma.
+                if (batidas[i].distance > 0f && batidas[i].normal.y > 0.5f)
+                {
+                    chao = batidas[i];
+                    return true;
+                }
+            }
+            return false;
         }
 
         private void OnCollisionEnter2D(Collision2D colisao) => PararNaParede(colisao);
@@ -99,6 +162,9 @@ namespace DeepDiver.Jogador
                     break;
                 case Direcao.Direita:
                     DeslizarParaOLado(1);
+                    break;
+                case Direcao.Cima:
+                    pedido = Pedido.Bracada;
                     break;
             }
         }

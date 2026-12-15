@@ -20,6 +20,20 @@ namespace DeepDiver.Cenario
             return transform.position.y + alturasDosAndares[andar - 1];
         }
 
+        /// <summary>Andar cujo chão está mais perto da altura dada, no mundo.</summary>
+        public int AndarNaAltura(float alturaDosPes)
+        {
+            int maisPerto = 1;
+            for (int andar = 2; andar <= QuantidadeDeAndares; andar++)
+            {
+                if (Mathf.Abs(AlturaDoAndar(andar) - alturaDosPes) < Mathf.Abs(AlturaDoAndar(maisPerto) - alturaDosPes))
+                {
+                    maisPerto = andar;
+                }
+            }
+            return maisPerto;
+        }
+
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = Color.yellow;

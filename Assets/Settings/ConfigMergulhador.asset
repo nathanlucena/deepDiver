@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: ConfigMergulhador
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Jogador.ConfigMergulhador
   velocidadeNado: 2.5
+  impulsoBracada: 17
