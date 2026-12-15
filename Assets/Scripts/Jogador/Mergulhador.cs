@@ -1,4 +1,5 @@
 using DeepDiver.Cenario;
+using DeepDiver.Combate;
 using DeepDiver.Entrada;
 using UnityEngine;
 
@@ -20,6 +21,7 @@ namespace DeepDiver.Jogador
         [SerializeField] private ConfigAgua agua;
         [SerializeField] private InputGestos gestos;
         [SerializeField] private Fase fase;
+        [SerializeField] private Arma arma;
 
         [Tooltip("Filho com os sprites. É espelhado para virar o mergulhador.")]
         [SerializeField] private Transform visual;
@@ -48,6 +50,7 @@ namespace DeepDiver.Jogador
         private EstadoMergulhador estado = EstadoMergulhador.Parado;
         private int sentido = 1;
         private Pedido pedido = Pedido.Nenhum;
+        private bool pediuAtaque;
 
         public EstadoMergulhador Estado => estado;
 
@@ -65,11 +68,13 @@ namespace DeepDiver.Jogador
         private void OnEnable()
         {
             gestos.AoDeslizar += AoDeslizar;
+            gestos.AoTocar += AoTocar;
         }
 
         private void OnDisable()
         {
             gestos.AoDeslizar -= AoDeslizar;
+            gestos.AoTocar -= AoTocar;
         }
 
         private void Start()
@@ -83,6 +88,11 @@ namespace DeepDiver.Jogador
             agua.AplicarEm(corpo);
             corpo.linearVelocityX = estado == EstadoMergulhador.Nadando ? sentido * VelocidadeCompensada() : 0f;
             AtenderPedido();
+            if (pediuAtaque)
+            {
+                pediuAtaque = false;
+                arma.Atacar(sentido);
+            }
         }
 
         // O pedido vale só para o passo seguinte ao gesto: no ar ele é descartado.
@@ -167,6 +177,11 @@ namespace DeepDiver.Jogador
             {
                 MudarEstado(EstadoMergulhador.Parado);
             }
+        }
+
+        private void AoTocar()
+        {
+            pediuAtaque = true;
         }
 
         private void AoDeslizar(Direcao direcao)
