@@ -1,0 +1,33 @@
+using UnityEngine;
+
+namespace DeepDiver.Cenario
+{
+    /// <summary>
+    /// Dados dos andares da fase. A lista de alturas é a fonte: o menu
+    /// DeepDiver > Cena > Montar andares e paredes pinta os tiles a partir dela.
+    /// </summary>
+    public class Fase : MonoBehaviour
+    {
+        [Tooltip("Altura da superfície do chão de cada andar, em unidades, relativa a este objeto. " +
+                 "O primeiro é o andar 1 (topo) e o último é o fundo. Use valores inteiros: cada tile tem 1 unidade.")]
+        [SerializeField] private float[] alturasDosAndares = { 6f, 1f, -4f, -9f };
+
+        public int QuantidadeDeAndares => alturasDosAndares.Length;
+
+        /// <summary>Altura do chão no mundo. O andar 1 é o do topo.</summary>
+        public float AlturaDoAndar(int andar)
+        {
+            return transform.position.y + alturasDosAndares[andar - 1];
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = Color.yellow;
+            for (int andar = 1; andar <= QuantidadeDeAndares; andar++)
+            {
+                var centro = new Vector3(transform.position.x, AlturaDoAndar(andar), 0f);
+                Gizmos.DrawLine(centro + Vector3.left * 5f, centro + Vector3.right * 5f);
+            }
+        }
+    }
+}

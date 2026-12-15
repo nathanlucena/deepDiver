@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: ConfiguracaoFaseTeste
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Tela.ConfiguracaoFase
   pixelsPorUnidade: 16
-  larguraEmPixels: 180
+  larguraEmPixels: 176
   alturaEmPixels: 320
   centro: {x: 0, y: 0}
