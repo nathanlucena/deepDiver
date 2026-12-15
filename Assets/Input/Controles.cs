@@ -133,6 +133,46 @@ namespace DeepDiver.Entrada
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""DeslizeEsquerda"",
+                    ""type"": ""Button"",
+                    ""id"": ""f469cc64-daa3-4b27-88fd-ce2dd842efe7"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""DeslizeDireita"",
+                    ""type"": ""Button"",
+                    ""id"": ""e74c98fe-7992-4b1f-b456-971480dbf163"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""DeslizeCima"",
+                    ""type"": ""Button"",
+                    ""id"": ""bfca0db0-99a5-46a9-b36b-325d3a8c2c17"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""DeslizeBaixo"",
+                    ""type"": ""Button"",
+                    ""id"": ""8a8b74fc-094e-4a61-bd0b-1737233a05b1"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -245,6 +285,50 @@ namespace DeepDiver.Entrada
                     ""action"": ""Acao"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""1768572d-e4d9-4fe2-8266-1c142a231a59"",
+                    ""path"": ""<Keyboard>/leftArrow"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""TecladoMouse"",
+                    ""action"": ""DeslizeEsquerda"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""3d003158-afe2-441a-80bf-21dc7885c301"",
+                    ""path"": ""<Keyboard>/rightArrow"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""TecladoMouse"",
+                    ""action"": ""DeslizeDireita"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""9e9cef2e-6726-4ff8-a33e-a625c5e76ea3"",
+                    ""path"": ""<Keyboard>/upArrow"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""TecladoMouse"",
+                    ""action"": ""DeslizeCima"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""13be0e5e-8218-4bf2-9dab-b0c3371ab56c"",
+                    ""path"": ""<Keyboard>/downArrow"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""TecladoMouse"",
+                    ""action"": ""DeslizeBaixo"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -285,6 +369,10 @@ namespace DeepDiver.Entrada
             m_Jogo_PressaoToque = m_Jogo.FindAction("PressaoToque", throwIfNotFound: true);
             m_Jogo_Direcao = m_Jogo.FindAction("Direcao", throwIfNotFound: true);
             m_Jogo_Acao = m_Jogo.FindAction("Acao", throwIfNotFound: true);
+            m_Jogo_DeslizeEsquerda = m_Jogo.FindAction("DeslizeEsquerda", throwIfNotFound: true);
+            m_Jogo_DeslizeDireita = m_Jogo.FindAction("DeslizeDireita", throwIfNotFound: true);
+            m_Jogo_DeslizeCima = m_Jogo.FindAction("DeslizeCima", throwIfNotFound: true);
+            m_Jogo_DeslizeBaixo = m_Jogo.FindAction("DeslizeBaixo", throwIfNotFound: true);
         }
 
         ~@Controles()
@@ -369,6 +457,10 @@ namespace DeepDiver.Entrada
         private readonly InputAction m_Jogo_PressaoToque;
         private readonly InputAction m_Jogo_Direcao;
         private readonly InputAction m_Jogo_Acao;
+        private readonly InputAction m_Jogo_DeslizeEsquerda;
+        private readonly InputAction m_Jogo_DeslizeDireita;
+        private readonly InputAction m_Jogo_DeslizeCima;
+        private readonly InputAction m_Jogo_DeslizeBaixo;
         /// <summary>
         /// Provides access to input actions defined in input action map "Jogo".
         /// </summary>
@@ -396,6 +488,22 @@ namespace DeepDiver.Entrada
             /// Provides access to the underlying input action "Jogo/Acao".
             /// </summary>
             public InputAction @Acao => m_Wrapper.m_Jogo_Acao;
+            /// <summary>
+            /// Provides access to the underlying input action "Jogo/DeslizeEsquerda".
+            /// </summary>
+            public InputAction @DeslizeEsquerda => m_Wrapper.m_Jogo_DeslizeEsquerda;
+            /// <summary>
+            /// Provides access to the underlying input action "Jogo/DeslizeDireita".
+            /// </summary>
+            public InputAction @DeslizeDireita => m_Wrapper.m_Jogo_DeslizeDireita;
+            /// <summary>
+            /// Provides access to the underlying input action "Jogo/DeslizeCima".
+            /// </summary>
+            public InputAction @DeslizeCima => m_Wrapper.m_Jogo_DeslizeCima;
+            /// <summary>
+            /// Provides access to the underlying input action "Jogo/DeslizeBaixo".
+            /// </summary>
+            public InputAction @DeslizeBaixo => m_Wrapper.m_Jogo_DeslizeBaixo;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -434,6 +542,18 @@ namespace DeepDiver.Entrada
                 @Acao.started += instance.OnAcao;
                 @Acao.performed += instance.OnAcao;
                 @Acao.canceled += instance.OnAcao;
+                @DeslizeEsquerda.started += instance.OnDeslizeEsquerda;
+                @DeslizeEsquerda.performed += instance.OnDeslizeEsquerda;
+                @DeslizeEsquerda.canceled += instance.OnDeslizeEsquerda;
+                @DeslizeDireita.started += instance.OnDeslizeDireita;
+                @DeslizeDireita.performed += instance.OnDeslizeDireita;
+                @DeslizeDireita.canceled += instance.OnDeslizeDireita;
+                @DeslizeCima.started += instance.OnDeslizeCima;
+                @DeslizeCima.performed += instance.OnDeslizeCima;
+                @DeslizeCima.canceled += instance.OnDeslizeCima;
+                @DeslizeBaixo.started += instance.OnDeslizeBaixo;
+                @DeslizeBaixo.performed += instance.OnDeslizeBaixo;
+                @DeslizeBaixo.canceled += instance.OnDeslizeBaixo;
             }
 
             /// <summary>
@@ -457,6 +577,18 @@ namespace DeepDiver.Entrada
                 @Acao.started -= instance.OnAcao;
                 @Acao.performed -= instance.OnAcao;
                 @Acao.canceled -= instance.OnAcao;
+                @DeslizeEsquerda.started -= instance.OnDeslizeEsquerda;
+                @DeslizeEsquerda.performed -= instance.OnDeslizeEsquerda;
+                @DeslizeEsquerda.canceled -= instance.OnDeslizeEsquerda;
+                @DeslizeDireita.started -= instance.OnDeslizeDireita;
+                @DeslizeDireita.performed -= instance.OnDeslizeDireita;
+                @DeslizeDireita.canceled -= instance.OnDeslizeDireita;
+                @DeslizeCima.started -= instance.OnDeslizeCima;
+                @DeslizeCima.performed -= instance.OnDeslizeCima;
+                @DeslizeCima.canceled -= instance.OnDeslizeCima;
+                @DeslizeBaixo.started -= instance.OnDeslizeBaixo;
+                @DeslizeBaixo.performed -= instance.OnDeslizeBaixo;
+                @DeslizeBaixo.canceled -= instance.OnDeslizeBaixo;
             }
 
             /// <summary>
@@ -551,6 +683,34 @@ namespace DeepDiver.Entrada
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnAcao(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "DeslizeEsquerda" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnDeslizeEsquerda(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "DeslizeDireita" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnDeslizeDireita(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "DeslizeCima" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnDeslizeCima(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "DeslizeBaixo" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnDeslizeBaixo(InputAction.CallbackContext context);
         }
     }
 }

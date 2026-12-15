@@ -65,6 +65,7 @@ Mapa de ações **Jogo**. A classe C# gerada é `DeepDiver.Entrada.Controles` (`
 | `PressaoToque` | Button | `<Touchscreen>/primaryTouch/press` | `<Mouse>/leftButton` |
 | `Direcao` | Value (Vector2, composto 2D) | não tem | Setas cima, baixo, esquerda e direita |
 | `Acao` | Button | não tem | Espaço |
+| `DeslizeEsquerda`, `DeslizeDireita`, `DeslizeCima`, `DeslizeBaixo` | Button | não tem | Uma seta cada |
 
 Esquemas de controle: `Toque` (Touchscreen) e `TecladoMouse` (Keyboard e Mouse). Active Input Handling = **Input System Package (New)**, sem o Input Manager antigo.
 
@@ -73,6 +74,8 @@ Esquemas de controle: `Toque` (Touchscreen) e `TecladoMouse` (Keyboard e Mouse).
 O objeto `Gestos` da cena lê o dedo (ou o mouse) e avisa pelos eventos `AoTocar` e `AoDeslizar(Direcao)`, quando o dedo solta a tela. Deslocamento menor que a distância mínima é toque; a partir dela é deslize na direção do maior eixo.
 
 A distância mínima fica em `Assets/Settings/ConfigGestos.asset`, em **polegadas** (0,2, cerca de 5 mm), para o gesto ter o mesmo tamanho no dedo em telas de resoluções diferentes. Quando o aparelho não informa o dpi, vale o **Dpi Padrao** (320).
+
+No teclado, cada seta vale um deslize e o espaço vale um toque, pelos mesmos eventos. Cada aperto gera um gesto só, mesmo com outra seta já pressionada. Por isso as setas usam as ações `Deslize...`, e não a `Direcao`, que soma as quatro teclas num vetor.
 
 Com **Log De Teste** ligado no componente, o Console mostra cada gesto lido (`[Gestos] Deslize: Cima`).
 

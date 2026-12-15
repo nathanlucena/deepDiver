@@ -9,6 +9,7 @@ namespace DeepDiver.Entrada
 {
     /// <summary>
     /// Transforma o dedo (ou o mouse) em gestos: toque, ou deslize em uma das 4 direções.
+    /// No teclado, as setas imitam os deslizes e o espaço imita o toque, pelos mesmos eventos.
     /// </summary>
     public class InputGestos : MonoBehaviour
     {
@@ -37,6 +38,13 @@ namespace DeepDiver.Entrada
         {
             controles.Jogo.PressaoToque.performed += AoPressionar;
             controles.Jogo.PressaoToque.canceled += AoSoltar;
+            // Uma ação por seta: a ação Direcao soma as quatro teclas num vetor só, e apertar
+            // uma seta com a oposta já pressionada daria zero em vez de um gesto novo.
+            controles.Jogo.DeslizeEsquerda.performed += AoApertarEsquerda;
+            controles.Jogo.DeslizeDireita.performed += AoApertarDireita;
+            controles.Jogo.DeslizeCima.performed += AoApertarCima;
+            controles.Jogo.DeslizeBaixo.performed += AoApertarBaixo;
+            controles.Jogo.Acao.performed += AoApertarEspaco;
             controles.Jogo.Enable();
         }
 
@@ -44,6 +52,11 @@ namespace DeepDiver.Entrada
         {
             controles.Jogo.PressaoToque.performed -= AoPressionar;
             controles.Jogo.PressaoToque.canceled -= AoSoltar;
+            controles.Jogo.DeslizeEsquerda.performed -= AoApertarEsquerda;
+            controles.Jogo.DeslizeDireita.performed -= AoApertarDireita;
+            controles.Jogo.DeslizeCima.performed -= AoApertarCima;
+            controles.Jogo.DeslizeBaixo.performed -= AoApertarBaixo;
+            controles.Jogo.Acao.performed -= AoApertarEspaco;
             controles.Jogo.Disable();
             ponteiro = null;
             comecou = false;
@@ -54,6 +67,12 @@ namespace DeepDiver.Entrada
         {
             controles.Dispose();
         }
+
+        private void AoApertarEsquerda(InputAction.CallbackContext _) => Deslizar(Direcao.Esquerda);
+        private void AoApertarDireita(InputAction.CallbackContext _) => Deslizar(Direcao.Direita);
+        private void AoApertarCima(InputAction.CallbackContext _) => Deslizar(Direcao.Cima);
+        private void AoApertarBaixo(InputAction.CallbackContext _) => Deslizar(Direcao.Baixo);
+        private void AoApertarEspaco(InputAction.CallbackContext _) => Tocar();
 
         private void AoPressionar(InputAction.CallbackContext contexto)
         {
