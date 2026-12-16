@@ -6,7 +6,7 @@ Paleta e regras tiradas da arte da Sprint 4 (`sprites/`, `ferramentas/` e `saida
 - Tamanho base: ver "Proporção da fase". Ícones 16x16.
 - Contorno: escuro e colorido, de 1 px, `#1b1a33` em personagens, itens e ícones, `#1f1d3d` em tiles e rocha, `#14353d` em plantas. Respingo, bolha e nuvem não têm contorno.
 - Luz: de cima, à esquerda. Sombra puxa para o frio (azul e roxo), luz puxa para o quente.
-- Pontilhado: só em passagem larga de fundo (céu, água), na matriz 4x4 de `cenario.py`.
+- Pontilhado: só em passagem larga de fundo (céu, água), na matriz 4x4 de `fundo/cenas.py`.
 - Inclinação de personagem: cada coluna sobe ou desce em degraus iguais, sem girar os pixels. Giro só de 90 graus.
 - Fundo do jogo: `#3f9fd0` no andar 1 e `#142f66` no andar 4, usados no `conferir --fundo`. No céu da praia, `#a0dbeb`.
 - Limite de cores: 8 em ícones e itens, 16 em personagens e objetos grandes.
@@ -85,6 +85,74 @@ B = #c8f0f5 bolha
 Água, três tons por andar: andar 1 `#63bde0` `#3f9fd0` `#3590c6`, andar 2 `#2f80c2` `#2873b5` `#2266a6`, andar 3 `#205599` `#1c4d8f` `#194581`, andar 4 `#173875` `#142f66` `#102654`.
 
 Paredes, chão e enfeites escurecem com a profundidade, puxados para `#101e46`: 0%, 12%, 26% e 40% do andar 1 ao 4. O que o jogador precisa achar (mergulhador, peixes, pérola, baú) não escurece.
+
+## Fundo vivo
+
+Aprovado pelo usuário em 16/12/2026 (DIVE-56). Os desenhos, as cores e a montagem ficam nos scripts de `fundo/`, e as peças prontas, em `fundo/pecas/`.
+
+- Cada andar tem um lugar: recife, ruínas, caverna e abismo. O desenho tem 240 px de largura, com a fase no centro, e 88 px de altura no andar 1 e 64 nos outros.
+- Sem contorno. Só personagens, itens e o que está no piso têm contorno: é o que separa a frente do fundo.
+- As cores ficam perto da água do andar. Depois de mudar um desenho, rode o `fundo/contraste.py`: a silhueta dos personagens não pode se perder.
+- O que se mexe é lento: plantas e fumaça a 2 ou 3 quadros por segundo, cardumes a no máximo 8 px por segundo.
+- Os peixinhos têm no máximo 12 px e não usam o vermelho nem o amarelo dos peixes do jogo.
+- A claridade dos raios é `#e8faec`, em quatro forças que caem em pontilhado. No jogo a força é multiplicada por 0,6 (`BalancoDaLuz`), porque a Unity mistura transparência em cor linear e deixaria o raio mais claro que o desenho.
+
+Cores de cada andar, além dos três tons da água:
+
+```text
+andar 1, recife
+  #58b2da recife mais longe
+  #4aa6d3 recife longe e rocha luz
+  #2f86bb rocha
+  #2a7aae rocha sombra
+  #7f90c4 coral rosa
+  #667fb8 coral rosa sombra
+  #9ba5d0 coral rosa luz
+  #3ba0b4 coral verde
+  #328ba8 coral verde sombra
+  #62b6c0 coral verde luz
+  #5c8bd0 coral azul
+  #4a7abf coral azul sombra
+  #7ba6dc coral azul luz
+  planta-recife: #3095a8 folha, #2b7f9b folha sombra, #55b2b6 folha luz
+  cardume-recife: #2a78ac peixinho, #2a6496 peixinho sombra, #62a5c6 peixinho luz
+andar 2, ruínas
+  #357fbd templo longe
+  #2a6fae templo longe sombra
+  #2369a9 morro longe
+  #4583b4 pedra
+  #336fa3 pedra sombra
+  #1f5890 pedra escura
+  #5f9bc2 pedra luz
+  #2f8596 limo
+  #25718a limo sombra
+  planta-ruínas: #2f8596 fita, #25718a fita sombra, #469da2 fita luz
+  cardume-ruínas: #5c9fca peixinho, #468abc peixinho sombra, #78b2d2 peixinho luz
+andar 3, caverna
+  #2660a2 claridade
+  #2d6cad claridade forte
+  #1f5699 pedra longe
+  #19417a rocha
+  #15386c rocha sombra
+  #122f5e rocha escura
+  #22508e rocha luz
+  planta-caverna: #2b659a raiz, #1f4f84 raiz sombra, #3a7fa6 raiz luz
+  cristal: #375fa2 cristal, #284a8a cristal sombra, #4c79b4 cristal luz
+  cardume-caverna: #3f78ae peixinho, #31639b peixinho sombra, #5690bd peixinho luz
+andar 4, abismo
+  #122b5f encosta longe
+  #0e2350 encosta
+  #0c1d43 encosta escura
+  #1b3b75 encosta luz
+  #2a4a82 osso
+  #1e3a6e osso sombra
+  #36588c osso luz
+  #2b7d8c luz viva
+  #1c4f70 luz viva fraca
+  planta-abismo: #1f5674 talo aceso, #1a3f69 talo, #2f8b96 ponta acesa
+  fumaça: #1c3d78 fumaça, #18356c fumaça sombra
+  cardume-abismo: #2c5490 peixinho, #223f75 peixinho sombra, #3f9aa0 luz do peixinho
+```
 
 ## Cores em aprovação (Sprint 5)
 

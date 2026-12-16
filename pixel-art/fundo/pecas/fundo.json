@@ -1,0 +1,328 @@
+{
+ "planta-recife": {
+  "andar": 1,
+  "quadro": [
+   16,
+   38
+  ],
+  "fps": 3,
+  "quadros": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "planta-ruinas": {
+  "andar": 2,
+  "quadro": [
+   16,
+   26
+  ],
+  "fps": 3,
+  "quadros": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "planta-caverna": {
+  "andar": 3,
+  "quadro": [
+   20,
+   22
+  ],
+  "fps": 2,
+  "quadros": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "planta-abismo": {
+  "andar": 4,
+  "quadro": [
+   22,
+   18
+  ],
+  "fps": 2,
+  "quadros": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "cristal": {
+  "andar": 3,
+  "quadro": [
+   18,
+   14
+  ],
+  "fps": 2,
+  "quadros": [
+   0,
+   1,
+   2,
+   1
+  ]
+ },
+ "fumaca": {
+  "andar": 4,
+  "quadro": [
+   14,
+   30
+  ],
+  "fps": 3,
+  "quadros": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "cardume-recife": {
+  "andar": 1,
+  "quadro": [
+   38,
+   18
+  ],
+  "fps": 5,
+  "quadros": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "cardume-ruinas": {
+  "andar": 2,
+  "quadro": [
+   30,
+   16
+  ],
+  "fps": 4,
+  "quadros": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "cardume-caverna": {
+  "andar": 3,
+  "quadro": [
+   32,
+   12
+  ],
+  "fps": 4,
+  "quadros": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "cardume-abismo": {
+  "andar": 4,
+  "quadro": [
+   26,
+   13
+  ],
+  "fps": 3,
+  "quadros": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "montagem": {
+  "enfeites": [
+   [
+    "planta-recife",
+    1,
+    108,
+    80,
+    0,
+    0
+   ],
+   [
+    "planta-recife",
+    1,
+    119,
+    84,
+    2,
+    1
+   ],
+   [
+    "planta-recife",
+    1,
+    141,
+    80,
+    1,
+    0
+   ],
+   [
+    "planta-ruinas",
+    2,
+    87,
+    57,
+    0,
+    0
+   ],
+   [
+    "planta-ruinas",
+    2,
+    151,
+    57,
+    2,
+    1
+   ],
+   [
+    "planta-ruinas",
+    2,
+    40,
+    58,
+    1,
+    0
+   ],
+   [
+    "planta-caverna",
+    3,
+    62,
+    0,
+    0,
+    0
+   ],
+   [
+    "planta-caverna",
+    3,
+    112,
+    0,
+    2,
+    1
+   ],
+   [
+    "planta-caverna",
+    3,
+    148,
+    0,
+    1,
+    0
+   ],
+   [
+    "cristal",
+    3,
+    52,
+    57,
+    0,
+    0
+   ],
+   [
+    "cristal",
+    3,
+    164,
+    57,
+    2,
+    1
+   ],
+   [
+    "fumaca",
+    4,
+    181,
+    25,
+    0,
+    0
+   ],
+   [
+    "fumaca",
+    4,
+    192,
+    37,
+    2,
+    1
+   ],
+   [
+    "planta-abismo",
+    4,
+    38,
+    57,
+    1,
+    0
+   ],
+   [
+    "planta-abismo",
+    4,
+    157,
+    57,
+    0,
+    1
+   ]
+  ],
+  "cardumes": [
+   [
+    "cardume-recife",
+    1,
+    96,
+    24,
+    8,
+    2
+   ],
+   [
+    "cardume-recife",
+    1,
+    150,
+    8,
+    -6,
+    1
+   ],
+   [
+    "cardume-ruinas",
+    2,
+    120,
+    8,
+    -7,
+    2
+   ],
+   [
+    "cardume-caverna",
+    3,
+    116,
+    24,
+    5,
+    1
+   ],
+   [
+    "cardume-abismo",
+    4,
+    128,
+    8,
+    -4,
+    2
+   ]
+  ],
+  "raios": [
+   [
+    "raio-fino",
+    54
+   ],
+   [
+    "raio-largo",
+    102
+   ],
+   [
+    "raio-fino",
+    152
+   ]
+  ],
+  "topo_dos_andares": [
+   40,
+   128,
+   192,
+   256
+  ]
+ }
+}

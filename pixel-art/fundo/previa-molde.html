@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundo vivo: prévia</title>
+<style>
+:root { --fundo: #1b1a33; --painel: #26264a; --texto: #e8f4f2; --apagado: #b4c2d2; --destaque: #ffb84d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 4px; }
+p { margin: 0 0 8px; color: var(--apagado); max-width: 68ch; }
+.barra { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; background: var(--fundo); }
+button { min-height: 44px; padding: 8px 12px; border: 2px solid #5a6290; border-radius: 8px; background: var(--painel); color: var(--texto); font: inherit; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--destaque); border-color: var(--destaque); color: #1b1a33; font-weight: 600; }
+button:focus-visible { outline: 3px solid #a5ecec; outline-offset: 2px; }
+canvas { display: block; margin: 0 auto; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<main>
+<h1>Fundo vivo: prévia</h1>
+<p>A fase inteira, com as plantas, os cardumes e os raios na velocidade sugerida.</p>
+<div class="barra">
+<button type="button" data-alto="320" data-largo="180" aria-pressed="true">Tela 9:16</button>
+<button type="button" data-alto="391" data-largo="176" aria-pressed="false">Tela 9:20</button>
+<button type="button" data-alto="469" data-largo="176" aria-pressed="false">Tela 9:24</button>
+<button id="gente" type="button" aria-pressed="true">Personagens</button>
+<button id="pausa" type="button" aria-pressed="false">Pausar</button>
+</div>
+<canvas id="cena" width="180" height="320" aria-label="Os quatro andares da fase com o fundo animado"></canvas>
+</main>
+<script>
+"use strict";
+const IMAGENS = /*IMAGENS*/{};
+const FUNDO = /*FUNDO*/{};
+const PEIXES = /*PEIXES*/{};
+const TOPETE = /*TOPETE*/{};
+// O cenário tem 240x480: a fase (320) e 80 px de sobra em cima e embaixo.
+const SOBRA = 80, LIVRE = [80, 56, 56, 56], M = FUNDO.montagem, TOPO = M.topo_dos_andares, ESQ = 38, DIR = 202;
+const estado = { gente: true, pausado: false }, img = {}, tela = document.getElementById("cena"), c = tela.getContext("2d");
+
+function desenhar(folha, w, h, i, x, y, vira) {
+  c.save();
+  c.translate(x + (vira ? w : 0), y);
+  c.scale(vira ? -1 : 1, 1);
+  c.drawImage(folha, i * w, 0, w, h, 0, 0, w, h);
+  c.restore();
+}
+function animado(nome, t, atraso, x, y, vira) {
+  const a = FUNDO[nome], [w, h] = a.quadro;
+  desenhar(img[nome], w, h, a.quadros[(Math.floor(t * a.fps) + atraso) % a.quadros.length], x, y, vira);
+}
+function fundo(t) {
+  c.drawImage(img.fixo, 0, 0);
+  for (const [nome, k, x, y, atraso, vira] of M.enfeites)
+    animado(nome, t, atraso, x, SOBRA + TOPO[k - 1] + (nome === "planta-caverna" ? y : y - FUNDO[nome].quadro[1]), !!vira);
+  M.cardumes.forEach(([nome, k, x, y, vel, onda], i) => {
+    const w = FUNDO[nome].quadro[0], volta = DIR - ESQ + w + 24;      // some atrás da parede e volta do outro lado
+    const px = ESQ - w + (((x - ESQ + w + vel * t) % volta) + volta) % volta;
+    animado(nome, t, i, Math.round(px), SOBRA + TOPO[k - 1] + y + Math.round(onda * Math.sin(t * .7 + i)), vel < 0);
+  });
+  for (const [nome, x] of M.raios) {                                   // o mesmo balanço do BalancoDaLuz.cs
+    const ang = t / 8 * 2 * Math.PI + x / 16;
+    c.globalAlpha = 1 - .15 * (1 + Math.cos(ang));
+    c.drawImage(img[nome], x + Math.round(Math.sin(ang) * 4), 0);
+    c.globalAlpha = 1;
+  }
+}
+function peixe(tipo, t, k, alt, vel, atraso) {
+  const p = PEIXES[tipo], [w, h] = p.quadro, a = p.animacoes.nadando, vao = DIR - ESQ - 30, v = (t * vel + atraso) % (2 * vao), vai = v < vao;
+  desenhar(img[tipo], w, h, a.quadros[Math.floor(t * a.fps) % a.quadros.length], Math.round(ESQ + 15 + (vai ? v : 2 * vao - v) - w / 2), SOBRA + TOPO[k] + LIVRE[k] - alt - h / 2, !vai);
+}
+function ela(t, k, vel, atraso) {
+  const a = TOPETE.animacoes.nadando, n = Math.floor(t * a.fps) % a.quadros.length, vao = DIR - ESQ - 34, v = (t * vel + atraso) % (2 * vao), vai = v < vao;
+  const x = Math.round(ESQ + 17 + (vai ? v : 2 * vao - v)), y = SOBRA + TOPO[k] + LIVRE[k] - 10, f = a.faca_px[n];
+  c.save(); c.translate(x, y); c.scale(vai ? 1 : -1, 1);
+  if (f) c.drawImage(img.faca, f[0] - 8, -f[1] - 4);
+  c.drawImage(img.topete, a.quadros[n] * 48, 0, 48, 40, -24, -20, 48, 40);
+  c.restore();
+}
+function gente(t) {
+  [[0, 92], [0, 152], [1, 66], [2, 112], [3, 146]].forEach(([k, x]) => c.drawImage(img.perola, 32 + x - 4, SOBRA + TOPO[k] + LIVRE[k] - 8));
+  peixe("peixe-agressivo", t, 0, 58, 32, 20); peixe("peixe-passivo", t, 0, 18, 24, 120);
+  peixe("peixe-agressivo", t, 1, 16, 32, 160); peixe("peixe-passivo", t, 1, 42, 24, 60);
+  peixe("peixe-passivo", t, 2, 42, 24, 0); peixe("peixe-agressivo", t, 2, 18, 32, 90);
+  peixe("peixe-agressivo", t, 3, 40, 32, 30); peixe("peixe-passivo", t, 3, 14, 24, 150);
+  ela(t, 3, 40, 40);
+}
+function ajustar() {
+  const d = devicePixelRatio || 1, espaco = Math.min(document.querySelector("main").clientWidth - 32, 720);
+  let e = Math.floor(espaco * d / tela.width) / d;                     // múltiplo inteiro, para os pixels saírem iguais
+  if (e < 1) e = espaco / tela.width;
+  tela.style.width = tela.width * e + "px"; tela.style.height = tela.height * e + "px";
+}
+let tempo = 0, antes = null;
+function passo(agora) {
+  if (antes !== null && !estado.pausado) tempo += Math.min(.1, (agora - antes) / 1000);
+  antes = agora;
+  c.setTransform(1, 0, 0, 1, -(240 - tela.width) / 2, -Math.floor((481 - tela.height) / 2));
+  fundo(tempo);
+  c.drawImage(img.moldura, 0, 0);
+  if (estado.gente) gente(tempo);
+  requestAnimationFrame(passo);
+}
+const tamanhos = [...document.querySelectorAll("[data-alto]")];
+for (const b of tamanhos) b.addEventListener("click", () => {
+  tela.width = Number(b.dataset.largo); tela.height = Number(b.dataset.alto);
+  for (const o of tamanhos) o.setAttribute("aria-pressed", String(o === b));
+  ajustar();
+});
+for (const id of ["gente", "pausa"]) document.getElementById(id).addEventListener("click", e => {
+  const chave = id === "pausa" ? "pausado" : "gente";
+  estado[chave] = !estado[chave]; e.currentTarget.setAttribute("aria-pressed", String(estado[chave]));
+});
+addEventListener("resize", ajustar);
+Promise.all(Object.entries(IMAGENS).map(([nome, url]) => new Promise((ok, erro) => {
+  const i = new Image(); i.onload = ok; i.onerror = erro; i.src = url; img[nome] = i;
+}))).then(() => { ajustar(); requestAnimationFrame(passo); });
+</script>
+</body>
+</html>
