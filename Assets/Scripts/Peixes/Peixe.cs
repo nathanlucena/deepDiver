@@ -13,9 +13,6 @@ namespace DeepDiver.Peixes
     [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D), typeof(Vida))]
     public class Peixe : MonoBehaviour
     {
-        // Distância da parede em que ele vira, em unidades.
-        private const float FolgaDaParede = 0.05f;
-
         [SerializeField] private ConfigPeixe config;
 
         [Tooltip("Filho com os sprites. É espelhado para virar o peixe.")]
@@ -39,6 +36,9 @@ namespace DeepDiver.Peixes
 
         /// <summary>Largura do colisor, em unidades. Funciona também no prefab, antes do Awake.</summary>
         public float Largura => GetComponent<BoxCollider2D>().size.x;
+
+        /// <summary>Distância entre o colisor e a parede em que ele vira. Também funciona no prefab.</summary>
+        public float FolgaDaParede => config.FolgaDaParede;
 
         /// <summary>1 = virado para a direita, -1 = virado para a esquerda.</summary>
         public int Sentido => sentido;

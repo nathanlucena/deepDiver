@@ -185,6 +185,13 @@ A faca é o filho `Faca` do prefab `Mergulhador`, na camada Ataque, com o compon
 
 Os peixes nadam na horizontal no andar em que nasceram e viram ao chegar na parede. Eles atravessam o mergulhador sem empurrar: o corpo é Kinematic e o colisor é Trigger.
 
+| Peixe | Quadro | Colisor |
+|---|---|---|
+| Passivo | 32x24 pixels | 18x13 pixels (1,125 x 0,8125 unidade) |
+| Agressivo | 40x32 pixels | 21x16 pixels (1,3125 x 1 unidade) |
+
+O colisor fica no centro do quadro e cobre o corpo. A cauda e as nadadeiras passam dele.
+
 | Prefab | Cor | Vida | O que faz |
 |---|---|---|---|
 | `Assets/Prefabs/PeixePassivo.prefab` | Amarelo com listra azul | 1 | Patrulha o andar, sem perseguir. Encostar causa 1 de dano |
@@ -192,7 +199,7 @@ Os peixes nadam na horizontal no andar em que nasceram e viram ao chegar na pare
 
 A faca tira 1 de vida do peixe, que some quando a vida acaba. Um peixe com mais de 1 de vida só leva outro golpe quando a invulnerabilidade dele termina (campo **Tempo Invulneravel**, 0,3 s).
 
-Ao morrer, ele dá lugar ao prefab `PeixePassivoDerrotado` ou `PeixeAgressivoDerrotado` (componente `EfeitoDeDerrota`): toca a animação de dano, sobe um pouco e some em 0,5 s. É só desenho, sem colisor e sem contar como peixe, e funciona com o jogo pausado pela vitória.
+Ao morrer, ele dá lugar ao prefab `PeixePassivoDerrotado` ou `PeixeAgressivoDerrotado` (componente `EfeitoDeDerrota`): toca a animação de dano (3 quadros em 0,3 s, e o último fica até o fim), sobe um pouco e some em 0,5 s. É só desenho, sem colisor e sem contar como peixe, e funciona com o jogo pausado pela vitória.
 
 A vida de cada tipo fica em `VidaPeixePassivo.asset` e `VidaPeixeAgressivo.asset`, em `Assets/Settings`.
 
@@ -206,7 +213,8 @@ O movimento fica em `ConfigPeixePassivo.asset` e `ConfigPeixeAgressivo.asset` (t
 |---|---|---|
 | Velocidade | 1,5 | Unidades por segundo na patrulha |
 | Velocidade Perseguicao | 2 | Unidades por segundo ao perseguir. Só o agressivo usa. Abaixo de 2,5 o mergulhador consegue fugir nadando |
-| Altura Do Nado | 0,5 | Altura do centro do peixe acima do chão do andar |
+| Altura Do Nado | 0,75 no passivo e 0,875 no agressivo | Altura do centro do peixe acima do chão do andar. Abaixo de 0,625 no passivo e de 0,75 no agressivo, o desenho entra no piso |
+| Folga Da Parede | 0,45 no passivo e 0,55 no agressivo | Distância entre o colisor e a parede em que ele vira. Cobre a cauda, que passa do colisor 0,375 no passivo e 0,47 no agressivo |
 
 ### Peixes de cada fase (`ConfigFase`)
 
@@ -217,7 +225,7 @@ A lista em `Assets/Settings/ConfigFaseTeste.asset` diz com que peixes a `Fase_Te
 | Folga Entre Peixes | 0,2 | Espaço livre mínimo entre dois peixes ao nascer |
 | Distancia Do Mergulhador | 2,5 | Distância mínima até o mergulhador, no andar em que ele começa |
 
-A posição é sorteada a cada partida, e nenhum peixe nasce na parede ou em cima de outro. Com esses valores cabem 10 peixes por andar, e 5 no andar em que o mergulhador começa. Se a lista pedir mais, a fase cria os que couberem e avisa no Console.
+A posição é sorteada a cada partida, e nenhum peixe nasce com a cauda na parede ou com o colisor em cima de outro. O espaço de cada um é o do maior peixe da lista. Com esses valores cabem 6 peixes por andar, e 2 no andar em que o mergulhador começa. Se a lista pedir mais, a fase cria os que couberem e avisa no Console.
 
 ## Pérolas
 
@@ -288,16 +296,16 @@ Os desenhos são grades de texto em `pixel-art/sprites/*.txt` (uma letra por pix
 | Script | O que gera |
 |---|---|
 | `cenario.py` | Piso, paredes, rocha da base, algas, corais, fundos, raios de luz, bolhas e pérola |
-| `personagens.py` | Quadros dos peixes e o `pixel-art/animacoes.json`. O mergulhador e a faca ele só copia de `pixel-art/protagonista/animacoes` |
+| `personagens.py` | Copia o mergulhador, a faca e os peixes para `Assets/Sprites` e junta os dados deles no `pixel-art/animacoes.json` |
 
-Para mudar um desenho, edite o `.txt` (ou o script, no caso das pontas do piso, da rocha da base e dos fundos) e rode na raiz do projeto. O mergulhador e a faca são desenhados em `pixel-art/protagonista/animacoes`: rode antes o `montar_folhas.py` de lá.
+Para mudar um desenho, edite o `.txt` (ou o script, no caso das pontas do piso, da rocha da base e dos fundos) e rode na raiz do projeto. O mergulhador e a faca são desenhados em `pixel-art/protagonista/animacoes` (rode antes o `montar_folhas.py` de lá), e os peixes, em `pixel-art/peixes` (rode antes o `montar_peixes.py`).
 
 ```
 python pixel-art/ferramentas/cenario.py
 python pixel-art/ferramentas/personagens.py
 ```
 
-A Unity reimporta sozinha ao voltar para o Editor. Os dois aceitam o caminho de um PNG no fim da linha, para gravar uma prévia ampliada. Imagem nova, ou folha com outro número de quadros: acrescente na lista de `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**, que aplica 16 pixels por unidade, Point, sem compressão, sem mipmap e Full Rect, e corta as folhas em quadros.
+A Unity reimporta sozinha ao voltar para o Editor. O `cenario.py` aceita o caminho de um PNG no fim da linha, para gravar uma prévia ampliada. Imagem nova, ou folha com outro número de quadros: acrescente na lista de `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**, que aplica 16 pixels por unidade, Point, sem compressão, sem mipmap e Full Rect, e corta as folhas em quadros.
 
 O `animacoes.json` diz os quadros, a velocidade e a posição da faca em cada animação. Quando ele mudar, rode **DeepDiver > Arte > Montar animações**, que atualiza os clips em `Assets/Animacoes`. Os Animator Controllers são criados só na primeira vez; depois, mude as transições na janela **Animator**.
 

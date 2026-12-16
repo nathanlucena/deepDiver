@@ -46,8 +46,8 @@ namespace DeepDiver.EditorTools
             new Folha("Cenario/raio-largo"),
             new Folha("Personagens/mergulhador", 48),
             new Folha("Personagens/faca"),
-            new Folha("Personagens/peixe-passivo", 20),
-            new Folha("Personagens/peixe-agressivo", 20),
+            new Folha("Personagens/peixe-passivo", 32),
+            new Folha("Personagens/peixe-agressivo", 40),
             new Folha("Coletaveis/perola"),
             new Folha("Efeitos/bolhas", 8),
         };

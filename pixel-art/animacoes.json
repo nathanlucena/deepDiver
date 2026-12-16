@@ -192,8 +192,18 @@
  },
  "peixe-passivo": {
   "quadro": [
-   20,
-   16
+   32,
+   24
+  ],
+  "colisor_px": [
+   7,
+   5.5,
+   18,
+   13
+  ],
+  "ancora_px": [
+   16,
+   12
   ],
   "animacoes": {
    "nadando": {
@@ -203,22 +213,34 @@
      0,
      1,
      2,
-     3
+     3,
+     4,
+     5
     ]
    },
    "dano": {
     "fps": 10,
     "repete": false,
     "quadros": [
-     4,
-     5,
-     6
+     6,
+     7,
+     8
     ]
    }
   }
  },
  "peixe-agressivo": {
   "quadro": [
+   40,
+   32
+  ],
+  "colisor_px": [
+   9.5,
+   8,
+   21,
+   16
+  ],
+  "ancora_px": [
    20,
    16
   ],
@@ -230,16 +252,18 @@
      0,
      1,
      2,
-     3
+     3,
+     4,
+     5
     ]
    },
    "dano": {
     "fps": 10,
     "repete": false,
     "quadros": [
-     4,
-     5,
-     6
+     6,
+     7,
+     8
     ]
    }
   }

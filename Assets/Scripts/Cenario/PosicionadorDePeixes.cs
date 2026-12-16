@@ -1,14 +1,16 @@
+using System;
 using System.Collections.Generic;
 using DeepDiver.Jogador;
 using DeepDiver.Peixes;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace DeepDiver.Cenario
 {
     /// <summary>
     /// Cria os peixes da ConfigFase no início da fase. Cada andar é dividido em vagas do
     /// tamanho do maior peixe mais a folga, e cada peixe ocupa uma vaga sorteada: assim
-    /// nenhum nasce na parede, em cima de outro ou encostado no mergulhador.
+    /// nenhum nasce com a cauda na parede, em cima de outro ou encostado no mergulhador.
     /// </summary>
     public class PosicionadorDePeixes : MonoBehaviour
     {
@@ -23,7 +25,8 @@ namespace DeepDiver.Cenario
 
         private void Start()
         {
-            float tamanhoDaVaga = MaiorLargura() + config.FolgaEntrePeixes;
+            float tamanhoDaVaga = Maior(tipo => tipo.Largura) + config.FolgaEntrePeixes;
+            float folgaDaParede = Maior(tipo => tipo.FolgaDaParede);
             var vagasPorAndar = new Dictionary<int, List<float>>();
 
             foreach (ConfigFase.GrupoDePeixes grupo in config.Peixes)
@@ -36,7 +39,7 @@ namespace DeepDiver.Cenario
                 }
                 if (!vagasPorAndar.TryGetValue(grupo.andar, out List<float> vagas))
                 {
-                    vagas = ListarVagas(grupo.andar, tamanhoDaVaga);
+                    vagas = ListarVagas(grupo.andar, tamanhoDaVaga, folgaDaParede);
                     vagasPorAndar.Add(grupo.andar, vagas);
                 }
                 Criar(grupo, vagas);
@@ -63,7 +66,7 @@ namespace DeepDiver.Cenario
             }
         }
 
-        private List<float> ListarVagas(int andar, float tamanho)
+        private List<float> ListarVagas(int andar, float tamanho, float folgaDaParede)
         {
             var vagas = new List<float>();
             var origem = new Vector2(fase.transform.position.x, fase.AlturaDoAndar(andar) + AlturaDaMedida);
@@ -75,13 +78,15 @@ namespace DeepDiver.Cenario
                 return vagas;
             }
 
-            int quantidade = Mathf.FloorToInt((direita.point.x - esquerda.point.x) / tamanho + 0.001f);
-            float sobra = direita.point.x - esquerda.point.x - quantidade * tamanho;
+            float inicio = esquerda.point.x + folgaDaParede;
+            float espaco = direita.point.x - folgaDaParede - inicio;
+            int quantidade = Mathf.FloorToInt(espaco / tamanho + 0.001f);
+            float sobra = espaco - quantidade * tamanho;
             Vector3 posicaoDoMergulhador = mergulhador.transform.position;
             bool andarDoMergulhador = fase.AndarNaAltura(posicaoDoMergulhador.y) == andar;
             for (int i = 0; i < quantidade; i++)
             {
-                float x = esquerda.point.x + sobra * 0.5f + (i + 0.5f) * tamanho;
+                float x = inicio + sobra * 0.5f + (i + 0.5f) * tamanho;
                 if (!andarDoMergulhador || Mathf.Abs(x - posicaoDoMergulhador.x) >= config.DistanciaDoMergulhador)
                 {
                     vagas.Add(x);
@@ -90,14 +95,14 @@ namespace DeepDiver.Cenario
             return vagas;
         }
 
-        private float MaiorLargura()
+        private float Maior(Func<Peixe, float> medida)
         {
             float maior = 0f;
             foreach (ConfigFase.GrupoDePeixes grupo in config.Peixes)
             {
                 if (grupo.tipo != null)
                 {
-                    maior = Mathf.Max(maior, grupo.tipo.Largura);
+                    maior = Mathf.Max(maior, medida(grupo.tipo));
                 }
             }
             return maior;
