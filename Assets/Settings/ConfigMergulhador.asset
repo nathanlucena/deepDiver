@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: ConfigMergulhador
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Jogador.ConfigMergulhador
   velocidadeNado: 2.5
-  impulsoBracada: 14.5
-  impulsoPuloNoTopo: 8
-  impulsoMergulho: 4.5
-  velocidadeInversaoSubida: 8
-  velocidadeInversaoDescida: 4.5
+  velocidadeVertical: 5
+  folgaDaSubida: 0.35
+  alturaDoPulo: 2.2

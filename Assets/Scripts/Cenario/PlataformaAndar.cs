@@ -12,6 +12,9 @@ namespace DeepDiver.Cenario
     {
         private Collider2D chao;
 
+        /// <summary>Altura da superfície, no mundo.</summary>
+        public float Topo => chao.bounds.max.y;
+
         private void Awake()
         {
             chao = GetComponent<CompositeCollider2D>();
@@ -26,7 +29,7 @@ namespace DeepDiver.Cenario
         /// <summary>1 = o corpo está todo acima do chão, -1 = todo abaixo, 0 = ainda no meio.</summary>
         public int LadoDe(Collider2D quem)
         {
-            if (quem.bounds.min.y >= chao.bounds.max.y)
+            if (quem.bounds.min.y >= Topo)
             {
                 return 1;
             }

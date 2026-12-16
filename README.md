@@ -89,12 +89,11 @@ O prefab é `Assets/Prefabs/Mergulhador.prefab`. Ele começa no andar 1 nadando 
 | Gesto | Tecla | O que faz |
 |---|---|---|
 | Deslize para o lado livre, parado na parede | Seta esquerda ou direita | Volta a nadar nessa direção |
-| Deslize para o lado oposto, nadando | Seta oposta | Vira na hora e segue nadando nessa direção, sem parar. Vale também durante a braçada, o pulo, o mergulho e as inversões, e a subida ou descida continua. Deslizar para o mesmo lado não muda nada |
-| Deslize para cima, andares 2 a 4 | Seta para cima | Braçada: sobe um andar. Só apoiado num chão. O nado para os lados continua |
-| Deslize para cima, andar 1 | Seta para cima | Pulo: sobe e volta para o mesmo andar, para se esquivar. Só apoiado num chão. O nado para os lados continua |
-| Deslize para baixo | Seta para baixo | Mergulho: atravessa o chão e desce um andar. Só apoiado num chão, e não no andar 4 |
-| Deslize para baixo, subindo | Seta para baixo | Inverte: passa a descer na hora |
-| Deslize para cima, descendo | Seta para cima | Inverte: passa a subir na hora. Vale também na queda depois do topo da subida |
+| Deslize para o lado oposto, nadando | Seta oposta | Vira na hora e segue nadando nessa direção, sem parar. Vale também durante a braçada, o pulo, o mergulho e as mudanças de sentido no ar, e a subida ou descida continua. Deslizar para o mesmo lado não muda nada |
+| Deslize para cima, andares 2 a 4 | Seta para cima | Braçada: sobe um andar. Vale no chão e também descendo, sem esperar pousar. O nado para os lados continua |
+| Deslize para cima, andar 1 | Seta para cima | Pulo: sobe e volta para o mesmo andar, para se esquivar. Vale no chão e também descendo. O nado para os lados continua |
+| Deslize para baixo, no chão | Seta para baixo | Mergulho: atravessa o chão e desce um andar. No andar 4 não faz nada |
+| Deslize para baixo, subindo | Seta para baixo | Passa a descer na hora e pousa no andar em que está, sem atravessar outro piso |
 
 O toque na tela e o espaço não fazem nada no jogo: a faca ataca sozinha (veja [Faca](#faca)). O evento `AoTocar` continua existindo, sem ninguém ouvindo.
 
@@ -105,21 +104,24 @@ Os valores do movimento ficam em `Assets/Settings/ConfigMergulhador.asset`:
 | Campo | Valor | Efeito |
 |---|---|---|
 | Velocidade Nado | 2,5 | Unidades por segundo para os lados |
-| Impulso Bracada | 14,5 | Velocidade inicial da subida (massa 1) |
-| Impulso Pulo No Topo | 8 | Velocidade inicial do pulo no andar 1 (massa 1) |
-| Impulso Mergulho | 4,5 | Velocidade inicial da descida, somada ao peso |
-| Velocidade Inversao Subida | 8 | Velocidade para cima ao inverter uma descida |
-| Velocidade Inversao Descida | 4,5 | Velocidade para baixo ao inverter uma subida |
+| Velocidade Vertical | 5 | Unidades por segundo para cima e para baixo. É a mesma na braçada, no pulo, no mergulho e na queda |
+| Folga Da Subida | 0,35 | Quanto os pés passam do piso de cima na braçada antes de ele descer e pousar |
+| Altura Do Pulo | 2,2 | Quanto ele sobe no pulo do andar 1, a partir de onde está |
 
-As duas velocidades de inversão substituem a velocidade da hora, em vez de somar, para a resposta ser igual em qualquer ponto.
+### Subir e descer no ar
 
-### Inverter no ar
+O andar em que ele está muda quando o corpo passa por inteiro pelo piso.
 
-- Só o movimento que sai de um chão troca de andar. A inversão nunca atravessa um piso para outro andar, com quantos deslizes forem.
-- Antes do piso, ou ainda no meio dele, a inversão devolve o mergulhador ao andar de onde ele saiu. No meio do piso, durante essa volta, outro deslize para cima ou para baixo é ignorado.
-- Depois de passar por inteiro, ele fica no andar novo: subindo, desce e pousa nele; descendo, sobe dentro dele e para embaixo do piso de cima.
-- Dá para inverter quantas vezes quiser. Deslizar para onde ele já vai não faz nada.
-- No andar 1, inverter o pulo antecipa a volta ao chão.
+| Onde ele está | Deslize para cima, descendo | Deslize para baixo, subindo |
+|---|---|---|
+| Antes do piso, ou ainda no meio dele | Volta ao andar de onde saiu | Volta ao andar de onde saiu |
+| Já por inteiro no andar novo | Sobe para o andar de cima | Desce e pousa no andar novo |
+| Caindo depois de uma braçada | Sobe mais um andar | Já está descendo: nada muda |
+| No andar 1 | Dá outro pulo. O limite da água o segura | Antecipa a volta ao chão |
+
+- Deslizar para onde ele já vai não faz nada: dois deslizes para cima na mesma subida sobem um andar só.
+- No ar, deslizar para baixo nunca leva a um andar abaixo. Para descer mais um, ele precisa pousar antes.
+- Voltando pelo meio de um piso, outro deslize para cima ou para baixo é ignorado até ele sair.
 
 ### Animações
 
@@ -128,8 +130,8 @@ O componente `AnimacaoMergulhador` escuta os eventos do mergulhador, da `Vida` e
 | Animação | Quando toca |
 |---|---|
 | Parado, Nadando | Apoiado num chão, conforme o estado do mergulhador |
-| Bracada | Da braçada, do pulo no topo ou da inversão para cima até ele se apoiar ou inverter de novo. Cada uma recomeça a animação |
-| Mergulho | Do mergulho ou da inversão para baixo até ele se apoiar ou inverter de novo |
+| Bracada | Da braçada, do pulo no topo ou da subida no ar até ele se apoiar ou mudar de sentido com um deslize. Cada uma recomeça a animação |
+| Mergulho | Do mergulho ou do deslize para baixo na subida até ele se apoiar ou mudar de sentido com um deslize |
 | Ataque | Uma vez, quando a faca acerta alguém. Outro acerto no meio recomeça a animação. Depois volta para a animação da hora |
 | Dano | Uma vez, a cada dano. Tem prioridade sobre o ataque |
 | Morto | Quando a vida acaba, até a fase recomeçar |
@@ -142,34 +144,22 @@ Cada quadro do mergulhador tem 48x40 pixels, e a faca, 16x8. O colisor tem 18x20
 
 ### Bolhas
 
-O filho `Visual/Bolhas` é um Particle System com as três bolhas da pixel art, sem giro e no tamanho original. Ele fica na ponta do snorkel e muda de lado junto com o mergulhador. O componente `BolhasMergulhador` solta poucas enquanto ele nada e uma rajada em dois momentos: na braçada, no pulo e na inversão para cima (campo **Bolhas Na Bracada**, 7) e a cada dano (campo **Bolhas No Dano**, 5). Zero desliga a rajada. Contato durante a invulnerabilidade não é dano, então não solta bolhas. O ritmo, a velocidade e o tempo de vida ficam no próprio Particle System, com no máximo 24 bolhas ao mesmo tempo.
+O filho `Visual/Bolhas` é um Particle System com as três bolhas da pixel art, sem giro e no tamanho original. Ele fica na ponta do snorkel e muda de lado junto com o mergulhador. O componente `BolhasMergulhador` solta poucas enquanto ele nada e uma rajada em dois momentos: na braçada, no pulo e na subida no ar (campo **Bolhas Na Bracada**, 7) e a cada dano (campo **Bolhas No Dano**, 5). Zero desliga a rajada. Contato durante a invulnerabilidade não é dano, então não solta bolhas. O ritmo, a velocidade e o tempo de vida ficam no próprio Particle System, com no máximo 24 bolhas ao mesmo tempo.
 
-### Física da água
+### Calibração da subida e da descida
 
-Os valores ficam em `Assets/Settings/ConfigAgua.asset` e valem na hora, até com o jogo rodando. O Gravity Scale e o Linear Damping do Rigidbody2D no prefab são sobrescritos por eles.
+O mergulhador não usa a gravidade nem o arrasto da física: o Gravity Scale e o Linear Damping do Rigidbody2D ficam em 0 no prefab, e o `Mergulhador` define a velocidade vertical a cada passo. Só perto do alto da subida ele freia e volta a acelerar, na mesma medida dos dois lados. Morto, ele afunda à metade da velocidade vertical.
 
-| Campo | Valor | Efeito |
-|---|---|---|
-| Escala Gravidade | 0,5 | Menor = afunda mais devagar |
-| Resistencia | 2 | Maior = afunda mais devagar e a braçada sobe menos |
+Valores atuais: Velocidade Vertical **5**, Folga Da Subida **0,35**, Altura Do Pulo **2,2**, distância entre andares **4 unidades** e passo de física de 0,02 s. Medido no Play Mode, com os gestos enviados por script, com o mesmo resultado a 30, 50 e 60 quadros por segundo:
 
-O nado para os lados não perde velocidade com a resistência.
+| Movimento | Tempo até pousar |
+|---|---|
+| Subir um andar | 1,06 s: 0,88 s subindo e 0,18 s da virada até o chão |
+| Descer um andar | 0,82 s |
+| Pulo no andar 1 | 1,00 s |
+| Do andar 4 ao 1, emendando os deslizes no ar | 2,8 a 3,1 s |
 
-### Calibração da braçada
-
-Valores finais: Escala Gravidade **0,5**, Resistencia **2**, Impulso Bracada **14,5**, Impulso Mergulho **4,5**, distância entre andares **4 unidades**, massa 1 e passo de física de 0,02 s.
-
-Medido em simulação no Play Mode, com os gestos enviados por script:
-
-- 20 de 20 subidas seguidas e 18 de 18 descidas no andar certo, parado, nadando e virando no meio, a 30, 50 e 60 quadros por segundo.
-- A braçada sobe 4,85 unidades, 0,85 acima do chão de cima. Subir leva cerca de 1,7 s e descer, 1,3 s.
-- Com essa água, o Impulso Bracada sobe exatamente um andar entre **13 e 21,5**. Com 12,5 ele não alcança o andar de cima, e com 22 sobe dois.
-
-Com Velocidade Inversao Subida **8**, uma inversão rente ao chão leva os pés 2,24 unidades acima dele nos andares 2 a 4, que é o espaço todo até o piso de cima, e a queda termina em 1,6 s. No andar 1 não há piso em cima: com inversões seguidas ele sobe até a cabeça encostar no limite da água. No meio de um piso, a volta para cima nunca fica mais lenta que 2 unidades por segundo, para ele não cair no outro andar.
-
-O pulo no andar 1, com Impulso Pulo No Topo **8**, sobe 2,2 unidades e dura 2,1 s. O limite da água fica 3,75 unidades acima da cabeça, e a partir de 12 ele encosta nele e volta: aumentar mais só deixa o pulo mais rápido.
-
-Se mudar a gravidade, a resistência ou a altura dos andares, teste a braçada e o pulo de novo.
+Se mudar a velocidade ou a altura dos andares, teste a braçada e o pulo de novo.
 
 ## Combate
 
@@ -220,7 +210,7 @@ A vida de cada tipo fica em `VidaPeixePassivo.asset` e `VidaPeixeAgressivo.asset
 
 O dano dos dois vem do componente `DanoAoEncostar`. Enquanto um peixe estiver encostado, o mergulhador leva outro dano sempre que a invulnerabilidade acaba, mesmo parado. De frente a faca mata o peixe antes do contato. O perigo é o peixe que vem por trás e pousar em cima de um deles.
 
-O andar do mergulhador é o último em que ele se apoiou: na braçada e no mergulho, só muda quando ele pousa. A exceção é a inversão depois de passar pelo piso: o andar novo já vale na hora, porque é nele que o mergulhador vai ficar, mesmo flutuando.
+O andar do mergulhador é o último em que ele se apoiou: na braçada e no mergulho, só muda quando ele pousa. A exceção é mudar de sentido no ar depois de passar por um piso: o andar em que ele está já vale na hora. Se ele estiver subindo para outro, esse só vale quando ele pousar.
 
 O movimento fica em `ConfigPeixePassivo.asset` e `ConfigPeixeAgressivo.asset` (tipo `ConfigPeixe`):
 
@@ -273,8 +263,8 @@ O objeto `GerenciadorDeAudio` da cena escuta os eventos do jogo e toca os efeito
 
 | Som | Quando toca |
 |---|---|
-| `bracada` | Braçada, pulo no andar do topo e inversão para cima |
-| `mergulho` | Mergulho para o andar de baixo e inversão para baixo |
+| `bracada` | Braçada, pulo no andar do topo e subida no ar |
+| `mergulho` | Mergulho para o andar de baixo e deslize para baixo na subida |
 | `ataque` e `acerto` | Juntos, quando a faca acerta alguém |
 | `dano` | A cada dano no mergulhador, inclusive o último |
 | `perola` | Ao coletar uma pérola |
@@ -354,7 +344,7 @@ As alturas ficam na lista **Alturas Dos Andares** do componente `Fase`, do topo 
 | 3 | -5,5 |
 | 4 (fundo) | -9,5 |
 
-Todos os chãos são sólidos dos dois lados. Os dos andares 1 a 3 têm o componente `PlataformaAndar`, que abre o chão só para o corpo que pediu. O `Mergulhador` abre o de cima na braçada e o de baixo no mergulho, e fecha assim que sai do chão. Por isso nada que começa no ar troca de andar. O chão do andar 4 não abre.
+Todos os chãos são sólidos dos dois lados. Os dos andares 1 a 3 têm o componente `PlataformaAndar`, que abre o chão só para o corpo que pediu. O `Mergulhador` abre o de cima na braçada e o de baixo no mergulho, e fecha assim que sai do chão. No ar, um deslize para cima abre o piso de cima, mas nenhum deslize abre o de baixo. O chão do andar 4 não abre.
 
 O objeto `Superficie` é o limite de cima da água: um Box Collider 2D sem desenho na altura 7,5, para o mergulhador nunca entrar na faixa do HUD. A água continua desenhada acima dele. Ele fica na camada Default, que colide com o mergulhador mas não conta como chão nem como parede.
 
