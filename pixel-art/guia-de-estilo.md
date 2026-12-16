@@ -24,13 +24,13 @@ Aprovada pelo usuário em 16/12/2026 (DIVE-49). Amostra e fontes em `proporcao/`
 | Sprite | Desenho | Colisor proposto | Posição do colisor |
 |---|---|---|---|
 | Protagonista parado | 19x28 | 18x20 | 1,8 |
-| Protagonista nadando | 33x24 | 18x20 | 13,3 |
+| Protagonista nadando | 33x24 | 18x20 | 14,6 |
 | Peixe passivo | 26x20 | 18x13 | 6,4 |
 | Peixe agressivo | 30x24 | 21x16 | 7,4 |
 
 A posição conta do canto de cima, à esquerda, do desenho. Os colisores ainda precisam ser testados na Unity.
 
-- Protagonista: a Topete ajustada (`proporcao/protagonista-*.txt`), com cabelo laranja espetado, snorkel amarelo de ponta vermelha, calção listrado e pés de pato amarelos. A versão original fica em `protagonista/`.
+- Protagonista: a Topete ajustada (`proporcao/protagonista-*.txt`), com cabelo laranja espetado, snorkel amarelo de ponta vermelha, calção listrado e pés de pato amarelos. A versão original fica em `protagonista/`. As animações e a faca, aprovadas pelo usuário em 16/12/2026 (DIVE-51), ficam em `protagonista/animacoes/`: quadros de 48x40 px, com o centro do colisor no centro do quadro.
 - Peixe agressivo: o B (`proporcao/peixe-agressivo-b.txt`). Ele nada baixo ou alto: com a base do desenho entre 14 e 16 px do chão, o mergulhador não passa.
 
 ## Paleta

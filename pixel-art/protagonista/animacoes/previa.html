@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topete: prévia das animações</title>
+<style>
+:root { --fundo: #1b1a33; --painel: #26264a; --texto: #e8f4f2; --apagado: #b4c2d2; --destaque: #ffb84d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+p { margin: 0 0 8px; color: var(--apagado); max-width: 68ch; }
+.barra { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; background: var(--fundo); }
+button { min-height: 44px; padding: 8px 14px; border: 2px solid #5a6290; border-radius: 8px; background: var(--painel); color: var(--texto); font: inherit; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--destaque); border-color: var(--destaque); color: #1b1a33; font-weight: 600; }
+button:focus-visible { outline: 3px solid #a5ecec; outline-offset: 2px; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 20px; }
+figure { margin: 0; min-width: 0; }
+canvas { display: block; image-rendering: pixelated; border-radius: 4px; }
+figcaption { padding-top: 6px; }
+figcaption b { display: block; font-size: 1.05rem; }
+figcaption span { color: var(--apagado); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Topete: prévia das animações</h1>
+<p>Cada animação toca na velocidade do jogo. As que não repetem esperam um pouco e tocam de novo.</p>
+<div class="barra">
+<button id="fundo" type="button" aria-pressed="false">Fundo: andar 1</button>
+<button id="colisor" type="button" aria-pressed="false">Mostrar colisor</button>
+<button id="virar" type="button" aria-pressed="false">Virar para a esquerda</button>
+<button id="pausa" type="button" aria-pressed="false">Pausar</button>
+</div>
+<h2>No andar</h2>
+<p>Ela nada de uma parede à outra, para no meio para respirar e vira ao encostar.</p>
+<canvas id="cena" width="180" height="64" aria-label="A Topete nadando num andar da fase"></canvas>
+<h2>Animações do jogo</h2>
+<div class="grade" id="cartoes"></div>
+<h2>Na praia</h2>
+<p>De pé na areia e, depois, a entrada na água.</p>
+<canvas id="praia" width="120" height="100" aria-label="A Topete na praia, pulando na água"></canvas>
+</main>
+<script>
+"use strict";
+const IMAGENS = {"folha": "data:image/png;base64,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", "praia": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAbAAAAAoCAYAAACfDK+wAAAFiklEQVR42u2dTW7UQBBGcw64A0RwBHYRiD1HYcM+9+AGLMJRkFiwZBGxQLAOcqSKKkVVuydju6vs9yQrGc9fu6f8fa7qtn1xAQAAAAAAAEV4/uz13bREz9FD8NT4AQBYVXy+XV7dL1aEpsd3N+9cccokWJGAIqpj44ffAACGG5g1sZaxZWl/FfM9ygGQ9xy9BwBnC9Df7x/uFys02sB+fXz18Jys1+uyGpgV0Ezme/T44TcAgEUEyBN8eawFSJtXFgPzBLSn/VkEtHIJtHr8PKX/MV6AxALkLSI4drl583KoCO3BgCuXQPcQP6f0P9kjQOIS0Cnik0GE9i6g2Uuge4ifp/Q/JgaQTIC+Xr9wM5meBQFdpv3VSqBLx8/W8WQPgHr7P1sZGuDwJqYFaPr7+fa2a8liYJUNuPoY0hLxM/29vrq8X7barj30/xH1in6HUIAkI9ECYwVJr8sykaOyAVctgS4VP9q8zjGwU8Uta/8j0n0VC3oEugTo55/f/wmQrNuDgGbZIauVQJeKnyWyr9aU/kr9f0SR7vm9dL9gYtAUICtCGbOXPRhw9RLoEvGzZPblCVzr87L1v3zekUS617Btv8jvhYJjYI8CQpabT29TC+deDbhSCfTc+FnKvCLx15/bOq8rQ/9bIT/FiPdiYC0T8w42UG94CA4JimmHn8RHlilTsYuIEwZ87BLoufGzpHlZsZ/aoz87+o4s/e8JubRr68ktIw0sMrERk3ygWCDpINEiZI0hk4HtzYCrjUGeEz9LHUy0yofSV60rbmTp/yjzWsroK5hYlF1hYNAdTHqH0UKU0byqG3D1Eqjuey+z2ip+rPjr79IHL965Z5n6X7dHb8MRTKwVHxgYnCRGc6W3rHX5agZcuQRqDwp6x73WzsSt+E/GJbMGrZFl7H/ZDtuvezYxDAxWESQdVNH/GPCxSqBzcTKy371M2xqYnISs25ut/71tyDZ+u5WBHSEDhYUylx4Dy5zNVDRgb1ZehhJoZD4ipr0xMqLfrXlKadAamO3jbP1vy6B7no04OoOHnWRg3hGr7PR6B89mXmLArSPuTAYcleBGlkA9M9Vx4fWnfV3LxEb1vd4GGeOK2pSpBG33ycjEqt4WZtqeHu3xtlveC/AosKMgkh0/8/hXBQOOhF6b8KixF+/8KW1c2sCi86y82XPWEEb3vVcuzJoBeDFt+7vabWE884lirWXcWc1MtgNHGbiz6J02y7X3lmj/SAP2jGuudLuFgHpTuKMxJD1Tb+7qCdknoHjGms3EWhNRegws221hPHGX7enJwPR7RxuF9936tIuobZjbyqU4PViaedJGtfa3zoXydtgtSliReVkDkzGkPY1FaCPrGcMbYWSRsOvfotptYazx6EkykYHJ6+3/2WKqx8BggAFUmAFUof2e+GUwMJmJp8+lsuNGe55EMDeGZ41961u/TL9BlJm0bgszvWbutjAjhDYyMc+obQY22hiizGsuyyQbG2gAFWYDVW1/a/JJNDa2hoB7l/Q52uyv3okcI+5fpmdS6viIrqgv5iWG5cWYHJxsJaQ6e9JZin6sT2OQdfoKKNYsMmRdPQaGWa18BGovwxOJW7YLau6l/a1lzfZzsdS4tBhNQskwHmZjI7otjM1mbIaz9fi2tEPMyDMo/f/U9957smRhLTP2HpN5rVBC0gImi3edOfs87a/ffltGZK9oH1iMbpOUE62B2dvCaGNomcbW2ZcWdd0ee93J6Lne8tzaBuy1q+dxlmzs1PZka3/XjlrhpELav1wbsK0axqrPZ/NuCxOZlieuW4mSJ/rvv/x41CZZJ+tbr91aUD2T1W09dd2o9kffN3f9zzKGBgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUIp/NVE6BV/vnyoAAAAASUVORK5CYII=", "faca": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAYAAADwdn+XAAAAXElEQVR42mNgwAKkpYz/gzADOQCk8eudKDCGGYSOcdoIwzADXnz5hBWjGARi3DTwgmNiDEA2CGxArbwXHIP4O7v0wLh/8Q6sGMMr6F7AZQBRgYtsAMHAw2cIsRoATOmxp8Dro48AAAAASUVORK5CYII=", "mar1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAAsCAYAAAAwwXuTAAAAc0lEQVR42u3RsQmAMBQE0Cxl7TAu5AZOYmvtCG6iREiRAQQ9X3FcPqkeV6b1OJNTAAEBAQEBAQEBAQEfBo7L3n2k3PkLNmlql2Rc7W7BlqT7HwsmBxAQEBAQEBAQEBAQEBAQEPCNwGHe7kdql2RcbQt+vS8KKu0/l7N/CwAAAABJRU5ErkJggg==", "mar4": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAAsCAYAAAAwwXuTAAAAc0lEQVR42u3RsQmAMBQE0IxgIbiBra2DOIMbOL8SIUUGEPR8xXH5pHpcmdbjTE4BBAQEBAQEBAQEBHwYOC5795Fy5y/YpKldknG1uwVbku5/LJgcQEBAQEBAQEBAQEBAQEBAwDcCh3m7H6ldknG1Lfj1vgBu7Uu9dNE/WQAAAABJRU5ErkJggg==", "chao1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAAsCAYAAAAwwXuTAAAA40lEQVR42u2VsQkCQRBFfyNiE2coFqBgA2amgrkgtmAHBoI1aGBqbAmCYA9Ge8zByO7eqpEwN/7gM8z/+w8eExzm51vwLBCQgAQkIAEJSEACEpCABPwx4Gh3TQIvu/8LKqnXCc9wMpMLqjzt/3FBzyIgAQlIQAISkIAEJKBdwOfjEDwL99MiMWRX5Y/jTHPrfcTGcTNpfSTXpzcW+/hW6HqOd4/UL+V5ZrmPqpqF5WqfSDzReLpuZXluvY9+b/haVOKV/FJuvd/8B9UQxf+Q2M/zeLfcx2B7aRavE57hZPKCXZ81ie7sPasL1TQAAAAASUVORK5CYII=", "chao4": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAAsCAYAAAAwwXuTAAAA30lEQVR42u2VsQrCQBBE5xMsBLGwTWNhYSNYWWobBRtb/YJUgvgHdlb+68kGVu4up1bCZp1iWHbmJvDYIhgtmuBZICABCUhAAhKQgAQkIAEJ+GPA4eyYBF52/xdUUq8TnuFkJhdUedr/44KeRUACEpCABCQgAQlIQLuAj/s1eBZu50NiyK7KH8eZ5tb7iI1mv+l8JNenNxb7+Fboe453j9Qv5XlmuY9qWof17pJIPNF8eepkeW69j/Fk9VpU4pX8Um693/4H1RDF/5DYz/N4t9zHoNq2i9cJz3AyecG+zye/ki0Epd/FggAAAABJRU5ErkJggg==", "cena1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAABACAYAAACzzl09AAADJklEQVR42u2avYpUMRSA8xBWiuxDuNssDD6Agr1sZzeItiKIr2BtoyAs9tusha21D2AhCJbbW13JhcDxbDI/Ocl4cucrvs3kZs69kP3mkpOc8OjJm+nl60+3OD29mE7ur6ZnX38CuCE6Gd3MORtdDvFPDoQGz0KXvA0lmREaPAtdkjqkwRwIDZ6FzhHiF0owgeBV6hJBL6rjRZJCGCEpjJ/1pkbIJYKpj9DgUWjpp15Lh1wiyC4HjLDLkUsQg5ZZfgmhwXNSqH2dhSYphMUmhTo5ZPLA8zo65y4nhbD8k0KEBo6+ATwffWuZH374Tp++i/6m4292OWBZuxzb6qHTL4OW1kPbpB6ayaT10pqTQnmzBH36/6vfpB6aNwOttzd0VVIofyUAXjDVQzOB4E1mUz00kwjehDbVQzOJ4PENXV0PzSSCR6Gr6qGZQBg6KdTJIZMHntfRVfXQTCB4XUNX1UMziTC80CSFMEJSuHc9NBMI3qXm6BuWvcuxSz00gMej76p6aCYRSAoBvCWFCA2jJYTdk8I7Z6sZ/hEwfD10FPnyx3pafV4jNYxfD43QsLh6aKQGd/XQZ+++zTeqaaXQJy+ezn3L/WhpTfXQ1ofnhOafQttC6up6aGSm9daa66GRmVa39+4+mKkdt8hsqoeON9mX0toZlkEUdbq6nm7W7+fPUuDSeCvMR9/IDNuE3tbvIXRVPTRvZ6gVOn7+eP6qudBa6r2OvmsfiNTHIXWUNkkshZbXezzbVA+N0KBFlmvlJG8S+hAym+qheUtDbrmRSwDlMkMydFKI1Me11JBCa5l7JIbmemiEhk1Sy+WGFFpfO0RC2C0pRObjWUtroaXoPXc5quuhkRl23cKLAutlR8+ksKoeGqFhH6F77W5IoU310AgNu8is39A9hTbVQ//5fQngBnM99K8vz/+5Yewn9MPkWBonnvjW8dX10EnoxPXbx7ceqtn0HeKJbxFvqofe9gDGGT/kuLkeuvTQdD03rseIJ75VvPnoO1cIIhfhpcKmNE488S3jzfXQuV+EzC5zN5XjxBPfI9509F06Dt8lhnjiW8dvcvYvlZVI5r6wQigAAAAASUVORK5CYII=", "cena4": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAABACAYAAACzzl09AAADIklEQVR42u2av2tVMRSA8yeICKWga5cKHVyETh0VcfAHONRNKrh1KAqCdO7SLjoJ/qlXciFwPE3ej5zkeXLfN3zNy80790L6vUtOcsKz08/Ti/c/7nF0/HY6fHI2HTy/AnBDdDK6mXM2uhzinxwIDZ6FLnkbSjIjNHgWuiR1SIM5EBo8C50jxC+UYALBq9Qlgl5Ux4skhTBCUhg/602NkEsEUx+hwaPQ0k+9lg65RJBdDhhhlyOXIAYts/wSQoPnpFD7OgtNUgiLTQp1csjkged1dM5dTgph+SeFCA0cfQN4PvrWMj86uaBP30V/1fE3uxywrF2OdfXQ6ZdBS+uhbVIPzWTSemnNSaG8WYI+/f/Vb1IPzZuB1tsbuioplL8SAC+Y6qGZQPAms6kemkkEb0Kb6qGZRPD4hq6uh2YSwaPQVfXQTCAMnRTq5JDJA8/r6Kp6aCYQvK6hq+qhmUQYXmiSQhghKdy6HpoJBO9Sc/QNy97l2KQeGsDj0XdVPTSTCCSFAN6SQoSG0RLC7knhw6dnM/wjYPh66Cjyl7vz6fjyHKlh/HpohIbF1UMjNbirh35w9G6+UU0rhT58/WbuW+5HS2uqh7Y+PCc0/xTaFlJX10MjM6231lwPjcy0uj14fDpTO26R2VQPHW+yLaW1MyyDKOqfrzfTz1ff5s9S4NJ4K8xH38gM64Re1+8hdFU9NG9nqBU6fr44+dRcaC31VkfftQ9E6v2QOkqbJJZCy+s9nm2qh0Zo0CLLtXKSNwm9C5lN9dC8pSG33MglgHKZIRk6KUTq/VpqSKG1zD0SQ3M9NELDKqnlckMKra/tIiHslhQi8/6spbXQUvSeuxzV9dDIDJtu4UWB9bKjZ1JYVQ+N0LCN0L12N6TQpnpohIZNZNZv6J5Cm+qhf/+6BnCDuR769vvHf24Y+wn9MDmWxoknvnV8dT10Ejpx9eHlvYdqVn2HeOJbxJvqodc9gHHGdzlurocuPTRdz43rMeKJbxVvPvrOFYLIRXipsCmNE098y3hzPXTuFyGzy9xN5TjxxPeINx19l47DN4khnvjW8auc/QvB3KKvGRjudQAAAABJRU5ErkJggg==", "areia": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABkCAYAAABNcPQyAAAEhUlEQVR42u2dvYoVMRTH8xDbyrY+wG558QEU7MXO7uJHYSeKraW1jYW47AssrIWdiJVYWmyxsiAWi4hoYTUyA1lyQz5ncpKTM//iz9yZO8lkzi/n5CQzl6t+/Pk91NCnX3/Z6emH89mqZbelUjUvJgVuT7AVp8b0CJc7eMWtx0mBywX8qgBzgFsbsgJc4YCvPz4ZILlShy8/DpBcATAAQ10D3jvcDKaWVnjv/fmkt5eXk0o3WNdvirJ+qvZT2+cK8OZ4O5gqBRpi4sH7D+8MWjZoGEgYYBv0CBmhtk2ozQnD2YBN0PBkgR7s8mQYq/MsegSqtz5PBmgBgF2wtSfr49TjZ82xmvO4W+KelT0HdsE2Qevv4B2deLBrnLU/a+nzALmzJCtljDUBA26HWXQsY4bndpxkpWbLvuOuRKhmMmQnP7UTsdZJoM/+o5TpnZj7Cn1caE+NAFgwYDOZgoEEPfC3p0Y3Xn/ZORH7fe7jjQ7pHmxnXZp8q60rIzazUy7t42Y3X/uU/jI01WkdbmLTsJbtS5kitmyf4tLzsKXZKhhB9nbyYC19EPty9uHBa/JgSJ6KAQ4teHO88VB7Obbdnj66ppGkgCVA77XtwadJCGMI0RAAQwAMATAEwBDHeXBP06Ol98ftXhUXA0nyGk73ihCNEA0BMATAEABDAAwBMMQb8JwFBUlzad+DfZdS7l2tYWFB2kJKzr0jRCNEQwAMATAEwBAAQwAMATAAd7CKk7uis8ZFDlELHWtb0kSIhgAYgKH+Af/7fjT0IMASDhjACwO+eHd/RzGDU52fUt/P7ath+HY2bQHVAmwbOmRQ37kpoqrPhJsL2fWHyrnl5lwj9Tq+OnLapZYYmYtMwK6O5DOya9Ek5V+1c873Lc7k/It3alnXOSIA5w4PuStlPaso4NPntyaVrI8S+JIX/HoRqQdr4KXBlwTOAcKLzxdBFQfMCQZl1OACmhRwbe8qHcKXRojWkCnh7gDuyWspw7Y4wL15LeW1akOmhusEDE+uB7kJ4B49unR9NSDXgHsFmNJrex3fqSFXBbwGzelkVJBrwc0CzD2s5tSfc20KyCwAlzIQtwWQOUNGScg14UYBlzIQt6lUyzGZDeCWYyLX4WAp5NpwkwFTeWzNCMHBk9kCXkvWnAO5B7izk6y1jb8lILMDLOG5L5dQ3Qpu9jx4CcQSnYDb2yKpkFkDtsHMBbW0PNeQbr6nrX/YZm4fnH6dIPq2vnKltioVyMHB3R2lAoqVD9UT61xcplM2ZPNXjKanaqjmvn1+6X0Vm67YYEKgzXpiHSQGOgQ1tYO09uSQ52q45B4cMqKp/WubHfkA+erxlY/Vk9PBfN7vywEoHjNyCs+TB/sMrI8/evJmuHn72RWYcd9UrLwN2FfericENVQuRxQLLNqLR4ghVfvpis+II1RTGpIGbh4PKVY+Vk/q9UMdLJZDlAz3OlSnhue9w80kcg9OBZwLJrW8hlfq+imiGrs15Jj3jmCPzrbD5ng7fSb1YJfxXBByvqtZPtTBXOVzZwNzniNzAPwf5JFxjCxp37wAAAAASUVORK5CYII="};
+const DADOS = {"quadro": [48, 40], "colisor_px": [15, 10, 18, 20], "ancora_px": [24, 20], "animacoes": {"parado": {"fps": 4, "repete": true, "quadros": [0, 1, 2, 3], "faca_px": [[12, 0], [12, 0], [12, -1], [12, -1]]}, "nadando": {"fps": 8, "repete": true, "quadros": [4, 5, 6, 7, 8, 9], "faca_px": [[11, -3], [11, -3], [11, -2], [11, -2], [11, -2], [11, -3]]}, "bracada": {"fps": 10, "repete": false, "quadros": [10, 11, 12, 13], "faca_px": [[11, -1], [11, -1], [11, -1], [11, -1]]}, "mergulho": {"fps": 8, "repete": true, "quadros": [14, 15, 16, 15], "faca_px": [[10, -6], [10, -6], [10, -6], [10, -6]]}, "ataque": {"fps": 12, "repete": false, "quadros": [17, 18, 19], "faca_px": [[14, -3], [17, -3], [12, -3]]}, "dano": {"fps": 8, "repete": false, "quadros": [20, 21], "faca_px": [[18, 7], [19, 3]]}, "morto": {"fps": 1, "repete": false, "quadros": [22], "faca_px": [null]}}};
+const PRAIA = {"quadro": [48, 40], "colisor_px": [15, 10, 18, 20], "linha_da_agua_no_quadro": 30, "pe": {"fps": 2, "repete": true, "quadros": [0, 1]}, "parado_xy": [31, 284], "entrada": {"fps": 10, "repete": false, "quadros": [2, 3, 4, 5, 6, 7, 8]}, "caminho_xy": [[32, 284], [56, 263], [80, 272], [98, 288], [102, 288], [102, 288], [102, 288]], "nomes": ["agacha", "salta", "vira", "cabeca na agua", "pernas", "respingo", "anel"], "recorte": [34, 246, 120, 100]};
+const TEXTO = {
+  parado: ["Parado", "Respira, com o cabelo balançando."],
+  nadando: ["Nadando", "Bate as pernas, uma de cada vez."],
+  bracada: ["Braçada", "Puxa a água, sobe e segura o último quadro."],
+  mergulho: ["Mergulho", "Desce com o corpo inclinado."],
+  ataque: ["Ataque", "Estica o braço e recolhe a faca."],
+  dano: ["Dano", "Leva um susto, de braços abertos."],
+  morto: ["Morto", "Boia de cabeça para baixo."]
+};
+const COM_CHAO = ["parado", "nadando", "ataque", "dano"];
+const PAUSA = 0.8;
+const [QW, QH] = DADOS.quadro, [CX, CY, CW, CH] = DADOS.colisor_px;
+const estado = { andar: 1, colisor: false, lado: 1, pausado: false };
+const img = {};
+
+function quadroDa(anim, t) {
+  const n = anim.quadros.length, i = Math.floor(t * anim.fps);
+  if (anim.repete) return i % n;
+  return Math.min(n - 1, Math.floor((t % (n / anim.fps + PAUSA)) * anim.fps));
+}
+// x, y: centro do colisor na tela. Virar espelha em torno desse centro, como no jogo.
+function desenhar(c, folha, numero, faca, x, y, lado) {
+  c.save();
+  c.translate(x, y);
+  c.scale(lado, 1);
+  if (faca) c.drawImage(img.faca, faca[0] - img.faca.width / 2, -faca[1] - img.faca.height / 2);
+  c.drawImage(folha, numero * QW, 0, QW, QH, -QW / 2, -QH / 2, QW, QH);
+  c.restore();
+  if (estado.colisor) {
+    c.strokeStyle = "#a6dc6a";
+    c.lineWidth = 1;
+    c.strokeRect(x - CW / 2 + .5, y - CH / 2 + .5, CW - 1, CH - 1);
+  }
+}
+function tocar(c, nome, t, x, y, lado) {
+  const a = DADOS.animacoes[nome], i = quadroDa(a, t);
+  desenhar(c, img.folha, a.quadros[i], a.faca_px[i], x, y, lado);
+}
+
+const cartoes = Object.keys(DADOS.animacoes).map(nome => {
+  const f = document.createElement("figure"), tela = document.createElement("canvas"), l = document.createElement("figcaption");
+  tela.width = 56; tela.height = 44;
+  const a = DADOS.animacoes[nome], b = document.createElement("b"), s = document.createElement("span");
+  b.textContent = TEXTO[nome][0];
+  const quantos = a.quadros.length;
+  s.textContent = TEXTO[nome][1] + " " + (quantos === 1 ? "1 quadro." : quantos + " quadros, " + a.fps + " por segundo.");
+  tela.setAttribute("aria-label", "Animação " + TEXTO[nome][0]);
+  l.append(b, s); f.append(tela, l);
+  document.getElementById("cartoes").append(f);
+  return { nome, tela, c: tela.getContext("2d") };
+});
+
+const VELOCIDADE = 40, ESQ = 8 + CW / 2, DIR = 172 - CW / 2, MEIO = 90, DESCANSO = 2;
+function cena(c, t) {
+  const meia = (DIR - MEIO) / VELOCIDADE, ida = 2 * meia + DESCANSO, u = t % (2 * ida), v = u % ida, lado = u < ida ? 1 : -1;
+  const parado = v >= meia && v < meia + DESCANSO;
+  const andou = v < meia ? v : parado ? meia : v - DESCANSO;
+  const x = Math.round(lado > 0 ? ESQ + andou * VELOCIDADE : DIR - andou * VELOCIDADE);
+  c.drawImage(img["cena" + estado.andar], 0, 0);
+  tocar(c, parado ? "parado" : "nadando", parado ? v - meia : v, x, 56 - CH / 2, lado);
+}
+function praia(c, t) {
+  const entrada = PRAIA.entrada, pe = PRAIA.pe, antes = 2, dura = entrada.quadros.length / entrada.fps;
+  const u = t % (antes + dura + 1.2), [rx, ry] = PRAIA.recorte;
+  c.drawImage(img.areia, 0, 0);
+  let q, p;
+  if (u < antes) { q = pe.quadros[Math.floor(u * pe.fps) % pe.quadros.length]; p = PRAIA.parado_xy; }
+  else if (u < antes + dura) { const i = Math.min(entrada.quadros.length - 1, Math.floor((u - antes) * entrada.fps)); q = entrada.quadros[i]; p = PRAIA.caminho_xy[i]; }
+  else return;
+  c.drawImage(img.praia, q * QW, 0, QW, QH, p[0] - rx, p[1] - ry, QW, QH);
+}
+
+const telaCena = document.getElementById("cena"), telaPraia = document.getElementById("praia");
+function ajustar() {
+  // Múltiplos inteiros de pixels da tela, para todos os pixels saírem do mesmo tamanho.
+  const larg = document.querySelector("main").clientWidth - 32;
+  const por = (tela, maximo, espaco) => {
+    const d = devicePixelRatio || 1;
+    let e = Math.min(maximo, Math.floor(espaco * d / tela.width) / d);
+    if (e < 1.5) e = espaco / tela.width;      // tela estreita e de baixa densidade: melhor ver grande
+    tela.style.width = tela.width * e + "px"; tela.style.height = tela.height * e + "px";
+  };
+  por(telaCena, 6, larg); por(telaPraia, 5, larg);
+  for (const k of cartoes) por(k.tela, 6, k.tela.parentElement.clientWidth);
+}
+
+let tempo = 0, antes = null;
+function passo(agora) {
+  if (antes !== null && !estado.pausado) tempo += Math.min(.1, (agora - antes) / 1000);
+  antes = agora;
+  for (const k of cartoes) {
+    k.c.drawImage(img[(COM_CHAO.includes(k.nome) ? "chao" : "mar") + estado.andar], 0, 0);
+    tocar(k.c, k.nome, tempo, 28, 22, estado.lado);
+  }
+  cena(telaCena.getContext("2d"), tempo);
+  praia(telaPraia.getContext("2d"), tempo);
+  requestAnimationFrame(passo);
+}
+function botao(id, acao) {
+  const b = document.getElementById(id);
+  b.addEventListener("click", () => b.setAttribute("aria-pressed", String(acao(b))));
+}
+botao("fundo", b => { estado.andar = estado.andar === 1 ? 4 : 1; b.textContent = "Fundo: andar " + estado.andar; return estado.andar === 4; });
+botao("colisor", () => estado.colisor = !estado.colisor);
+botao("virar", () => { estado.lado = -estado.lado; return estado.lado < 0; });
+botao("pausa", () => estado.pausado = !estado.pausado);
+addEventListener("resize", ajustar);
+
+Promise.all(Object.entries(IMAGENS).map(([nome, url]) => new Promise((ok, erro) => {
+  const i = new Image(); i.onload = ok; i.onerror = erro; i.src = url; img[nome] = i;
+}))).then(() => { ajustar(); requestAnimationFrame(passo); });
+</script>
+</body>
+</html>
