@@ -222,23 +222,22 @@ O movimento fica em `ConfigPeixePassivo.asset` e `ConfigPeixeAgressivo.asset` (t
 | Ondulacao | 0,125 | Quanto ele sobe e desce em volta da altura sorteada |
 | Tempo Da Ondulacao | 2,5 | Segundos de uma ondulação completa |
 | Espaco No Andar Do Topo | 3,9 | Quanto do andar 1 ele usa, do chão para cima. O limite da água fica a 5, mas acima de 3,9 um pulo do chão não garante o alcance da faca |
-| Faixa Evitada | nenhuma no passivo e 1,39 a 1,82 no agressivo | Alturas do centro que ele nunca usa, já contando a ondulação. Com X e Y iguais, usa todas |
+| Faixa Evitada | 1,3 a 1,73 no passivo e 1,39 a 1,82 no agressivo | Alturas do centro que ele nunca usa, já contando a ondulação. Com X e Y iguais, usa todas |
 | Folga Da Parede | 0,45 no passivo e 0,55 no agressivo | Distância entre o colisor e a parede em que ele vira. Cobre a cauda, que passa do colisor 0,375 no passivo e 0,47 no agressivo |
 
 Os valores podem mudar no Inspector com o jogo rodando. Se a altura de um peixe deixar de ser permitida, ele passa para a mais próxima.
 
 ### Altura do nado
 
-Cada peixe sorteia ao nascer uma altura do centro, medida do chão do andar, em todo o espaço livre que cabe o desenho dele com a ondulação:
+Cada peixe sorteia ao nascer uma altura do centro, medida do chão do andar, em todo o espaço livre que cabe o desenho dele com a ondulação, menos a faixa evitada:
 
 | Peixe | Andares 2 a 4 | Andar 1 |
 |---|---|---|
-| Passivo | 0,81 a 2,69 | 0,81 a 3,09 |
+| Passivo | 0,81 a 1,18 ou 1,86 a 2,69 | 0,81 a 1,18 ou 1,86 a 3,09 |
 | Agressivo | 0,94 a 1,27 ou 1,95 a 2,56 | 0,94 a 1,27 ou 1,95 a 2,96 |
 
-- Com o mergulhador no chão, a faca alcança sempre os peixes sorteados até 1,27. Acima disso, é preciso subir, descer ou pular na hora certa.
-- O agressivo não nasce entre 1,27 e 1,95: ali a faca não o alcança do chão e ele bateria na cabeça do mergulhador. Acima de 1,95, dá para nadar por baixo dele.
-- O passivo usa essas alturas. Sorteado entre cerca de 1,3 e 1,8, ele pode encostar de frente no mergulhador que nada no chão. Para evitar isso, preencha a **Faixa Evitada** dele com 1,3 e 1,73.
+- Com o mergulhador no chão, a faca alcança os peixes da faixa de baixo. Para os da faixa de cima, é preciso subir, descer ou pular na hora certa.
+- Nenhum peixe nasce entre as duas faixas: ali a faca não o alcança do chão e ele bateria de frente na cabeça do mergulhador. Na faixa de cima, dá para nadar por baixo dele.
 
 A conta fica em `AlturasDeNado`. Para criar um peixe por código, chame `SortearAltura` no prefab, com as alturas já ocupadas no andar, e passe o resultado para o `Nascer`.
 
@@ -252,7 +251,7 @@ A lista em `Assets/Settings/ConfigFaseTeste.asset` diz com que peixes a `Fase_Te
 | Distancia Do Mergulhador | 2,5 | Distância mínima até o mergulhador, no andar em que ele começa |
 | Diferenca De Altura | 0,6 | Diferença mínima de altura entre dois peixes que nascem no mesmo andar |
 
-A posição é sorteada a cada partida, e nenhum peixe nasce com a cauda na parede ou com o colisor em cima de outro. O espaço de cada um é o do maior peixe da lista. Com esses valores cabem 6 peixes por andar, e 2 no andar em que o mergulhador começa. Se a lista pedir mais, a fase cria os que couberem e avisa no Console. A Diferenca De Altura vale sempre com 2 peixes no andar. Com 3 ou mais ela pode não caber, e então diminui até dar lugar a todos.
+A posição é sorteada a cada partida, e nenhum peixe nasce com a cauda na parede ou com o colisor em cima de outro. O espaço de cada um é o do maior peixe da lista. Com esses valores cabem 6 peixes por andar, e 2 no andar em que o mergulhador começa. Se a lista pedir mais, a fase cria os que couberem e avisa no Console. A Diferenca De Altura vale sempre com 2 peixes no andar. Com 3 ou mais ela pode não caber nas faixas permitidas, e então diminui até dar lugar a todos.
 
 ## Pérolas
 
