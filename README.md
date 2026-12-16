@@ -273,8 +273,8 @@ O objeto `GerenciadorDeAudio` da cena escuta os eventos do jogo e toca os efeito
 
 | Som | Quando toca |
 |---|---|
-| `bracada` | Braçada e pulo no andar do topo |
-| `mergulho` | Mergulho para o andar de baixo |
+| `bracada` | Braçada, pulo no andar do topo e inversão para cima |
+| `mergulho` | Mergulho para o andar de baixo e inversão para baixo |
 | `ataque` e `acerto` | Juntos, quando a faca acerta alguém |
 | `dano` | A cada dano no mergulhador, inclusive o último |
 | `perola` | Ao coletar uma pérola |
