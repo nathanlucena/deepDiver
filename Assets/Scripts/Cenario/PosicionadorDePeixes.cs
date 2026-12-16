@@ -11,6 +11,7 @@ namespace DeepDiver.Cenario
     /// Cria os peixes da ConfigFase no início da fase. Cada andar é dividido em vagas do
     /// tamanho do maior peixe mais a folga, e cada peixe ocupa uma vaga sorteada: assim
     /// nenhum nasce com a cauda na parede, em cima de outro ou encostado no mergulhador.
+    /// A altura também é sorteada, longe das dos outros peixes do andar.
     /// </summary>
     public class PosicionadorDePeixes : MonoBehaviour
     {
@@ -28,6 +29,7 @@ namespace DeepDiver.Cenario
             float tamanhoDaVaga = Maior(tipo => tipo.Largura) + config.FolgaEntrePeixes;
             float folgaDaParede = Maior(tipo => tipo.FolgaDaParede);
             var vagasPorAndar = new Dictionary<int, List<float>>();
+            var alturasPorAndar = new Dictionary<int, List<float>>();
 
             foreach (ConfigFase.GrupoDePeixes grupo in config.Peixes)
             {
@@ -41,12 +43,13 @@ namespace DeepDiver.Cenario
                 {
                     vagas = ListarVagas(grupo.andar, tamanhoDaVaga, folgaDaParede);
                     vagasPorAndar.Add(grupo.andar, vagas);
+                    alturasPorAndar.Add(grupo.andar, new List<float>());
                 }
-                Criar(grupo, vagas);
+                Criar(grupo, vagas, alturasPorAndar[grupo.andar]);
             }
         }
 
-        private void Criar(ConfigFase.GrupoDePeixes grupo, List<float> vagas)
+        private void Criar(ConfigFase.GrupoDePeixes grupo, List<float> vagas, List<float> alturas)
         {
             int cabem = Mathf.Min(grupo.quantidade, vagas.Count);
             for (int i = 0; i < cabem; i++)
@@ -55,8 +58,11 @@ namespace DeepDiver.Cenario
                 float x = vagas[sorteada];
                 vagas.RemoveAt(sorteada);
 
+                float altura = grupo.tipo.SortearAltura(fase, grupo.andar, alturas, config.DiferencaDeAltura);
+                alturas.Add(altura);
+
                 Peixe peixe = Instantiate(grupo.tipo, transform);
-                peixe.Nascer(fase, mergulhador, grupo.andar, x, Random.value < 0.5f ? -1 : 1);
+                peixe.Nascer(fase, mergulhador, grupo.andar, x, altura, Random.value < 0.5f ? -1 : 1);
             }
 
             if (cabem < grupo.quantidade)

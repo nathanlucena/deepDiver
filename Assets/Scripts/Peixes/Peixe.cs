@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DeepDiver.Cenario;
 using DeepDiver.Coletaveis;
 using DeepDiver.Combate;
@@ -7,8 +8,9 @@ using UnityEngine;
 namespace DeepDiver.Peixes
 {
     /// <summary>
-    /// Peixe que nada de parede a parede no andar em que nasceu. O corpo é Kinematic e o
-    /// colisor é Trigger: ele não sente gravidade e não empurra o mergulhador.
+    /// Peixe que nada de parede a parede no andar em que nasceu, ondulando em volta da altura
+    /// sorteada ao nascer. O corpo é Kinematic e o colisor é Trigger: ele não sente gravidade e
+    /// não empurra o mergulhador.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D), typeof(Vida))]
     public class Peixe : MonoBehaviour
@@ -26,13 +28,22 @@ namespace DeepDiver.Peixes
         [Tooltip("Imagem que aparece no lugar dele ao morrer.")]
         [SerializeField] private EfeitoDeDerrota efeitoDeDerrota;
 
+        private const float VoltaCompleta = 2f * Mathf.PI;
+
         private readonly RaycastHit2D[] batidas = new RaycastHit2D[1];
         private BoxCollider2D colisor;
         private Vida vida;
         private ContactFilter2D filtroParede;
         private int sentido = 1;
+        private float alturaSorteada;
+
+        // Ponto da ondulação, em radianos. Começa sorteado, para os peixes não subirem juntos.
+        private float onda;
 
         public int Andar { get; private set; }
+
+        /// <summary>Altura do centro acima do chão do andar, sem a ondulação.</summary>
+        public float AlturaDeNado { get; private set; }
 
         /// <summary>Largura do colisor, em unidades. Funciona também no prefab, antes do Awake.</summary>
         public float Largura => GetComponent<BoxCollider2D>().size.x;
@@ -60,27 +71,67 @@ namespace DeepDiver.Peixes
         private void OnEnable()
         {
             vida.AoMorrer += Morrer;
+            config.AoMudar += AtualizarAlturas;
         }
 
         private void OnDisable()
         {
             vida.AoMorrer -= Morrer;
+            config.AoMudar -= AtualizarAlturas;
+        }
+
+        /// <summary>
+        /// Sorteia uma altura para um peixe deste tipo, longe das alturas já ocupadas no andar.
+        /// Funciona também no prefab. Passe o resultado para o Nascer.
+        /// </summary>
+        public float SortearAltura(Fase fase, int andar, IReadOnlyList<float> ocupadas, float distancia)
+        {
+            return ListarAlturas(fase, andar).Sortear(ocupadas, distancia);
         }
 
         /// <summary>Põe o peixe num andar. Chame logo depois de instanciar.</summary>
-        public void Nascer(Fase fase, Mergulhador mergulhador, int andar, float x, int sentidoInicial)
+        /// <param name="altura">Altura do centro acima do chão, do SortearAltura.</param>
+        public void Nascer(Fase fase, Mergulhador mergulhador, int andar, float x, float altura, int sentidoInicial)
         {
             Fase = fase;
             Mergulhador = mergulhador;
             Andar = andar;
-            transform.position = new Vector3(x, fase.AlturaDoAndar(andar) + config.AlturaDoNado, 0f);
+            alturaSorteada = altura;
+            AtualizarAlturas();
+            onda = Random.value * VoltaCompleta;
+            // O corpo também: a física só copia a posição do Transform no próximo passo.
+            transform.position = new Vector3(x, AlturaNaOnda(), 0f);
+            Corpo.position = transform.position;
             Virar(sentidoInicial);
             fase.AvisarNascimento(this);
         }
 
         private void FixedUpdate()
         {
-            Corpo.linearVelocity = new Vector2(Nadar(), 0f);
+            onda = Mathf.Repeat(onda + VoltaCompleta * Time.fixedDeltaTime / config.TempoDaOndulacao, VoltaCompleta);
+            float subida = (AlturaNaOnda() - Corpo.position.y) / Time.fixedDeltaTime;
+            Corpo.linearVelocity = new Vector2(Nadar(), subida);
+        }
+
+        private float AlturaNaOnda()
+        {
+            return Fase.AlturaDoAndar(Andar) + AlturaDeNado + Mathf.Sin(onda) * config.Ondulacao;
+        }
+
+        private AlturasDeNado ListarAlturas(Fase fase, int andar)
+        {
+            // O andar do topo não tem piso em cima, por isso o limite dele vem da config.
+            float espaco = andar == 1 ? config.EspacoNoAndarDoTopo : fase.EspacoLivre(andar);
+            return new AlturasDeNado(config, espaco);
+        }
+
+        private void AtualizarAlturas()
+        {
+            // A config também avisa antes de o peixe ser posto num andar.
+            if (Fase != null)
+            {
+                AlturaDeNado = ListarAlturas(Fase, Andar).Limitar(alturaSorteada);
+            }
         }
 
         /// <summary>Velocidade horizontal deste passo. Aqui, patrulha de parede a parede.</summary>
@@ -98,8 +149,10 @@ namespace DeepDiver.Peixes
             // O Destroy só vale no fim do quadro: desativar já tira o peixe da física.
             gameObject.SetActive(false);
             Destroy(gameObject);
-            Instantiate(efeitoDeDerrota, Corpo.position, Quaternion.identity).Virar(sentido);
-            Instantiate(perola, Corpo.position, Quaternion.identity).Soltar(Fase.AlturaDoAndar(Andar));
+            float chao = Fase.AlturaDoAndar(Andar);
+            float espacoAcima = chao + Fase.EspacoLivre(Andar) - config.MeiaAlturaDoDesenho - Corpo.position.y;
+            Instantiate(efeitoDeDerrota, Corpo.position, Quaternion.identity).Iniciar(sentido, espacoAcima);
+            Instantiate(perola, Corpo.position, Quaternion.identity).Soltar(chao);
             Fase.AvisarMorte(this);
         }
 

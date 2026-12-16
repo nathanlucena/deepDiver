@@ -24,17 +24,30 @@ namespace DeepDiver.Cenario
 
         public int QuantidadeDeAndares => alturasDosAndares.Length;
 
-        private void Start()
+        /// <summary>
+        /// Piso do andar, para abrir. Nulo no fundo, que não se atravessa. Vale a partir do Start.
+        /// </summary>
+        public PlataformaAndar PisoDoAndar(int andar)
         {
-            pisos = new PlataformaAndar[QuantidadeDeAndares];
-            foreach (PlataformaAndar piso in GetComponentsInChildren<PlataformaAndar>())
-            {
-                pisos[AndarNaAltura(piso.Topo) - 1] = piso;
-            }
+            pisos ??= ListarPisos();
+            return pisos[andar - 1];
         }
 
-        /// <summary>Piso do andar, para abrir. Nulo no fundo, que não se atravessa.</summary>
-        public PlataformaAndar PisoDoAndar(int andar) => pisos[andar - 1];
+        /// <summary>Do chão do andar até o piso de cima. Infinito no andar 1, que não tem piso em cima.</summary>
+        public float EspacoLivre(int andar)
+        {
+            return andar == 1 ? float.PositiveInfinity : PisoDoAndar(andar - 1).Base - AlturaDoAndar(andar);
+        }
+
+        private PlataformaAndar[] ListarPisos()
+        {
+            var lista = new PlataformaAndar[QuantidadeDeAndares];
+            foreach (PlataformaAndar piso in GetComponentsInChildren<PlataformaAndar>())
+            {
+                lista[AndarNaAltura(piso.Topo) - 1] = piso;
+            }
+            return lista;
+        }
 
         /// <summary>O peixe chama ao ser posto num andar.</summary>
         public void AvisarNascimento(Peixe peixe)

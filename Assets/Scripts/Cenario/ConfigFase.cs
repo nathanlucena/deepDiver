@@ -29,8 +29,13 @@ namespace DeepDiver.Cenario
         [Tooltip("Distância mínima entre o mergulhador e um peixe que nasce no andar dele, em unidades.")]
         [SerializeField, Min(0f)] private float distanciaDoMergulhador = 2.5f;
 
+        [Tooltip("Diferença mínima de altura entre dois peixes que nascem no mesmo andar, em unidades. " +
+                 "Se não couberem todos, ela diminui.")]
+        [SerializeField, Min(0f)] private float diferencaDeAltura = 0.6f;
+
         public IReadOnlyList<GrupoDePeixes> Peixes => peixes;
         public float FolgaEntrePeixes => folgaEntrePeixes;
         public float DistanciaDoMergulhador => distanciaDoMergulhador;
+        public float DiferencaDeAltura => diferencaDeAltura;
     }
 }

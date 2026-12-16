@@ -31,7 +31,7 @@ Aprovada pelo usuário em 16/12/2026 (DIVE-49). Amostra e fontes em `proporcao/`
 A posição conta do canto de cima, à esquerda, do desenho. Os três foram testados na Unity e estão no jogo: o do protagonista no DIVE-51 e os dos peixes, com o agressivo B, no DIVE-52.
 
 - Protagonista: a Topete ajustada (`proporcao/protagonista-*.txt`), com cabelo laranja espetado, snorkel amarelo de ponta vermelha, calção listrado e pés de pato amarelos. A versão original fica em `protagonista/`. As animações e a faca, aprovadas pelo usuário em 16/12/2026 (DIVE-51), ficam em `protagonista/animacoes/`: quadros de 48x40 px, com o centro do colisor no centro do quadro.
-- Peixe agressivo: o B (`proporcao/peixe-agressivo-b.txt`). Ele nada baixo ou alto: com a base do desenho entre 14 e 16 px do chão, o mergulhador não passa.
+- Peixe agressivo: o B (`proporcao/peixe-agressivo-b.txt`). Ele nada baixo ou alto: a base do desenho (contando a ondulação) nunca fica entre 10 e 17 px do chão. Medida no jogo no DIVE-54: nessa faixa a faca não o alcança do chão e o mergulhador não passa por baixo.
 
 ## Paleta
 

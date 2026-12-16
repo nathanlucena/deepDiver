@@ -188,7 +188,7 @@ A faca é o filho `Faca` do prefab `Mergulhador`, na camada Ataque, com o compon
 
 ## Peixes
 
-Os peixes nadam na horizontal no andar em que nasceram e viram ao chegar na parede. Eles atravessam o mergulhador sem empurrar: o corpo é Kinematic e o colisor é Trigger.
+Os peixes nadam de parede a parede no andar em que nasceram, cada um numa altura sorteada e com uma ondulação leve, e viram ao chegar na parede. Eles atravessam o mergulhador sem empurrar: o corpo é Kinematic e o colisor é Trigger.
 
 | Peixe | Quadro | Colisor |
 |---|---|---|
@@ -200,15 +200,15 @@ O colisor fica no centro do quadro e cobre o corpo. A cauda e as nadadeiras pass
 | Prefab | Cor | Vida | O que faz |
 |---|---|---|---|
 | `Assets/Prefabs/PeixePassivo.prefab` | Amarelo com listra azul | 1 | Patrulha o andar, sem perseguir. Encostar causa 1 de dano |
-| `Assets/Prefabs/PeixeAgressivo.prefab` | Vermelho | 1 | Patrulha o andar. Com o mergulhador no mesmo andar, nada na direção dele. Encostar causa 1 de dano |
+| `Assets/Prefabs/PeixeAgressivo.prefab` | Vermelho | 1 | Patrulha o andar. Com o mergulhador no mesmo andar, nada na direção dele, só para os lados: a altura não muda. Encostar causa 1 de dano |
 
 A faca tira 1 de vida do peixe, que some quando a vida acaba. Um peixe com mais de 1 de vida só leva outro golpe quando a invulnerabilidade dele termina (campo **Tempo Invulneravel**, 0,3 s).
 
-Ao morrer, ele dá lugar ao prefab `PeixePassivoDerrotado` ou `PeixeAgressivoDerrotado` (componente `EfeitoDeDerrota`): toca a animação de dano (3 quadros em 0,3 s, e o último fica até o fim), sobe um pouco e some em 0,5 s. É só desenho, sem colisor e sem contar como peixe, e funciona com o jogo pausado pela vitória.
+Ao morrer, ele dá lugar ao prefab `PeixePassivoDerrotado` ou `PeixeAgressivoDerrotado` (componente `EfeitoDeDerrota`): toca a animação de dano (3 quadros em 0,3 s, e o último fica até o fim), sobe um pouco (menos, ou nada, perto do piso de cima) e some em 0,5 s. É só desenho, sem colisor e sem contar como peixe, e funciona com o jogo pausado pela vitória.
 
 A vida de cada tipo fica em `VidaPeixePassivo.asset` e `VidaPeixeAgressivo.asset`, em `Assets/Settings`.
 
-O dano dos dois vem do componente `DanoAoEncostar`. Enquanto um peixe estiver encostado, o mergulhador leva outro dano sempre que a invulnerabilidade acaba, mesmo parado. De frente a faca mata o peixe antes do contato. O perigo é o peixe que vem por trás e pousar em cima de um deles.
+O dano dos dois vem do componente `DanoAoEncostar`. Enquanto um peixe estiver encostado, o mergulhador leva outro dano sempre que a invulnerabilidade acaba, mesmo parado. De frente, a faca mata antes do contato o peixe que estiver na altura dela (veja [Altura do nado](#altura-do-nado)). O perigo é o peixe que vem por trás, e subir, descer ou cair com um deles em cima ou embaixo do corpo: quase sempre o corpo encosta antes da faca.
 
 O andar do mergulhador é o último em que ele se apoiou: na braçada e no mergulho, só muda quando ele pousa. A exceção é mudar de sentido no ar depois de passar por um piso: o andar em que ele está já vale na hora. Se ele estiver subindo para outro, esse só vale quando ele pousar.
 
@@ -218,8 +218,29 @@ O movimento fica em `ConfigPeixePassivo.asset` e `ConfigPeixeAgressivo.asset` (t
 |---|---|---|
 | Velocidade | 1,5 | Unidades por segundo na patrulha |
 | Velocidade Perseguicao | 2 | Unidades por segundo ao perseguir. Só o agressivo usa. Abaixo de 2,5 o mergulhador consegue fugir nadando |
-| Altura Do Nado | 0,75 no passivo e 0,875 no agressivo | Altura do centro do peixe acima do chão do andar. Abaixo de 0,625 no passivo e de 0,75 no agressivo, o desenho entra no piso |
+| Meia Altura Do Desenho | 0,6875 no passivo e 0,8125 no agressivo | Do centro até a ponta de cima ou de baixo do maior quadro. Mantém o desenho fora dos pisos |
+| Ondulacao | 0,125 | Quanto ele sobe e desce em volta da altura sorteada |
+| Tempo Da Ondulacao | 2,5 | Segundos de uma ondulação completa |
+| Espaco No Andar Do Topo | 3,9 | Quanto do andar 1 ele usa, do chão para cima. O limite da água fica a 5, mas acima de 3,9 um pulo do chão não garante o alcance da faca |
+| Faixa Evitada | nenhuma no passivo e 1,39 a 1,82 no agressivo | Alturas do centro que ele nunca usa, já contando a ondulação. Com X e Y iguais, usa todas |
 | Folga Da Parede | 0,45 no passivo e 0,55 no agressivo | Distância entre o colisor e a parede em que ele vira. Cobre a cauda, que passa do colisor 0,375 no passivo e 0,47 no agressivo |
+
+Os valores podem mudar no Inspector com o jogo rodando. Se a altura de um peixe deixar de ser permitida, ele passa para a mais próxima.
+
+### Altura do nado
+
+Cada peixe sorteia ao nascer uma altura do centro, medida do chão do andar, em todo o espaço livre que cabe o desenho dele com a ondulação:
+
+| Peixe | Andares 2 a 4 | Andar 1 |
+|---|---|---|
+| Passivo | 0,81 a 2,69 | 0,81 a 3,09 |
+| Agressivo | 0,94 a 1,27 ou 1,95 a 2,56 | 0,94 a 1,27 ou 1,95 a 2,96 |
+
+- Com o mergulhador no chão, a faca alcança sempre os peixes sorteados até 1,27. Acima disso, é preciso subir, descer ou pular na hora certa.
+- O agressivo não nasce entre 1,27 e 1,95: ali a faca não o alcança do chão e ele bateria na cabeça do mergulhador. Acima de 1,95, dá para nadar por baixo dele.
+- O passivo usa essas alturas. Sorteado entre cerca de 1,3 e 1,8, ele pode encostar de frente no mergulhador que nada no chão. Para evitar isso, preencha a **Faixa Evitada** dele com 1,3 e 1,73.
+
+A conta fica em `AlturasDeNado`. Para criar um peixe por código, chame `SortearAltura` no prefab, com as alturas já ocupadas no andar, e passe o resultado para o `Nascer`.
 
 ### Peixes de cada fase (`ConfigFase`)
 
@@ -229,8 +250,9 @@ A lista em `Assets/Settings/ConfigFaseTeste.asset` diz com que peixes a `Fase_Te
 |---|---|---|
 | Folga Entre Peixes | 0,2 | Espaço livre mínimo entre dois peixes ao nascer |
 | Distancia Do Mergulhador | 2,5 | Distância mínima até o mergulhador, no andar em que ele começa |
+| Diferenca De Altura | 0,6 | Diferença mínima de altura entre dois peixes que nascem no mesmo andar |
 
-A posição é sorteada a cada partida, e nenhum peixe nasce com a cauda na parede ou com o colisor em cima de outro. O espaço de cada um é o do maior peixe da lista. Com esses valores cabem 6 peixes por andar, e 2 no andar em que o mergulhador começa. Se a lista pedir mais, a fase cria os que couberem e avisa no Console.
+A posição é sorteada a cada partida, e nenhum peixe nasce com a cauda na parede ou com o colisor em cima de outro. O espaço de cada um é o do maior peixe da lista. Com esses valores cabem 6 peixes por andar, e 2 no andar em que o mergulhador começa. Se a lista pedir mais, a fase cria os que couberem e avisa no Console. A Diferenca De Altura vale sempre com 2 peixes no andar. Com 3 ou mais ela pode não caber, e então diminui até dar lugar a todos.
 
 ## Pérolas
 

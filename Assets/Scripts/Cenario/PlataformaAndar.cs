@@ -15,6 +15,9 @@ namespace DeepDiver.Cenario
         /// <summary>Altura da superfície, no mundo.</summary>
         public float Topo => chao.bounds.max.y;
 
+        /// <summary>Altura da face de baixo, no mundo.</summary>
+        public float Base => chao.bounds.min.y;
+
         private void Awake()
         {
             chao = GetComponent<CompositeCollider2D>();
@@ -33,7 +36,7 @@ namespace DeepDiver.Cenario
             {
                 return 1;
             }
-            return quem.bounds.max.y <= chao.bounds.min.y ? -1 : 0;
+            return quem.bounds.max.y <= Base ? -1 : 0;
         }
     }
 }

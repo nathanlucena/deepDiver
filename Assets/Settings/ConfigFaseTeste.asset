@@ -33,3 +33,4 @@ MonoBehaviour:
     quantidade: 1
   folgaEntrePeixes: 0.2
   distanciaDoMergulhador: 2.5
+  diferencaDeAltura: 0.6
