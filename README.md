@@ -278,6 +278,35 @@ Com o jogo pausado nada nasce, e o aviso espera junto. Depois da vitória ou da 
 
 Para mostrar na tela quantos faltam, o `PosicionadorDePeixes` tem `Vivos`, `EmAviso`, `PorNascer` e `Restantes` (a soma dos três), e o evento `AoMudarContagem`, que dispara quando algum muda.
 
+## Combo
+
+O componente `Combo`, no objeto `GerenciadorDaFase` da cena, conta os peixes derrotados em sequência. Ainda não há nada na tela.
+
+- Cada peixe derrotado soma 1 e enche a barra de tempo. Dois no mesmo golpe somam 2.
+- A barra esvazia em 2 segundos. Vazia, o combo volta a zero de uma vez.
+- Levar dano não muda o combo. Cada fase começa com ele em zero.
+- O jogo pausado congela a barra, que continua do mesmo ponto.
+- No fim da fase ele para como está. Na vitória, o último peixe já está somado quando o `AoVencer` dispara. Na derrota, o valor e a barra ficam parados até a fase recomeçar.
+
+O tempo fica em `Assets/Settings/ConfigCombo.asset`:
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| Tempo Da Barra | 2 | Segundos até a barra esvaziar depois de cada peixe derrotado. Se mudar com o jogo rodando, vale por inteiro a partir do próximo peixe |
+
+Para mostrar na tela, o `Combo` tem:
+
+| Membro | O que informa |
+|---|---|
+| `int Valor` | Peixes do combo atual. Zero é sem combo |
+| `float Resta` | Quanto resta da barra, de 0 a 1. Muda a cada quadro: leia no `Update` |
+| `event Action<int> AoMudar` | O valor novo, a cada peixe somado, e 0 quando o combo acaba |
+| `event Action<int> AoAcabar` | O valor que o combo tinha, quando a barra esvazia. Vem logo depois do `AoMudar` com 0 |
+
+O `AoAcabar` não dispara no fim da fase. Quem precisar do combo em andamento nessa hora lê o `Valor` no `AoVencer` ou no `AoPerder`.
+
+Para acompanhar pelo Console, o `Combo` escreve `[Combo] 3` ao somar e `[Combo] fim em 3` ao acabar. **Log No Editor** vem ligado e vale ao jogar no Editor. **Log No Build** vem desligado e só vale em build de desenvolvimento: o build final nunca escreve.
+
 ## Pérolas
 
 Todo peixe derrotado solta uma pérola (`Assets/Prefabs/Perola.prefab`), que nasce onde ele morreu e afunda devagar até perto do chão do andar. O mergulhador coleta ao encostar. "Pérola" é um nome provisório.
