@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prévia do HUD, DIVE-58</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#102654;color:#e8f4f2;font:16px/1.4 system-ui,sans-serif}
+main{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;padding:16px}
+#tela{width:360px;height:640px;image-rendering:pixelated;display:block;touch-action:manipulation}
+.lado{width:320px;display:grid;gap:12px} h1{font-size:20px;margin:0}
+button{font:inherit;min-height:48px;border:2px solid #1b1a33;background:#205599;color:#e8f4f2;cursor:pointer}
+button.p{background:#ee7a32;color:#1b1a33;font-weight:700;min-height:64px} button[aria-pressed=true]{background:#f9e6a6;color:#1b1a33}
+button:focus-visible{outline:3px solid #a5ecec;outline-offset:2px} .d{display:grid;grid-template-columns:1fr 1fr;gap:8px} p{margin:0;color:#a5ecec}
+</style></head><body><main>
+<canvas id="tela" width="180" height="320" role="img" aria-label="Tela do jogo com o HUD"></canvas>
+<div class="lado"><h1>Prévia do HUD, DIVE-58</h1>
+<div class="d"><button id="a" aria-pressed="true">Opção A</button><button id="b" aria-pressed="false">Opção B</button></div>
+<button class="p" id="peixe">Derrotar peixe (espaço)</button>
+<div class="d"><button id="pausa">Pausar (P)</button><button id="dano">Levar dano</button><button id="perola">Pegar pérola</button><button id="zera">Recomeçar</button></div>
+<p id="estado" aria-live="off"></p>
+<p>Cada peixe derrotado enche a barra. Ela esvazia em 2 segundos, e o combo acaba. O primeiro peixe não mostra nada: o combo aparece no segundo. A tela está em 360x640 dp, o tamanho do celular.</p>
+</div></main>
+<script>
+const D = /*DADOS*/null, M = D.MED, C = D.COR, cv = document.getElementById("tela"), g = cv.getContext("2d");
+const ret = (x, y, w, h, c) => { g.fillStyle = C[c] || c; g.fillRect(x, y, w, h); };
+const por = (n, x, y) => D.ICONE[n].forEach((l, j) => l.forEach((c, i) => c && ret(x + i, y + j, 1, 1, c)));
+const larg = (t, n) => [...t].reduce((s, c) => s + D.FONTE[n][c][0].length, 0) + (t.length - 1) * Math.floor(n / 10);
+function num(x, y, t, n, cor) { for (const c of t) { const f = D.FONTE[n][c]; f.forEach((l, j) => [...l].forEach((p, i) => p === "#" && ret(x + i, y + j, 1, 1, cor))); x += f[0].length + Math.floor(n / 10); } }
+function placa(x, y, w, h, m = "k", luz, som) { ret(x + 1, y, w - 2, h, "k"); ret(x, y + 1, w, h - 2, "k"); ret(x + 1, y + 1, w - 2, h - 2, m); if (luz) ret(x + 1, y + 1, w - 2, 1, luz); if (som) ret(x + 1, y + h - 2, w - 2, 1, som); }
+function aro(x, y, w, h, c) { ret(x + 1, y - 1, w - 2, 1, c); ret(x + 1, y + h, w - 2, 1, c); ret(x - 1, y + 1, 1, h - 2, c); ret(x + w, y + 1, 1, h - 2, c); for (const [i, j] of [[x, y], [x + w - 1, y], [x, y + h - 1], [x + w - 1, y + h - 1]]) ret(i, j, 1, 1, c); }
+function estilo(n, f) {
+  if (f === "acerto") return { m: "creme", l: "branco", s: "ouro", n: "k", b: "laranja" };
+  if (f === "fim") return { m: "k", n: "apagado", b: "laranja" };
+  if (n >= M.nivel3) return { m: "ouro", l: "luz", s: "ouroSombra", n: "k", b: "creme" };
+  if (n >= M.nivel2) return { m: "laranja", l: "ouro", s: "ferrugem", n: "k", b: "creme" };
+  return { m: "k", n: "ouro", b: "laranja" };
+}
+function barra([x, y, w, h], r, cor, dir) {
+  ret(x, y, w, h, "k"); const s = Math.floor((w - 5) / 4), tot = Math.ceil(r * s * 4);
+  for (let i = 0; i < 4; i++) { ret(x + 1 + i * (s + 1), y + 1, s, h - 2, "fundo"); }
+  for (let i = 0; i < 4; i++) { const n = Math.max(0, Math.min(s, tot - i * s)); if (n) ret(dir ? x + w - 1 - i * (s + 1) - n : x + 1 + i * (s + 1), y + 1, n, h - 2, cor); }
+}
+function combo(op, n, r, f) {
+  const m = M[op], e = estilo(n, f), t = String(n), [x, y, w, h] = m.combo, c = f === "acerto" ? 1 : 0; if (f === "fim") r = 0;
+  if (op === "B") { barra(m.barraEsq, r, e.b, true); barra(m.barraDir, r, e.b); }
+  const X = x - 2 * c, Y = y - c, W = w + 4 * c, H = h + 2 * c; placa(X, Y, W, H, e.m, e.l, e.s);
+  if (n >= M.nivel3 && f === "normal") {
+    if (op === "A") { placa(X, Y, W, H, "creme"); placa(X + 2, Y + 2, W - 4, H - 4, e.m, e.l, e.s); }
+    else for (const [i, k] of [[1, "creme"], [2, "creme"], [3, "k"]]) { ret(X + i, Y + 1, 1, H - 2, k); ret(X + W - 1 - i, Y + 1, 1, H - 2, k); }
+  }
+  if (f === "normal" && r <= M.alerta) aro(X, Y, W, H, "branco");
+  const G = op === "A" ? 20 : 15, lx = larg("x", 10) + (op === "A" ? 3 : 2), i = x + Math.floor((w - lx - larg(t, G)) / 2);
+  num(i, y + (op === "A" ? 14 : 7), "x", 10, e.n); num(i + lx, y + (op === "A" ? 4 : 2), t, G, e.n);
+  if (op === "A") barra(m.barra, r, e.b);
+}
+function hud(op, s) {
+  const m = M[op]; let [x, y] = m.vida; placa(x, y, 50, 18); for (let i = 0; i < 3; i++) por(i < s.vidas ? "coracao-cheio" : "coracao-vazio", x + 1 + 16 * i, y + 1);
+  [x, y] = m.peixes; placa(x, y, 37, 18); por("peixe", x + 2, y + 1); num(x + 20, y + 4, String(s.peixes), 10, "branco");
+  const t = String(s.perolas), w = larg(t, 10) + 22; x = m.perolasDireita - w; y = m.perolasY; placa(x, y, w, 18); por("perola", x + 1, y + 1); num(x + 19, y + 4, t, 10, "branco");
+  const p = m.pausa, ap = s.pausa === "pressionado"; ap ? placa(...p, "azulSombra", "k") : placa(...p, "azul", "azulLuz", "azulSombra"); por("pausa", p[0] + 2, p[1] + 1 + (ap ? 1 : 0));
+  if (s.combo >= M.minimo) combo(op, s.combo, s.resto, s.fase);
+}
+// ---- regra de faz de conta, só para sentir o ritmo
+const JANELA = 2, ACERTO = .08, FIM = .4, $ = i => document.getElementById(i);
+let op = "A", v, parado = false, antes = performance.now();
+const zerar = () => { v = { vidas: 3, peixes: 20, perolas: 98, conta: 0, falta: 0, flash: 0, fim: 0, ultimo: 0 }; parado = false; };
+function peixe() { if (parado) return; if (!v.peixes) zerar(); v.peixes--; v.conta = v.falta > 0 ? v.conta + 1 : 1; v.falta = JANELA; v.flash = ACERTO; v.fim = 0; }
+function passo(dt) { if (parado) return; v.flash = Math.max(0, v.flash - dt); v.fim = Math.max(0, v.fim - dt); if (v.falta > 0 && (v.falta -= dt) <= 0) { v.falta = 0; v.ultimo = v.conta; v.fim = v.conta >= M.minimo ? FIM : 0; v.conta = 0; } }
+const estado = () => ({ ...v, combo: v.fim ? v.ultimo : v.conta, resto: v.falta / JANELA, fase: v.fim ? "fim" : v.flash && v.conta >= M.minimo ? "acerto" : "normal", pausa: "normal" });
+const fundo = new Image(); fundo.src = "/*FUNDO*/";
+function quadro(t) {
+  passo(Math.min(.1, (t - antes) / 1000)); antes = t; g.drawImage(fundo, 0, 0); const s = estado(); hud(op, s);
+  if (parado) { g.fillStyle = "rgba(16,38,84,.72)"; g.fillRect(0, 0, 180, 320); por("pausa", 82, 150); }
+  $("estado").textContent = parado ? "Pausado: a barra fica parada." : `Combo ${s.combo}, restam ${v.falta.toFixed(1).replace(".", ",")} s`;
+  $("pausa").textContent = parado ? "Continuar (P)" : "Pausar (P)"; requestAnimationFrame(quadro);
+}
+const troca = o => { op = o; $("a").setAttribute("aria-pressed", o === "A"); $("b").setAttribute("aria-pressed", o === "B"); }, pausar = () => parado = !parado;
+$("a").onclick = () => troca("A"); $("b").onclick = () => troca("B"); $("peixe").onclick = peixe; $("pausa").onclick = pausar; $("zera").onclick = zerar;
+$("dano").onclick = () => { if (!parado) v.vidas = v.vidas > 1 ? v.vidas - 1 : 3; }; $("perola").onclick = () => { if (!parado) v.perolas++; };
+cv.onclick = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 180, y = (e.clientY - r.top) / r.height * 320, [a, b, w, h] = M.toque; if (x >= a && x < a + w && y >= b && y < b + h) pausar(); };
+addEventListener("keydown", e => { if (e.code === "Space" && !e.repeat) { e.preventDefault(); peixe(); } if (e.code === "KeyP") pausar(); });
+addEventListener("keyup", e => e.code === "Space" && e.preventDefault());
+zerar(); requestAnimationFrame(quadro);
+</script></body></html>

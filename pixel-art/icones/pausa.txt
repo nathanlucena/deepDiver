@@ -1,0 +1,23 @@
+# pausa 16x16, luz de cima à esquerda
+paleta:
+. = transparente
+k = #1b1a33 contorno
+w = #e8f4f2 base
+g = #8fa3b8 sombra
+grade:
+................
+..kkkk....kkkk..
+.kwwwwk..kwwwwk.
+.kwwwgk..kwwwgk.
+.kwwwgk..kwwwgk.
+.kwwwgk..kwwwgk.
+.kwwwgk..kwwwgk.
+.kwwwgk..kwwwgk.
+.kwwwgk..kwwwgk.
+.kwwwgk..kwwwgk.
+.kwwwgk..kwwwgk.
+.kwwwgk..kwwwgk.
+.kwwwgk..kwwwgk.
+.kggggk..kggggk.
+..kkkk....kkkk..
+................

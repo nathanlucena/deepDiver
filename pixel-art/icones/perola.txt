@@ -1,0 +1,24 @@
+# perola 16x16, partiu da perola da fase, luz de cima à esquerda
+paleta:
+. = transparente
+k = #1b1a33 contorno
+c = #b9a9d6 sombra
+e = #f3e6f0 base
+w = #ffffff brilho
+grade:
+................
+.....kkkkkk.....
+...kkeeeeeekk...
+..keeeeeeeeeek..
+..keewwweeeeek..
+.keewwwweeeeeek.
+.keewwweeeeeeek.
+.keewweeeeeeeck.
+.keeeeeeeeeeeck.
+.keeeeeeeeeecck.
+.keeeeeeeeeecck.
+..keeeeeeeccck..
+..keeeeeccccck..
+...kkcccccckk...
+.....kkkkkk.....
+................
