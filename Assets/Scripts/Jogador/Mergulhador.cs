@@ -232,19 +232,15 @@ namespace DeepDiver.Jogador
             }
         }
 
+        // Nadando, ele vira sem conferir a parede: se houver uma encostada, PararNaParede o para no
+        // passo seguinte, já virado para ela.
         private void DeslizarParaOLado(int lado)
         {
-            if (estado == EstadoMergulhador.Parado)
+            if (estado == EstadoMergulhador.Parado && TemParede(lado))
             {
-                if (!TemParede(lado))
-                {
-                    Nadar(lado);
-                }
+                return;
             }
-            else if (lado != sentido)
-            {
-                MudarEstado(EstadoMergulhador.Parado);
-            }
+            Nadar(lado);
         }
 
         private bool TemParede(int lado)

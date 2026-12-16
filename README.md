@@ -88,15 +88,15 @@ O prefab é `Assets/Prefabs/Mergulhador.prefab`. Ele começa no andar 1 nadando 
 
 | Gesto | Tecla | O que faz |
 |---|---|---|
-| Deslize para o lado, parado | Seta esquerda ou direita | Volta a nadar nessa direção |
-| Deslize para o lado oposto, nadando | Seta oposta | Para. Deslizar para o mesmo lado não muda nada |
+| Deslize para o lado livre, parado na parede | Seta esquerda ou direita | Volta a nadar nessa direção |
+| Deslize para o lado oposto, nadando | Seta oposta | Vira na hora e segue nadando nessa direção, sem parar. Vale também durante a braçada, o pulo e o mergulho, e a subida ou descida continua. Deslizar para o mesmo lado não muda nada |
 | Deslize para cima, andares 2 a 4 | Seta para cima | Braçada: sobe um andar. Só apoiado num chão. O nado para os lados continua |
 | Deslize para cima, andar 1 | Seta para cima | Pulo: sobe e volta para o mesmo andar, para se esquivar. Só apoiado num chão. O nado para os lados continua |
 | Deslize para baixo | Seta para baixo | Mergulho: atravessa o chão e desce um andar. Só apoiado num chão, e não no andar 4 |
 
 O toque na tela e o espaço não fazem nada no jogo: a faca ataca sozinha (veja [Faca](#faca)). O evento `AoTocar` continua existindo, sem ninguém ouvindo.
 
-Ao bater numa parede ele para. Encostado nela, o deslize em direção à parede não faz nada, e o deslize para o lado livre volta a nadar.
+Só a parede faz ele parar. Parado nela, o deslize em direção à parede não faz nada, e o deslize para o lado livre volta a nadar.
 
 Os valores do movimento ficam em `Assets/Settings/ConfigMergulhador.asset`:
 
@@ -127,7 +127,7 @@ A faca é um sprite separado, o filho `Visual/DesenhoDaFaca`, e os clips movem a
 
 ### Bolhas
 
-O filho `Visual/Bolhas` é um Particle System com as três bolhas da pixel art, sem giro e no tamanho original. O componente `BolhasMergulhador` solta poucas enquanto ele nada e uma rajada na braçada (campo **Bolhas Na Bracada**, 7). O ritmo, a velocidade e o tempo de vida ficam no próprio Particle System, com no máximo 24 bolhas ao mesmo tempo.
+O filho `Visual/Bolhas` é um Particle System com as três bolhas da pixel art, sem giro e no tamanho original. O componente `BolhasMergulhador` solta poucas enquanto ele nada e uma rajada em dois momentos: na braçada (campo **Bolhas Na Bracada**, 7) e a cada dano (campo **Bolhas No Dano**, 5). Zero desliga a rajada. Contato durante a invulnerabilidade não é dano, então não solta bolhas. O ritmo, a velocidade e o tempo de vida ficam no próprio Particle System, com no máximo 24 bolhas ao mesmo tempo.
 
 ### Física da água
 
