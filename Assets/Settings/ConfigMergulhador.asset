@@ -16,4 +16,5 @@ MonoBehaviour:
   impulsoBracada: 14.5
   impulsoPuloNoTopo: 8
   impulsoMergulho: 4.5
-  tempoChaoDesligado: 0.3
+  velocidadeInversaoSubida: 8
+  velocidadeInversaoDescida: 4.5

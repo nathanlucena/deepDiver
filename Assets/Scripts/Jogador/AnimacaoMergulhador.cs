@@ -23,6 +23,7 @@ namespace DeepDiver.Jogador
         private static readonly int Movimento = Animator.StringToHash("Movimento");
         private static readonly int Ataque = Animator.StringToHash("Ataque");
         private static readonly int Dano = Animator.StringToHash("Dano");
+        private static readonly int Bracada = Animator.StringToHash("Bracada");
 
         [SerializeField] private Animator animator;
         [SerializeField] private Arma arma;
@@ -30,6 +31,7 @@ namespace DeepDiver.Jogador
         private Mergulhador mergulhador;
         private Vida vida;
         private MovimentoAnimado ultimoImpulso;
+        private bool deuBracada;
         private bool acertou;
         private bool levouDano;
 
@@ -55,7 +57,12 @@ namespace DeepDiver.Jogador
             vida.AoReceberDano -= MarcarDano;
         }
 
-        private void MarcarBracada() => ultimoImpulso = MovimentoAnimado.Bracada;
+        private void MarcarBracada()
+        {
+            ultimoImpulso = MovimentoAnimado.Bracada;
+            deuBracada = true;
+        }
+
         private void MarcarMergulho() => ultimoImpulso = MovimentoAnimado.Mergulho;
         private void MarcarAcerto() => acertou = true;
         private void MarcarDano() => levouDano = true;
@@ -81,6 +88,13 @@ namespace DeepDiver.Jogador
             {
                 TocarAtaque();
             }
+            // Caindo depois de uma braçada, a outra encontra a animação já no fim: recomeça.
+            if (deuBracada && movimento == MovimentoAnimado.Bracada
+                && animator.GetCurrentAnimatorStateInfo(0).shortNameHash == Bracada)
+            {
+                animator.Play(Bracada, 0, 0f);
+            }
+            deuBracada = false;
             levouDano = false;
             acertou = false;
         }

@@ -37,6 +37,9 @@ namespace DeepDiver.Jogador
         // Acima disso ele está subindo ou afundando, mesmo que passe rente a um chão.
         private const float VelocidadeApoiado = 0.1f;
 
+        // Voltando para cima pelo meio de um chão, ele não fica mais lento que isso até sair.
+        private const float VelocidadeMinimaNoChao = 2f;
+
         private enum Pedido
         {
             Nenhum,
@@ -54,10 +57,19 @@ namespace DeepDiver.Jogador
         private int sentido = 1;
         private Pedido pedido = Pedido.Nenhum;
 
-        /// <summary>Dispara na braçada, que sobe um andar, e no pulo do andar do topo.</summary>
+        // Chão que ele está atravessando: só a braçada e o mergulho que saem de um chão abrem outro.
+        // Nulo, todos os chãos o seguram, e nada do que ele fizer no ar troca de andar.
+        private PlataformaAndar travessia;
+        private int sentidoDaTravessia;
+        private bool travessiaInvertida;
+
+        // Andar onde ele está de fato, mesmo antes de pousar. Muda ao terminar de passar por um chão.
+        private int andarNoAr = 1;
+
+        /// <summary>Dispara na braçada, no pulo do andar do topo e ao inverter uma descida.</summary>
         public event Action AoDarBracada;
 
-        /// <summary>Dispara quando ele atravessa o chão para descer um andar.</summary>
+        /// <summary>Dispara no mergulho e ao inverter uma subida.</summary>
         public event Action AoMergulhar;
 
         public EstadoMergulhador Estado => estado;
@@ -68,6 +80,7 @@ namespace DeepDiver.Jogador
         /// <summary>
         /// Último andar em que ele se apoiou. Durante a braçada e o mergulho continua sendo o de
         /// origem, até pousar no outro: assim os peixes não mudam de ideia no meio do caminho.
+        /// Se ele inverter depois de passar pelo chão, já vale o andar novo, onde ele vai ficar.
         /// </summary>
         public int AndarAtual { get; private set; } = 1;
 
@@ -98,6 +111,7 @@ namespace DeepDiver.Jogador
         private void Start()
         {
             AndarAtual = fase.AndarNaAltura(corpo.position.y);
+            andarNoAr = AndarAtual;
             Nadar(sentido);
         }
 
@@ -106,22 +120,66 @@ namespace DeepDiver.Jogador
             // Aplicado a cada passo para o ajuste no Inspector valer com o jogo rodando.
             agua.AplicarEm(corpo);
             corpo.linearVelocityX = estado == EstadoMergulhador.Nadando ? sentido * VelocidadeCompensada() : 0f;
+            SeguirTravessia();
             bool apoiado = EstaApoiado(out RaycastHit2D chao);
             if (apoiado)
             {
                 AndarAtual = fase.AndarNaAltura(chao.point.y);
+                andarNoAr = AndarAtual;
             }
             Apoiado = apoiado;
             AtenderPedido(apoiado, chao);
         }
 
-        // O pedido vale só para o passo seguinte ao gesto: no ar ele é descartado.
+        // Fecha o chão assim que ele sai por um dos lados. Roda também com ele morto.
+        private void SeguirTravessia()
+        {
+            if (travessia == null)
+            {
+                return;
+            }
+            int lado = travessia.LadoDe(colisor);
+            bool subindo = corpo.linearVelocityY > 0f;
+            // Do lado de onde veio, a travessia só acabou se ele já não vai mais na direção do chão.
+            bool desistiu = lado == -sentidoDaTravessia && subindo != sentidoDaTravessia > 0;
+            if (lado == sentidoDaTravessia || desistiu)
+            {
+                FecharTravessia(lado);
+            }
+            else if (travessiaInvertida && sentidoDaTravessia > 0)
+            {
+                // Parar aqui o deixaria cair para o outro andar.
+                corpo.linearVelocityY = Mathf.Max(corpo.linearVelocityY, VelocidadeMinimaNoChao);
+            }
+        }
+
+        private void AbrirTravessia(PlataformaAndar plataforma, int sentidoVertical)
+        {
+            travessia = plataforma;
+            sentidoDaTravessia = sentidoVertical;
+            travessiaInvertida = false;
+            travessia.AbrirPara(colisor);
+        }
+
+        private void FecharTravessia(int lado)
+        {
+            bool mudouDeAndar = lado == sentidoDaTravessia && !travessiaInvertida;
+            if (mudouDeAndar)
+            {
+                andarNoAr -= sentidoDaTravessia;
+            }
+            travessia.FecharPara(colisor);
+            travessia = null;
+        }
+
+        // O pedido vale só para o passo seguinte ao gesto.
         private void AtenderPedido(bool apoiado, RaycastHit2D chao)
         {
             Pedido atual = pedido;
             pedido = Pedido.Nenhum;
             if (!apoiado)
             {
+                Inverter(atual);
                 return;
             }
 
@@ -139,8 +197,12 @@ namespace DeepDiver.Jogador
         private void DarBracada()
         {
             // No andar do topo não há para onde subir: vira um pulo que volta para o mesmo chão.
-            bool noTopo = AndarAtual == 1;
-            corpo.AddForceY(noTopo ? config.ImpulsoPuloNoTopo : config.ImpulsoBracada, ForceMode2D.Impulse);
+            PlataformaAndar acima = AndarAtual == 1 ? null : ChaoDeCima();
+            if (acima != null)
+            {
+                AbrirTravessia(acima, 1);
+            }
+            corpo.AddForceY(acima == null ? config.ImpulsoPuloNoTopo : config.ImpulsoBracada, ForceMode2D.Impulse);
             Apoiado = false;
             AoDarBracada?.Invoke();
         }
@@ -150,11 +212,70 @@ namespace DeepDiver.Jogador
             // O chão do fundo não tem PlataformaAndar, então no último andar nada acontece.
             if (chao.collider.TryGetComponent(out PlataformaAndar plataforma))
             {
-                plataforma.DesligarPara(colisor, config.TempoChaoDesligado);
+                AbrirTravessia(plataforma, -1);
                 corpo.AddForceY(-config.ImpulsoMergulho, ForceMode2D.Impulse);
                 Apoiado = false;
                 AoMergulhar?.Invoke();
             }
+        }
+
+        // Troca o sentido no ar. Ir para onde ele já vai não faz nada.
+        private void Inverter(Pedido atual)
+        {
+            float velocidade = corpo.linearVelocityY;
+            bool paraCima = atual == Pedido.Bracada && velocidade <= 0f;
+            bool paraBaixo = atual == Pedido.Mergulho && velocidade >= 0f;
+            if (!paraCima && !paraBaixo)
+            {
+                return;
+            }
+            if (travessia != null)
+            {
+                if (travessiaInvertida)
+                {
+                    // Ainda no meio do chão, voltando para o andar de origem.
+                    return;
+                }
+                int lado = travessia.LadoDe(colisor);
+                if (lado == 0)
+                {
+                    travessiaInvertida = true;
+                    sentidoDaTravessia = -sentidoDaTravessia;
+                }
+                else
+                {
+                    FecharTravessia(lado);
+                }
+            }
+            AndarAtual = andarNoAr;
+
+            if (paraCima)
+            {
+                corpo.linearVelocityY = config.VelocidadeInversaoSubida;
+                AoDarBracada?.Invoke();
+            }
+            else
+            {
+                corpo.linearVelocityY = -config.VelocidadeInversaoDescida;
+                AoMergulhar?.Invoke();
+            }
+        }
+
+        private PlataformaAndar ChaoDeCima()
+        {
+            int total = corpo.Cast(Vector2.up, filtroChao, batidas);
+            PlataformaAndar maisPerto = null;
+            float menor = float.PositiveInfinity;
+            for (int i = 0; i < total; i++)
+            {
+                if (batidas[i].normal.y < 0f && batidas[i].distance < menor
+                    && batidas[i].collider.TryGetComponent(out PlataformaAndar plataforma))
+                {
+                    menor = batidas[i].distance;
+                    maisPerto = plataforma;
+                }
+            }
+            return maisPerto;
         }
 
         private bool EstaApoiado(out RaycastHit2D chao)

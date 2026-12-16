@@ -131,7 +131,7 @@ namespace DeepDiver.EditorTools
                 Escurecer(chao, fase);
                 if (andar < fase.QuantidadeDeAndares)
                 {
-                    TornarSentidoUnico(chao.gameObject);
+                    TornarAtravessavel(chao.gameObject);
                 }
                 else
                 {
@@ -251,35 +251,15 @@ namespace DeepDiver.EditorTools
         // O fundo não se atravessa. Ele pode ter sido um andar do meio na montagem anterior.
         private static void TornarSolido(GameObject chao)
         {
-            chao.GetComponent<CompositeCollider2D>().usedByEffector = false;
-            // A PlataformaAndar sai primeiro porque exige o efetor.
             if (chao.TryGetComponent(out PlataformaAndar plataforma))
             {
                 Object.DestroyImmediate(plataforma);
             }
-            if (chao.TryGetComponent(out PlatformEffector2D efetor))
-            {
-                Object.DestroyImmediate(efetor);
-            }
         }
 
-        // Todos os andares, menos o fundo: atravessa vindo de baixo e fica em pé por cima.
-        private static void TornarSentidoUnico(GameObject chao)
+        // Todos os andares, menos o fundo: sólido dos dois lados, mas pode ser aberto para um corpo.
+        private static void TornarAtravessavel(GameObject chao)
         {
-            if (!chao.TryGetComponent(out PlatformEffector2D efetor))
-            {
-                efetor = chao.AddComponent<PlatformEffector2D>();
-            }
-            efetor.useOneWay = true;
-            efetor.surfaceArc = 170f;
-            efetor.useSideFriction = false;
-            efetor.useSideBounce = false;
-            // Ligada, a máscara do efetor passa por cima da matriz de colisão 2D do projeto, e o
-            // chão encostaria até nas camadas que não colidem com ele (Ataque e Coletavel).
-            efetor.useColliderMask = false;
-            // Sem o Used By Effector o efetor não faz nada.
-            chao.GetComponent<CompositeCollider2D>().usedByEffector = true;
-
             if (!chao.TryGetComponent(out PlataformaAndar _))
             {
                 chao.AddComponent<PlataformaAndar>();
