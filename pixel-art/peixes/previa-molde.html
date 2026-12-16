@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peixes: prévia das animações</title>
+<style>
+:root { --fundo: #1b1a33; --painel: #26264a; --texto: #e8f4f2; --apagado: #b4c2d2; --destaque: #ffb84d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+p { margin: 0 0 8px; color: var(--apagado); max-width: 68ch; }
+.barra { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; background: var(--fundo); }
+button { min-height: 44px; padding: 8px 12px; border: 2px solid #5a6290; border-radius: 8px; background: var(--painel); color: var(--texto); font: inherit; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--destaque); border-color: var(--destaque); color: #1b1a33; font-weight: 600; }
+button:focus-visible { outline: 3px solid #a5ecec; outline-offset: 2px; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 20px; }
+figure { margin: 0; min-width: 0; }
+canvas { display: block; image-rendering: pixelated; border-radius: 4px; }
+figcaption { padding-top: 6px; }
+figcaption b { display: block; font-size: 1.05rem; }
+figcaption span { color: var(--apagado); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Peixes: prévia das animações</h1>
+<p>Cada animação toca na velocidade do jogo. A derrota espera um pouco e toca de novo.</p>
+<div class="barra">
+<button type="button" data-andar="1" aria-pressed="true">Andar 1</button>
+<button type="button" data-andar="2" aria-pressed="false">Andar 2</button>
+<button type="button" data-andar="3" aria-pressed="false">Andar 3</button>
+<button type="button" data-andar="4" aria-pressed="false">Andar 4</button>
+<button id="colisor" type="button" aria-pressed="false">Mostrar colisor</button>
+<button id="virar" type="button" aria-pressed="false">Virar para a esquerda</button>
+<button id="pausa" type="button" aria-pressed="false">Pausar</button>
+</div>
+<h2>No andar</h2>
+<p>A faca acerta um peixe de cada tipo. Ele pisca em branco, vira de barriga para cima, sobe e some em meio segundo, como no jogo.</p>
+<canvas id="cena" width="180" height="88" aria-label="A Topete e os peixes num andar da fase"></canvas>
+<h2>Animações</h2>
+<div class="grade" id="cartoes"></div>
+</main>
+<script>
+"use strict";
+const IMAGENS = /*IMAGENS*/{};
+const PEIXES = /*PEIXES*/{};
+const TOPETE = /*TOPETE*/{};
+const LIVRE = /*LIVRE*/{};
+const TEXTO = {
+  "peixe-passivo": { nadando: ["Passivo nadando", "A cauda varre e as nadadeiras remam."], dano: ["Passivo derrotado", "Clarão, olho em X e barriga para cima."] },
+  "peixe-agressivo": { nadando: ["Agressivo nadando", "A cauda varre e a boca abre e fecha."], dano: ["Agressivo derrotado", "Clarão, olho em X e barriga para cima."] }
+};
+const COL_TOPETE = [18, 20], PAUSA = 1;
+const estado = { andar: 1, colisor: false, lado: 1, pausado: false };
+const img = {};
+
+function numero(a, t) {
+  const n = a.quadros.length, i = Math.floor(t * a.fps);
+  return a.repete ? i % n : Math.min(n - 1, i);
+}
+// x, y: centro do colisor na tela, que é o centro do quadro. Virar espelha em torno dele, como no jogo.
+function quadro(c, folha, [w, h], i, x, y, lado, colisor, faca) {
+  c.save();
+  c.translate(x, y);
+  c.scale(lado, 1);
+  if (faca) c.drawImage(img.faca, faca[0] - 8, -faca[1] - 4);
+  c.drawImage(folha, i * w, 0, w, h, -w / 2, -h / 2, w, h);
+  c.restore();
+  if (estado.colisor && colisor) {
+    c.strokeStyle = "#a6dc6a";
+    c.lineWidth = 1;
+    // Colisor de lado ímpar cai em meio pixel: a linha é arredondada só no desenho.
+    c.strokeRect(Math.round(x - colisor[0] / 2) + .5, Math.round(y - colisor[1] / 2) + .5, colisor[0] - 1, colisor[1] - 1);
+  }
+}
+function peixe(c, tipo, anim, t, x, y, lado, comColisor) {
+  const p = PEIXES[tipo], a = p.animacoes[anim];
+  quadro(c, img[tipo], p.quadro, a.quadros[numero(a, t)], x, y, lado, comColisor && p.colisor_px.slice(2));
+}
+function ela(c, anim, t, x, y, lado) {
+  const a = TOPETE.animacoes[anim], i = numero(a, t);
+  quadro(c, img.topete, TOPETE.quadro, a.quadros[i], x, y, lado, COL_TOPETE, a.faca_px[i]);
+}
+
+const cartoes = [];
+for (const tipo of Object.keys(PEIXES)) for (const anim of ["nadando", "dano"]) {
+  const f = document.createElement("figure"), tela = document.createElement("canvas"), l = document.createElement("figcaption");
+  const b = document.createElement("b"), s = document.createElement("span"), a = PEIXES[tipo].animacoes[anim];
+  tela.width = 44; tela.height = 36;
+  b.textContent = TEXTO[tipo][anim][0];
+  s.textContent = TEXTO[tipo][anim][1] + " " + a.quadros.length + " quadros, " + a.fps + " por segundo.";
+  tela.setAttribute("aria-label", "Animação: " + b.textContent);
+  l.append(b, s); f.append(tela, l);
+  document.getElementById("cartoes").append(f);
+  cartoes.push({ tipo, anim, tela, c: tela.getContext("2d") });
+}
+
+// Cena: ela cruza o andar, e de frente vem um peixe baixo. Outro passa no alto, fora do alcance.
+const ESQ = 17, DIR = 163, NADO = 40, IDA = (DIR - ESQ) / NADO, ALCANCE = 20.8, DERROTA = .5, SUBIDA = 8;
+const VINDO = [["peixe-agressivo", 32], ["peixe-passivo", 24]];
+function cena(c, t) {
+  const chao = LIVRE[estado.andar - 1], vez = Math.floor(t / IDA) % 2, u = t % IDA, lado = vez ? -1 : 1;
+  const inicio = lado > 0 ? ESQ : DIR, x = Math.round(inicio + lado * NADO * u);
+  c.clearRect(0, 0, 180, 88);
+  c.drawImage(img["cena" + estado.andar], 0, 0);
+
+  const volta = 130 / 24, v = t % (2 * volta), vai = v < volta;       // o do alto patrulha
+  peixe(c, "peixe-passivo", "nadando", t, Math.round(vai ? 25 + v * 24 : 155 - (v - volta) * 24), chao - 43, vai ? 1 : -1, true);
+
+  const [tipo, vel] = VINDO[vez], meio = PEIXES[tipo].colisor_px[2] / 2, y = chao - 16;
+  const longe = DIR - ESQ - 4, golpe = (longe - meio - ALCANCE) / (NADO + vel);
+  const px = s => Math.round(inicio + lado * (longe - vel * s));
+  if (u < golpe) peixe(c, tipo, "nadando", u, px(u), y, -lado, true);
+  else if (u < golpe + DERROTA) {
+    const d = u - golpe, parte = d / DERROTA;
+    c.globalAlpha = Math.min(1, 2 - 2 * parte);
+    peixe(c, tipo, "dano", d, px(golpe), Math.round(y - SUBIDA * parte), -lado, false);
+    c.globalAlpha = 1;
+  }
+  const a = TOPETE.animacoes.ataque, dura = a.quadros.length / a.fps, atacando = u >= golpe && u < golpe + dura;
+  ela(c, atacando ? "ataque" : "nadando", atacando ? u - golpe : t, x, chao - 10, lado);
+}
+
+const telaCena = document.getElementById("cena");
+function ajustar() {
+  // Múltiplos inteiros de pixels da tela, para todos os pixels saírem do mesmo tamanho.
+  const d = devicePixelRatio || 1;
+  const por = (tela, maximo, espaco) => {
+    let e = Math.min(maximo, Math.floor(espaco * d / tela.width) / d);
+    if (e < 1.5) e = espaco / tela.width;      // tela estreita e de baixa densidade: melhor ver grande
+    tela.style.width = tela.width * e + "px"; tela.style.height = tela.height * e + "px";
+  };
+  telaCena.height = LIVRE[estado.andar - 1] + 8;
+  por(telaCena, 6, document.querySelector("main").clientWidth - 32);
+  for (const k of cartoes) por(k.tela, 8, k.tela.parentElement.clientWidth);
+}
+
+let tempo = 0, antes = null;
+function desenhar() {
+  for (const k of cartoes) {
+    const a = PEIXES[k.tipo].animacoes[k.anim];
+    k.c.drawImage(img["mar" + estado.andar], 0, 0);
+    peixe(k.c, k.tipo, k.anim, a.repete ? tempo : tempo % (a.quadros.length / a.fps + PAUSA), 22, 18, estado.lado, true);
+  }
+  cena(telaCena.getContext("2d"), tempo);
+}
+function passo(agora) {
+  if (antes !== null && !estado.pausado) tempo += Math.min(.1, (agora - antes) / 1000);
+  antes = agora;
+  desenhar();
+  requestAnimationFrame(passo);
+}
+const andares = [...document.querySelectorAll("[data-andar]")];
+for (const b of andares) b.addEventListener("click", () => {
+  estado.andar = Number(b.dataset.andar);
+  for (const o of andares) o.setAttribute("aria-pressed", String(o === b));
+  ajustar();
+});
+function botao(id, acao) {
+  const b = document.getElementById(id);
+  b.addEventListener("click", () => b.setAttribute("aria-pressed", String(acao())));
+}
+botao("colisor", () => estado.colisor = !estado.colisor);
+botao("virar", () => { estado.lado = -estado.lado; return estado.lado < 0; });
+botao("pausa", () => estado.pausado = !estado.pausado);
+addEventListener("resize", ajustar);
+
+Promise.all(Object.entries(IMAGENS).map(([nome, url]) => new Promise((ok, erro) => {
+  const i = new Image(); i.onload = ok; i.onerror = erro; i.src = url; img[nome] = i;
+}))).then(() => { ajustar(); requestAnimationFrame(passo); });
+</script>
+</body>
+</html>
