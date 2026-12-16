@@ -17,7 +17,7 @@ Paleta e regras tiradas da arte da Sprint 4 (`sprites/`, `ferramentas/` e `saida
 Aprovada pelo usuário em 16/12/2026 (DIVE-49). Amostra e fontes em `proporcao/`.
 
 - Área da fase: 176x320 px. A câmera mostra 180x320 em 9:16 e 176x391 em 9:20.
-- Andares a cada 64 px: 56 px livres e piso de 8 px. Os 64 px de cima ficam para o HUD.
+- Andares a cada 64 px: 56 px livres e piso de 8 px. Os 40 px de cima ficam para o HUD, e o andar 1 tem 80 px livres (a amostra em `proporcao/` ainda mostra 64 px de HUD).
 - Parede visível: 8 px em 9:16 e 6 px em 9:20.
 - Em 9:20 sobram 35 px em cima (água) e 36 px embaixo (rocha).
 

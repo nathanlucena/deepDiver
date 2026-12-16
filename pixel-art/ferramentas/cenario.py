@@ -31,16 +31,19 @@ png(f"{COLETAVEIS}/perola.png", cores(*spr("perola")))
 # Alga em 2 quadros, balançando: o segundo é o primeiro espelhado.
 pal, g = spr("alga"); png(f"{CENARIO}/alga-balanco.png", folha([cores(pal, g), cores(pal, [l[::-1] for l in g])]))
 
-# Fundo: 16x64 por andar, repete na horizontal. 3 tons por andar, com passagem pontilhada.
-ALTURA_DO_ANDAR, PASSAGEM = 64, 8
+# Fundo: 16 px de largura, repete na horizontal. 3 tons por andar, com passagem pontilhada.
+# Altura da água mais o piso, e linha em que começa cada passagem. O andar 1 é mais alto que os outros.
+PASSAGEM = 8
+FAIXAS = [(88, 18, 52)] + [(64, 13, 38)] * 3
 TONS = [("#63bde0", "#3f9fd0", "#3590c6"), ("#2f80c2", "#2873b5", "#2266a6"),
         ("#205599", "#1c4d8f", "#194581"), ("#173875", "#142f66", "#102654")]
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 for i, (a, b, c) in enumerate(TONS):
     a, b, c = hx(a), hx(b), hx(c); img = []
-    for y in range(ALTURA_DO_ANDAR):
+    altura, meio, baixo = FAIXAS[i]
+    for y in range(altura):
         def tom(x):
-            for t0, de, para in ((13, a, b), (38, b, c)):
+            for t0, de, para in ((meio, a, b), (baixo, b, c)):
                 if y < t0: return de
                 if y < t0 + PASSAGEM: return para if (y - t0 + .5) / PASSAGEM * 16 > BAYER[y % 4][x % 4] else de
             return c

@@ -150,7 +150,7 @@ Medido em simulação no Play Mode, com os gestos enviados por script:
 - A braçada sobe 4,85 unidades, 0,85 acima do chão de cima. Subir leva cerca de 1,7 s e descer, 1,3 s.
 - Com essa água, o Impulso Bracada sobe exatamente um andar entre **13 e 21,5**. Com 12,5 ele não alcança o andar de cima, e com 22 sobe dois.
 
-O pulo no andar 1, com Impulso Pulo No Topo **8**, sobe 2,2 unidades e dura 2,1 s. A partir de 9 ele encosta no limite da água, 2,5 unidades acima da cabeça, e volta: aumentar mais só deixa o pulo mais rápido.
+O pulo no andar 1, com Impulso Pulo No Topo **8**, sobe 2,2 unidades e dura 2,1 s. O limite da água fica 4 unidades acima da cabeça, e a partir de 12,5 ele encosta nele e volta: aumentar mais só deixa o pulo mais rápido.
 
 Se mudar a gravidade, a resistência ou a altura dos andares, teste a braçada e o pulo de novo.
 
@@ -274,7 +274,7 @@ Os WAV são gerados por `python pixel-art/ferramentas/sons.py`, que usa só a bi
 ## Câmera e unidade da pixel art
 
 - A unidade de referência é **16 pixels por unidade**. Importe os sprites com **Pixels Per Unit = 16**, **Filter Mode = Point (no filter)** e **Compression = None**.
-- A área da fase é **176 x 320 pixels** da arte (11 x 20 unidades). Os 64 pixels de cima são a faixa do HUD, e abaixo dela vêm os 4 andares de 64 pixels cada: 56 livres e 8 de piso.
+- A área da fase é **176 x 320 pixels** da arte (11 x 20 unidades). Os 40 pixels de cima são a faixa do HUD, e abaixo dela vêm os 4 andares. O andar 1 tem 80 pixels livres (5 unidades) e os andares 2 a 4 têm 56 (3,5 unidades). Cada piso tem 8 pixels.
 - Cada parede ocupa 6 pixels dentro da área da fase, e a água entre elas tem 164 pixels (10,25 unidades). Em 9:16 a câmera mostra 180 pixels de largura, e a parede aparece com 8. Em 9:20 ela mostra 176, e a parede aparece com 6.
 - Os valores ficam no asset `Assets/Settings/ConfiguracaoFaseTeste.asset` (tipo `ConfiguracaoFase`, criado em **Create > DeepDiver > Configuração da fase**). Se mudar a faixa do HUD (**Altura Do Hud Em Pixels**) ou a parede (**Parede Em Pixels**), monte o cenário de novo. As pontas do piso são desenhadas para a parede de 6 pixels: com outro valor, mude também `PONTA` em `cenario.py`.
 - `CameraVerticalFixa` (na Main Camera) deixa a câmera ortográfica e calcula o tamanho por `max(altura / 2, largura / (2 x aspecto))`. Em telas mais altas que 9:16 a largura manda, então a área da fase nunca é cortada. Sobra água em cima e rocha embaixo.
@@ -331,7 +331,7 @@ As alturas ficam na lista **Alturas Dos Andares** do componente `Fase`, do topo 
 
 O chão dos andares 1 a 3 é de sentido único (Platform Effector 2D com **Use One Way**): dá para atravessar vindo de baixo e ficar em pé por cima. O componente `PlataformaAndar` desliga um desses chãos por um instante, só para o corpo que pediu. O chão do andar 4 é sólido dos dois lados.
 
-O objeto `Superficie` é o limite de cima da água: um Box Collider 2D sem desenho na altura 6, para o mergulhador nunca entrar na faixa do HUD. A água continua desenhada acima dele. Ele fica na camada Default, que colide com o mergulhador mas não conta como chão nem como parede.
+O objeto `Superficie` é o limite de cima da água: um Box Collider 2D sem desenho na altura 7,5, para o mergulhador nunca entrar na faixa do HUD. A água continua desenhada acima dele. Ele fica na camada Default, que colide com o mergulhador mas não conta como chão nem como parede.
 
 Para mudar a altura de um andar, edite a lista com múltiplos de 0,5 e rode **DeepDiver > Cena > Montar andares e paredes**, que apaga e repinta os tiles e os enfeites e põe o limite da água no lugar. Depois rode **Montar fundo**. Pintura feita à mão nesses Tilemaps se perde. A posição inicial do mergulhador não muda sozinha: se mexer no andar 1, ajuste o objeto `Mergulhador` na cena.
 

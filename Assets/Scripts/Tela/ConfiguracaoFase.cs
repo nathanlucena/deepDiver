@@ -20,7 +20,7 @@ namespace DeepDiver.Tela
 
         [Tooltip("Faixa no topo da área da fase reservada ao HUD, em pixels da arte. A água continua desenhada nela, " +
                  "mas o mergulhador e os peixes não entram.")]
-        [SerializeField, Min(0)] private int alturaDoHudEmPixels = 64;
+        [SerializeField, Min(0)] private int alturaDoHudEmPixels = 40;
 
         [Tooltip("Parte de cada parede que fica dentro da área da fase, em pixels da arte. Em 9:16 a câmera mostra 2 a mais.")]
         [SerializeField, Min(1)] private int paredeEmPixels = 6;

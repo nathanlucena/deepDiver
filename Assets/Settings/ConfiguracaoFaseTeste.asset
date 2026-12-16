@@ -15,6 +15,6 @@ MonoBehaviour:
   pixelsPorUnidade: 16
   larguraEmPixels: 176
   alturaEmPixels: 320
-  alturaDoHudEmPixels: 64
+  alturaDoHudEmPixels: 40
   paredeEmPixels: 6
   centro: {x: 0, y: 0}
