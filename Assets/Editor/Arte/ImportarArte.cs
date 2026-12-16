@@ -1,13 +1,15 @@
 using System.IO;
 using UnityEditor;
+using UnityEditor.U2D;
 using UnityEditor.U2D.Sprites;
 using UnityEngine;
+using UnityEngine.U2D;
 
 namespace DeepDiver.EditorTools
 {
     /// <summary>
-    /// Configura a importação da pixel art: 16 pixels por unidade, Point, sem compressão, e corta as
-    /// folhas em quadros. Rode depois de acrescentar uma imagem ou de mudar o número de quadros.
+    /// Configura a importação da pixel art: 16 pixels por unidade, Point, sem compressão, corta as
+    /// folhas em quadros e junta as peças do fundo num atlas. Rode depois de acrescentar uma imagem ou de mudar o número de quadros.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.ImportarArte.Importar
     /// </summary>
@@ -15,6 +17,10 @@ namespace DeepDiver.EditorTools
     {
         public const string PastaSprites = "Assets/Sprites";
         private const int PixelsPorUnidade = 16;
+
+        // As peças do fundo numa textura só, para a Unity desenhá-las juntas.
+        private const string PastaDoFundo = PastaSprites + "/Fundo";
+        private const string CaminhoDoAtlas = PastaDoFundo + "/Fundo.spriteatlasv2";
 
         private readonly struct Folha
         {
@@ -38,12 +44,22 @@ namespace DeepDiver.EditorTools
             new Folha("Cenario/base-rocha"),
             new Folha("Cenario/alga-balanco", 8, SpriteAlignment.BottomCenter),
             new Folha("Cenario/coral", 0, SpriteAlignment.BottomCenter),
-            new Folha("Cenario/fundo-andar-1"),
-            new Folha("Cenario/fundo-andar-2"),
-            new Folha("Cenario/fundo-andar-3"),
-            new Folha("Cenario/fundo-andar-4"),
-            new Folha("Cenario/raio-fino"),
-            new Folha("Cenario/raio-largo"),
+            new Folha("Fundo/fundo-recife"),
+            new Folha("Fundo/fundo-ruinas"),
+            new Folha("Fundo/fundo-caverna"),
+            new Folha("Fundo/fundo-abismo"),
+            new Folha("Fundo/planta-recife", 16),
+            new Folha("Fundo/planta-ruinas", 16),
+            new Folha("Fundo/planta-caverna", 20),
+            new Folha("Fundo/planta-abismo", 22),
+            new Folha("Fundo/cristal", 18),
+            new Folha("Fundo/fumaca", 14),
+            new Folha("Fundo/cardume-recife", 38),
+            new Folha("Fundo/cardume-ruinas", 30),
+            new Folha("Fundo/cardume-caverna", 32),
+            new Folha("Fundo/cardume-abismo", 26),
+            new Folha("Fundo/raio-fino"),
+            new Folha("Fundo/raio-largo"),
             new Folha("Personagens/mergulhador", 48),
             new Folha("Personagens/faca"),
             new Folha("Personagens/peixe-passivo", 32),
@@ -59,6 +75,7 @@ namespace DeepDiver.EditorTools
             {
                 ImportarSprite(folha);
             }
+            MontarAtlasDoFundo();
             Debug.Log($"[DeepDiver] Importação configurada: {Folhas.Length} imagens.");
         }
 
@@ -107,6 +124,34 @@ namespace DeepDiver.EditorTools
             {
                 Cortar(importador, folha);
             }
+            importador.SaveAndReimport();
+        }
+
+        // O atlas aponta para a pasta: imagem nova nela entra sozinha.
+        private static void MontarAtlasDoFundo()
+        {
+            if (AssetImporter.GetAtPath(CaminhoDoAtlas) == null)
+            {
+                var atlas = new SpriteAtlasAsset();
+                atlas.Add(new[] { AssetDatabase.LoadAssetAtPath<Object>(PastaDoFundo) });
+                SpriteAtlasAsset.Save(atlas, CaminhoDoAtlas);
+                AssetDatabase.ImportAsset(CaminhoDoAtlas, ImportAssetOptions.ForceSynchronousImport);
+            }
+            var importador = (SpriteAtlasImporter)AssetImporter.GetAtPath(CaminhoDoAtlas);
+
+            SpriteAtlasPackingSettings encaixe = importador.packingSettings;
+            encaixe.enableRotation = false;
+            encaixe.enableTightPacking = false;
+            importador.packingSettings = encaixe;
+
+            SpriteAtlasTextureSettings textura = importador.textureSettings;
+            textura.filterMode = FilterMode.Point;
+            textura.generateMipMaps = false;
+            importador.textureSettings = textura;
+
+            TextureImporterPlatformSettings plataforma = importador.GetPlatformSettings("DefaultTexturePlatform");
+            plataforma.textureCompression = TextureImporterCompression.Uncompressed;
+            importador.SetPlatformSettings(plataforma);
             importador.SaveAndReimport();
         }
 

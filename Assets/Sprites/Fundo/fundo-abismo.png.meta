@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 5478ab67439357c4ab18399d37d9b209
+guid: cdd1573dc790ab54f81e70334a6184ec
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2765297196571211099
-    second: raio-fino_0
+      213: 8980734184879117714
+    second: fundo-abismo_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,12 +115,12 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: raio-fino_0
+      name: fundo-abismo_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 40
+        width: 240
         height: 64
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b55b20c262f406620800000000000000
-      internalID: 2765297196571211099
+      spriteID: 2955defb82af1ac70800000000000000
+      internalID: 8980734184879117714
       vertices: []
       indices: 
       edges: []
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      raio-fino_0: 2765297196571211099
+      fundo-abismo_0: 8980734184879117714
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

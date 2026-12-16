@@ -346,17 +346,17 @@ Os desenhos são grades de texto em `pixel-art/sprites/*.txt` (uma letra por pix
 
 | Script | O que gera |
 |---|---|
-| `cenario.py` | Piso, paredes, rocha da base, algas, corais, fundos, raios de luz, bolhas e pérola |
+| `cenario.py` | Piso, paredes, rocha da base, algas, corais, bolhas e pérola. Também copia as peças do fundo para `Assets/Sprites/Fundo` |
 | `personagens.py` | Copia o mergulhador, a faca e os peixes para `Assets/Sprites` e junta os dados deles no `pixel-art/animacoes.json` |
 
-Para mudar um desenho, edite o `.txt` (ou o script, no caso das pontas do piso, da rocha da base e dos fundos) e rode na raiz do projeto. O mergulhador e a faca são desenhados em `pixel-art/protagonista/animacoes` (rode antes o `montar_folhas.py` de lá), e os peixes, em `pixel-art/peixes` (rode antes o `montar_peixes.py`).
+Para mudar um desenho, edite o `.txt` (ou o script, no caso das pontas do piso e da rocha da base) e rode na raiz do projeto. O mergulhador e a faca são desenhados em `pixel-art/protagonista/animacoes` (rode antes o `montar_folhas.py` de lá), os peixes, em `pixel-art/peixes` (rode antes o `montar_peixes.py`), e o fundo, em `pixel-art/fundo` (rode antes o `fundo.py`).
 
 ```
 python pixel-art/ferramentas/cenario.py
 python pixel-art/ferramentas/personagens.py
 ```
 
-A Unity reimporta sozinha ao voltar para o Editor. O `cenario.py` aceita o caminho de um PNG no fim da linha, para gravar uma prévia ampliada. Imagem nova, ou folha com outro número de quadros: acrescente na lista de `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**, que aplica 16 pixels por unidade, Point, sem compressão, sem mipmap e Full Rect, e corta as folhas em quadros.
+A Unity reimporta sozinha ao voltar para o Editor. O `cenario.py` aceita o caminho de um PNG no fim da linha, para gravar uma prévia ampliada. Imagem nova, ou folha com outro número de quadros: acrescente na lista de `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**, que aplica 16 pixels por unidade, Point, sem compressão, sem mipmap e Full Rect, corta as folhas em quadros e monta o atlas do fundo.
 
 O `animacoes.json` diz os quadros, a velocidade e a posição da faca em cada animação. Quando ele mudar, rode **DeepDiver > Arte > Montar animações**, que atualiza os clips em `Assets/Animacoes`. Os Animator Controllers são criados só na primeira vez; depois, mude as transições na janela **Animator**.
 
@@ -377,9 +377,28 @@ O cenário escurece com a profundidade por uma tinta azulada nos tiles: 0%, 12%,
 
 ### Fundo
 
-O objeto `Fase/Fundo` tem uma faixa por andar, cada uma com o seu tom de azul, e três raios de luz que descem do topo até o piso do andar 1 e balançam devagar (componente `BalancoDaLuz`). Ele é só desenho. **DeepDiver > Cena > Montar fundo** apaga e refaz esse objeto pela lista de alturas: rode depois de mudar a altura de um andar.
+Cada andar tem um lugar: recife, ruínas, caverna e abismo. O objeto `Fase/Fundo` é só desenho, sem colisor. **DeepDiver > Cena > Montar fundo** apaga e refaz esse objeto: rode depois de mudar a altura de um andar ou de mexer na arte do fundo. De trás para a frente, ele tem:
 
-A faixa `Acima` cobre o espaço do HUD com o primeiro tom e continua 5 unidades acima da fase. Embaixo, a `Base` é a rocha que aparece em telas mais altas que 9:16: ela desce 5 unidades e escurece a cada 8 pixels. Os dois cobrem telas de até 9:24. O fundo tem 15 unidades de largura e a câmera mostra 11,25 em 9:16.
+| Peça | O que faz | Componente |
+|---|---|---|
+| `Acima` e `Fundo_Andar_1` a `4` | Água lisa do HUD e o cenário de cada andar, parados | |
+| Plantas, cristais e fumaça | Balançam no lugar, com 2 ou 3 quadros por segundo | `QuadrosEmLaco` |
+| Cardumes | Atravessam a tela de 4 a 8 pixels por segundo, somem atrás de uma parede e voltam pela outra | `QuadrosEmLaco` e `NadoDoCardume` |
+| `Raio` (três) | Descem do alto da tela até o piso do andar 1 e balançam devagar | `BalancoDaLuz` |
+| `Base` | Rocha embaixo da fase | |
+
+Os três componentes usam o tempo do jogo: com o jogo pausado tudo para, e depois continua do mesmo ponto. A velocidade, a onda do cardume e o ritmo dos quadros ficam no Inspector, mas **Montar fundo** volta tudo aos valores do `fundo.json`. Para guardar uma mudança, altere `ENFEITES`, `CARDUMES` ou `RAIOS` no `fundo.py` e refaça o fundo.
+
+Para refazer o fundo depois de mudar um desenho ou um lugar, rode na raiz do projeto:
+
+```
+python -X utf8 -B pixel-art/fundo/fundo.py
+python pixel-art/ferramentas/cenario.py
+```
+
+Depois, na Unity, rode **DeepDiver > Arte > Configurar importação** e **DeepDiver > Cena > Montar fundo**. O `fundo.py` grava as peças e o `fundo.json` (quadros, ritmo e lugar de cada uma) em `pixel-art/fundo/pecas`, e também uma prévia animada, o `previa.html`, que abre no navegador. O `contraste.py` mede se os personagens continuam se destacando. Todas as peças vão para um atlas só, o `Assets/Sprites/Fundo/Fundo.spriteatlasv2`, para o celular desenhar o fundo de uma vez. O desenho de cada andar tem a altura exata dele: se mudar a altura, **Montar fundo** avisa no Console que o desenho precisa de ajuste.
+
+A faixa `Acima` continua a água 5 unidades acima da fase. Embaixo, a `Base` é a rocha que aparece em telas mais altas que 9:16: ela desce 5 unidades e escurece a cada 8 pixels. Os dois, e os raios, cobrem telas de até 9:24. O fundo tem 15 unidades de largura e a câmera mostra 11,25 em 9:16.
 
 As alturas ficam na lista **Alturas Dos Andares** do componente `Fase`, do topo para o fundo:
 
@@ -443,8 +462,8 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 | DeepDiver > Configuração > Camadas e matriz de colisão 2D | `DeepDiver.EditorTools.ConfigurarFisica2D.Configurar` | Camadas 6 a 11 e a matriz acima |
 | DeepDiver > Cena > Criar Fase_Teste | `DeepDiver.EditorTools.CriarFaseTeste.Criar` | Cria o cenário de teste: câmera, luz, andares, paredes e fundo (não sobrescreve se a cena existir) |
 | DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta os andares, as paredes e os enfeites pela lista de alturas e posiciona o limite da água |
-| DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz o fundo, os raios de luz e a rocha da base pela lista de alturas e ajusta a cor da câmera |
-| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art e corte das folhas em quadros |
+| DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz o fundo (cenários, plantas, cardumes, raios de luz e rocha da base) pela lista de alturas e pelo `fundo.json`, e ajusta a cor da câmera |
+| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo |
 | DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Ajustes de importação dos sons |
 | DeepDiver > Arte > Montar animações | `DeepDiver.EditorTools.MontarAnimacoes.Montar` | Atualiza os clips pelo `pixel-art/animacoes.json` |
 

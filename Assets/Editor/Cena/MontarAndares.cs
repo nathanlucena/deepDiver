@@ -57,7 +57,7 @@ namespace DeepDiver.EditorTools
         private static readonly (Enfeite tipo, int andar, int pixels)[] Enfeites =
         {
             (Enfeite.Alga, 1, 9), (Enfeite.Coral, 2, 150), (Enfeite.Alga, 3, 12),
-            (Enfeite.Coral, 4, 60), (Enfeite.Alga, 4, 158),
+            (Enfeite.Coral, 4, 112), (Enfeite.Alga, 4, 158),
         };
 
         [MenuItem("DeepDiver/Cena/Montar andares e paredes")]

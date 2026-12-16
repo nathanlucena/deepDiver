@@ -1,10 +1,43 @@
 fileFormatVersion: 2
-guid: 09b481de648ccfd4d800a14b5fb2f859
+guid: 2bda24552525a124aa806ceb6719e243
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 971157055104542887
-    second: fundo-andar-3_0
+      213: 7577134322913633057
+    second: cardume-ruinas_0
+  - first:
+      213: 8747828426558407358
+    second: cardume-ruinas_1
+  - first:
+      213: 4495264651176080257
+    second: cardume-ruinas_2
+  - first:
+      213: 7612941373938851324
+    second: cardume-ruinas_3
+  - first:
+      213: 2466987896243826524
+    second: cardume-ruinas_4
+  - first:
+      213: 6061511015474642254
+    second: cardume-ruinas_5
+  - first:
+      213: -1335796545545011821
+    second: cardume-ruinas_6
+  - first:
+      213: -6304202129275687905
+    second: cardume-ruinas_7
+  - first:
+      213: -8990629443672347686
+    second: cardume-ruinas_8
+  - first:
+      213: -6522606456084128549
+    second: cardume-ruinas_9
+  - first:
+      213: -1511280150717594087
+    second: cardume-ruinas_10
+  - first:
+      213: 423062680003020694
+    second: cardume-ruinas_11
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +79,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 0
@@ -115,23 +148,89 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: fundo-andar-3_0
+      name: cardume-ruinas_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 16
-        height: 80
+        width: 30
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7a8ee9a323e3a7d00800000000000000
-      internalID: 971157055104542887
+      spriteID: 123efa47583672960800000000000000
+      internalID: 7577134322913633057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cardume-ruinas_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 0
+        width: 30
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb204112b97866970800000000000000
+      internalID: 8747828426558407358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cardume-ruinas_2
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 0
+        width: 30
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18378b02263626e30800000000000000
+      internalID: 4495264651176080257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cardume-ruinas_3
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 0
+        width: 30
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfddf7138d996a960800000000000000
+      internalID: 7612941373938851324
       vertices: []
       indices: 
       edges: []
@@ -140,7 +239,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: b61933f3881cc114dbda230f06174769
     internalID: 0
     vertices: []
     indices: 
@@ -150,7 +249,10 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      fundo-andar-3_0: 971157055104542887
+      cardume-ruinas_0: 7577134322913633057
+      cardume-ruinas_1: 8747828426558407358
+      cardume-ruinas_2: 4495264651176080257
+      cardume-ruinas_3: 7612941373938851324
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
