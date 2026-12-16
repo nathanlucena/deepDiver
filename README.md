@@ -125,9 +125,11 @@ Parâmetros do Animator: `Movimento` (número do enum `MovimentoAnimado`) e os g
 
 A faca é um sprite separado, o filho `Visual/DesenhoDaFaca`, e os clips movem a posição dele quadro a quadro. Para mudar o desenho da arma, troque o sprite desse objeto.
 
+Cada quadro do mergulhador tem 48x40 pixels, e a faca, 16x8. O colisor tem 18x20 pixels (1,125 x 1,25 unidade) e fica no centro do quadro, então virar não o desloca. Encostado na parede e virado para ela, o corpo para na face e a faca passa uns 11 pixels por cima do desenho da parede.
+
 ### Bolhas
 
-O filho `Visual/Bolhas` é um Particle System com as três bolhas da pixel art, sem giro e no tamanho original. O componente `BolhasMergulhador` solta poucas enquanto ele nada e uma rajada em dois momentos: na braçada (campo **Bolhas Na Bracada**, 7) e a cada dano (campo **Bolhas No Dano**, 5). Zero desliga a rajada. Contato durante a invulnerabilidade não é dano, então não solta bolhas. O ritmo, a velocidade e o tempo de vida ficam no próprio Particle System, com no máximo 24 bolhas ao mesmo tempo.
+O filho `Visual/Bolhas` é um Particle System com as três bolhas da pixel art, sem giro e no tamanho original. Ele fica na ponta do snorkel e muda de lado junto com o mergulhador. O componente `BolhasMergulhador` solta poucas enquanto ele nada e uma rajada em dois momentos: na braçada (campo **Bolhas Na Bracada**, 7) e a cada dano (campo **Bolhas No Dano**, 5). Zero desliga a rajada. Contato durante a invulnerabilidade não é dano, então não solta bolhas. O ritmo, a velocidade e o tempo de vida ficam no próprio Particle System, com no máximo 24 bolhas ao mesmo tempo.
 
 ### Física da água
 
@@ -150,7 +152,7 @@ Medido em simulação no Play Mode, com os gestos enviados por script:
 - A braçada sobe 4,85 unidades, 0,85 acima do chão de cima. Subir leva cerca de 1,7 s e descer, 1,3 s.
 - Com essa água, o Impulso Bracada sobe exatamente um andar entre **13 e 21,5**. Com 12,5 ele não alcança o andar de cima, e com 22 sobe dois.
 
-O pulo no andar 1, com Impulso Pulo No Topo **8**, sobe 2,2 unidades e dura 2,1 s. O limite da água fica 4 unidades acima da cabeça, e a partir de 12,5 ele encosta nele e volta: aumentar mais só deixa o pulo mais rápido.
+O pulo no andar 1, com Impulso Pulo No Topo **8**, sobe 2,2 unidades e dura 2,1 s. O limite da água fica 3,75 unidades acima da cabeça, e a partir de 12 ele encosta nele e volta: aumentar mais só deixa o pulo mais rápido.
 
 Se mudar a gravidade, a resistência ou a altura dos andares, teste a braçada e o pulo de novo.
 
@@ -176,8 +178,8 @@ A faca é o filho `Faca` do prefab `Mergulhador`, na camada Ataque, com o compon
 
 | Campo | Valor | Efeito |
 |---|---|---|
-| Tamanho Do Golpe | 1,3 x 0,8 | Largura e altura da área do golpe |
-| Centro Do Golpe | 0,65 e 0 | Posição em relação ao centro do mergulhador, virado para a direita |
+| Tamanho Do Golpe | 1,3 x 0,9 | Largura e altura da área do golpe |
+| Centro Do Golpe | 0,65 e -0,1 | Posição em relação ao centro do mergulhador, virado para a direita |
 
 ## Peixes
 
@@ -286,9 +288,9 @@ Os desenhos são grades de texto em `pixel-art/sprites/*.txt` (uma letra por pix
 | Script | O que gera |
 |---|---|
 | `cenario.py` | Piso, paredes, rocha da base, algas, corais, fundos, raios de luz, bolhas e pérola |
-| `personagens.py` | Quadros do mergulhador e dos peixes, a faca e o `pixel-art/animacoes.json` |
+| `personagens.py` | Quadros dos peixes e o `pixel-art/animacoes.json`. O mergulhador e a faca ele só copia de `pixel-art/protagonista/animacoes` |
 
-Para mudar um desenho, edite o `.txt` (ou o script, no caso das pontas do piso, da rocha da base e dos fundos) e rode na raiz do projeto:
+Para mudar um desenho, edite o `.txt` (ou o script, no caso das pontas do piso, da rocha da base e dos fundos) e rode na raiz do projeto. O mergulhador e a faca são desenhados em `pixel-art/protagonista/animacoes`: rode antes o `montar_folhas.py` de lá.
 
 ```
 python pixel-art/ferramentas/cenario.py
