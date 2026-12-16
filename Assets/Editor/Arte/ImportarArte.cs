@@ -9,7 +9,7 @@ namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Configura a importação da pixel art: 16 pixels por unidade, Point, sem compressão, corta as
-    /// folhas em quadros e junta as peças do fundo num atlas. Rode depois de acrescentar uma imagem ou de mudar o número de quadros.
+    /// folhas em quadros e junta as peças do fundo e as do HUD em atlas. Rode depois de acrescentar uma imagem ou de mudar o número de quadros.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.ImportarArte.Importar
     /// </summary>
@@ -18,22 +18,29 @@ namespace DeepDiver.EditorTools
         public const string PastaSprites = "Assets/Sprites";
         private const int PixelsPorUnidade = 16;
 
-        // As peças do fundo numa textura só, para a Unity desenhá-las juntas.
-        private const string PastaDoFundo = PastaSprites + "/Fundo";
-        private const string CaminhoDoAtlas = PastaDoFundo + "/Fundo.spriteatlasv2";
+        // As peças de cada uma destas pastas vão para uma textura só, para a Unity desenhá-las juntas.
+        private static readonly string[] PastasComAtlas = { "Fundo", "Hud" };
 
         private readonly struct Folha
         {
             public readonly string Caminho;
             public readonly int Largura;
             public readonly SpriteAlignment Pivo;
+            public readonly int Borda;
+            public readonly bool Justo;
 
-            /// <summary>Largura é a de cada quadro, em pixels. Com 0, a imagem inteira é um sprite só.</summary>
-            public Folha(string caminho, int largura = 0, SpriteAlignment pivo = SpriteAlignment.Center)
+            /// <summary>
+            /// Largura é a de cada quadro, em pixels. Com 0, a imagem inteira é um sprite só. Borda é a do
+            /// 9-slice, igual nos quatro lados. Justo tira de cada quadro as colunas vazias da direita.
+            /// </summary>
+            public Folha(string caminho, int largura = 0, SpriteAlignment pivo = SpriteAlignment.Center,
+                int borda = 0, bool justo = false)
             {
                 Caminho = $"{PastaSprites}/{caminho}.png";
                 Largura = largura;
                 Pivo = pivo;
+                Borda = borda;
+                Justo = justo;
             }
         }
 
@@ -66,6 +73,17 @@ namespace DeepDiver.EditorTools
             new Folha("Personagens/peixe-agressivo", 40),
             new Folha("Coletaveis/perola"),
             new Folha("Efeitos/bolhas", 8),
+            new Folha("Hud/combo-nivel-1", borda: 3),
+            new Folha("Hud/combo-nivel-2", borda: 3),
+            new Folha("Hud/combo-nivel-3-a", borda: 4),
+            new Folha("Hud/combo-acerto", borda: 3),
+            new Folha("Hud/combo-fim", borda: 3),
+            new Folha("Hud/combo-aro", borda: 3),
+            new Folha("Hud/barra-a-trilho"),
+            new Folha("Hud/barra-a-cheia-laranja"),
+            new Folha("Hud/barra-a-cheia-creme"),
+            new Folha("Hud/numeros-20px", 14, justo: true),
+            new Folha("Hud/vezes-10px"),
         };
 
         [MenuItem("DeepDiver/Arte/Configurar importação")]
@@ -75,7 +93,10 @@ namespace DeepDiver.EditorTools
             {
                 ImportarSprite(folha);
             }
-            MontarAtlasDoFundo();
+            foreach (string pasta in PastasComAtlas)
+            {
+                MontarAtlas(pasta);
+            }
             Debug.Log($"[DeepDiver] Importação configurada: {Folhas.Length} imagens.");
         }
 
@@ -119,6 +140,7 @@ namespace DeepDiver.EditorTools
             importador.ReadTextureSettings(ajustes);
             ajustes.spriteMeshType = SpriteMeshType.FullRect;
             ajustes.spriteAlignment = (int)folha.Pivo;
+            ajustes.spriteBorder = Vector4.one * folha.Borda;
             importador.SetTextureSettings(ajustes);
             if (folha.Largura > 0)
             {
@@ -128,16 +150,18 @@ namespace DeepDiver.EditorTools
         }
 
         // O atlas aponta para a pasta: imagem nova nela entra sozinha.
-        private static void MontarAtlasDoFundo()
+        private static void MontarAtlas(string nome)
         {
-            if (AssetImporter.GetAtPath(CaminhoDoAtlas) == null)
+            string pasta = $"{PastaSprites}/{nome}";
+            string caminho = $"{pasta}/{nome}.spriteatlasv2";
+            if (AssetImporter.GetAtPath(caminho) == null)
             {
                 var atlas = new SpriteAtlasAsset();
-                atlas.Add(new[] { AssetDatabase.LoadAssetAtPath<Object>(PastaDoFundo) });
-                SpriteAtlasAsset.Save(atlas, CaminhoDoAtlas);
-                AssetDatabase.ImportAsset(CaminhoDoAtlas, ImportAssetOptions.ForceSynchronousImport);
+                atlas.Add(new[] { AssetDatabase.LoadAssetAtPath<Object>(pasta) });
+                SpriteAtlasAsset.Save(atlas, caminho);
+                AssetDatabase.ImportAsset(caminho, ImportAssetOptions.ForceSynchronousImport);
             }
-            var importador = (SpriteAtlasImporter)AssetImporter.GetAtPath(CaminhoDoAtlas);
+            var importador = (SpriteAtlasImporter)AssetImporter.GetAtPath(caminho);
 
             SpriteAtlasPackingSettings encaixe = importador.packingSettings;
             encaixe.enableRotation = false;
@@ -162,6 +186,7 @@ namespace DeepDiver.EditorTools
             ISpriteEditorDataProvider dados = fabrica.GetSpriteEditorDataProviderFromObject(importador);
             dados.InitSpriteEditorDataProvider();
             importador.GetSourceTextureWidthAndHeight(out int larguraDaFolha, out int altura);
+            Color32[] pixels = folha.Justo ? LerPixels(folha.Caminho) : null;
 
             SpriteRect[] atuais = dados.GetSpriteRects();
             var quadros = new SpriteRect[larguraDaFolha / folha.Largura];
@@ -171,7 +196,13 @@ namespace DeepDiver.EditorTools
                 // Reaproveita o quadro que já existe: um ID novo quebraria quem usa o sprite.
                 SpriteRect quadro = System.Array.Find(atuais, atual => atual.name == nome)
                                     ?? new SpriteRect { name = nome, spriteID = GUID.Generate() };
-                quadro.rect = new Rect(i * folha.Largura, 0f, folha.Largura, altura);
+                int largura = folha.Largura;
+                while (folha.Justo && largura > 1
+                       && ColunaVazia(pixels, larguraDaFolha, i * folha.Largura + largura - 1))
+                {
+                    largura--;
+                }
+                quadro.rect = new Rect(i * folha.Largura, 0f, largura, altura);
                 quadro.alignment = folha.Pivo;
                 quadros[i] = quadro;
             }
@@ -184,6 +215,28 @@ namespace DeepDiver.EditorTools
             }
             dados.GetDataProvider<ISpriteNameFileIdDataProvider>().SetNameFileIdPairs(pares);
             dados.Apply();
+        }
+
+        // Lê do arquivo: a textura importada não deixa ler os pixels.
+        private static Color32[] LerPixels(string caminho)
+        {
+            var textura = new Texture2D(2, 2);
+            textura.LoadImage(File.ReadAllBytes(caminho));
+            Color32[] pixels = textura.GetPixels32();
+            Object.DestroyImmediate(textura);
+            return pixels;
+        }
+
+        private static bool ColunaVazia(Color32[] pixels, int largura, int coluna)
+        {
+            for (int i = coluna; i < pixels.Length; i += largura)
+            {
+                if (pixels[i].a > 0)
+                {
+                    return false;
+                }
+            }
+            return true;
         }
     }
 }

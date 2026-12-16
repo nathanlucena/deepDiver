@@ -30,6 +30,7 @@ Jogo mobile 2D (Android, tela vertical) de um mergulhador que caça peixes num m
 | `Assets/Settings` | Assets do URP e a `ConfiguracaoFaseTeste` |
 | `Assets/Editor` | Scripts de editor (menu **DeepDiver**) |
 | `pixel-art` | Fontes da arte e dos sons: desenhos em texto e os scripts Python que geram os arquivos |
+| `design` | Guia de design das telas e as peças do HUD, com os scripts Python que geram os arquivos |
 
 As pastas vazias têm um `.gitkeep`, para o `.meta` da pasta não ficar órfão num clone novo.
 
@@ -280,7 +281,7 @@ Para mostrar na tela quantos faltam, o `PosicionadorDePeixes` tem `Vivos`, `EmAv
 
 ## Combo
 
-O componente `Combo`, no objeto `GerenciadorDaFase` da cena, conta os peixes derrotados em sequência. Ainda não há nada na tela.
+O componente `Combo`, no objeto `GerenciadorDaFase` da cena, conta os peixes derrotados em sequência. Quem mostra a conta é o [HUD](#hud).
 
 - Cada peixe derrotado soma 1 e enche a barra de tempo. Dois no mesmo golpe somam 2.
 - A barra esvazia em 2 segundos. Vazia, o combo volta a zero de uma vez.
@@ -293,8 +294,9 @@ O tempo fica em `Assets/Settings/ConfigCombo.asset`:
 | Campo | Valor | Efeito |
 |---|---|---|
 | Tempo Da Barra | 2 | Segundos até a barra esvaziar depois de cada peixe derrotado. Se mudar com o jogo rodando, vale por inteiro a partir do próximo peixe |
+| Os campos de **Na tela** | | Não mudam a conta, só o que aparece: veja o [HUD](#hud) |
 
-Para mostrar na tela, o `Combo` tem:
+Para quem precisa do combo, o `Combo` tem:
 
 | Membro | O que informa |
 |---|---|
@@ -306,6 +308,52 @@ Para mostrar na tela, o `Combo` tem:
 O `AoAcabar` não dispara no fim da fase. Quem precisar do combo em andamento nessa hora lê o `Valor` no `AoVencer` ou no `AoPerder`.
 
 Para acompanhar pelo Console, o `Combo` escreve `[Combo] 3` ao somar e `[Combo] fim em 3` ao acabar. **Log No Editor** vem ligado e vale ao jogar no Editor. **Log No Build** vem desligado e só vale em build de desenvolvimento: o build final nunca escreve.
+
+## HUD
+
+O objeto `Hud` da cena é a barra do topo. Por enquanto ela só mostra o combo, e sem combo não há nada na tela.
+
+| Objeto | O que faz |
+|---|---|
+| `Hud` | Canvas por cima do jogo, com 360 unidades de largura em qualquer tela. 1 pixel da arte vale 2 unidades |
+| `Hud/AreaSegura` | O componente `AreaSegura` ajusta este painel à área segura da tela, e o recorte da câmera nunca cobre o que está nele. O que for novo no HUD entra aqui |
+| `Hud/AreaSegura/Combo` | O componente `ComboNaTela` escuta o `Combo` e desenha a placa, o número e a barra. Tem um Canvas só dele, para a barra não refazer o resto do HUD |
+
+O que aparece:
+
+| Momento | Na tela |
+|---|---|
+| Combo 1 | Nada, mas o tempo já conta |
+| 2 a 4, 5 a 9, 10 ou mais | Placa escura, laranja e dourada |
+| Cada peixe derrotado | Placa creme e maior por um instante, com a barra cheia |
+| Último meio segundo | Aro branco em volta da placa |
+| Fim do combo | O número final apagado e a barra vazia, e depois some. Um peixe nesse meio tempo começa outro combo |
+| Pausa e vitória | Tudo parado, como estava |
+| Derrota | Número e barra parados até a fase recomeçar |
+
+A barra tem 4 casas, cada uma com um quarto do **Tempo Da Barra** (0,5 s). Os ajustes ficam em `Assets/Settings/ConfigCombo.asset`:
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| Minimo Na Tela | 2 | Combo a partir do qual a placa aparece |
+| Inicio Do Nivel 2 | 5 | Combo a partir do qual ela fica laranja |
+| Inicio Do Nivel 3 | 10 | Combo a partir do qual ela fica dourada |
+| Tempo Do Acerto | 0,08 | Segundos da placa creme |
+| Tempo Do Aviso | 0,5 | Segundos antes do fim em que o aro aparece. Continua valendo se o **Tempo Da Barra** mudar |
+| Tempo Do Fim | 0,4 | Segundos que o número final fica na tela |
+
+Nenhuma peça do combo tem **Raycast Target**: o `InputGestos` ignora o dedo que começa sobre a interface, e ligar esse campo criaria uma área da tela em que o deslize não funciona. Só um botão deve ter.
+
+**DeepDiver > Cena > Montar HUD** monta esses objetos. Pode rodar de novo: ele reaproveita os que existem, volta as medidas, as cores e as peças do combo para as do desenho e não mexe no resto do HUD.
+
+O desenho é a opção A de `design/hud`, e as medidas estão no `base.py` de lá. Para refazer as peças, rode na raiz do projeto:
+
+```
+python -X utf8 -B design/hud/hud.py
+python -X utf8 -B design/hud/para_unity.py
+```
+
+O `hud.py` grava as peças em `design/hud/pecas`, as amostras em `design/amostras` e a prévia `previa.html`, que abre no navegador. Ele usa como fundo duas telas do jogo que não vão para o git, `DIVE-56-jogo-9x16.png` e `DIVE-56-jogo-9x20.png`, em `pixel-art/amostra/sprint-6`, e precisa que a pasta `design/amostras` exista. O `para_unity.py` não depende disso: ele copia para `Assets/Sprites/Hud` só as peças que o jogo usa e desenha os algarismos em branco, para a Unity pôr a cor. Depois, rode **DeepDiver > Arte > Configurar importação** e, se uma medida mudou, ajuste `MontarHud.cs` e `ComboNaTela.cs` e rode **Montar HUD**.
 
 ## Pérolas
 
@@ -385,7 +433,7 @@ python pixel-art/ferramentas/cenario.py
 python pixel-art/ferramentas/personagens.py
 ```
 
-A Unity reimporta sozinha ao voltar para o Editor. O `cenario.py` aceita o caminho de um PNG no fim da linha, para gravar uma prévia ampliada. Imagem nova, ou folha com outro número de quadros: acrescente na lista de `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**, que aplica 16 pixels por unidade, Point, sem compressão, sem mipmap e Full Rect, corta as folhas em quadros e monta o atlas do fundo.
+A Unity reimporta sozinha ao voltar para o Editor. O `cenario.py` aceita o caminho de um PNG no fim da linha, para gravar uma prévia ampliada. Imagem nova, ou folha com outro número de quadros: acrescente na lista de `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**, que aplica 16 pixels por unidade, Point, sem compressão, sem mipmap e Full Rect, corta as folhas em quadros e monta os atlas do fundo e do HUD.
 
 O `animacoes.json` diz os quadros, a velocidade e a posição da faca em cada animação. Quando ele mudar, rode **DeepDiver > Arte > Montar animações**, que atualiza os clips em `Assets/Animacoes`. Os Animator Controllers são criados só na primeira vez; depois, mude as transições na janela **Animator**.
 
@@ -492,7 +540,8 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 | DeepDiver > Cena > Criar Fase_Teste | `DeepDiver.EditorTools.CriarFaseTeste.Criar` | Cria o cenário de teste: câmera, luz, andares, paredes e fundo (não sobrescreve se a cena existir) |
 | DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta os andares, as paredes e os enfeites pela lista de alturas e posiciona o limite da água |
 | DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz o fundo (cenários, plantas, cardumes, raios de luz e rocha da base) pela lista de alturas e pelo `fundo.json`, e ajusta a cor da câmera |
-| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo |
+| DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas, a área segura e o combo na barra do topo, sem mexer no resto do HUD |
+| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo e do HUD |
 | DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Ajustes de importação dos sons |
 | DeepDiver > Arte > Montar animações | `DeepDiver.EditorTools.MontarAnimacoes.Montar` | Atualiza os clips pelo `pixel-art/animacoes.json` |
 
