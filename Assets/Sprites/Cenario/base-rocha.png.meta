@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 0fc16da0afbaa6b4bba4f016ceb126e8
+guid: 1bd0ce50e4fd8c54584801ff72be90bb
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -3848684337088576655
-    second: tile-rocha_0
+      213: -9168678460418324332
+    second: base-rocha_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 0
@@ -115,89 +115,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: tile-rocha_0
+      name: base-rocha_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 16
-        height: 16
+        height: 80
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 173c9339cf9b69ac0800000000000000
-      internalID: -3848684337088576655
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tile-rocha_1
-      rect:
-        serializedVersion: 2
-        x: 16
-        y: 0
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6930d0deb17fc6148a63d5a046d98b6b
-      internalID: 29385777
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tile-rocha_2
-      rect:
-        serializedVersion: 2
-        x: 32
-        y: 0
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 006ee8c1a226fdc43925c7e348472302
-      internalID: -46308871
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tile-rocha_3
-      rect:
-        serializedVersion: 2
-        x: 48
-        y: 0
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 3cad79fdf3ee6f9469a92e08c0da6bd8
-      internalID: 1803798554
+      spriteID: 4988dfa948f42c080800000000000000
+      internalID: -9168678460418324332
       vertices: []
       indices: 
       edges: []
@@ -206,7 +140,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 1d64cf94292a90b40894265bc10f0ff1
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -216,10 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      tile-rocha_0: -3848684337088576655
-      tile-rocha_1: 29385777
-      tile-rocha_2: -46308871
-      tile-rocha_3: 1803798554
+      base-rocha_0: -9168678460418324332
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

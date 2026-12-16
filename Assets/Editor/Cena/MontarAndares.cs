@@ -11,7 +11,9 @@ namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Pinta as paredes e o chão de cada andar em Tilemaps, a partir da lista de alturas
-    /// do componente Fase (DIVE-8), e põe as algas e os corais num Tilemap sem colisão (DIVE-30).
+    /// do componente Fase (DIVE-8), põe as algas e os corais num Tilemap sem colisão (DIVE-30) e
+    /// posiciona o limite de cima da água. O chão e as paredes têm grades separadas (DIVE-50): o
+    /// piso tem meia unidade de altura, e a face de dentro das paredes não cai na grade do chão.
     /// Pode rodar de novo depois de mudar as alturas.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste
@@ -19,17 +21,24 @@ namespace DeepDiver.EditorTools
     public static class MontarAndares
     {
         private const string PastaTiles = "Assets/Tiles";
-        private const float PixelDaArte = 1f / 16f;
 
-        // A concha sai em cerca de 1 a cada 6 tiles: o sorteio do Rule Tile favorece as posições do
-        // meio da lista, e a segunda de seis fica perto dessa conta.
-        private const int PosicaoDaConcha = 1;
-        private const int VariacoesDaAreia = 6;
-        private const float EscalaDoSorteio = 0.4f;
+        // Célula da grade do chão (tile de 16x8 px) e da grade das paredes (tile de 8x16 px).
+        private static readonly Vector3 CelulaDoChao = new Vector3(1f, AlturaDoPiso, 0f);
+        private static readonly Vector3 CelulaDaParede = new Vector3(0.5f, 1f, 0f);
 
-        // Colunas de rocha além da parede visível. Em 16:9 a câmera mostra um pouco mais
-        // que a largura da fase, e essa sobra evita a fresta entre a parede e a borda da tela.
-        public const int ColunasDeSobra = 2;
+        public const float AlturaDoPiso = 0.5f;
+
+        // Quanto o cenário passa da área da fase, em unidades. Dos lados aparece em telas mais largas
+        // que 9:20 (cobre até 3:4) e, em cima e embaixo, nas mais altas que 9:16 (cobre até 9:24).
+        public const float SobraDosLados = 2f;
+        public const float SobraVertical = 5f;
+
+        // O piso avança 1 px sobre a borda da parede, por isso fica na frente dela.
+        public const int OrdemDasParedes = -2;
+        private const int OrdemDoChao = 0;
+        private const int OrdemDosEnfeites = 1;
+
+        private const float EspessuraDoLimite = 2f;
 
         // Cor que multiplica a arte para ela escurecer com a profundidade: do branco (arte pura) ao
         // azul-marinho, um valor por andar. Do quarto andar em diante vale o último.
@@ -44,14 +53,11 @@ namespace DeepDiver.EditorTools
             Coral
         }
 
-        // Andar e coluna de cada enfeite. Coluna positiva conta a partir da parede esquerda e
-        // negativa a partir da direita, e a 1 é a que encosta na parede.
-        private static readonly (Enfeite tipo, int andar, int coluna)[] Enfeites =
+        // Andar e distância entre a borda esquerda da área da fase e a do desenho, em pixels da arte.
+        private static readonly (Enfeite tipo, int andar, int pixels)[] Enfeites =
         {
-            (Enfeite.Alga, 1, 1), (Enfeite.Coral, 1, -1),
-            (Enfeite.Coral, 2, 2), (Enfeite.Alga, 2, -1),
-            (Enfeite.Alga, 3, 2), (Enfeite.Alga, 3, 3), (Enfeite.Coral, 3, -2),
-            (Enfeite.Coral, 4, 4), (Enfeite.Alga, 4, -1),
+            (Enfeite.Alga, 1, 9), (Enfeite.Coral, 2, 150), (Enfeite.Alga, 3, 12),
+            (Enfeite.Coral, 4, 60), (Enfeite.Alga, 4, 158),
         };
 
         [MenuItem("DeepDiver/Cena/Montar andares e paredes")]
@@ -99,31 +105,30 @@ namespace DeepDiver.EditorTools
                 fase = raiz.AddComponent<Fase>();
             }
 
-            TileBase tileChao = ObterAreia();
-            TileBase tileParede = ObterRocha();
+            PosicionarLimiteDaAgua(raiz.transform, configuracao);
+            MontarParedes(raiz.transform, fase, configuracao);
 
-            int colunas = Mathf.RoundToInt(configuracao.LarguraEmUnidades);
-            int linhas = Mathf.RoundToInt(configuracao.AlturaEmUnidades);
-            Transform grade = ObterGrade(raiz.transform, colunas, linhas);
+            float largura = configuracao.LarguraEmUnidades;
+            Transform grade = ObterGrade(raiz.transform, "Grade", CelulaDoChao);
+            grade.localPosition = new Vector3(-largura * 0.5f, -configuracao.AlturaEmUnidades * 0.5f, 0f);
 
-            Tilemap paredes = ObterTilemap(grade, "Paredes", "Parede");
-            Pintar(paredes, tileParede, -ColunasDeSobra, 0, 1 + ColunasDeSobra, linhas);
-            Pintar(paredes, tileParede, colunas - 1, 0, 1 + ColunasDeSobra, linhas);
-            AtualizarColisor(paredes);
-
+            // As paredes ficavam nesta grade até o DIVE-50.
+            if (grade.Find("Paredes") is Transform antigas)
+            {
+                Object.DestroyImmediate(antigas.gameObject);
+            }
             ApagarAndaresSobrando(grade, fase.QuantidadeDeAndares);
 
-            var linhasDosChaos = new int[fase.QuantidadeDeAndares];
+            TileBase tileChao = ObterTerreno("Piso", "Cenario/tile-piso");
+            int colunas = Mathf.RoundToInt(largura / CelulaDoChao.x);
 
             // Um Tilemap por andar: cada chão precisa do próprio colisor.
-            float base0 = grade.position.y;
             for (int andar = 1; andar <= fase.QuantidadeDeAndares; andar++)
             {
-                Tilemap chao = ObterTilemap(grade, $"Chao_Andar_{andar}", "Chao");
-                int linha = Mathf.RoundToInt(fase.AlturaDoAndar(andar) - base0) - 1;
-                linhasDosChaos[andar - 1] = linha;
-                Pintar(chao, tileChao, 1, linha, colunas - 2, 1);
+                Tilemap chao = ObterTilemap(grade, $"Chao_Andar_{andar}", "Chao", OrdemDoChao);
+                Pintar(chao, tileChao, 0, LinhaAcimaDoPiso(grade, fase, andar) - 1, colunas, 1);
                 AtualizarColisor(chao);
+                Escurecer(chao, fase);
                 if (andar < fase.QuantidadeDeAndares)
                 {
                     TornarSentidoUnico(chao.gameObject);
@@ -134,51 +139,104 @@ namespace DeepDiver.EditorTools
                 }
             }
 
-            Tilemap enfeites = ObterTilemapDeEnfeites(grade);
-            enfeites.animationFrameRate = QuadrosPorSegundoDaAlga;
-            PorEnfeites(enfeites, linhasDosChaos, colunas);
-            AcabarVisual(grade, linhasDosChaos);
+            PorEnfeites(grade, fase, configuracao.PixelsPorUnidade);
         }
 
-        private static void PorEnfeites(Tilemap mapa, int[] linhasDosChaos, int colunas)
+        // Um Tilemap por parede, deslocado para a borda da célula 0 cair na face de dentro.
+        private static void MontarParedes(Transform raiz, Fase fase, ConfiguracaoFase configuracao)
         {
+            Transform grade = ObterGrade(raiz, "Paredes", CelulaDaParede);
+            grade.localPosition = new Vector3(0f, -configuracao.AlturaEmUnidades * 0.5f, 0f);
+
+            TileBase tile = ObterTerreno("Parede", "Cenario/tile-parede");
+            float face = configuracao.LarguraEntreParedes * 0.5f;
+            float borda = configuracao.LarguraEmUnidades * 0.5f + SobraDosLados;
+            int colunas = Mathf.CeilToInt((borda - face) / CelulaDaParede.x);
+            int linhas = Mathf.CeilToInt((configuracao.AlturaEmUnidades + SobraVertical) / CelulaDaParede.y);
+
+            foreach ((string nome, float x, int coluna) in new[] { ("Esquerda", -face, -colunas), ("Direita", face, 0) })
+            {
+                Tilemap parede = ObterTilemap(grade, $"Parede_{nome}", "Parede", OrdemDasParedes);
+                parede.transform.localPosition = new Vector3(x, 0f, 0f);
+                Pintar(parede, tile, coluna, 0, colunas, linhas);
+                AtualizarColisor(parede);
+                Escurecer(parede, fase);
+            }
+        }
+
+        // Limite de cima da água: o mergulhador nunca entra na faixa do HUD. Fica na camada Default, que
+        // colide com ele mas não é Chao nem Parede, então não apoia um pulo nem para o nado.
+        private static void PosicionarLimiteDaAgua(Transform raiz, ConfiguracaoFase configuracao)
+        {
+            Transform superficie = raiz.Find("Superficie");
+            if (superficie == null)
+            {
+                superficie = new GameObject("Superficie").transform;
+                superficie.SetParent(raiz, false);
+            }
+            // Até o DIVE-50 ela tinha um desenho, que agora ficaria no meio da água.
+            if (superficie.TryGetComponent(out SpriteRenderer desenho))
+            {
+                Object.DestroyImmediate(desenho);
+            }
+            if (!superficie.TryGetComponent(out BoxCollider2D colisor))
+            {
+                colisor = superficie.gameObject.AddComponent<BoxCollider2D>();
+            }
+            superficie.position = new Vector3(configuracao.Centro.x, configuracao.TopoDaAgua, 0f);
+            colisor.size = new Vector2(configuracao.LarguraEmUnidades, EspessuraDoLimite);
+            colisor.offset = new Vector2(0f, EspessuraDoLimite * 0.5f);
+        }
+
+        private static int LinhaAcimaDoPiso(Transform grade, Fase fase, int andar)
+        {
+            return Mathf.RoundToInt((fase.AlturaDoAndar(andar) - grade.position.y) / CelulaDoChao.y);
+        }
+
+        private static void PorEnfeites(Transform grade, Fase fase, int pixelsPorUnidade)
+        {
+            Tilemap mapa = ObterTilemapDeEnfeites(grade);
+            mapa.animationFrameRate = QuadrosPorSegundoDaAlga;
             TileBase alga = ObterAlga();
             TileBase coral = ObterCoral();
-            foreach ((Enfeite tipo, int andar, int coluna) in Enfeites)
+            foreach ((Enfeite tipo, int andar, int pixels) in Enfeites)
             {
-                int x = coluna > 0 ? coluna : colunas - 1 + coluna;
-                if (andar <= linhasDosChaos.Length && x >= 1 && x <= colunas - 2)
+                if (andar > fase.QuantidadeDeAndares)
                 {
-                    mapa.SetTile(new Vector3Int(x, linhasDosChaos[andar - 1] + 1, 0), tipo == Enfeite.Alga ? alga : coral);
+                    continue;
+                }
+                TileBase tile = tipo == Enfeite.Alga ? alga : coral;
+                var celula = new Vector3Int(
+                    Mathf.FloorToInt(pixels / (CelulaDoChao.x * pixelsPorUnidade)), LinhaAcimaDoPiso(grade, fase, andar), 0);
+                mapa.SetTile(celula, tile);
+                // O tile fica na célula e o resto da distância vai no deslocamento, pixel a pixel.
+                float x = (float)pixels / pixelsPorUnidade + mapa.GetSprite(celula).bounds.extents.x;
+                mapa.SetTransformMatrix(celula, Matrix4x4.Translate(new Vector3(x - celula.x * CelulaDoChao.x, 0f, 0f)));
+            }
+            Escurecer(mapa, fase);
+        }
+
+        // Fica por último em cada Tilemap: pintar um tile refaz os vizinhos e apagaria a cor deles.
+        private static void Escurecer(Tilemap mapa, Fase fase)
+        {
+            foreach (Vector3Int celula in mapa.cellBounds.allPositionsWithin)
+            {
+                if (mapa.HasTile(celula))
+                {
+                    mapa.SetColor(celula, TintaDaAltura(mapa.GetCellCenterWorld(celula).y, fase));
                 }
             }
         }
 
-        // Fica por último porque a borda de um terreno depende dos vizinhos dos outros Tilemaps.
-        private static void AcabarVisual(Transform grade, int[] linhasDosChaos)
+        // Um andar vai da base do piso dele até a base do piso de cima.
+        private static Color TintaDaAltura(float altura, Fase fase)
         {
-            foreach (Tilemap mapa in grade.GetComponentsInChildren<Tilemap>())
-            {
-                mapa.RefreshAllTiles();
-                foreach (Vector3Int celula in mapa.cellBounds.allPositionsWithin)
-                {
-                    if (mapa.HasTile(celula))
-                    {
-                        mapa.SetColor(celula, TintaDaLinha(celula.y, linhasDosChaos));
-                    }
-                }
-            }
-        }
-
-        // Um andar vai da linha do chão dele até a linha logo abaixo do chão de cima.
-        private static Color TintaDaLinha(int linha, int[] linhasDosChaos)
-        {
-            int andar = 0;
-            while (andar < linhasDosChaos.Length - 1 && linha < linhasDosChaos[andar])
+            int andar = 1;
+            while (andar < fase.QuantidadeDeAndares && altura < fase.AlturaDoAndar(andar) - AlturaDoPiso)
             {
                 andar++;
             }
-            return Color.Lerp(Color.white, AzulMarinho, Escurecimento[Mathf.Min(andar, Escurecimento.Length - 1)]);
+            return Color.Lerp(Color.white, AzulMarinho, Escurecimento[Mathf.Min(andar, Escurecimento.Length) - 1]);
         }
 
         // Sobram quando a lista de alturas fica menor do que na montagem anterior.
@@ -228,20 +286,19 @@ namespace DeepDiver.EditorTools
             }
         }
 
-        private static Transform ObterGrade(Transform raiz, int colunas, int linhas)
+        private static Transform ObterGrade(Transform raiz, string nome, Vector3 celula)
         {
-            Transform grade = raiz.Find("Grade");
+            Transform grade = raiz.Find(nome);
             if (grade == null)
             {
-                grade = new GameObject("Grade", typeof(Grid)).transform;
+                grade = new GameObject(nome, typeof(Grid)).transform;
                 grade.SetParent(raiz, false);
             }
-            // Com número ímpar de colunas a célula 0 não fica centrada: desloca a grade inteira.
-            grade.localPosition = new Vector3(-colunas * 0.5f, -linhas * 0.5f, 0f);
+            grade.GetComponent<Grid>().cellSize = celula;
             return grade;
         }
 
-        private static Tilemap ObterTilemap(Transform grade, string nome, string camada)
+        private static Tilemap ObterTilemap(Transform grade, string nome, string camada, int ordem)
         {
             Transform existente = grade.Find(nome);
             if (existente != null)
@@ -253,6 +310,7 @@ namespace DeepDiver.EditorTools
 
             var objeto = new GameObject(nome, typeof(Tilemap), typeof(TilemapRenderer));
             objeto.layer = LayerMask.NameToLayer(camada);
+            objeto.GetComponent<TilemapRenderer>().sortingOrder = ordem;
             objeto.transform.SetParent(grade, false);
 
             var corpo = objeto.AddComponent<Rigidbody2D>();
@@ -268,19 +326,16 @@ namespace DeepDiver.EditorTools
         private static Tilemap ObterTilemapDeEnfeites(Transform grade)
         {
             Transform existente = grade.Find("Enfeites");
-            if (existente != null)
+            if (existente == null)
             {
-                var atual = existente.GetComponent<Tilemap>();
-                atual.ClearAllTiles();
-                return atual;
+                existente = new GameObject("Enfeites", typeof(Tilemap), typeof(TilemapRenderer)).transform;
+                existente.SetParent(grade, false);
+                existente.GetComponent<TilemapRenderer>().sortingOrder = OrdemDosEnfeites;
             }
-
-            var objeto = new GameObject("Enfeites", typeof(Tilemap), typeof(TilemapRenderer));
-            objeto.transform.SetParent(grade, false);
-            objeto.GetComponent<TilemapRenderer>().sortingOrder = 1;
-            var mapa = objeto.GetComponent<Tilemap>();
-            // O pivô dos enfeites é embaixo no centro. Um pixel abaixo da célula, a raiz entra na areia.
-            mapa.tileAnchor = new Vector3(0.5f, -PixelDaArte, 0f);
+            var mapa = existente.GetComponent<Tilemap>();
+            mapa.ClearAllTiles();
+            // O pivô dos enfeites é embaixo no centro: a âncora na base da célula os apoia no piso.
+            mapa.tileAnchor = Vector3.zero;
             return mapa;
         }
 
@@ -302,57 +357,31 @@ namespace DeepDiver.EditorTools
             mapa.GetComponent<CompositeCollider2D>().GenerateGeometry();
         }
 
-        private static TileBase ObterAreia()
+        // Folha de 3 quadros: meio, ponta sem vizinho à esquerda e ponta sem vizinho à direita.
+        private static TileBase ObterTerreno(string nome, string folha)
         {
-            TileDeTerreno tile = ObterTerreno("Areia", "Cenario/tile-areia");
-            var meio = new RuleTile.TilingRule
-            {
-                m_Output = RuleTile.TilingRuleOutput.OutputSprite.Random,
-                m_Sprites = new Sprite[VariacoesDaAreia],
-                m_PerlinScale = EscalaDoSorteio,
-                m_ColliderType = Tile.ColliderType.Grid,
-                m_NeighborPositions = new List<Vector3Int>(),
-            };
-            System.Array.Fill(meio.m_Sprites, tile.m_DefaultSprite);
-            meio.m_Sprites[PosicaoDaConcha] = ImportarArte.Imagem("Cenario/tile-areia-concha");
-            tile.m_TilingRules.Add(meio);
-            return Salvar(tile);
-        }
-
-        private static TileBase ObterRocha()
-        {
-            return Salvar(ObterTerreno("Rocha", "Cenario/tile-rocha"));
-        }
-
-        // Folha de 4 quadros: meio, borda esquerda, borda direita e sozinho.
-        private static TileDeTerreno ObterTerreno(string nome, string folha)
-        {
-            var tile = ObterAsset<TileDeTerreno>(nome);
+            var tile = ObterAsset<RuleTile>(nome);
             tile.m_DefaultSprite = ImportarArte.Quadro(folha, 0);
             // Grid em vez de Sprite: o colisor ocupa a célula inteira, sem seguir o recorte da borda.
             tile.m_DefaultColliderType = Tile.ColliderType.Grid;
             tile.m_TilingRules = new List<RuleTile.TilingRule>
             {
-                CriarRegra(ImportarArte.Quadro(folha, 3), Vector3Int.left, Vector3Int.right),
                 CriarRegra(ImportarArte.Quadro(folha, 1), Vector3Int.left),
                 CriarRegra(ImportarArte.Quadro(folha, 2), Vector3Int.right),
             };
-            return tile;
+            return Salvar(tile);
         }
 
-        /// <summary>Vale quando não há terreno em nenhum dos lados dados.</summary>
-        private static RuleTile.TilingRule CriarRegra(Sprite sprite, params Vector3Int[] ladosVazios)
+        /// <summary>Vale quando não há tile no lado dado.</summary>
+        private static RuleTile.TilingRule CriarRegra(Sprite sprite, Vector3Int ladoVazio)
         {
             var regra = new RuleTile.TilingRule
             {
                 m_Sprites = new[] { sprite },
                 m_ColliderType = Tile.ColliderType.Grid,
-                m_NeighborPositions = new List<Vector3Int>(ladosVazios),
+                m_NeighborPositions = new List<Vector3Int> { ladoVazio },
             };
-            foreach (Vector3Int _ in ladosVazios)
-            {
-                regra.m_Neighbors.Add(RuleTile.TilingRuleOutput.Neighbor.NotThis);
-            }
+            regra.m_Neighbors.Add(RuleTile.TilingRuleOutput.Neighbor.NotThis);
             return regra;
         }
 

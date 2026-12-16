@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 2fc5daa64ec55bf4b8dbe03b418f954a
+guid: 700c5af7110e1ca43b71b93163b8a90a
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2592245624885015718
-    second: tile-areia_0
+      213: 2176492916458680683
+    second: tile-parede_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,12 +115,12 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: tile-areia_0
+      name: tile-parede_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 16
+        width: 8
         height: 16
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -130,19 +130,41 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6a4f4d959a189f320800000000000000
-      internalID: 2592245624885015718
+      spriteID: b617ca5a6c4743e10800000000000000
+      internalID: 2176492916458680683
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: tile-areia_1
+      name: tile-parede_1
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 0
+        width: 8
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7dd6a4991a6c6e54c9909cd351708baa
+      internalID: -2016485549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tile-parede_2
       rect:
         serializedVersion: 2
         x: 16
         y: 0
-        width: 16
+        width: 8
         height: 16
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -152,52 +174,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 976ad8dbf77c0154c86e95ee5bc9d015
-      internalID: 1709750195
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tile-areia_2
-      rect:
-        serializedVersion: 2
-        x: 32
-        y: 0
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 048ed7e7019ba234d84c36fbda1bbd78
-      internalID: 1491344596
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tile-areia_3
-      rect:
-        serializedVersion: 2
-        x: 48
-        y: 0
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 92ba15532a692714d82743d6e34c4b62
-      internalID: -250412496
+      spriteID: d534b6525ab13864cbd335d4c69fee3f
+      internalID: 1925281148
       vertices: []
       indices: 
       edges: []
@@ -206,7 +184,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: e7a6170d013ef274cb69be5b5240e5d4
+    spriteID: 231fd9ebdaf564a499f6ab7e21bc7719
     internalID: 0
     vertices: []
     indices: 
@@ -216,10 +194,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      tile-areia_0: 2592245624885015718
-      tile-areia_1: 1709750195
-      tile-areia_2: 1491344596
-      tile-areia_3: -250412496
+      tile-parede_0: 2176492916458680683
+      tile-parede_1: -2016485549
+      tile-parede_2: 1925281148
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

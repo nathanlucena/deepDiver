@@ -33,9 +33,9 @@ namespace DeepDiver.EditorTools
 
         private static readonly Folha[] Folhas =
         {
-            new Folha("Cenario/tile-areia", 16),
-            new Folha("Cenario/tile-areia-concha"),
-            new Folha("Cenario/tile-rocha", 16),
+            new Folha("Cenario/tile-piso", 16),
+            new Folha("Cenario/tile-parede", 8),
+            new Folha("Cenario/base-rocha"),
             new Folha("Cenario/alga-balanco", 8, SpriteAlignment.BottomCenter),
             new Folha("Cenario/coral", 0, SpriteAlignment.BottomCenter),
             new Folha("Cenario/fundo-andar-1"),

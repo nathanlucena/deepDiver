@@ -1,0 +1,19 @@
+# Piso dos andares, 16x8, repete na horizontal
+paleta:
+. = transparente
+k = #1f1d3d contorno
+d = #34345c rocha escura
+n = #4b4f7d rocha sombra
+m = #6f7aa3 rocha
+u = #b87f4c areia sombra
+y = #e3b96c areia
+Y = #f9e6a6 areia luz
+grade:
+YYYYYYYYYYYYYYYY
+yYYYyyyYYYYyyyyY
+yyyuyyyyyyyyuyyy
+uyyyyyyuuyyyyyyu
+uuyyyyuuuuyyyuuu
+dmmmmddnmmmmmddn
+kdnnnkkdnnnnnkkd
+.kkk...kkkkk..kk

@@ -9,7 +9,7 @@ namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Cria a cena Fase_Teste (DIVE-5): câmera vertical fixa, luz global 2D,
-    /// superfície, paredes, o chão dos 4 andares e o fundo. Não sobrescreve a cena se ela existir.
+    /// limite da água, paredes, o chão dos 4 andares e o fundo. Não sobrescreve a cena se ela existir.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.CriarFaseTeste.Criar
     /// </summary>
@@ -17,8 +17,6 @@ namespace DeepDiver.EditorTools
     {
         public const string CaminhoCena = "Assets/Scenes/Fase_Teste.unity";
         public const string CaminhoConfiguracao = "Assets/Settings/ConfiguracaoFaseTeste.asset";
-        private const string SpriteBase = "UI/Skin/UISprite.psd";
-        private const float EspessuraDoLimite = 2f;
 
         [MenuItem("DeepDiver/Cena/Criar Fase_Teste")]
         public static void Criar()
@@ -101,39 +99,12 @@ namespace DeepDiver.EditorTools
 
         private static void CriarFase(ConfiguracaoFase configuracao)
         {
-            float largura = configuracao.LarguraEmUnidades;
-            float altura = configuracao.AlturaEmUnidades;
             Vector2 centro = configuracao.Centro;
             var raiz = new GameObject("Fase");
             raiz.transform.position = new Vector3(centro.x, centro.y, 0f);
 
-            CriarSuperficie(raiz.transform, new Vector2(0f, altura * 0.5f - 0.05f), new Vector2(largura, 0.1f));
             MontarAndares.Montar(raiz, configuracao);
             MontarFundo.Montar(raiz, configuracao);
-        }
-
-        private static void CriarSuperficie(Transform pai, Vector2 posicao, Vector2 tamanho)
-        {
-            var objeto = new GameObject("Superficie");
-            objeto.transform.SetParent(pai, false);
-            objeto.transform.localPosition = posicao;
-
-            var renderer = objeto.AddComponent<SpriteRenderer>();
-            renderer.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>(SpriteBase);
-            renderer.drawMode = SpriteDrawMode.Sliced;
-            renderer.size = tamanho;
-            renderer.color = new Color(0.55f, 0.85f, 1f, 0.6f);
-            TornarSolida(objeto, tamanho);
-        }
-
-        // Limite de cima da fase: o mergulhador nunca sai da água. Fica na camada Default, que
-        // colide com ele mas não é Chao nem Parede, então não apoia um pulo nem para o nado.
-        private static void TornarSolida(GameObject superficie, Vector2 tamanho)
-        {
-            var colisor = superficie.AddComponent<BoxCollider2D>();
-            // A face de baixo do colisor fica na borda de cima do desenho, o limite da fase.
-            colisor.size = new Vector2(tamanho.x, EspessuraDoLimite);
-            colisor.offset = new Vector2(0f, (tamanho.y + EspessuraDoLimite) * 0.5f);
         }
     }
 }

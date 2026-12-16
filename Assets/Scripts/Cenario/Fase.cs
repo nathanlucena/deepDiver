@@ -10,8 +10,8 @@ namespace DeepDiver.Cenario
     public class Fase : MonoBehaviour
     {
         [Tooltip("Altura da superfície do chão de cada andar, em unidades, relativa a este objeto. " +
-                 "O primeiro é o andar 1 (topo) e o último é o fundo. Use valores inteiros: cada tile tem 1 unidade.")]
-        [SerializeField] private float[] alturasDosAndares = { 6f, 1f, -4f, -9f };
+                 "O primeiro é o andar 1 (topo) e o último é o fundo. Use múltiplos de 0,5: o piso tem meia unidade.")]
+        [SerializeField] private float[] alturasDosAndares = { 2.5f, -1.5f, -5.5f, -9.5f };
 
         /// <summary>Dispara quando um peixe entra nesta fase.</summary>
         public event Action<Peixe> AoPeixeNascer;

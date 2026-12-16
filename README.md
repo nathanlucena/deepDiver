@@ -25,7 +25,7 @@ Jogo mobile 2D (Android, tela vertical) de um mergulhador que caça peixes num m
 | `Assets/Animacoes` | Clips de animação e Animator Controllers |
 | `Assets/Materiais` | Materiais (o das bolhas) |
 | `Assets/Audio` | Sons e músicas (`.wav`, `.mp3`, `.ogg`, pelo LFS) |
-| `Assets/Tiles` | Tiles do cenário: `Areia` e `Rocha` (Rule Tile), `Alga` e `Coral` |
+| `Assets/Tiles` | Tiles do cenário: `Piso` e `Parede` (Rule Tile), `Alga` e `Coral` |
 | `Assets/Input` | Mapa de ações `Controles.inputactions` e a classe gerada `Controles.cs` |
 | `Assets/Settings` | Assets do URP e a `ConfiguracaoFaseTeste` |
 | `Assets/Editor` | Scripts de editor (menu **DeepDiver**) |
@@ -44,7 +44,7 @@ As pastas vazias têm um `.gitkeep`, para o `.meta` da pasta não ficar órfão 
 
 ### Trocar de aparelho e conferir as proporções
 
-A câmera tem de mostrar a área inteira da fase (as duas paredes, o chão e a superfície) em qualquer proporção em retrato. Confira estas:
+A câmera tem de mostrar a área inteira da fase (as duas paredes, o chão e a faixa do HUD em cima) em qualquer proporção em retrato. Confira estas:
 
 | Proporção | Como ver |
 |---|---|
@@ -103,9 +103,9 @@ Os valores do movimento ficam em `Assets/Settings/ConfigMergulhador.asset`:
 | Campo | Valor | Efeito |
 |---|---|---|
 | Velocidade Nado | 2,5 | Unidades por segundo para os lados |
-| Impulso Bracada | 17 | Velocidade inicial da subida (massa 1) |
-| Impulso Pulo No Topo | 9,5 | Velocidade inicial do pulo no andar 1 (massa 1) |
-| Impulso Mergulho | 5 | Velocidade inicial da descida, somada ao peso |
+| Impulso Bracada | 14,5 | Velocidade inicial da subida (massa 1) |
+| Impulso Pulo No Topo | 8 | Velocidade inicial do pulo no andar 1 (massa 1) |
+| Impulso Mergulho | 4,5 | Velocidade inicial da descida, somada ao peso |
 | Tempo Chao Desligado | 0,3 | Segundos com o chão desligado. Se ele ainda estiver no meio do chão, o chão só volta depois que ele sai |
 
 ### Animações
@@ -142,17 +142,17 @@ O nado para os lados não perde velocidade com a resistência.
 
 ### Calibração da braçada
 
-Valores finais: Escala Gravidade **0,5**, Resistencia **2**, Impulso Bracada **17**, Impulso Mergulho **5**, Tempo Chao Desligado **0,3 s**, distância entre andares **5 unidades**, massa 1 e passo de física de 0,02 s.
+Valores finais: Escala Gravidade **0,5**, Resistencia **2**, Impulso Bracada **14,5**, Impulso Mergulho **4,5**, Tempo Chao Desligado **0,3 s**, distância entre andares **4 unidades**, massa 1 e passo de física de 0,02 s.
 
-Medido em simulação no Play Mode, com toques simulados, e depois conferido à mão no Device Simulator:
+Medido em simulação no Play Mode, com os gestos enviados por script:
 
-- 20 de 20 subidas seguidas e 18 de 18 descidas no andar certo, parado e nadando, a 30, 50 e 60 quadros por segundo.
-- A braçada sobe 5,9 unidades, 0,9 acima do chão de cima. Subir leva cerca de 1,8 s e descer, 1,5 s.
-- Com essa água, o Impulso Bracada sobe exatamente um andar entre **15 e 26**. Com 14 ele não alcança o andar de cima, e com 28 sobe dois.
+- 20 de 20 subidas seguidas e 18 de 18 descidas no andar certo, parado, nadando e virando no meio, a 30, 50 e 60 quadros por segundo.
+- A braçada sobe 4,85 unidades, 0,85 acima do chão de cima. Subir leva cerca de 1,7 s e descer, 1,3 s.
+- Com essa água, o Impulso Bracada sobe exatamente um andar entre **13 e 21,5**. Com 12,5 ele não alcança o andar de cima, e com 22 sobe dois.
 
-O pulo no andar 1, com Impulso Pulo No Topo **9,5**, sobe 2,8 unidades e dura 2,5 s. Com 9 ele sobe 2,6. A partir de 10 ele encosta na superfície, que fica 3 unidades acima, e volta: aumentar mais só deixa o pulo mais rápido.
+O pulo no andar 1, com Impulso Pulo No Topo **8**, sobe 2,2 unidades e dura 2,1 s. A partir de 9 ele encosta no limite da água, 2,5 unidades acima da cabeça, e volta: aumentar mais só deixa o pulo mais rápido.
 
-Se mudar a gravidade, a resistência ou a altura dos andares, teste a braçada e o pulo de novo: com Escala Gravidade 0,6 ou Resistencia 2,2 o impulso mínimo passa para 16.
+Se mudar a gravidade, a resistência ou a altura dos andares, teste a braçada e o pulo de novo.
 
 ## Combate
 
@@ -215,7 +215,7 @@ A lista em `Assets/Settings/ConfigFaseTeste.asset` diz com que peixes a `Fase_Te
 | Folga Entre Peixes | 0,2 | Espaço livre mínimo entre dois peixes ao nascer |
 | Distancia Do Mergulhador | 2,5 | Distância mínima até o mergulhador, no andar em que ele começa |
 
-A posição é sorteada a cada partida, e nenhum peixe nasce na parede ou em cima de outro. Com esses valores cabem 9 peixes por andar, e 4 no andar em que o mergulhador começa. Se a lista pedir mais, a fase cria os que couberem e avisa no Console.
+A posição é sorteada a cada partida, e nenhum peixe nasce na parede ou em cima de outro. Com esses valores cabem 10 peixes por andar, e 5 no andar em que o mergulhador começa. Se a lista pedir mais, a fase cria os que couberem e avisa no Console.
 
 ## Pérolas
 
@@ -274,8 +274,10 @@ Os WAV são gerados por `python pixel-art/ferramentas/sons.py`, que usa só a bi
 ## Câmera e unidade da pixel art
 
 - A unidade de referência é **16 pixels por unidade**. Importe os sprites com **Pixels Per Unit = 16**, **Filter Mode = Point (no filter)** e **Compression = None**.
-- A área da fase é **176 x 320 pixels** da arte (11 x 20 tiles de 16 px), com os 4 andares de 80 pixels cada. A largura era 180 px, que dá 11,25 tiles. Com 11 tiles inteiros, cada parede tem 1 tile completo visível em qualquer proporção. Em 16:9 a câmera mostra 11,25 unidades, então as paredes têm 2 colunas de rocha a mais de cada lado, que cobrem essa sobra sem deixar fresta. Os valores ficam no asset `Assets/Settings/ConfiguracaoFaseTeste.asset` (tipo `ConfiguracaoFase`, criado em **Create > DeepDiver > Configuração da fase**).
-- `CameraVerticalFixa` (na Main Camera) deixa a câmera ortográfica e calcula o tamanho por `max(altura / 2, largura / (2 x aspecto))`. Em telas mais altas que 9:16 a largura manda, então as paredes nunca são cortadas e sobra fundo em cima e embaixo.
+- A área da fase é **176 x 320 pixels** da arte (11 x 20 unidades). Os 64 pixels de cima são a faixa do HUD, e abaixo dela vêm os 4 andares de 64 pixels cada: 56 livres e 8 de piso.
+- Cada parede ocupa 6 pixels dentro da área da fase, e a água entre elas tem 164 pixels (10,25 unidades). Em 9:16 a câmera mostra 180 pixels de largura, e a parede aparece com 8. Em 9:20 ela mostra 176, e a parede aparece com 6.
+- Os valores ficam no asset `Assets/Settings/ConfiguracaoFaseTeste.asset` (tipo `ConfiguracaoFase`, criado em **Create > DeepDiver > Configuração da fase**). Se mudar a faixa do HUD (**Altura Do Hud Em Pixels**) ou a parede (**Parede Em Pixels**), monte o cenário de novo. As pontas do piso são desenhadas para a parede de 6 pixels: com outro valor, mude também `PONTA` em `cenario.py`.
+- `CameraVerticalFixa` (na Main Camera) deixa a câmera ortográfica e calcula o tamanho por `max(altura / 2, largura / (2 x aspecto))`. Em telas mais altas que 9:16 a largura manda, então a área da fase nunca é cortada. Sobra água em cima e rocha embaixo.
 
 ## Arte
 
@@ -283,10 +285,10 @@ Os desenhos são grades de texto em `pixel-art/sprites/*.txt` (uma letra por pix
 
 | Script | O que gera |
 |---|---|
-| `cenario.py` | Tiles, algas, corais, fundos, raios de luz, bolhas e pérola |
+| `cenario.py` | Piso, paredes, rocha da base, algas, corais, fundos, raios de luz, bolhas e pérola |
 | `personagens.py` | Quadros do mergulhador e dos peixes, a faca e o `pixel-art/animacoes.json` |
 
-Para mudar um desenho, edite o `.txt` (ou o script, no caso das bordas e dos fundos) e rode na raiz do projeto:
+Para mudar um desenho, edite o `.txt` (ou o script, no caso das pontas do piso, da rocha da base e dos fundos) e rode na raiz do projeto:
 
 ```
 python pixel-art/ferramentas/cenario.py
@@ -299,32 +301,39 @@ O `animacoes.json` diz os quadros, a velocidade e a posição da faca em cada an
 
 ## Andares e paredes
 
-A fase é um conjunto de Tilemaps dentro de `Fase/Grade`: `Paredes` (camada Parede) e um `Chao_Andar_N` por andar (camada Chao), cada um com Tilemap Collider 2D e Composite Collider 2D. O chão de cada andar tem o próprio colisor, para poder ser desligado sozinho. O Tilemap `Enfeites` tem as algas e os corais e não tem colisor.
+O chão e as paredes são Tilemaps em grades separadas, porque as medidas não cabem numa grade só:
 
-A areia e a rocha são Rule Tiles do tipo `TileDeTerreno`: a borda recortada só aparece virada para a água. Ele considera vizinho o terreno de qualquer Tilemap da mesma grade, por isso o chão encosta na parede sem fresta. O colisor é sempre a célula inteira (Collider Type = Grid), sem seguir o recorte do desenho. Uma areia com concha aparece em cerca de 1 a cada 6 tiles.
+| Grade | Célula | Tilemaps |
+|---|---|---|
+| `Fase/Grade` | 1 x 0,5 unidade (tile de 16x8 px) | Um `Chao_Andar_N` por andar (camada Chao) e `Enfeites` |
+| `Fase/Paredes` | 0,5 x 1 unidade (tile de 8x16 px) | `Parede_Esquerda` e `Parede_Direita` (camada Parede) |
+
+Cada Tilemap de parede é deslocado para a face de dentro ficar em x = -5,125 e 5,125. O desenho e o colisor andam juntos. Chão e paredes têm Tilemap Collider 2D e Composite Collider 2D. O chão de cada andar tem o próprio colisor, para poder ser desligado sozinho. O Tilemap `Enfeites` tem as algas e os corais e não tem colisor.
+
+O piso e a parede são Rule Tiles com três desenhos: meio, ponta esquerda e ponta direita. O colisor é sempre a célula inteira (Collider Type = Grid), sem seguir o recorte do desenho. O piso passa por trás da parede e avança 1 pixel sobre a borda dela, então não abre fresta. As paredes sobem 5 unidades acima da fase e têm colunas a mais para fora, que só aparecem em telas mais largas que 9:16.
 
 O cenário escurece com a profundidade por uma tinta azulada nos tiles: 0%, 12%, 26% e 40% do andar 1 ao 4. Os valores e a posição dos enfeites ficam no começo de `Assets/Editor/Cena/MontarAndares.cs`.
 
 ### Fundo
 
-O objeto `Fase/Fundo` tem uma faixa por andar, cada uma com o seu tom de azul, e três raios de luz no andar 1, que balançam devagar (componente `BalancoDaLuz`). Ele é só desenho, atrás de tudo. **DeepDiver > Cena > Montar fundo** apaga e refaz esse objeto pela lista de alturas: rode depois de mudar a altura de um andar.
+O objeto `Fase/Fundo` tem uma faixa por andar, cada uma com o seu tom de azul, e três raios de luz que descem do topo até o piso do andar 1 e balançam devagar (componente `BalancoDaLuz`). Ele é só desenho. **DeepDiver > Cena > Montar fundo** apaga e refaz esse objeto pela lista de alturas: rode depois de mudar a altura de um andar.
 
-Em telas mais altas que a fase sobra espaço em cima e embaixo. Em cima, a faixa `Acima` continua o primeiro tom por mais 5 unidades (cobre até 9:24). Embaixo aparece a cor da câmera, que é o último tom. O fundo tem 15 unidades de largura e a câmera mostra 11,25 em 16:9.
+A faixa `Acima` cobre o espaço do HUD com o primeiro tom e continua 5 unidades acima da fase. Embaixo, a `Base` é a rocha que aparece em telas mais altas que 9:16: ela desce 5 unidades e escurece a cada 8 pixels. Os dois cobrem telas de até 9:24. O fundo tem 15 unidades de largura e a câmera mostra 11,25 em 9:16.
 
 As alturas ficam na lista **Alturas Dos Andares** do componente `Fase`, do topo para o fundo:
 
 | Andar | Altura do chão |
 |---|---|
-| 1 (topo) | 6 |
-| 2 | 1 |
-| 3 | -4 |
-| 4 (fundo) | -9 |
+| 1 (topo) | 2,5 |
+| 2 | -1,5 |
+| 3 | -5,5 |
+| 4 (fundo) | -9,5 |
 
 O chão dos andares 1 a 3 é de sentido único (Platform Effector 2D com **Use One Way**): dá para atravessar vindo de baixo e ficar em pé por cima. O componente `PlataformaAndar` desliga um desses chãos por um instante, só para o corpo que pediu. O chão do andar 4 é sólido dos dois lados.
 
-O objeto `Superficie` tem um Box Collider 2D na borda de cima da fase (altura 10), para o mergulhador nunca sair da água. Ele fica na camada Default, que colide com o mergulhador mas não conta como chão nem como parede.
+O objeto `Superficie` é o limite de cima da água: um Box Collider 2D sem desenho na altura 6, para o mergulhador nunca entrar na faixa do HUD. A água continua desenhada acima dele. Ele fica na camada Default, que colide com o mergulhador mas não conta como chão nem como parede.
 
-Para mudar a altura de um andar, edite a lista com números inteiros e rode **DeepDiver > Cena > Montar andares e paredes**, que apaga e repinta os tiles e os enfeites. Depois rode **Montar fundo**. Pintura feita à mão nesses Tilemaps se perde.
+Para mudar a altura de um andar, edite a lista com múltiplos de 0,5 e rode **DeepDiver > Cena > Montar andares e paredes**, que apaga e repinta os tiles e os enfeites e põe o limite da água no lugar. Depois rode **Montar fundo**. Pintura feita à mão nesses Tilemaps se perde. A posição inicial do mergulhador não muda sozinha: se mexer no andar 1, ajuste o objeto `Mergulhador` na cena.
 
 ## Camadas e matriz de colisão 2D
 
@@ -372,8 +381,8 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 | DeepDiver > Configuração > Player Settings do Android | `DeepDiver.EditorTools.ConfigurarBuildAndroid.Configurar` | Nome, pacote, retrato, IL2CPP, ARM64 e API mínima |
 | DeepDiver > Configuração > Camadas e matriz de colisão 2D | `DeepDiver.EditorTools.ConfigurarFisica2D.Configurar` | Camadas 6 a 11 e a matriz acima |
 | DeepDiver > Cena > Criar Fase_Teste | `DeepDiver.EditorTools.CriarFaseTeste.Criar` | Cria o cenário de teste: câmera, luz, andares, paredes e fundo (não sobrescreve se a cena existir) |
-| DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta os andares, as paredes e os enfeites pela lista de alturas |
-| DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz o fundo e os raios de luz pela lista de alturas e ajusta a cor da câmera |
+| DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta os andares, as paredes e os enfeites pela lista de alturas e posiciona o limite da água |
+| DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz o fundo, os raios de luz e a rocha da base pela lista de alturas e ajusta a cor da câmera |
 | DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art e corte das folhas em quadros |
 | DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Ajustes de importação dos sons |
 | DeepDiver > Arte > Montar animações | `DeepDiver.EditorTools.MontarAnimacoes.Montar` | Atualiza os clips pelo `pixel-art/animacoes.json` |

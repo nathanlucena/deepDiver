@@ -9,32 +9,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4377d64a3c8971e429e4ea7658c3850d, type: 3}
-  m_Name: Rocha
-  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.TileDeTerreno
-  m_DefaultSprite: {fileID: -3848684337088576655, guid: 0fc16da0afbaa6b4bba4f016ceb126e8, type: 3}
+  m_Script: {fileID: 11500000, guid: 9d1514134bc4fbd41bb739b1b9a49231, type: 3}
+  m_Name: Parede
+  m_EditorClassIdentifier: Unity.2D.Tilemap.Extras::UnityEngine.RuleTile
+  m_DefaultSprite: {fileID: 2176492916458680683, guid: 700c5af7110e1ca43b71b93163b8a90a, type: 3}
   m_DefaultGameObject: {fileID: 0}
   m_DefaultColliderType: 2
   m_TilingRules:
   - m_Id: 0
     m_Sprites:
-    - {fileID: 1803798554, guid: 0fc16da0afbaa6b4bba4f016ceb126e8, type: 3}
-    m_GameObject: {fileID: 0}
-    m_MinAnimationSpeed: 1
-    m_MaxAnimationSpeed: 1
-    m_PerlinScale: 0.5
-    m_Output: 0
-    m_ColliderType: 2
-    m_RandomTransform: 0
-    m_Scroll: {x: 0.5, y: 0.5}
-    m_Neighbors: 0200000002000000i
-    m_NeighborPositions:
-    - {x: -1, y: 0, z: 0}
-    - {x: 1, y: 0, z: 0}
-    m_RuleTransform: 0
-  - m_Id: 0
-    m_Sprites:
-    - {fileID: 29385777, guid: 0fc16da0afbaa6b4bba4f016ceb126e8, type: 3}
+    - {fileID: -2016485549, guid: 700c5af7110e1ca43b71b93163b8a90a, type: 3}
     m_GameObject: {fileID: 0}
     m_MinAnimationSpeed: 1
     m_MaxAnimationSpeed: 1
@@ -49,7 +33,7 @@ MonoBehaviour:
     m_RuleTransform: 0
   - m_Id: 0
     m_Sprites:
-    - {fileID: -46308871, guid: 0fc16da0afbaa6b4bba4f016ceb126e8, type: 3}
+    - {fileID: 1925281148, guid: 700c5af7110e1ca43b71b93163b8a90a, type: 3}
     m_GameObject: {fileID: 0}
     m_MinAnimationSpeed: 1
     m_MaxAnimationSpeed: 1
