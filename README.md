@@ -243,15 +243,40 @@ A conta fica em `AlturasDeNado`. Para criar um peixe por código, chame `Sortear
 
 ### Peixes de cada fase (`ConfigFase`)
 
-A lista em `Assets/Settings/ConfigFaseTeste.asset` diz com que peixes a `Fase_Teste` começa. Cada linha tem o **andar** (1 é o topo), o **tipo** (arraste o prefab do peixe) e a **quantidade**. Para outra fase, crie um asset em **Create > DeepDiver > Config dos peixes da fase** e ligue no componente `PosicionadorDePeixes` do objeto `Fase`. Não confunda com a `ConfiguracaoFaseTeste`, que guarda o tamanho da fase para a câmera.
+A fase tem um total de peixes. Alguns já estão na água no começo, e os outros nascem ao longo dela, um de cada vez. Quem cuida disso é o componente `PosicionadorDePeixes` do objeto `Fase`, com os valores de `Assets/Settings/ConfigFaseTeste.asset`. Para outra fase, crie um asset em **Create > DeepDiver > Config dos peixes da fase** e ligue nesse componente. Não confunda com a `ConfiguracaoFaseTeste`, que guarda o tamanho da fase para a câmera.
+
+A lista **Peixes** tem uma linha por tipo: o **tipo** (arraste o prefab), a **quantidade** na fase inteira e os **andares** em que ele pode nascer (1 é o topo). Na `Fase_Teste` são 20:
+
+| Tipo | Quantidade | Andares |
+|---|---|---|
+| Passivo | 14 | 1, 2, 3 e 4 |
+| Agressivo | 6 | 3 e 4 |
 
 | Campo | Valor | Efeito |
 |---|---|---|
+| Peixes No Inicio | 5 | Quantos já estão na água quando a fase começa, sem aviso |
+| Maximo De Vivos | 6 | Máximo na fase ao mesmo tempo, contando o que está em aviso |
+| Maximo Por Andar | 2 | Máximo num andar ao mesmo tempo, contando o que está em aviso |
+| Intervalo Entre Nascimentos | 2 | Segundos, no mínimo, entre um nascimento e o seguinte, já com o aviso |
+| Tempo De Aviso | 1 | Segundos de bolhas antes de o peixe aparecer |
+| Tempo Para Surgir | 0,25 | Segundos que o desenho leva para ficar opaco |
+| Tempo Para Reagir | 0,5 | Nenhum peixe nasce onde o mergulhador possa encostar nele antes disso. Acima de 0,55, o agressivo fica sem lugar no andar do mergulhador quando ele está no meio |
 | Folga Entre Peixes | 0,2 | Espaço livre mínimo entre dois peixes ao nascer |
-| Distancia Do Mergulhador | 2,5 | Distância mínima até o mergulhador, no andar em que ele começa |
-| Diferenca De Altura | 0,6 | Diferença mínima de altura entre dois peixes que nascem no mesmo andar |
+| Diferenca De Altura | 0,6 | Diferença mínima de altura entre dois peixes que nascem no mesmo andar. Vale sempre com 2 no andar. Com 3 ou mais pode não caber, e então diminui |
 
-A posição é sorteada a cada partida, e nenhum peixe nasce com a cauda na parede ou com o colisor em cima de outro. O espaço de cada um é o do maior peixe da lista. Com esses valores cabem 6 peixes por andar, e 2 no andar em que o mergulhador começa. Se a lista pedir mais, a fase cria os que couberem e avisa no Console. A Diferenca De Altura vale sempre com 2 peixes no andar. Com 3 ou mais ela pode não caber nas faixas permitidas, e então diminui até dar lugar a todos.
+Como um peixe nasce:
+
+1. O tipo é sorteado entre os que faltam (quem tem mais peixes por nascer tem mais chance), e depois o andar, a altura e a posição.
+2. O lugar precisa ser seguro: longe do mergulhador, longe dos outros peixes e com a cauda fora da parede. Sem lugar seguro, o nascimento espera e tenta de novo a cada 0,2 s.
+3. As bolhas do prefab `Assets/Prefabs/AvisoDePeixe.prefab` sobem de onde ele vai aparecer. Perto do piso de cima elas duram menos, para não passar dele.
+4. Se o lugar deixar de ser seguro durante o aviso, o aviso recomeça do zero em outro, o mais demorado de alcançar entre os sorteados. Quem nada atrás das bolhas pode fazer isso acontecer várias vezes seguidas.
+5. O peixe aparece aos poucos. Isso é só desenho: ele já nada, causa dano e leva golpe desde o primeiro instante.
+
+A distância segura sai das velocidades do mergulhador e do peixe e do **Tempo Para Reagir**. Com os valores atuais, de centro a centro, são 3,2 unidades para os lados no passivo e 3,6 no agressivo. Na vertical são 3,8, ou 5,3 enquanto ele troca de andar, para o caminho inteiro ficar livre. O peixe só precisa estar longe numa das duas direções. Se você mudar uma velocidade, a distância se ajusta sozinha.
+
+Com o jogo pausado nada nasce, e o aviso espera junto. Depois da vitória ou da derrota também não nasce mais nenhum.
+
+Para mostrar na tela quantos faltam, o `PosicionadorDePeixes` tem `Vivos`, `EmAviso`, `PorNascer` e `Restantes` (a soma dos três), e o evento `AoMudarContagem`, que dispara quando algum muda.
 
 ## Pérolas
 
@@ -271,10 +296,10 @@ Os valores ficam em `Assets/Settings/ConfigPerola.asset`:
 
 ## Fim da fase
 
-O objeto `GerenciadorDaFase` da cena conta os peixes vivos e decide o fim da fase, que acontece uma vez só:
+O objeto `GerenciadorDaFase` da cena decide o fim da fase, que acontece uma vez só:
 
-- **Vitória:** quando o último peixe morre, o jogo pausa, o evento `AoVencer` dispara e o Console mostra `[Fase] Vitória`. Ainda não há tela de vitória: para jogar de novo, pare e dê Play outra vez.
-- **Derrota:** quando o mergulhador morre, o evento `AoPerder` dispara, o Console mostra `[Fase] Derrota` e a fase recomeça do zero depois de 2 segundos (campo **Tempo Para Recomecar**). Morto, ele não responde aos gestos.
+- **Vitória:** quando o último peixe da fase morre, sem nenhum em aviso nem por nascer, o jogo pausa, o evento `AoVencer` dispara e o Console mostra `[Fase] Vitória`. Ainda não há tela de vitória: para jogar de novo, pare e dê Play outra vez.
+- **Derrota:** quando o mergulhador morre, o evento `AoPerder` dispara, o Console mostra `[Fase] Derrota` e a fase recomeça do zero, com todos os peixes, depois de 2 segundos (campo **Tempo Para Recomecar**). Morto, ele não responde aos gestos.
 
 Com o jogo pausado, os gestos e as teclas não fazem nada.
 
@@ -289,7 +314,7 @@ O objeto `GerenciadorDeAudio` da cena escuta os eventos do jogo e toca os efeito
 | `ataque` e `acerto` | Juntos, quando a faca acerta alguém |
 | `dano` | A cada dano no mergulhador, inclusive o último |
 | `perola` | Ao coletar uma pérola |
-| `vitoria` | No último peixe, mesmo com o jogo pausado |
+| `vitoria` | No último peixe da fase, mesmo com o jogo pausado |
 | `derrota` | Quando a vida acaba. Dura 1,3 s e termina antes de a fase recomeçar |
 
 A faca está sempre ativa e não há comando de ataque. Por isso o golpe de ar (`ataque`) não toca sozinho: ele soa só quando acerta, baixo, por baixo do `acerto`.

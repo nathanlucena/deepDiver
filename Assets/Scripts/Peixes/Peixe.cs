@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using DeepDiver.Cenario;
 using DeepDiver.Coletaveis;
@@ -45,11 +46,19 @@ namespace DeepDiver.Peixes
         /// <summary>Altura do centro acima do chão do andar, sem a ondulação.</summary>
         public float AlturaDeNado { get; private set; }
 
-        /// <summary>Largura do colisor, em unidades. Funciona também no prefab, antes do Awake.</summary>
-        public float Largura => GetComponent<BoxCollider2D>().size.x;
+        // Os quatro a seguir funcionam também no prefab, antes do Awake.
 
-        /// <summary>Distância entre o colisor e a parede em que ele vira. Também funciona no prefab.</summary>
+        /// <summary>Largura e altura do colisor, em unidades.</summary>
+        public Vector2 Tamanho => (colisor != null ? colisor : GetComponent<BoxCollider2D>()).size;
+
+        /// <summary>Distância entre o colisor e a parede em que ele vira.</summary>
         public float FolgaDaParede => config.FolgaDaParede;
+
+        /// <summary>Quanto ele sobe e desce em volta da altura de nado.</summary>
+        public float Ondulacao => config.Ondulacao;
+
+        /// <summary>A maior velocidade que ele pode ter para os lados.</summary>
+        public virtual float VelocidadeMaxima => config.Velocidade;
 
         /// <summary>1 = virado para a direita, -1 = virado para a esquerda.</summary>
         public int Sentido => sentido;
@@ -104,6 +113,35 @@ namespace DeepDiver.Peixes
             Corpo.position = transform.position;
             Virar(sentidoInicial);
             fase.AvisarNascimento(this);
+        }
+
+        /// <summary>
+        /// Faz o desenho aparecer aos poucos. É só visual: ele já nada, causa dano e leva golpe.
+        /// </summary>
+        public void Surgir(float duracao)
+        {
+            StartCoroutine(Aparecer(duracao));
+        }
+
+        private IEnumerator Aparecer(float duracao)
+        {
+            SpriteRenderer[] desenhos = visual.GetComponentsInChildren<SpriteRenderer>();
+            for (float tempo = 0f; tempo < duracao; tempo += Time.deltaTime)
+            {
+                MudarOpacidade(desenhos, tempo / duracao);
+                yield return null;
+            }
+            MudarOpacidade(desenhos, 1f);
+        }
+
+        private static void MudarOpacidade(SpriteRenderer[] desenhos, float opacidade)
+        {
+            foreach (SpriteRenderer desenho in desenhos)
+            {
+                Color cor = desenho.color;
+                cor.a = opacidade;
+                desenho.color = cor;
+            }
         }
 
         private void FixedUpdate()

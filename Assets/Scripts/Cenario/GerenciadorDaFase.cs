@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using DeepDiver.Combate;
-using DeepDiver.Peixes;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -15,24 +14,23 @@ namespace DeepDiver.Cenario
     }
 
     /// <summary>
-    /// Conta os peixes vivos e decide o fim da fase. Cada fase termina uma vez só.
+    /// Decide o fim da fase. Cada fase termina uma vez só.
     /// </summary>
     public class GerenciadorDaFase : MonoBehaviour
     {
-        [SerializeField] private Fase fase;
+        [SerializeField] private PosicionadorDePeixes peixes;
         [SerializeField] private Vida vidaDoMergulhador;
 
         [Tooltip("Segundos entre a derrota e o recomeço da fase.")]
         [SerializeField, Min(0f)] private float tempoParaRecomecar = 2f;
 
-        /// <summary>Dispara quando o último peixe morre, com o jogo já pausado.</summary>
+        /// <summary>Dispara quando o último peixe da fase morre, com o jogo já pausado.</summary>
         public event Action AoVencer;
 
         /// <summary>Dispara quando o mergulhador morre. A fase recomeça logo depois.</summary>
         public event Action AoPerder;
 
         public EstadoDaFase Estado { get; private set; } = EstadoDaFase.Jogando;
-        public int PeixesVivos { get; private set; }
 
         private void Awake()
         {
@@ -42,27 +40,20 @@ namespace DeepDiver.Cenario
 
         private void OnEnable()
         {
-            fase.AoPeixeNascer += ContarPeixe;
-            fase.AoPeixeMorrer += DescontarPeixe;
+            peixes.AoMudarContagem += ConferirVitoria;
             vidaDoMergulhador.AoMorrer += Perder;
         }
 
         private void OnDisable()
         {
-            fase.AoPeixeNascer -= ContarPeixe;
-            fase.AoPeixeMorrer -= DescontarPeixe;
+            peixes.AoMudarContagem -= ConferirVitoria;
             vidaDoMergulhador.AoMorrer -= Perder;
         }
 
-        private void ContarPeixe(Peixe peixe)
+        // Peixe em aviso ou por nascer também conta: sem nenhum vivo, a fase pode não ter acabado.
+        private void ConferirVitoria()
         {
-            PeixesVivos++;
-        }
-
-        private void DescontarPeixe(Peixe peixe)
-        {
-            PeixesVivos--;
-            if (PeixesVivos == 0 && Estado == EstadoDaFase.Jogando)
+            if (peixes.Restantes == 0 && Estado == EstadoDaFase.Jogando)
             {
                 Vencer();
             }

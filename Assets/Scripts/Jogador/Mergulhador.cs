@@ -95,6 +95,12 @@ namespace DeepDiver.Jogador
         /// <summary>1 = virado para a direita, -1 = virado para a esquerda.</summary>
         public int Sentido => sentido;
 
+        /// <summary>Caixa do colisor, no mundo.</summary>
+        public Bounds Limites => colisor.bounds;
+
+        public float VelocidadeNado => config.VelocidadeNado;
+        public float VelocidadeVertical => config.VelocidadeVertical;
+
         private float Pes => colisor.bounds.min.y;
 
         private void Awake()
@@ -148,12 +154,12 @@ namespace DeepDiver.Jogador
             }
             Apoiado = apoiado;
             AtenderPedido(apoiado);
-            corpo.linearVelocityY = VelocidadeVertical();
+            corpo.linearVelocityY = CalcularVelocidadeVertical();
         }
 
         // O corpo não tem gravidade: a subida e a descida usam a mesma velocidade, sempre constante,
         // menos perto do alto, onde ele freia e acelera na mesma medida.
-        private float VelocidadeVertical()
+        private float CalcularVelocidadeVertical()
         {
             if (sentidoVertical == 0)
             {

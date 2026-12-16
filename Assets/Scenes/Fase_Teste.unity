@@ -508,7 +508,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5a640c85d1ac38498777ead67c087d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.GerenciadorDaFase
-  fase: {fileID: 346528674}
+  peixes: {fileID: 346528675}
   vidaDoMergulhador: {fileID: 952552297}
   tempoParaRecomecar: 2
 --- !u!4 &180051606
@@ -2198,6 +2198,7 @@ MonoBehaviour:
   camadaParede:
     serializedVersion: 2
     m_Bits: 512
+  prefabDoAviso: {fileID: 9107678982356451709, guid: 87fe3ac2411e6c84b892bdc422e1170a, type: 3}
 --- !u!1 &412590110
 GameObject:
   m_ObjectHideFlags: 0

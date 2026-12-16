@@ -12,6 +12,8 @@ namespace DeepDiver.Peixes
         // Distância em que ele já está em cima do mergulhador. Sem ela, viraria a cada passo.
         private const float FolgaDeAlinhamento = 0.1f;
 
+        public override float VelocidadeMaxima => Mathf.Max(Config.Velocidade, Config.VelocidadePerseguicao);
+
         protected override float Nadar()
         {
             bool persegue = Mergulhador.AndarAtual == Andar && Mergulhador.Estado != EstadoMergulhador.Morto;
