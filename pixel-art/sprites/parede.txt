@@ -1,0 +1,24 @@
+# Parede da esquerda, 8x16, repete na vertical. A água fica à direita
+paleta:
+. = transparente
+k = #1f1d3d contorno
+d = #34345c rocha escura
+n = #4b4f7d rocha sombra
+m = #6f7aa3 rocha
+grade:
+nmmmmmdk
+nnnnnndk
+nnnnnddk
+dddddddk
+kkkkkkk.
+mmmnkmdk
+nnndknnk
+nnddkndk
+nddkkddk
+kkkkkkk.
+mmmmmnk.
+nnnnnndk
+nnnnnndk
+nnnnnddk
+ddddddk.
+kkkkkkk.

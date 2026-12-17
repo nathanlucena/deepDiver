@@ -1,0 +1,24 @@
+# coracao vazio 16x16, luz de cima à esquerda
+paleta:
+. = transparente
+k = #1b1a33 contorno
+d = #34345c fundo
+n = #4b4f7d fundo claro
+m = #8fa3b8 borda
+grade:
+................
+..kkkk....kkkk..
+.kmmmmk..kmmmmk.
+kmddddmkkmddddmk
+kmdddddmmddddnmk
+kmdddddddddddnmk
+kmdddddddddddnmk
+kmddddddddddnnmk
+.kmddddddddnnmk.
+..kmddddddnnmk..
+...kmddddnnmk...
+....kmddnnmk....
+.....kmnnmk.....
+......kmmk......
+.......kk.......
+................

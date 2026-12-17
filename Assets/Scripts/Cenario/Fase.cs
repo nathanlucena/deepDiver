@@ -10,8 +10,11 @@ namespace DeepDiver.Cenario
     public class Fase : MonoBehaviour
     {
         [Tooltip("Altura da superfície do chão de cada andar, em unidades, relativa a este objeto. " +
-                 "O primeiro é o andar 1 (topo) e o último é o fundo. Use valores inteiros: cada tile tem 1 unidade.")]
-        [SerializeField] private float[] alturasDosAndares = { 6f, 1f, -4f, -9f };
+                 "O primeiro é o andar 1 (topo) e o último é o fundo. Use múltiplos de 0,5: o piso tem meia unidade.")]
+        [SerializeField] private float[] alturasDosAndares = { 2.5f, -1.5f, -5.5f, -9.5f };
+
+        // Do topo para o fundo. A posição de quem não abre fica vazia.
+        private PlataformaAndar[] pisos;
 
         /// <summary>Dispara quando um peixe entra nesta fase.</summary>
         public event Action<Peixe> AoPeixeNascer;
@@ -20,6 +23,31 @@ namespace DeepDiver.Cenario
         public event Action<Peixe> AoPeixeMorrer;
 
         public int QuantidadeDeAndares => alturasDosAndares.Length;
+
+        /// <summary>
+        /// Piso do andar, para abrir. Nulo no fundo, que não se atravessa. Vale a partir do Start.
+        /// </summary>
+        public PlataformaAndar PisoDoAndar(int andar)
+        {
+            pisos ??= ListarPisos();
+            return pisos[andar - 1];
+        }
+
+        /// <summary>Do chão do andar até o piso de cima. Infinito no andar 1, que não tem piso em cima.</summary>
+        public float EspacoLivre(int andar)
+        {
+            return andar == 1 ? float.PositiveInfinity : PisoDoAndar(andar - 1).Base - AlturaDoAndar(andar);
+        }
+
+        private PlataformaAndar[] ListarPisos()
+        {
+            var lista = new PlataformaAndar[QuantidadeDeAndares];
+            foreach (PlataformaAndar piso in GetComponentsInChildren<PlataformaAndar>())
+            {
+                lista[AndarNaAltura(piso.Topo) - 1] = piso;
+            }
+            return lista;
+        }
 
         /// <summary>O peixe chama ao ser posto num andar.</summary>
         public void AvisarNascimento(Peixe peixe)

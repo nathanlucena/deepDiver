@@ -20,7 +20,6 @@ namespace DeepDiver.Jogador
     public class Mergulhador : MonoBehaviour
     {
         [SerializeField] private ConfigMergulhador config;
-        [SerializeField] private ConfigAgua agua;
         [SerializeField] private InputGestos gestos;
         [SerializeField] private Fase fase;
         [SerializeField] private Arma arma;
@@ -36,6 +35,13 @@ namespace DeepDiver.Jogador
 
         // Acima disso ele está subindo ou afundando, mesmo que passe rente a um chão.
         private const float VelocidadeApoiado = 0.1f;
+
+        // Suaviza a virada no alto da subida: ele freia e volta a acelerar com esta aceleração.
+        private const float AceleracaoNaVirada = 40f;
+        private const float VelocidadeNaVirada = 1f;
+
+        // Morto, ele afunda a esta parte da velocidade vertical.
+        private const float RitmoMorto = 0.5f;
 
         private enum Pedido
         {
@@ -54,10 +60,24 @@ namespace DeepDiver.Jogador
         private int sentido = 1;
         private Pedido pedido = Pedido.Nenhum;
 
-        /// <summary>Dispara na braçada, que sobe um andar, e no pulo do andar do topo.</summary>
+        // 1 = subindo, -1 = descendo, 0 = apoiado num chão.
+        private int sentidoVertical;
+
+        // Altura dos pés em que a subida vira descida. Infinito quando a descida não veio de um alto.
+        private float alturaDaVirada = float.PositiveInfinity;
+
+        // Chão que ele está atravessando. Nulo, todos os chãos o seguram.
+        private PlataformaAndar travessia;
+        private int sentidoDaTravessia;
+        private bool travessiaInvertida;
+
+        // Andar onde ele está de fato, mesmo antes de pousar. Muda ao terminar de passar por um chão.
+        private int andarNoAr = 1;
+
+        /// <summary>Dispara na braçada, no pulo do andar do topo e ao inverter uma descida.</summary>
         public event Action AoDarBracada;
 
-        /// <summary>Dispara quando ele atravessa o chão para descer um andar.</summary>
+        /// <summary>Dispara no mergulho e ao inverter uma subida.</summary>
         public event Action AoMergulhar;
 
         public EstadoMergulhador Estado => estado;
@@ -68,11 +88,20 @@ namespace DeepDiver.Jogador
         /// <summary>
         /// Último andar em que ele se apoiou. Durante a braçada e o mergulho continua sendo o de
         /// origem, até pousar no outro: assim os peixes não mudam de ideia no meio do caminho.
+        /// Se ele inverter depois de passar por um chão, já vale o andar em que está.
         /// </summary>
         public int AndarAtual { get; private set; } = 1;
 
         /// <summary>1 = virado para a direita, -1 = virado para a esquerda.</summary>
         public int Sentido => sentido;
+
+        /// <summary>Caixa do colisor, no mundo.</summary>
+        public Bounds Limites => colisor.bounds;
+
+        public float VelocidadeNado => config.VelocidadeNado;
+        public float VelocidadeVertical => config.VelocidadeVertical;
+
+        private float Pes => colisor.bounds.min.y;
 
         private void Awake()
         {
@@ -98,63 +127,163 @@ namespace DeepDiver.Jogador
         private void Start()
         {
             AndarAtual = fase.AndarNaAltura(corpo.position.y);
+            andarNoAr = AndarAtual;
             Nadar(sentido);
         }
 
         private void FixedUpdate()
         {
-            // Aplicado a cada passo para o ajuste no Inspector valer com o jogo rodando.
-            agua.AplicarEm(corpo);
-            corpo.linearVelocityX = estado == EstadoMergulhador.Nadando ? sentido * VelocidadeCompensada() : 0f;
+            corpo.linearVelocityX = estado == EstadoMergulhador.Nadando ? sentido * config.VelocidadeNado : 0f;
+            SeguirTravessia();
             bool apoiado = EstaApoiado(out RaycastHit2D chao);
             if (apoiado)
             {
                 AndarAtual = fase.AndarNaAltura(chao.point.y);
+                andarNoAr = AndarAtual;
+                sentidoVertical = 0;
+            }
+            else if (sentidoVertical == 0)
+            {
+                Descer();
+            }
+            else if (sentidoVertical > 0 && corpo.linearVelocityY < VelocidadeApoiado)
+            {
+                // Parado no meio da subida: bateu no limite da água ou chegou ao alto.
+                alturaDaVirada = Pes;
+                sentidoVertical = -1;
             }
             Apoiado = apoiado;
-            AtenderPedido(apoiado, chao);
+            AtenderPedido(apoiado);
+            corpo.linearVelocityY = CalcularVelocidadeVertical();
         }
 
-        // O pedido vale só para o passo seguinte ao gesto: no ar ele é descartado.
-        private void AtenderPedido(bool apoiado, RaycastHit2D chao)
+        // O corpo não tem gravidade: a subida e a descida usam a mesma velocidade, sempre constante,
+        // menos perto do alto, onde ele freia e acelera na mesma medida.
+        private float CalcularVelocidadeVertical()
         {
-            Pedido atual = pedido;
-            pedido = Pedido.Nenhum;
-            if (!apoiado)
+            if (sentidoVertical == 0)
+            {
+                return 0f;
+            }
+            if (estado == EstadoMergulhador.Morto)
+            {
+                return sentidoVertical * config.VelocidadeVertical * RitmoMorto;
+            }
+            float falta = Mathf.Max(0f, alturaDaVirada - Pes);
+            float naVirada = Mathf.Sqrt(VelocidadeNaVirada * VelocidadeNaVirada + 2f * AceleracaoNaVirada * falta);
+            float velocidade = Mathf.Min(config.VelocidadeVertical, naVirada);
+            if (sentidoVertical > 0)
+            {
+                // O último passo termina bem no alto, sem passar dele.
+                velocidade = Mathf.Min(velocidade, falta / Time.fixedDeltaTime);
+            }
+            return sentidoVertical * velocidade;
+        }
+
+        // Fecha o chão assim que ele sai. Roda também com ele morto.
+        private void SeguirTravessia()
+        {
+            if (travessia == null || travessia.LadoDe(colisor) != sentidoDaTravessia)
             {
                 return;
             }
-
-            switch (atual)
+            if (!travessiaInvertida)
             {
-                case Pedido.Bracada:
-                    DarBracada();
-                    break;
-                case Pedido.Mergulho:
-                    DarMergulho(chao);
-                    break;
+                andarNoAr -= sentidoDaTravessia;
+            }
+            travessia.FecharPara(colisor);
+            travessia = null;
+        }
+
+        private void AbrirTravessia(PlataformaAndar piso, int lado)
+        {
+            travessia = piso;
+            sentidoDaTravessia = lado;
+            travessiaInvertida = false;
+            travessia.AbrirPara(colisor);
+        }
+
+        // Volta para o lado de onde veio.
+        private void InverterTravessia()
+        {
+            sentidoDaTravessia = -sentidoDaTravessia;
+            travessiaInvertida = !travessiaInvertida;
+        }
+
+        // O pedido vale só para o passo seguinte ao gesto.
+        private void AtenderPedido(bool apoiado)
+        {
+            Pedido atual = pedido;
+            pedido = Pedido.Nenhum;
+            // No meio do chão, voltando para o andar de origem, ele termina de sair primeiro.
+            bool voltando = travessia != null && travessiaInvertida;
+            if (voltando)
+            {
+                return;
+            }
+            if (atual == Pedido.Bracada && sentidoVertical <= 0)
+            {
+                DarBracada();
+            }
+            else if (atual == Pedido.Mergulho && sentidoVertical >= 0)
+            {
+                Mergulhar(apoiado);
             }
         }
 
+        // Do chão ou no meio de uma descida.
         private void DarBracada()
         {
-            // No andar do topo não há para onde subir: vira um pulo que volta para o mesmo chão.
-            bool noTopo = AndarAtual == 1;
-            corpo.AddForceY(noTopo ? config.ImpulsoPuloNoTopo : config.ImpulsoBracada, ForceMode2D.Impulse);
+            PlataformaAndar acima = andarNoAr > 1 ? fase.PisoDoAndar(andarNoAr - 1) : null;
+            if (travessia != null)
+            {
+                // Ainda não saiu do chão do mergulho: volta para cima dele.
+                InverterTravessia();
+                alturaDaVirada = travessia.Topo + config.FolgaDaSubida;
+            }
+            else if (acima != null)
+            {
+                AbrirTravessia(acima, 1);
+                alturaDaVirada = acima.Topo + config.FolgaDaSubida;
+            }
+            else
+            {
+                // No andar do topo não há para onde subir: vira um pulo que volta para o mesmo chão.
+                alturaDaVirada = Pes + config.AlturaDoPulo;
+            }
+            AndarAtual = andarNoAr;
+            sentidoVertical = 1;
             Apoiado = false;
             AoDarBracada?.Invoke();
         }
 
-        private void DarMergulho(RaycastHit2D chao)
+        // Só do chão ele atravessa para o andar de baixo. Na subida, ele desce e pousa.
+        private void Mergulhar(bool apoiado)
         {
-            // O chão do fundo não tem PlataformaAndar, então no último andar nada acontece.
-            if (chao.collider.TryGetComponent(out PlataformaAndar plataforma))
+            if (apoiado)
             {
-                plataforma.DesligarPara(colisor, config.TempoChaoDesligado);
-                corpo.AddForceY(-config.ImpulsoMergulho, ForceMode2D.Impulse);
-                Apoiado = false;
-                AoMergulhar?.Invoke();
+                PlataformaAndar piso = fase.PisoDoAndar(andarNoAr);
+                if (piso == null)
+                {
+                    // O fundo não se atravessa.
+                    return;
+                }
+                AbrirTravessia(piso, -1);
             }
+            else if (travessia != null)
+            {
+                InverterTravessia();
+            }
+            AndarAtual = andarNoAr;
+            Descer();
+            Apoiado = false;
+            AoMergulhar?.Invoke();
+        }
+
+        private void Descer()
+        {
+            sentidoVertical = -1;
+            alturaDaVirada = float.PositiveInfinity;
         }
 
         private bool EstaApoiado(out RaycastHit2D chao)
@@ -179,15 +308,6 @@ namespace DeepDiver.Jogador
 
         private void OnCollisionEnter2D(Collision2D colisao) => PararNaParede(colisao);
 
-        /// <summary>
-        /// A física divide a velocidade por (1 + dt * resistência) em cada passo. Compensar antes
-        /// faz o nado ter a velocidade exata da config, qualquer que seja a resistência da água.
-        /// </summary>
-        private float VelocidadeCompensada()
-        {
-            return config.VelocidadeNado * (1f + Time.fixedDeltaTime * corpo.linearDamping);
-        }
-
         // O Stay cobre quem volta a nadar sem ter desencostado da parede.
         private void OnCollisionStay2D(Collision2D colisao) => PararNaParede(colisao);
 
@@ -202,11 +322,20 @@ namespace DeepDiver.Jogador
         }
 
         // Morto, ele só afunda até o chão: guarda a arma, esquece o que foi pedido e ignora os gestos.
+        // Se estiver subindo pelo meio de um chão, sai por baixo dele.
         private void Morrer()
         {
             MudarEstado(EstadoMergulhador.Morto);
             pedido = Pedido.Nenhum;
             arma.enabled = false;
+            if (sentidoVertical > 0)
+            {
+                if (travessia != null && sentidoDaTravessia > 0)
+                {
+                    InverterTravessia();
+                }
+                Descer();
+            }
         }
 
         private void AoDeslizar(Direcao direcao)

@@ -14,4 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Peixes.ConfigPeixe
   velocidade: 1.5
   velocidadePerseguicao: 2
-  alturaDoNado: 0.5
+  meiaAlturaDoDesenho: 0.8125
+  ondulacao: 0.125
+  tempoDaOndulacao: 2.5
+  espacoNoAndarDoTopo: 3.9
+  faixaEvitada: {x: 1.39, y: 1.82}
+  folgaDaParede: 0.55

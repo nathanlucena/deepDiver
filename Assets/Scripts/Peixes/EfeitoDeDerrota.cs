@@ -15,7 +15,7 @@ namespace DeepDiver.Peixes
         [Tooltip("Segundos até sumir.")]
         [SerializeField, Min(0.1f)] private float duracao = 0.5f;
 
-        [Tooltip("Quanto ele sobe até sumir, em unidades.")]
+        [Tooltip("Quanto ele sobe até sumir, em unidades. Perto do piso de cima, sobe menos.")]
         [SerializeField, Min(0f)] private float subida = 0.5f;
 
         private SpriteRenderer desenho;
@@ -31,10 +31,13 @@ namespace DeepDiver.Peixes
             animator.Play(Dano);
         }
 
-        /// <summary>Vira o desenho para o lado em que o peixe estava: 1 = direita, -1 = esquerda.</summary>
-        public void Virar(int lado)
+        /// <summary>Chame logo depois de instanciar.</summary>
+        /// <param name="lado">Lado em que o peixe estava virado: 1 = direita, -1 = esquerda.</param>
+        /// <param name="espacoAcima">Quanto o desenho pode subir sem passar do limite do andar.</param>
+        public void Iniciar(int lado, float espacoAcima)
         {
             transform.localScale = new Vector3(lado, 1f, 1f);
+            subida = Mathf.Clamp(espacoAcima, 0f, subida);
         }
 
         private void Update()

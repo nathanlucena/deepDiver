@@ -1,47 +1,42 @@
-using System.Collections;
 using UnityEngine;
 
 namespace DeepDiver.Cenario
 {
     /// <summary>
-    /// Chão de um andar que se atravessa vindo de baixo (Platform Effector 2D) e que pode
-    /// ser desligado por um instante para um corpo descer. O chão do fundo não tem este componente.
+    /// Chão de um andar que pode ser aberto para um corpo passar. Fechado, é sólido por cima e por
+    /// baixo. Quem abre decide a hora de fechar, porque só ele sabe para que lado o corpo vai sair.
+    /// O chão do fundo não tem este componente.
     /// </summary>
-    [RequireComponent(typeof(CompositeCollider2D), typeof(PlatformEffector2D))]
+    [RequireComponent(typeof(CompositeCollider2D))]
     public class PlataformaAndar : MonoBehaviour
     {
-        private static readonly WaitForFixedUpdate EsperarPasso = new WaitForFixedUpdate();
-
         private Collider2D chao;
+
+        /// <summary>Altura da superfície, no mundo.</summary>
+        public float Topo => chao.bounds.max.y;
+
+        /// <summary>Altura da face de baixo, no mundo.</summary>
+        public float Base => chao.bounds.min.y;
 
         private void Awake()
         {
             chao = GetComponent<CompositeCollider2D>();
         }
 
-        /// <summary>
-        /// Desliga o chão só para o colisor dado. Religa depois dos segundos pedidos, ou mais
-        /// tarde se ele ainda estiver no meio do chão, para não ser empurrado de volta.
-        /// </summary>
-        public void DesligarPara(Collider2D quem, float segundos)
-        {
-            StartCoroutine(Desligar(quem, segundos));
-        }
+        /// <summary>Deixa só o colisor dado atravessar, nos dois sentidos.</summary>
+        public void AbrirPara(Collider2D quem) => Physics2D.IgnoreCollision(quem, chao, true);
 
-        private IEnumerator Desligar(Collider2D quem, float segundos)
-        {
-            Physics2D.IgnoreCollision(quem, chao, true);
-            float religarEm = Time.fixedTime + segundos;
-            do
-            {
-                yield return EsperarPasso;
-            }
-            while (quem != null && (Time.fixedTime < religarEm || quem.bounds.Intersects(chao.bounds)));
+        /// <summary>Volta a ser sólido. Só feche com o corpo fora do chão, senão ele é empurrado.</summary>
+        public void FecharPara(Collider2D quem) => Physics2D.IgnoreCollision(quem, chao, false);
 
-            if (quem != null)
+        /// <summary>1 = o corpo está todo acima do chão, -1 = todo abaixo, 0 = ainda no meio.</summary>
+        public int LadoDe(Collider2D quem)
+        {
+            if (quem.bounds.min.y >= Topo)
             {
-                Physics2D.IgnoreCollision(quem, chao, false);
+                return 1;
             }
+            return quem.bounds.max.y <= Base ? -1 : 0;
         }
     }
 }

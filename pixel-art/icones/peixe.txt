@@ -1,0 +1,26 @@
+# peixe 16x16, partiu do peixe passivo, luz de cima
+paleta:
+. = transparente
+k = #1b1a33 contorno
+o = #d98a3a sombra
+y = #f5c945 base
+Y = #fff0a0 luz
+b = #4fb4e0 listra
+w = #e8f4f2 brilho
+grade:
+................
+................
+......kkkkk.....
+kk..kkbbYYYkk...
+kYkkYYbbYYYYYk..
+kyYkYYbbYYwwYYk.
+kyyYyyybbywkkyyk
+.kyyyyybbywkkyyk
+.kyyyyybbyywwyyk
+kyyoyyybbyyyyyyk
+kyokooybbyyyook.
+kokkoobbyyoook..
+kk..kkbboookk...
+......kkkkk.....
+................
+................

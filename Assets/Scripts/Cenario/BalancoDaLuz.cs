@@ -14,6 +14,11 @@ namespace DeepDiver.Cenario
         [Tooltip("Segundos de uma ida e volta.")]
         [SerializeField, Min(0.1f)] private float periodo = 8f;
 
+        // A Unity mistura a transparência em cor linear, e a arte foi feita em cor comum: sem diminuir,
+        // o raio fica mais claro que o desenho.
+        [Tooltip("Força do raio no ponto mais forte. Com 0,6 a cor fica próxima da arte aprovada.")]
+        [SerializeField, Range(0f, 1f)] private float forca = 0.6f;
+
         [Tooltip("Parte do brilho que some no ponto mais fraco.")]
         [SerializeField, Range(0f, 1f)] private float variacaoDoBrilho = 0.3f;
 
@@ -33,7 +38,7 @@ namespace DeepDiver.Cenario
             // Anda de pixel em pixel, para não tremer contra a grade da arte.
             float deslocamento = Mathf.Round(Mathf.Sin(angulo) * amplitudeEmPixels) / PixelsPorUnidade;
             transform.localPosition = origem + new Vector3(deslocamento, 0f, 0f);
-            float brilho = 1f - variacaoDoBrilho * 0.5f * (1f + Mathf.Cos(angulo));
+            float brilho = forca * (1f - variacaoDoBrilho * 0.5f * (1f + Mathf.Cos(angulo)));
             desenho.color = new Color(1f, 1f, 1f, brilho);
         }
     }

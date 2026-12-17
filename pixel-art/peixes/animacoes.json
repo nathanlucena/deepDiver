@@ -1,0 +1,80 @@
+{
+ "peixe-passivo": {
+  "quadro": [
+   32,
+   24
+  ],
+  "colisor_px": [
+   7,
+   5.5,
+   18,
+   13
+  ],
+  "ancora_px": [
+   16,
+   12
+  ],
+  "animacoes": {
+   "nadando": {
+    "fps": 6,
+    "repete": true,
+    "quadros": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "dano": {
+    "fps": 10,
+    "repete": false,
+    "quadros": [
+     6,
+     7,
+     8
+    ]
+   }
+  }
+ },
+ "peixe-agressivo": {
+  "quadro": [
+   40,
+   32
+  ],
+  "colisor_px": [
+   9.5,
+   8,
+   21,
+   16
+  ],
+  "ancora_px": [
+   20,
+   16
+  ],
+  "animacoes": {
+   "nadando": {
+    "fps": 8,
+    "repete": true,
+    "quadros": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "dano": {
+    "fps": 10,
+    "repete": false,
+    "quadros": [
+     6,
+     7,
+     8
+    ]
+   }
+  }
+ }
+}

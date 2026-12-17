@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5dff8521b19a2914da6513f7fa5f5b07, type: 3}
+  m_Name: ConfigCombo
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.ConfigCombo
+  tempoDaBarra: 2
+  minimoNaTela: 2
+  inicioDoNivel2: 5
+  inicioDoNivel3: 10
+  tempoDoAcerto: 0.08
+  tempoDoAviso: 0.5
+  tempoDoFim: 0.4

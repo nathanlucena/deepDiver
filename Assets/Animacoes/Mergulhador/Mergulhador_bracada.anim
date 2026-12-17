@@ -20,7 +20,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: {x: 0.875, y: -0.0625, z: 0}
+        value: {x: 0.6875, y: -0.0625, z: 0}
         inSlope: {x: Infinity, y: Infinity, z: Infinity}
         outSlope: {x: Infinity, y: Infinity, z: Infinity}
         tangentMode: 0
@@ -29,7 +29,7 @@ AnimationClip:
         outWeight: {x: 0, y: 0, z: 0}
       - serializedVersion: 3
         time: 0.1
-        value: {x: 0.875, y: -0.0625, z: 0}
+        value: {x: 0.6875, y: -0.0625, z: 0}
         inSlope: {x: Infinity, y: Infinity, z: Infinity}
         outSlope: {x: Infinity, y: Infinity, z: Infinity}
         tangentMode: 0
@@ -38,7 +38,7 @@ AnimationClip:
         outWeight: {x: 0, y: 0, z: 0}
       - serializedVersion: 3
         time: 0.2
-        value: {x: 0.875, y: -0.0625, z: 0}
+        value: {x: 0.6875, y: -0.0625, z: 0}
         inSlope: {x: Infinity, y: Infinity, z: Infinity}
         outSlope: {x: Infinity, y: Infinity, z: Infinity}
         tangentMode: 0
@@ -47,7 +47,16 @@ AnimationClip:
         outWeight: {x: 0, y: 0, z: 0}
       - serializedVersion: 3
         time: 0.3
-        value: {x: 0.875, y: -0.0625, z: 0}
+        value: {x: 0.6875, y: -0.0625, z: 0}
+        inSlope: {x: Infinity, y: Infinity, z: Infinity}
+        outSlope: {x: Infinity, y: Infinity, z: Infinity}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0}
+        outWeight: {x: 0, y: 0, z: 0}
+      - serializedVersion: 3
+        time: 0.4
+        value: {x: 0.6875, y: -0.0625, z: 0}
         inSlope: {x: Infinity, y: Infinity, z: Infinity}
         outSlope: {x: Infinity, y: Infinity, z: Infinity}
         tangentMode: 0
@@ -100,6 +109,15 @@ AnimationClip:
         weightedMode: 0
         inWeight: 0
         outWeight: 0
+      - serializedVersion: 3
+        time: 0.4
+        value: 1
+        inSlope: Infinity
+        outSlope: Infinity
+        tangentMode: 103
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -112,11 +130,13 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: 3739215731730113198, guid: 8ae1f9abf9480a149b10a48b886ee7fc, type: 3}
-    - time: 0.1
-      value: {fileID: 5900828765616482516, guid: 8ae1f9abf9480a149b10a48b886ee7fc, type: 3}
-    - time: 0.2
       value: {fileID: 8298879193508497504, guid: 8ae1f9abf9480a149b10a48b886ee7fc, type: 3}
+    - time: 0.1
+      value: {fileID: 8745020189727734876, guid: 8ae1f9abf9480a149b10a48b886ee7fc, type: 3}
+    - time: 0.2
+      value: {fileID: 8031528115488786180, guid: 8ae1f9abf9480a149b10a48b886ee7fc, type: 3}
+    - time: 0.3
+      value: {fileID: -1525688370376949306, guid: 8ae1f9abf9480a149b10a48b886ee7fc, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
@@ -160,15 +180,16 @@ AnimationClip:
       isSerializeReferenceCurve: 0
       metaData: 0
     pptrCurveMapping:
-    - {fileID: 3739215731730113198, guid: 8ae1f9abf9480a149b10a48b886ee7fc, type: 3}
-    - {fileID: 5900828765616482516, guid: 8ae1f9abf9480a149b10a48b886ee7fc, type: 3}
     - {fileID: 8298879193508497504, guid: 8ae1f9abf9480a149b10a48b886ee7fc, type: 3}
+    - {fileID: 8745020189727734876, guid: 8ae1f9abf9480a149b10a48b886ee7fc, type: 3}
+    - {fileID: 8031528115488786180, guid: 8ae1f9abf9480a149b10a48b886ee7fc, type: 3}
+    - {fileID: -1525688370376949306, guid: 8ae1f9abf9480a149b10a48b886ee7fc, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.3
+    m_StopTime: 0.4
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
@@ -190,7 +211,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 0.875
+        value: 0.6875
         inSlope: Infinity
         outSlope: Infinity
         tangentMode: 103
@@ -199,7 +220,7 @@ AnimationClip:
         outWeight: 0
       - serializedVersion: 3
         time: 0.1
-        value: 0.875
+        value: 0.6875
         inSlope: Infinity
         outSlope: Infinity
         tangentMode: 103
@@ -208,7 +229,7 @@ AnimationClip:
         outWeight: 0
       - serializedVersion: 3
         time: 0.2
-        value: 0.875
+        value: 0.6875
         inSlope: Infinity
         outSlope: Infinity
         tangentMode: 103
@@ -217,7 +238,16 @@ AnimationClip:
         outWeight: 0
       - serializedVersion: 3
         time: 0.3
-        value: 0.875
+        value: 0.6875
+        inSlope: Infinity
+        outSlope: Infinity
+        tangentMode: 103
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.4
+        value: 0.6875
         inSlope: Infinity
         outSlope: Infinity
         tangentMode: 103
@@ -265,6 +295,15 @@ AnimationClip:
         outWeight: 0
       - serializedVersion: 3
         time: 0.3
+        value: -0.0625
+        inSlope: Infinity
+        outSlope: Infinity
+        tangentMode: 103
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.4
         value: -0.0625
         inSlope: Infinity
         outSlope: Infinity
@@ -320,6 +359,15 @@ AnimationClip:
         weightedMode: 0
         inWeight: 0
         outWeight: 0
+      - serializedVersion: 3
+        time: 0.4
+        value: 0
+        inSlope: Infinity
+        outSlope: Infinity
+        tangentMode: 103
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -361,6 +409,15 @@ AnimationClip:
         outWeight: 0
       - serializedVersion: 3
         time: 0.3
+        value: 1
+        inSlope: Infinity
+        outSlope: Infinity
+        tangentMode: 103
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.4
         value: 1
         inSlope: Infinity
         outSlope: Infinity

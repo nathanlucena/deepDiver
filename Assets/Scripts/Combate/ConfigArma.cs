@@ -6,10 +6,10 @@ namespace DeepDiver.Combate
     public class ConfigArma : ScriptableObject
     {
         [Tooltip("Largura e altura da área do golpe, em unidades.")]
-        [SerializeField] private Vector2 tamanhoDoGolpe = new Vector2(1.3f, 0.8f);
+        [SerializeField] private Vector2 tamanhoDoGolpe = new Vector2(1.3f, 0.9f);
 
         [Tooltip("Centro da área do golpe em relação ao mergulhador, com ele virado para a direita.")]
-        [SerializeField] private Vector2 centroDoGolpe = new Vector2(0.65f, 0f);
+        [SerializeField] private Vector2 centroDoGolpe = new Vector2(0.65f, -0.1f);
 
         public Vector2 TamanhoDoGolpe => tamanhoDoGolpe;
 

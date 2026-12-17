@@ -1,0 +1,42 @@
+# Topete, parado, 20x28, luz de cima à esquerda
+paleta:
+. = transparente
+k = #1b1a33 contorno
+o = #ee7a32 laranja
+l = #ffb84d laranja luz
+O = #b8432f laranja sombra
+m = #b87f4c pele
+M = #8a4a30 pele sombra
+i = #a5ecec vidro
+w = #e8f4f2 branco
+h = #3da86a verde
+e = #1f6e5a verde sombra
+grade:
+.........k..........
+........klk....k....
+........kllk..klk...
+....kk..kllok.klok..
+.kkkllkklllokklook..
+kwwklllllllooooooOk.
+khhkklllllooooooooOk
+khhk.kllkkkkkkkkkkk.
+kwwk.klkiiiiiiiiiik.
+khhekkOkiikkiiikkik.
+.khekkOkiikwiiikwik.
+.khhekOOkiiiiiiiik..
+..khekkkmkkkkkkkk...
+...kkkMmmmwwwwwmk...
+.....kMMmmmkkkmmk...
+......kMMMmmmmmk....
+......kkkkkkkkk.kk..
+.....kkmmmmmkmmkmmk.
+....kMkmmmmmkmmmmmk.
+.....kkwoowookMMmk..
+......kwoowooOkkk...
+......kwokkkoOk.....
+......kMMk.kmmk.....
+......kMMk.kmMk.....
+......kMMk.kmkkkk...
+....kkhkkk.kkhhhek..
+...khhheeekhhhheeek.
+....kkkkkk.kkkkkkk..

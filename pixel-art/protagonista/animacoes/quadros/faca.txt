@@ -1,0 +1,19 @@
+# faca, 16x8, luz de cima à esquerda
+paleta:
+. = transparente
+k = #1b1a33 contorno
+r = #d9304a cabo
+R = #7d1f4a cabo sombra
+f = #f5dc5a guarda
+F = #b98a2e guarda sombra
+w = #e8f4f2 lâmina
+g = #8fa3b8 lâmina sombra
+grade:
+.....kk.........
+....kffkkkkkk...
+.kkkkffwwwwwwkk.
+krrrkffwwwwwwwwk
+kRRRkFFggggggkk.
+.kkkkFFggggkk...
+....kFFkkkk.....
+.....kk.........
