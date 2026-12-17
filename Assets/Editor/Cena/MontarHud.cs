@@ -7,6 +7,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using static DeepDiver.EditorTools.PecasDaInterface;
 
 namespace DeepDiver.EditorTools
 {
@@ -66,20 +67,7 @@ namespace DeepDiver.EditorTools
 
         private static RectTransform MontarArea()
         {
-            GameObject raiz = GameObject.Find("Hud");
-            if (raiz == null)
-            {
-                raiz = new GameObject("Hud", typeof(RectTransform)) { layer = LayerMask.NameToLayer("UI") };
-            }
-            Obter<Canvas>(raiz).renderMode = RenderMode.ScreenSpaceOverlay;
-            var escala = Obter<CanvasScaler>(raiz);
-            escala.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            escala.referenceResolution = new Vector2(360f, 640f);
-            escala.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            escala.matchWidthOrHeight = 0f;
-            // A arte tem 16 pixels por unidade: com 32, cada pixel dela vale 2 unidades do Canvas.
-            escala.referencePixelsPerUnit = 16f * Pixel;
-
+            GameObject raiz = MontarCanvas("Hud");
             RectTransform area = Filho(raiz.transform, "AreaSegura");
             Esticar(area, 0f);
             Obter<AreaSegura>(area.gameObject);
@@ -114,7 +102,8 @@ namespace DeepDiver.EditorTools
 
             var ajustes = new SerializedObject(Obter<PeixesNaTela>(placa.gameObject));
             ajustes.FindProperty("peixes").objectReferenceValue = peixes;
-            PorNumero(ajustes.FindProperty("numero"), placa.rectTransform, "numeros-10px", 2, 1, new Vector2(20f, 4f));
+            PorNumero(ajustes.FindProperty("numero"), placa.rectTransform, $"{Pasta}/numeros-10px", 2, 1,
+                new Vector2(20f, 4f));
             ajustes.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -130,7 +119,7 @@ namespace DeepDiver.EditorTools
 
             var ajustes = new SerializedObject(Obter<PerolasNaTela>(placa.gameObject));
             ajustes.FindProperty("fase").objectReferenceValue = fase;
-            PorNumero(ajustes.FindProperty("numero"), lugar, "numeros-10px", 4, 1, new Vector2(19f, 4f));
+            PorNumero(ajustes.FindProperty("numero"), lugar, $"{Pasta}/numeros-10px", 4, 1, new Vector2(19f, 4f));
             ajustes.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -168,7 +157,7 @@ namespace DeepDiver.EditorTools
             ajustes.FindProperty("aro").objectReferenceValue = aro;
             ajustes.FindProperty("barra").objectReferenceValue = cheia;
             ajustes.FindProperty("vezes").objectReferenceValue = vezes;
-            PorNumero(ajustes.FindProperty("numero"), lugar, "numeros-20px", 2, 2, Vector2.zero);
+            PorNumero(ajustes.FindProperty("numero"), lugar, $"{Pasta}/numeros-20px", 2, 2, Vector2.zero);
             PorEstilo(ajustes.FindProperty("nivel1"), "combo-nivel-1", "laranja", Ouro);
             PorEstilo(ajustes.FindProperty("nivel2"), "combo-nivel-2", "creme", Tinta);
             PorEstilo(ajustes.FindProperty("nivel3"), "combo-nivel-3-a", "creme", Tinta);
@@ -185,80 +174,9 @@ namespace DeepDiver.EditorTools
             estilo.FindPropertyRelative("numero").colorValue = numero;
         }
 
-        // Na cena fica um zero à mostra. O jogo troca pelo número certo antes do primeiro quadro.
-        private static void PorNumero(SerializedProperty numero, RectTransform placa, string folha, int quantidade,
-            int espaco, Vector2 canto)
-        {
-            var numeros = new Sprite[10];
-            for (int i = 0; i < numeros.Length; i++)
-            {
-                numeros[i] = ImportarArte.Quadro($"{Pasta}/{folha}", i);
-            }
-            var algarismos = new Image[quantidade];
-            for (int i = 0; i < algarismos.Length; i++)
-            {
-                algarismos[i] = Peca(placa, $"Algarismo_{i + 1}", numeros[0], Image.Type.Simple);
-                algarismos[i].enabled = i == 0;
-                PorNoCanto(algarismos[i].rectTransform, new Rect(canto, numeros[0].rect.size));
-            }
-            PorLista(numero.FindPropertyRelative("algarismos"), algarismos);
-            PorLista(numero.FindPropertyRelative("numeros"), numeros);
-            numero.FindPropertyRelative("espaco").intValue = espaco;
-        }
-
-        private static void PorLista(SerializedProperty lista, Object[] itens)
-        {
-            lista.arraySize = itens.Length;
-            for (int i = 0; i < itens.Length; i++)
-            {
-                lista.GetArrayElementAtIndex(i).objectReferenceValue = itens[i];
-            }
-        }
-
         private static Image Peca(RectTransform pai, string nome, string sprite, Image.Type tipo)
         {
-            return Peca(pai, nome, ImportarArte.Imagem($"{Pasta}/{sprite}"), tipo);
-        }
-
-        private static Image Peca(RectTransform pai, string nome, Sprite sprite, Image.Type tipo)
-        {
-            var imagem = Obter<Image>(Filho(pai, nome).gameObject);
-            imagem.sprite = sprite;
-            imagem.type = tipo;
-            // O InputGestos ignora o dedo que começa sobre a UI: ligado, isto criaria uma zona morta.
-            imagem.raycastTarget = false;
-            return imagem;
-        }
-
-        private static RectTransform Filho(Transform pai, string nome)
-        {
-            if (pai.Find(nome) is RectTransform existente)
-            {
-                return existente;
-            }
-            var objeto = new GameObject(nome, typeof(RectTransform)) { layer = pai.gameObject.layer };
-            objeto.transform.SetParent(pai, false);
-            return (RectTransform)objeto.transform;
-        }
-
-        private static T Obter<T>(GameObject objeto) where T : Component
-        {
-            return objeto.TryGetComponent(out T componente) ? componente : objeto.AddComponent<T>();
-        }
-
-        private static void Esticar(RectTransform lugar, float sobra)
-        {
-            lugar.anchorMin = Vector2.zero;
-            lugar.anchorMax = Vector2.one;
-            lugar.offsetMin = Vector2.one * -sobra;
-            lugar.offsetMax = Vector2.one * sobra;
-        }
-
-        private static void PorNoCanto(RectTransform lugar, Rect pixels)
-        {
-            lugar.anchorMin = lugar.anchorMax = lugar.pivot = Vector2.up;
-            lugar.anchoredPosition = new Vector2(pixels.x, -pixels.y) * Pixel;
-            lugar.sizeDelta = pixels.size * Pixel;
+            return PecasDaInterface.Peca(pai, nome, ImportarArte.Imagem($"{Pasta}/{sprite}"), tipo);
         }
     }
 }

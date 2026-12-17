@@ -19,7 +19,7 @@ Jogo mobile 2D (Android, tela vertical) de um mergulhador que caça peixes num m
 | Pasta | Conteúdo |
 |---|---|
 | `Assets/Scripts` | Código do jogo (namespace `DeepDiver.*`) |
-| `Assets/Scenes` | Cenas: `Fase_Teste` (o jogo) e `Praia` (a abertura, ainda fora da lista do build) |
+| `Assets/Scenes` | Cenas do build, nesta ordem: `Praia` (a abertura, com o menu) e `Fase_Teste` (o jogo) |
 | `Assets/Prefabs` | Prefabs |
 | `Assets/Sprites` | Pixel art (`.png`, `.aseprite`, pelo LFS) |
 | `Assets/Animacoes` | Clips de animação e Animator Controllers |
@@ -30,13 +30,13 @@ Jogo mobile 2D (Android, tela vertical) de um mergulhador que caça peixes num m
 | `Assets/Settings` | Assets do URP e as configurações da câmera: `ConfiguracaoFaseTeste` e `ConfiguracaoPraia` |
 | `Assets/Editor` | Scripts de editor (menu **DeepDiver**) |
 | `pixel-art` | Fontes da arte e dos sons: desenhos em texto e os scripts Python que geram os arquivos |
-| `design` | Guia de design das telas e as peças do HUD, com os scripts Python que geram os arquivos |
+| `design` | Guia de design das telas e as peças do HUD e do menu, com os scripts Python que geram os arquivos |
 
 As pastas vazias têm um `.gitkeep`, para o `.meta` da pasta não ficar órfão num clone novo.
 
 ## Testar no PC (Play Mode e Device Simulator)
 
-1. Abra `Assets/Scenes/Fase_Teste.unity`.
+1. Abra `Assets/Scenes/Praia.unity` para começar pelo menu, como no celular, ou `Assets/Scenes/Fase_Teste.unity` para ir direto à fase.
 2. Na aba **Game**, use o menu do canto superior esquerdo (onde está escrito "Game") e troque para **Simulator**. O mesmo está em **Window > General > Device Simulator**.
 3. No menu de aparelhos da barra do Simulator, escolha o aparelho de referência: **Huawei P40 Pro** (1200 x 2640, cerca de 20:9). A lista que vem com a Unity não tem um aparelho de exatamente 20:9, e esse é o mais próximo.
 4. Confira que a orientação está em retrato (botão de girar na barra do Simulator).
@@ -80,6 +80,8 @@ O objeto `Gestos` da cena lê o dedo (ou o mouse) e avisa pelos eventos `AoTocar
 A distância mínima fica em `Assets/Settings/ConfigGestos.asset`, em **polegadas** (0,2, cerca de 5 mm), para o gesto ter o mesmo tamanho no dedo em telas de resoluções diferentes. Quando o aparelho não informa o dpi, vale o **Dpi Padrao** (320).
 
 No teclado, cada seta vale um deslize e o espaço vale um toque, pelos mesmos eventos. Cada aperto gera um gesto só, mesmo com outra seta já pressionada. Por isso as setas usam as ações `Deslize...`, e não a `Direcao`, que soma as quatro teclas num vetor.
+
+O dedo que já estava na tela quando a fase abriu, vindo do menu, não vira gesto. O próximo toque já vale.
 
 Com **Log De Teste** ligado no componente, o Console mostra cada gesto lido (`[Gestos] Deslize: Cima`).
 
@@ -392,7 +394,7 @@ Com o jogo pausado, os gestos e as teclas não fazem nada.
 
 ## Sons
 
-O objeto `GerenciadorDeAudio` da cena escuta os eventos do jogo e toca os efeitos de `Assets/Audio`. Cada som também tem um método público (`TocarBracada`, `TocarPerola` e assim por diante).
+Todo som sai pelo componente `SaidaDeSom`, na praia e na fase: ele toca os efeitos, mantém o som de água ao fundo e aplica os [volumes](#volumes). Na praia ele fica no objeto `Som`. Na fase, no objeto `GerenciadorDeAudio`, que escuta os eventos do jogo e diz qual efeito de `Assets/Audio` tocar. Cada som também tem um método público (`TocarBracada`, `TocarPerola` e assim por diante).
 
 | Som | Quando toca |
 |---|---|
@@ -406,16 +408,27 @@ O objeto `GerenciadorDeAudio` da cena escuta os eventos do jogo e toca os efeito
 
 A faca está sempre ativa e não há comando de ataque. Por isso o golpe de ar (`ataque`) não toca sozinho: ele soa só quando acerta, baixo, por baixo do `acerto`.
 
-Os volumes ficam em `Assets/Settings/ConfigAudio.asset`:
+Os ajustes ficam em `Assets/Settings/ConfigAudio.asset`:
 
 | Campo | Valor | Efeito |
 |---|---|---|
-| Volume Dos Efeitos | 0,8 | Todos os efeitos |
+| Volume Dos Efeitos | 0,8 | Todos os efeitos, até o jogador escolher outro volume no menu |
 | Volume Do Golpe | 0,35 | Volume do golpe de ar em relação aos outros efeitos |
-| Volume Do Ambiente | 0,35 | Som de água ao fundo, separado dos efeitos. Vale na hora, com o jogo rodando |
-| Tempo De Transicao | 3 | Segundos do silêncio ao volume máximo do ambiente. Com 0,35 de volume, a subida leva cerca de 1 s |
+| Volume Do Ambiente | 0,35 | Som de água ao fundo, separado dos efeitos, até o jogador escolher outro volume no menu |
+| Tempo De Transicao | 1,05 | Segundos que o som de água leva do silêncio ao volume dele, e na volta, seja qual for o volume. Precisa ser menor que o tempo até a fase recomeçar |
 
-O som de água (`ambiente`, 12 s) toca sem parar e começa do silêncio. Na derrota ele some antes de a fase recomeçar, e a cena nova o começa de novo, então nunca há dois ao mesmo tempo. Na vitória ele continua.
+O som de água (`ambiente`, 12 s) toca sem parar e começa do silêncio. Na derrota ele some antes de a fase recomeçar, e a cena nova o começa de novo, então nunca há dois ao mesmo tempo. Na vitória ele continua. Ao tocar em Jogar, ele some junto com o menu.
+
+### Volumes
+
+O jogador escolhe os dois volumes no [menu](#menu-inicial). A escolha fica no aparelho com PlayerPrefs, em porcentagem, e vale para todas as cenas:
+
+| Chave | O que guarda |
+|---|---|
+| `DeepDiver.VolumeDosEfeitos` | Volume dos efeitos, de 0 a 100 |
+| `DeepDiver.VolumeDoAmbiente` | Volume do som de água, de 0 a 100 |
+
+Só a `SaidaDeSom` conhece as chaves. Sem escolha guardada, valem os volumes do `ConfigAudio.asset`, que o jogo nunca altera. Depois que você mexe num volume no menu, mudar o valor dele no asset não faz mais efeito no seu PC. Para voltar ao padrão, apague as duas chaves com `PlayerPrefs.DeleteKey`. O **Edit > Clear All PlayerPrefs** também apaga o total de pérolas.
 
 Os WAV são gerados por `python pixel-art/ferramentas/sons.py`, que usa só a biblioteca padrão do Python 3. Som novo em `Assets/Audio`: rode **DeepDiver > Arte > Configurar sons** para aplicar os ajustes de importação.
 
@@ -443,15 +456,15 @@ python pixel-art/ferramentas/cenario.py
 python pixel-art/ferramentas/personagens.py
 ```
 
-A Unity reimporta sozinha ao voltar para o Editor. O `cenario.py` aceita o caminho de um PNG no fim da linha, para gravar uma prévia ampliada. Imagem nova, ou folha com outro número de quadros: acrescente na lista de `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**, que aplica 16 pixels por unidade, Point, sem compressão, sem mipmap e Full Rect, corta as folhas em quadros e monta os atlas do fundo, da praia e do HUD.
+A Unity reimporta sozinha ao voltar para o Editor. O `cenario.py` aceita o caminho de um PNG no fim da linha, para gravar uma prévia ampliada. Imagem nova, ou folha com outro número de quadros: acrescente na lista de `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**, que aplica 16 pixels por unidade, Point, sem compressão, sem mipmap e Full Rect, corta as folhas em quadros e monta os atlas do fundo, da praia, do HUD e do menu.
 
 O `animacoes.json` diz os quadros, a velocidade e a posição da faca em cada animação. Quando ele mudar, rode **DeepDiver > Arte > Montar animações**, que atualiza os clips em `Assets/Animacoes`. Os Animator Controllers são criados só na primeira vez; depois, mude as transições na janela **Animator**.
 
 ## Praia da abertura
 
-A cena `Assets/Scenes/Praia.unity` tem só o cenário e a Topete de pé na areia. Ela é separada da `Fase_Teste` porque recomeçar a partida recarrega a fase, e isso não pode voltar para a praia. O menu e a passagem para a fase ainda não existem.
+O jogo abre na cena `Assets/Scenes/Praia.unity`, com o cenário, a Topete de pé na areia e o [menu](#menu-inicial). Ela é separada da `Fase_Teste` porque recomeçar a partida recarrega a fase, e isso não pode voltar para a praia.
 
-**DeepDiver > Cena > Montar praia** cria a cena na primeira vez. Depois, apaga e refaz só o objeto `Praia/Cenario` e volta a Topete ao lugar e aos quadros do desenho. O resto da cena fica como está. As posições e os ritmos vêm de `pixel-art/praia/pecas/praia.json` e de `pixel-art/protagonista/animacoes/entrada.json`.
+**DeepDiver > Cena > Montar praia** cria a cena na primeira vez. Depois, apaga e refaz só o objeto `Praia/Cenario` e volta a Topete ao lugar e aos quadros do desenho. O resto da cena, com o menu e o som, fica como está. As posições e os ritmos vêm de `pixel-art/praia/pecas/praia.json` e de `pixel-art/protagonista/animacoes/entrada.json`.
 
 | Peça | O que faz | Componente |
 |---|---|---|
@@ -473,6 +486,34 @@ python pixel-art/ferramentas/cenario.py
 ```
 
 Depois, na Unity, rode **DeepDiver > Arte > Configurar importação** e **DeepDiver > Cena > Montar praia**.
+
+## Menu inicial
+
+| Objeto da cena `Praia` | O que faz |
+|---|---|
+| `Menu` | Canvas na mesma escala do HUD. Tem o componente `PassagemParaAFase`, que abre a fase |
+| `Menu/Bloco` | O componente `MenuInicial`. Fica preso ao centro da tela inteira, e não ao da área segura, para continuar no céu em qualquer proporção |
+| `Menu/Bloco/Jogar` | O componente `Botao`: vale quando o dedo solta, e não vale se o dedo sair antes |
+| `Menu/Bloco/Efeitos` e `Ambiente` | O componente `ControleDeVolume`, de 5 em 5%. Cada um segue só o primeiro dedo que encostar nele e guarda o [volume](#volumes) quando o dedo solta |
+| `EventSystem` | Leva o toque às peças, com o Input System novo |
+| `Som` | O som de água e o efeito que toca ao soltar o volume dos efeitos |
+
+Só o Jogar e os dois trilhos têm **Raycast Target**. A área de toque do trilho é maior que o desenho: ela fica no **Raycast Padding** da imagem.
+
+Ao soltar o Jogar, o menu para de receber toque na hora e some em 0,25 s. Ele avisa em dois momentos: `AoJogar`, no instante do toque, e `AoSumir`, quando acaba de sumir. Quem escuta é só o `PassagemParaAFase`, que hoje cala a água no primeiro e abre a fase no segundo. O mergulho da Topete entra nesse componente, sem mexer no menu.
+
+**DeepDiver > Cena > Montar menu** monta esses objetos e põe a praia e a fase na lista do build. Pode rodar de novo: ele reaproveita os que existem e volta as medidas e as peças para as do desenho.
+
+Para outra tela com toque, como a da pausa, o montador dela pode usar o `PecasDaInterface`: o `MontarCanvas` acerta a escala e o `AceitarToque` põe o raycaster e o `EventSystem`. O `Botao` e o `ControleDeVolume` também servem para lá.
+
+O desenho é a opção A de `design/menu`, e as medidas estão em `design/menu/pecas/menu.json`. Para refazer as peças, rode na raiz do projeto:
+
+```
+python -X utf8 -B design/menu/menu.py
+python -X utf8 -B design/menu/para_unity.py
+```
+
+Depois, na Unity, rode **DeepDiver > Arte > Configurar importação** e **DeepDiver > Cena > Montar menu**.
 
 ## Andares e paredes
 
@@ -576,6 +617,9 @@ O Player Settings já está pronto: nome **DeepDiver**, pacote `com.nathanlucena
 1. Instale no Unity Hub: **Installs > 6000.7.0f1 > Add modules > Android Build Support** (com OpenJDK e Android SDK & NDK Tools).
 2. **File > Build Profiles > Android > Switch Platform**.
 3. Confira em **Project Settings > Player > Android** se os valores acima continuam lá.
+4. Confira em **File > Build Profiles > Scene List** se a lista tem a `Praia` e a `Fase_Teste`, nessa ordem. O app abre na primeira. Para refazer a lista, rode **DeepDiver > Configuração > Cenas do build**.
+
+O projeto não tem script que gera o APK: o build usa essa lista.
 
 ## Menu DeepDiver (scripts de editor)
 
@@ -585,13 +629,15 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 |---|---|---|
 | DeepDiver > Configuração > Player Settings do Android | `DeepDiver.EditorTools.ConfigurarBuildAndroid.Configurar` | Nome, pacote, retrato, IL2CPP, ARM64 e API mínima |
 | DeepDiver > Configuração > Camadas e matriz de colisão 2D | `DeepDiver.EditorTools.ConfigurarFisica2D.Configurar` | Camadas 6 a 11 e a matriz acima |
+| DeepDiver > Configuração > Cenas do build | `DeepDiver.EditorTools.ConfigurarCenasDoBuild.Configurar` | Põe a `Praia` e a `Fase_Teste` no começo da lista de cenas do build |
 | DeepDiver > Cena > Criar Fase_Teste | `DeepDiver.EditorTools.CriarFaseTeste.Criar` | Cria o cenário de teste: câmera, luz, andares, paredes e fundo (não sobrescreve se a cena existir) |
 | DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta os andares, as paredes e os enfeites pela lista de alturas e posiciona o limite da água |
 | DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz o fundo (cenários, plantas, cardumes, raios de luz e rocha da base) pela lista de alturas e pelo `fundo.json`, e ajusta a cor da câmera |
 | DeepDiver > Cena > Montar praia | `DeepDiver.EditorTools.MontarPraia.Montar` | Cria a cena `Praia` na primeira vez e refaz o cenário e a Topete dela pelos JSON |
+| DeepDiver > Cena > Montar menu | `DeepDiver.EditorTools.MontarMenu.Montar` | Monta na `Praia` o menu, o toque, o som e a passagem para a fase pelo `menu.json`, e acerta as cenas do build |
 | DeepDiver > Cena > Montar navio e baú | `DeepDiver.EditorTools.MontarNavio.Montar` | Cria ou ajusta o prefab `NavioComBau` pelo `navio.json` |
 | DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas, a área segura, a vida, os peixes, as pérolas e o combo na barra do topo |
-| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo, da praia e do HUD |
+| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo, da praia, do HUD e do menu |
 | DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Ajustes de importação dos sons |
 | DeepDiver > Arte > Montar animações | `DeepDiver.EditorTools.MontarAnimacoes.Montar` | Atualiza os clips pelo `pixel-art/animacoes.json` |
 

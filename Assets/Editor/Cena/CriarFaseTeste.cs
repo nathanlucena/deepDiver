@@ -41,9 +41,8 @@ namespace DeepDiver.EditorTools
             CriarFase(configuracao);
 
             EditorSceneManager.SaveScene(cena, CaminhoCena);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(CaminhoCena, true) };
-            AssetDatabase.SaveAssets();
-            Debug.Log($"[DeepDiver] Cena criada em {CaminhoCena} e definida como a cena do build.");
+            ConfigurarCenasDoBuild.Configurar();
+            Debug.Log($"[DeepDiver] Cena criada em {CaminhoCena} e posta na lista do build.");
         }
 
         /// <summary>Carrega a configuração, ou cria uma com os valores padrão.</summary>

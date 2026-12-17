@@ -12,13 +12,13 @@ namespace DeepDiver.EditorTools
     /// <summary>
     /// Monta a praia da abertura (DIVE-44) numa cena própria, pelas camadas do praia.json. Na primeira vez
     /// cria a cena, com câmera e luz. Depois refaz só o objeto Praia/Cenario e ajusta a personagem no lugar:
-    /// o resto da cena fica como está. Não põe a cena na lista do build.
+    /// o resto da cena fica como está, com o menu (MontarMenu) e o som.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.MontarPraia.Montar
     /// </summary>
     public static class MontarPraia
     {
-        private const string CaminhoCena = "Assets/Scenes/Praia.unity";
+        public const string CaminhoCena = "Assets/Scenes/Praia.unity";
         private const string CaminhoConfiguracao = "Assets/Settings/ConfiguracaoPraia.asset";
         private const string Folha = "Personagens/mergulhador-praia";
         private const float PixelsPorUnidade = 16f;

@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Praia.unity
+    guid: 3fc561c026b70fc4c8e6f0367e8bdb13
+  - enabled: 1
     path: Assets/Scenes/Fase_Teste.unity
     guid: 18edfa59028c93a409e29d02791ec651
   m_configObjects:
