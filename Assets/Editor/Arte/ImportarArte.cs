@@ -9,7 +9,8 @@ namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Configura a importação da pixel art: 16 pixels por unidade, Point, sem compressão, corta as
-    /// folhas em quadros e junta as peças do fundo e as do HUD em atlas. Rode depois de acrescentar uma imagem ou de mudar o número de quadros.
+    /// folhas em quadros e junta as peças do fundo, as da praia e as do HUD em atlas.
+    /// Rode depois de acrescentar uma imagem ou de mudar o número de quadros.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.ImportarArte.Importar
     /// </summary>
@@ -19,7 +20,7 @@ namespace DeepDiver.EditorTools
         private const int PixelsPorUnidade = 16;
 
         // As peças de cada uma destas pastas vão para uma textura só, para a Unity desenhá-las juntas.
-        private static readonly string[] PastasComAtlas = { "Fundo", "Hud" };
+        private static readonly string[] PastasComAtlas = { "Fundo", "Praia", "Hud" };
 
         private readonly struct Folha
         {
@@ -67,7 +68,21 @@ namespace DeepDiver.EditorTools
             new Folha("Fundo/cardume-abismo", 26),
             new Folha("Fundo/raio-fino"),
             new Folha("Fundo/raio-largo"),
+            new Folha("Praia/ceu-e-mar"),
+            new Folha("Praia/nuvem-1"),
+            new Folha("Praia/nuvem-2"),
+            new Folha("Praia/nuvem-3"),
+            new Folha("Praia/nuvem-4"),
+            new Folha("Praia/nuvens-do-horizonte"),
+            new Folha("Praia/ilha"),
+            new Folha("Praia/brilhos-do-mar", 180),
+            new Folha("Praia/raio-fino"),
+            new Folha("Praia/raio-largo"),
+            new Folha("Praia/espuma", 92),
+            new Folha("Praia/areia"),
+            new Folha("Praia/coqueiro", 60),
             new Folha("Personagens/mergulhador", 48),
+            new Folha("Personagens/mergulhador-praia", 48),
             new Folha("Personagens/faca"),
             new Folha("Personagens/peixe-passivo", 32),
             new Folha("Personagens/peixe-agressivo", 40),

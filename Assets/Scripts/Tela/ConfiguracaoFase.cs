@@ -25,12 +25,17 @@ namespace DeepDiver.Tela
         [Tooltip("Parte de cada parede que fica dentro da área da fase, em pixels da arte. Em 9:16 a câmera mostra 2 a mais.")]
         [SerializeField, Min(1)] private int paredeEmPixels = 6;
 
+        [Tooltip("Desenho que existe embaixo da área da fase, em pixels da arte. Em telas mais altas a câmera mostra " +
+                 "só até o fim dele, e o resto da sobra vai para cima.")]
+        [SerializeField, Min(0)] private int sobraEmbaixoEmPixels = 80;
+
         [Tooltip("Centro da área da fase no mundo, em unidades.")]
         [SerializeField] private Vector2 centro = Vector2.zero;
 
         public int PixelsPorUnidade => pixelsPorUnidade;
         public float LarguraEmUnidades => (float)larguraEmPixels / pixelsPorUnidade;
         public float AlturaEmUnidades => (float)alturaEmPixels / pixelsPorUnidade;
+        public float SobraEmbaixo => (float)sobraEmbaixoEmPixels / pixelsPorUnidade;
         public Vector2 Centro => centro;
 
         /// <summary>Altura no mundo do limite de cima da água, logo abaixo da faixa do HUD.</summary>

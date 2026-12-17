@@ -19,7 +19,7 @@ Jogo mobile 2D (Android, tela vertical) de um mergulhador que caça peixes num m
 | Pasta | Conteúdo |
 |---|---|
 | `Assets/Scripts` | Código do jogo (namespace `DeepDiver.*`) |
-| `Assets/Scenes` | Cenas (`Fase_Teste` é a de teste) |
+| `Assets/Scenes` | Cenas: `Fase_Teste` (o jogo) e `Praia` (a abertura, ainda fora da lista do build) |
 | `Assets/Prefabs` | Prefabs |
 | `Assets/Sprites` | Pixel art (`.png`, `.aseprite`, pelo LFS) |
 | `Assets/Animacoes` | Clips de animação e Animator Controllers |
@@ -27,7 +27,7 @@ Jogo mobile 2D (Android, tela vertical) de um mergulhador que caça peixes num m
 | `Assets/Audio` | Sons e músicas (`.wav`, `.mp3`, `.ogg`, pelo LFS) |
 | `Assets/Tiles` | Tiles do cenário: `Piso` e `Parede` (Rule Tile), `Alga` e `Coral` |
 | `Assets/Input` | Mapa de ações `Controles.inputactions` e a classe gerada `Controles.cs` |
-| `Assets/Settings` | Assets do URP e a `ConfiguracaoFaseTeste` |
+| `Assets/Settings` | Assets do URP e as configurações da câmera: `ConfiguracaoFaseTeste` e `ConfiguracaoPraia` |
 | `Assets/Editor` | Scripts de editor (menu **DeepDiver**) |
 | `pixel-art` | Fontes da arte e dos sons: desenhos em texto e os scripts Python que geram os arquivos |
 | `design` | Guia de design das telas e as peças do HUD, com os scripts Python que geram os arquivos |
@@ -415,7 +415,7 @@ Os WAV são gerados por `python pixel-art/ferramentas/sons.py`, que usa só a bi
 - A área da fase é **176 x 320 pixels** da arte (11 x 20 unidades). Os 40 pixels de cima são a faixa do HUD, e abaixo dela vêm os 4 andares. O andar 1 tem 80 pixels livres (5 unidades) e os andares 2 a 4 têm 56 (3,5 unidades). Cada piso tem 8 pixels.
 - Cada parede ocupa 6 pixels dentro da área da fase, e a água entre elas tem 164 pixels (10,25 unidades). Em 9:16 a câmera mostra 180 pixels de largura, e a parede aparece com 8. Em 9:20 ela mostra 176, e a parede aparece com 6.
 - Os valores ficam no asset `Assets/Settings/ConfiguracaoFaseTeste.asset` (tipo `ConfiguracaoFase`, criado em **Create > DeepDiver > Configuração da fase**). Se mudar a faixa do HUD (**Altura Do Hud Em Pixels**) ou a parede (**Parede Em Pixels**), monte o cenário de novo. As pontas do piso são desenhadas para a parede de 6 pixels: com outro valor, mude também `PONTA` em `cenario.py`.
-- `CameraVerticalFixa` (na Main Camera) deixa a câmera ortográfica e calcula o tamanho por `max(altura / 2, largura / (2 x aspecto))`. Em telas mais altas que 9:16 a largura manda, então a área da fase nunca é cortada. Sobra água em cima e rocha embaixo.
+- `CameraVerticalFixa` (na Main Camera) deixa a câmera ortográfica e calcula o tamanho por `max(altura / 2, largura / (2 x aspecto))`. Em telas mais altas que 9:16 a largura manda, então a área da fase nunca é cortada. Sobra água em cima e rocha embaixo. **Sobra Embaixo Em Pixels** diz quanto desenho existe embaixo da área: a câmera não passa do fim dele, e o resto da sobra vai para cima. Na fase são 80 pixels, que bastam até 9:24. Na praia são 40.
 
 ## Arte
 
@@ -423,19 +423,46 @@ Os desenhos são grades de texto em `pixel-art/sprites/*.txt` (uma letra por pix
 
 | Script | O que gera |
 |---|---|
-| `cenario.py` | Piso, paredes, rocha da base, algas, corais, bolhas e pérola. Também copia as peças do fundo para `Assets/Sprites/Fundo` |
-| `personagens.py` | Copia o mergulhador, a faca e os peixes para `Assets/Sprites` e junta os dados deles no `pixel-art/animacoes.json` |
+| `cenario.py` | Piso, paredes, rocha da base, algas, corais, bolhas e pérola. Também copia as peças do fundo e da praia para `Assets/Sprites/Fundo` e `Assets/Sprites/Praia` |
+| `personagens.py` | Copia o mergulhador (o da fase e o da praia), a faca e os peixes para `Assets/Sprites` e junta os dados deles no `pixel-art/animacoes.json` |
 
-Para mudar um desenho, edite o `.txt` (ou o script, no caso das pontas do piso e da rocha da base) e rode na raiz do projeto. O mergulhador e a faca são desenhados em `pixel-art/protagonista/animacoes` (rode antes o `montar_folhas.py` de lá), os peixes, em `pixel-art/peixes` (rode antes o `montar_peixes.py`), e o fundo, em `pixel-art/fundo` (rode antes o `fundo.py`).
+Para mudar um desenho, edite o `.txt` (ou o script, no caso das pontas do piso e da rocha da base) e rode na raiz do projeto. O mergulhador e a faca são desenhados em `pixel-art/protagonista/animacoes` (rode antes o `montar_folhas.py` de lá), os peixes, em `pixel-art/peixes` (rode antes o `montar_peixes.py`), o fundo, em `pixel-art/fundo` (rode antes o `fundo.py`), e a praia, em `pixel-art/praia` (rode antes o `praia.py`).
 
 ```
 python pixel-art/ferramentas/cenario.py
 python pixel-art/ferramentas/personagens.py
 ```
 
-A Unity reimporta sozinha ao voltar para o Editor. O `cenario.py` aceita o caminho de um PNG no fim da linha, para gravar uma prévia ampliada. Imagem nova, ou folha com outro número de quadros: acrescente na lista de `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**, que aplica 16 pixels por unidade, Point, sem compressão, sem mipmap e Full Rect, corta as folhas em quadros e monta os atlas do fundo e do HUD.
+A Unity reimporta sozinha ao voltar para o Editor. O `cenario.py` aceita o caminho de um PNG no fim da linha, para gravar uma prévia ampliada. Imagem nova, ou folha com outro número de quadros: acrescente na lista de `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**, que aplica 16 pixels por unidade, Point, sem compressão, sem mipmap e Full Rect, corta as folhas em quadros e monta os atlas do fundo, da praia e do HUD.
 
 O `animacoes.json` diz os quadros, a velocidade e a posição da faca em cada animação. Quando ele mudar, rode **DeepDiver > Arte > Montar animações**, que atualiza os clips em `Assets/Animacoes`. Os Animator Controllers são criados só na primeira vez; depois, mude as transições na janela **Animator**.
+
+## Praia da abertura
+
+A cena `Assets/Scenes/Praia.unity` tem só o cenário e a Topete de pé na areia. Ela é separada da `Fase_Teste` porque recomeçar a partida recarrega a fase, e isso não pode voltar para a praia. O menu e a passagem para a fase ainda não existem.
+
+**DeepDiver > Cena > Montar praia** cria a cena na primeira vez. Depois, apaga e refaz só o objeto `Praia/Cenario` e volta a Topete ao lugar e aos quadros do desenho. O resto da cena fica como está. As posições e os ritmos vêm de `pixel-art/praia/pecas/praia.json` e de `pixel-art/protagonista/animacoes/entrada.json`.
+
+| Peça | O que faz | Componente |
+|---|---|---|
+| `Acima`, `ceu-e-mar`, `ilha` e `areia` | Parados | |
+| `brilhos-do-mar`, `espuma`, `coqueiro` e `planta-recife` | Trocam de quadro no lugar | `QuadrosEmLaco` |
+| `nuvem-1` a `4`, `nuvens-do-horizonte` e `cardume-recife` | Andam e dão a volta fora da tela. Cada um fica dentro de um objeto no meio do caminho dele | `NadoDoCardume` |
+| `raio-fino` e `raio-largo` | Balançam devagar, só embaixo da água | `BalancoDaLuz` |
+| `Topete` | Fica de pé no laço de dois quadros e tem a entrada na água pronta | `QuadrosEmLaco` e `QuadrosUmaVez` |
+
+A entrada na água ainda não está ligada a nenhum botão. Para ver: aperte **Play**, selecione `Praia/Topete` e, no menu do componente **Quadros Uma Vez** (os três pontos), escolha **Tocar (só no Play)**. No código, chame `Tocar()` e espere o evento `AoTerminar`. No fim, a Topete some.
+
+O cenário tem 180 x 400 pixels. Em 9:16 a câmera mostra o meio dele. Em telas mais altas aparece mais céu e mais areia, até o fim do desenho embaixo. Daí em diante a sobra vai toda para o céu, que continua liso por mais 80 pixels (o objeto `Acima`) e cobre até 9:24. Em telas mais largas que 9:16, como as de tablet, falta desenho dos dois lados: 10 pixels de cada lado em 10:16 e 30 em 3:4.
+
+Para refazer depois de mudar um desenho ou um lugar, rode na raiz do projeto:
+
+```
+python -X utf8 -B pixel-art/praia/praia.py
+python pixel-art/ferramentas/cenario.py
+```
+
+Depois, na Unity, rode **DeepDiver > Arte > Configurar importação** e **DeepDiver > Cena > Montar praia**.
 
 ## Andares e paredes
 
@@ -540,8 +567,9 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 | DeepDiver > Cena > Criar Fase_Teste | `DeepDiver.EditorTools.CriarFaseTeste.Criar` | Cria o cenário de teste: câmera, luz, andares, paredes e fundo (não sobrescreve se a cena existir) |
 | DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta os andares, as paredes e os enfeites pela lista de alturas e posiciona o limite da água |
 | DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz o fundo (cenários, plantas, cardumes, raios de luz e rocha da base) pela lista de alturas e pelo `fundo.json`, e ajusta a cor da câmera |
+| DeepDiver > Cena > Montar praia | `DeepDiver.EditorTools.MontarPraia.Montar` | Cria a cena `Praia` na primeira vez e refaz o cenário e a Topete dela pelos JSON |
 | DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas, a área segura e o combo na barra do topo, sem mexer no resto do HUD |
-| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo e do HUD |
+| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo, da praia e do HUD |
 | DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Ajustes de importação dos sons |
 | DeepDiver > Arte > Montar animações | `DeepDiver.EditorTools.MontarAnimacoes.Montar` | Atualiza os clips pelo `pixel-art/animacoes.json` |
 

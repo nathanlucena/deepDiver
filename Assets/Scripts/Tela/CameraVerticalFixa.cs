@@ -67,6 +67,8 @@ namespace DeepDiver.Tela
                 configuracao.LarguraEmUnidades, configuracao.AlturaEmUnidades, cameraAlvo.aspect);
 
             Vector2 centro = configuracao.Centro;
+            float sobra = cameraAlvo.orthographicSize - configuracao.AlturaEmUnidades * 0.5f;
+            centro.y += Mathf.Max(0f, sobra - configuracao.SobraEmbaixo);
             transform.position = new Vector3(centro.x, centro.y, transform.position.z);
         }
 
