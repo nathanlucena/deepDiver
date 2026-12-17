@@ -423,10 +423,10 @@ Os desenhos são grades de texto em `pixel-art/sprites/*.txt` (uma letra por pix
 
 | Script | O que gera |
 |---|---|
-| `cenario.py` | Piso, paredes, rocha da base, algas, corais, bolhas e pérola. Também copia as peças do fundo e da praia para `Assets/Sprites/Fundo` e `Assets/Sprites/Praia` |
+| `cenario.py` | Piso, paredes, rocha da base, algas, corais, bolhas e pérola. Também copia as peças do fundo, da praia e do navio para `Fundo`, `Praia` e `Navio`, em `Assets/Sprites` |
 | `personagens.py` | Copia o mergulhador (o da fase e o da praia), a faca e os peixes para `Assets/Sprites` e junta os dados deles no `pixel-art/animacoes.json` |
 
-Para mudar um desenho, edite o `.txt` (ou o script, no caso das pontas do piso e da rocha da base) e rode na raiz do projeto. O mergulhador e a faca são desenhados em `pixel-art/protagonista/animacoes` (rode antes o `montar_folhas.py` de lá), os peixes, em `pixel-art/peixes` (rode antes o `montar_peixes.py`), o fundo, em `pixel-art/fundo` (rode antes o `fundo.py`), e a praia, em `pixel-art/praia` (rode antes o `praia.py`).
+Para mudar um desenho, edite o `.txt` (ou o script, no caso das pontas do piso e da rocha da base) e rode na raiz do projeto. O mergulhador e a faca são desenhados em `pixel-art/protagonista/animacoes` (rode antes o `montar_folhas.py` de lá), os peixes, em `pixel-art/peixes` (rode antes o `montar_peixes.py`), o fundo, em `pixel-art/fundo` (rode antes o `fundo.py`), a praia, em `pixel-art/praia` (rode antes o `praia.py`), e o navio e o baú, em `pixel-art/navio` (rode antes o `navio.py`).
 
 ```
 python pixel-art/ferramentas/cenario.py
@@ -504,6 +504,17 @@ Depois, na Unity, rode **DeepDiver > Arte > Configurar importação** e **DeepDi
 
 A faixa `Acima` continua a água 5 unidades acima da fase. Embaixo, a `Base` é a rocha que aparece em telas mais altas que 9:16: ela desce 5 unidades e escurece a cada 8 pixels. Os dois, e os raios, cobrem telas de até 9:24. O fundo tem 15 unidades de largura e a câmera mostra 11,25 em 9:16.
 
+### Navio e baú
+
+O prefab `Assets/Prefabs/NavioComBau.prefab` tem o navio naufragado e o baú do andar 4. Ele é só desenho, sem colisor nem regra de vitória, e ainda não está na fase. A origem é o meio da fase, na altura do chão: para usar, crie o prefab em `(0, Fase.AlturaDoAndar(4))`.
+
+- `Navio` surge da água uma vez, em 8 quadros, quando o objeto liga, e para no último (`QuadrosUmaVez`). Os quadros já vêm com o tom do andar 4: deixe a cor do Sprite Renderer em branco. Ele fica na frente do fundo e atrás das paredes, do piso e dos enfeites.
+- `Bau` brilha em laço (`QuadrosEmLaco`). Ele fica na frente dos enfeites e atrás dos peixes e do mergulhador, e aparece desde o começo.
+
+O lugar e o ritmo vêm de `pixel-art/navio/pecas/navio.json`. Depois de mudar o desenho, rode o `navio.py` e o `cenario.py` e, na Unity, **DeepDiver > Arte > Configurar importação** e **DeepDiver > Cena > Montar navio e baú**. A `navio.png`, sem o tom do andar, e a `bau.png`, sem o brilho, estão importadas, mas o prefab não usa.
+
+### Alturas dos andares
+
 As alturas ficam na lista **Alturas Dos Andares** do componente `Fase`, do topo para o fundo:
 
 | Andar | Altura do chão |
@@ -568,6 +579,7 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 | DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta os andares, as paredes e os enfeites pela lista de alturas e posiciona o limite da água |
 | DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz o fundo (cenários, plantas, cardumes, raios de luz e rocha da base) pela lista de alturas e pelo `fundo.json`, e ajusta a cor da câmera |
 | DeepDiver > Cena > Montar praia | `DeepDiver.EditorTools.MontarPraia.Montar` | Cria a cena `Praia` na primeira vez e refaz o cenário e a Topete dela pelos JSON |
+| DeepDiver > Cena > Montar navio e baú | `DeepDiver.EditorTools.MontarNavio.Montar` | Cria ou ajusta o prefab `NavioComBau` pelo `navio.json` |
 | DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas, a área segura e o combo na barra do topo, sem mexer no resto do HUD |
 | DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo, da praia e do HUD |
 | DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Ajustes de importação dos sons |

@@ -1,4 +1,4 @@
-"""Tiles com bordas, rocha da base, bolhas, enfeites e pérola, em Assets/Sprites. Leva também as peças do fundo e da praia.
+"""Tiles com bordas, rocha da base, bolhas, enfeites e pérola, em Assets/Sprites. Leva também as peças do fundo, da praia e do navio.
 
 Uso: python cenario.py [previa.png]
 """
@@ -33,9 +33,9 @@ png(f"{COLETAVEIS}/perola.png", cores(*spr("perola")))
 # Alga em 2 quadros, balançando: o segundo é o primeiro espelhado.
 pal, g = spr("alga"); png(f"{CENARIO}/alga-balanco.png", folha([cores(pal, g), cores(pal, [l[::-1] for l in g])]))
 
-# Peças desenhadas em fundo/ (fundo.py) e praia/ (praia.py). Aqui elas só são copiadas.
-PRAIA = pasta("Sprites", "Praia")
-for nome, destino in (("fundo", FUNDO), ("praia", PRAIA)):
+# Peças desenhadas em fundo/ (fundo.py), praia/ (praia.py) e navio/ (navio.py). Aqui elas só são copiadas.
+PRAIA, NAVIO = pasta("Sprites", "Praia"), pasta("Sprites", "Navio")
+for nome, destino in (("fundo", FUNDO), ("praia", PRAIA), ("navio", NAVIO)):
     for origem in sorted(glob.glob(f"{R}/{nome}/pecas/*.png")): shutil.copyfile(origem, f"{destino}/{os.path.basename(origem)}")
 # Na praia os raios começam na superfície: perdem as linhas de cima, que ficariam no céu.
 for c in json.load(open(f"{R}/praia/pecas/praia.json", encoding="utf-8"))["camadas"]:
