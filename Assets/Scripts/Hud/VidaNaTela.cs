@@ -32,8 +32,8 @@ namespace DeepDiver.Hud
         public void Mostrar(int atual, int maxima)
         {
             ((RectTransform)transform).sizeDelta =
-                new Vector2(maxima * Coracao, Coracao) * ComboNaTela.UnidadesPorPixel
-                + Vector2.one * (2 * Borda * ComboNaTela.UnidadesPorPixel);
+                new Vector2(maxima * Coracao, Coracao) * PixelDaArte.Unidades
+                + Vector2.one * (2 * Borda * PixelDaArte.Unidades);
             Repetir(cheios, 0, atual);
             Repetir(vazios, atual, maxima - atual);
         }
@@ -42,8 +42,8 @@ namespace DeepDiver.Hud
         {
             coracoes.enabled = quantidade > 0;
             RectTransform lugar = coracoes.rectTransform;
-            lugar.anchoredPosition = new Vector2(Borda + primeiro * Coracao, -Borda) * ComboNaTela.UnidadesPorPixel;
-            lugar.sizeDelta = new Vector2(quantidade, 1) * (Coracao * ComboNaTela.UnidadesPorPixel);
+            lugar.anchoredPosition = new Vector2(Borda + primeiro * Coracao, -Borda) * PixelDaArte.Unidades;
+            lugar.sizeDelta = new Vector2(quantidade, 1) * (Coracao * PixelDaArte.Unidades);
         }
     }
 }

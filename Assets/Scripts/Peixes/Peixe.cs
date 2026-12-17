@@ -190,7 +190,7 @@ namespace DeepDiver.Peixes
             float chao = Fase.AlturaDoAndar(Andar);
             float espacoAcima = chao + Fase.EspacoLivre(Andar) - config.MeiaAlturaDoDesenho - Corpo.position.y;
             Instantiate(efeitoDeDerrota, Corpo.position, Quaternion.identity).Iniciar(sentido, espacoAcima);
-            Instantiate(perola, Corpo.position, Quaternion.identity).Soltar(chao);
+            Instantiate(perola, Corpo.position, Quaternion.identity).Soltar(chao, Fase.Perolas);
             Fase.AvisarMorte(this);
         }
 

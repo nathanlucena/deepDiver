@@ -311,13 +311,15 @@ Para acompanhar pelo Console, o `Combo` escreve `[Combo] 3` ao somar e `[Combo] 
 
 ## HUD
 
-O objeto `Hud` da cena é a barra do topo: a vida do mergulhador e o combo.
+O objeto `Hud` da cena é a barra do topo: a vida do mergulhador, os peixes que faltam, o combo e as pérolas da fase. O canto de cima, à direita, fica livre para o botão de pausa.
 
 | Objeto | O que faz |
 |---|---|
 | `Hud` | Canvas por cima do jogo, com 360 unidades de largura em qualquer tela. 1 pixel da arte vale 2 unidades |
 | `Hud/AreaSegura` | O componente `AreaSegura` ajusta este painel à área segura da tela, e o recorte da câmera nunca cobre o que está nele. O que for novo no HUD entra aqui |
 | `Hud/AreaSegura/Vida` | O componente `VidaNaTela` mostra um coração por ponto da vida máxima do mergulhador. O coração esvazia a cada dano. A placa cresce com a **Vida Maxima**, mas só 3 corações cabem antes da placa do combo |
+| `Hud/AreaSegura/Peixes` | O componente `PeixesNaTela` mostra quantos faltam derrotar: os vivos, o que está em aviso e os que vão nascer. Vai até 99 |
+| `Hud/AreaSegura/Perolas` | O componente `PerolasNaTela` mostra as pérolas pegas nesta fase, até 9999. A placa fica presa à direita e cresce para a esquerda |
 | `Hud/AreaSegura/Combo` | O componente `ComboNaTela` escuta o `Combo` e desenha a placa, o número e a barra. Tem um Canvas só dele, para a barra não refazer o resto do HUD |
 
 O que aparece do combo:
@@ -354,13 +356,20 @@ python -X utf8 -B design/hud/hud.py
 python -X utf8 -B design/hud/para_unity.py
 ```
 
-O `hud.py` grava as peças em `design/hud/pecas`, as amostras em `design/amostras` e a prévia `previa.html`, que abre no navegador. Ele usa como fundo duas telas do jogo que não vão para o git, `DIVE-56-jogo-9x16.png` e `DIVE-56-jogo-9x20.png`, em `pixel-art/amostra/sprint-6`, e precisa que a pasta `design/amostras` exista. O `para_unity.py` não depende disso: ele grava em `Assets/Sprites/Hud` só as peças e os ícones que o jogo usa e desenha os algarismos do combo em branco, para a Unity pôr a cor. Depois, rode **DeepDiver > Arte > Configurar importação** e, se uma medida mudou, ajuste `MontarHud.cs` e `ComboNaTela.cs` e rode **Montar HUD**.
+O `hud.py` grava as peças em `design/hud/pecas`, as amostras em `design/amostras` e a prévia `previa.html`, que abre no navegador. Ele usa como fundo duas telas do jogo que não vão para o git, `DIVE-56-jogo-9x16.png` e `DIVE-56-jogo-9x20.png`, em `pixel-art/amostra/sprint-6`, e precisa que a pasta `design/amostras` exista. O `para_unity.py` não depende disso: ele grava em `Assets/Sprites/Hud` só as peças e os ícones que o jogo usa e desenha os algarismos do combo em branco, para a Unity pôr a cor. Os números são imagens, escritas pelo `NumeroNaTela`. Depois, rode **DeepDiver > Arte > Configurar importação** e, se uma medida mudou, ajuste `MontarHud.cs` e o componente da peça e rode **Montar HUD**.
 
 ## Pérolas
 
 Todo peixe derrotado solta uma pérola (`Assets/Prefabs/Perola.prefab`), que nasce onde ele morreu e afunda devagar até perto do chão do andar. O mergulhador coleta ao encostar. "Pérola" é um nome provisório.
 
-O total fica guardado no aparelho com PlayerPrefs: continua depois de fechar o jogo e não zera na derrota. A chave está numa constante só, em `Assets/Scripts/Coletaveis/CarteiraDePerolas.cs`. Ainda não há contador na tela: o total aparece no Console a cada coleta.
+Há duas contagens:
+
+| Contagem | O que é |
+|---|---|
+| Da fase (`PerolasDaFase`, em `Fase.Perolas`) | As pérolas pegas nesta fase. Aparece no [HUD](#hud) e começa em zero a cada fase |
+| Total guardado (`CarteiraDePerolas`) | O que o jogador juntou em todas as fases. Fica no aparelho com PlayerPrefs, numa chave só, e continua depois de fechar o jogo. Ainda não aparece na tela |
+
+O total só recebe as pérolas da fase quando ela termina, na vitória ou na derrota, uma vez só e antes dos eventos `AoVencer` e `AoPerder`. Quem abandona a fase no meio perde as pérolas dela. Essa regra está toda em `PerolasDaFase.cs`: para o abandono também somar, basta quem sai da fase chamar o `Guardar`. Depois do fim, nenhuma pérola é coletada, nem pelo mergulhador morto afundando.
 
 A vitória pausa o jogo na hora em que o último peixe morre, então a pérola dele aparece, mas não dá para coletar.
 
@@ -368,7 +377,7 @@ Os valores ficam em `Assets/Settings/ConfigPerola.asset`:
 
 | Campo | Valor | Efeito |
 |---|---|---|
-| Valor | 1 | Quanto cada pérola soma no total |
+| Valor | 1 | Quanto cada pérola vale na contagem da fase |
 | Velocidade De Queda | 0,5 | Unidades por segundo ao afundar |
 | Altura De Repouso | 0,2 | Altura acima do chão em que ela para |
 
@@ -581,7 +590,7 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 | DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz o fundo (cenários, plantas, cardumes, raios de luz e rocha da base) pela lista de alturas e pelo `fundo.json`, e ajusta a cor da câmera |
 | DeepDiver > Cena > Montar praia | `DeepDiver.EditorTools.MontarPraia.Montar` | Cria a cena `Praia` na primeira vez e refaz o cenário e a Topete dela pelos JSON |
 | DeepDiver > Cena > Montar navio e baú | `DeepDiver.EditorTools.MontarNavio.Montar` | Cria ou ajusta o prefab `NavioComBau` pelo `navio.json` |
-| DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas, a área segura, a vida e o combo na barra do topo |
+| DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas, a área segura, a vida, os peixes, as pérolas e o combo na barra do topo |
 | DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo, da praia e do HUD |
 | DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Ajustes de importação dos sons |
 | DeepDiver > Arte > Montar animações | `DeepDiver.EditorTools.MontarAnimacoes.Montar` | Atualiza os clips pelo `pixel-art/animacoes.json` |

@@ -106,6 +106,9 @@ namespace DeepDiver.EditorTools
             new Folha("Hud/placa", borda: 3),
             new Folha("Hud/coracao-cheio"),
             new Folha("Hud/coracao-vazio"),
+            new Folha("Hud/peixe"),
+            new Folha("Hud/perola"),
+            new Folha("Hud/numeros-10px", 7, justo: true),
         };
 
         [MenuItem("DeepDiver/Arte/Configurar importação")]

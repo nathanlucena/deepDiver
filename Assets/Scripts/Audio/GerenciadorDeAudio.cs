@@ -1,5 +1,4 @@
 using DeepDiver.Cenario;
-using DeepDiver.Coletaveis;
 using DeepDiver.Combate;
 using DeepDiver.Jogador;
 using UnityEngine;
@@ -22,6 +21,7 @@ namespace DeepDiver.Audio
         [SerializeField] private Vida vidaDoMergulhador;
         [SerializeField] private Arma arma;
         [SerializeField] private GerenciadorDaFase gerenciadorDaFase;
+        [SerializeField] private Fase fase;
 
         [Header("Efeitos")]
         [SerializeField] private AudioSource saidaDosEfeitos;
@@ -44,7 +44,7 @@ namespace DeepDiver.Audio
             mergulhador.AoMergulhar += TocarMergulho;
             arma.AoAcertar += TocarGolpeCerteiro;
             vidaDoMergulhador.AoReceberDano += TocarDano;
-            CarteiraDePerolas.AoSomar += TocarPerola;
+            fase.Perolas.AoColetar += TocarPerola;
             gerenciadorDaFase.AoVencer += TocarVitoria;
             gerenciadorDaFase.AoPerder += TocarDerrota;
             TocarAmbiente();
@@ -56,7 +56,7 @@ namespace DeepDiver.Audio
             mergulhador.AoMergulhar -= TocarMergulho;
             arma.AoAcertar -= TocarGolpeCerteiro;
             vidaDoMergulhador.AoReceberDano -= TocarDano;
-            CarteiraDePerolas.AoSomar -= TocarPerola;
+            fase.Perolas.AoColetar -= TocarPerola;
             gerenciadorDaFase.AoVencer -= TocarVitoria;
             gerenciadorDaFase.AoPerder -= TocarDerrota;
         }

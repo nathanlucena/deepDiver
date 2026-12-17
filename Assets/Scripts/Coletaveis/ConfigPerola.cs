@@ -5,7 +5,7 @@ namespace DeepDiver.Coletaveis
     [CreateAssetMenu(fileName = "ConfigPerola", menuName = "DeepDiver/Config da pérola")]
     public class ConfigPerola : ScriptableObject
     {
-        [Tooltip("Quanto cada pérola soma no total.")]
+        [Tooltip("Quanto cada pérola vale na contagem da fase.")]
         [SerializeField, Min(1)] private int valor = 1;
 
         [Tooltip("Velocidade com que ela afunda, em unidades por segundo.")]

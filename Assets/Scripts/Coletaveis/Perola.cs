@@ -13,6 +13,7 @@ namespace DeepDiver.Coletaveis
         [SerializeField] private ConfigPerola config;
 
         private Rigidbody2D corpo;
+        private PerolasDaFase perolas;
         private float alturaFinal;
         private bool coletada;
 
@@ -22,9 +23,10 @@ namespace DeepDiver.Coletaveis
             alturaFinal = transform.position.y;
         }
 
-        /// <summary>Diz em que chão ela vai parar. Chame logo depois de instanciar.</summary>
-        public void Soltar(float alturaDoChao)
+        /// <summary>Diz em que chão ela vai parar e quem a conta. Chame logo depois de instanciar.</summary>
+        public void Soltar(float alturaDoChao, PerolasDaFase contagem)
         {
+            perolas = contagem;
             alturaFinal = alturaDoChao + config.AlturaDeRepouso;
         }
 
@@ -40,13 +42,12 @@ namespace DeepDiver.Coletaveis
 
         private void OnTriggerEnter2D(Collider2D outro)
         {
-            if (coletada || !outro.TryGetComponent(out Mergulhador _))
+            if (coletada || !outro.TryGetComponent(out Mergulhador _) || !perolas.Coletar(config.Valor))
             {
                 return;
             }
             coletada = true;
-            CarteiraDePerolas.Somar(config.Valor);
-            Debug.Log($"[Fase] Pérola coletada. Total: {CarteiraDePerolas.Total}");
+            Debug.Log($"[Fase] Pérola coletada. Nesta fase: {perolas.Quantidade}");
             Destroy(gameObject);
         }
     }
