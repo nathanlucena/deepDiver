@@ -311,15 +311,16 @@ Para acompanhar pelo Console, o `Combo` escreve `[Combo] 3` ao somar e `[Combo] 
 
 ## HUD
 
-O objeto `Hud` da cena é a barra do topo. Por enquanto ela só mostra o combo, e sem combo não há nada na tela.
+O objeto `Hud` da cena é a barra do topo: a vida do mergulhador e o combo.
 
 | Objeto | O que faz |
 |---|---|
 | `Hud` | Canvas por cima do jogo, com 360 unidades de largura em qualquer tela. 1 pixel da arte vale 2 unidades |
 | `Hud/AreaSegura` | O componente `AreaSegura` ajusta este painel à área segura da tela, e o recorte da câmera nunca cobre o que está nele. O que for novo no HUD entra aqui |
+| `Hud/AreaSegura/Vida` | O componente `VidaNaTela` mostra um coração por ponto da vida máxima do mergulhador. O coração esvazia a cada dano. A placa cresce com a **Vida Maxima**, mas só 3 corações cabem antes da placa do combo |
 | `Hud/AreaSegura/Combo` | O componente `ComboNaTela` escuta o `Combo` e desenha a placa, o número e a barra. Tem um Canvas só dele, para a barra não refazer o resto do HUD |
 
-O que aparece:
+O que aparece do combo:
 
 | Momento | Na tela |
 |---|---|
@@ -342,9 +343,9 @@ A barra tem 4 casas, cada uma com um quarto do **Tempo Da Barra** (0,5 s). Os aj
 | Tempo Do Aviso | 0,5 | Segundos antes do fim em que o aro aparece. Continua valendo se o **Tempo Da Barra** mudar |
 | Tempo Do Fim | 0,4 | Segundos que o número final fica na tela |
 
-Nenhuma peça do combo tem **Raycast Target**: o `InputGestos` ignora o dedo que começa sobre a interface, e ligar esse campo criaria uma área da tela em que o deslize não funciona. Só um botão deve ter.
+Nenhuma peça do HUD tem **Raycast Target**: o `InputGestos` ignora o dedo que começa sobre a interface, e ligar esse campo criaria uma área da tela em que o deslize não funciona. Só um botão deve ter.
 
-**DeepDiver > Cena > Montar HUD** monta esses objetos. Pode rodar de novo: ele reaproveita os que existem, volta as medidas, as cores e as peças do combo para as do desenho e não mexe no resto do HUD.
+**DeepDiver > Cena > Montar HUD** monta esses objetos. Pode rodar de novo: ele reaproveita os que existem, volta as medidas, as cores e as peças para as do desenho e não mexe em objetos que não são dele.
 
 O desenho é a opção A de `design/hud`, e as medidas estão no `base.py` de lá. Para refazer as peças, rode na raiz do projeto:
 
@@ -353,7 +354,7 @@ python -X utf8 -B design/hud/hud.py
 python -X utf8 -B design/hud/para_unity.py
 ```
 
-O `hud.py` grava as peças em `design/hud/pecas`, as amostras em `design/amostras` e a prévia `previa.html`, que abre no navegador. Ele usa como fundo duas telas do jogo que não vão para o git, `DIVE-56-jogo-9x16.png` e `DIVE-56-jogo-9x20.png`, em `pixel-art/amostra/sprint-6`, e precisa que a pasta `design/amostras` exista. O `para_unity.py` não depende disso: ele copia para `Assets/Sprites/Hud` só as peças que o jogo usa e desenha os algarismos em branco, para a Unity pôr a cor. Depois, rode **DeepDiver > Arte > Configurar importação** e, se uma medida mudou, ajuste `MontarHud.cs` e `ComboNaTela.cs` e rode **Montar HUD**.
+O `hud.py` grava as peças em `design/hud/pecas`, as amostras em `design/amostras` e a prévia `previa.html`, que abre no navegador. Ele usa como fundo duas telas do jogo que não vão para o git, `DIVE-56-jogo-9x16.png` e `DIVE-56-jogo-9x20.png`, em `pixel-art/amostra/sprint-6`, e precisa que a pasta `design/amostras` exista. O `para_unity.py` não depende disso: ele grava em `Assets/Sprites/Hud` só as peças e os ícones que o jogo usa e desenha os algarismos do combo em branco, para a Unity pôr a cor. Depois, rode **DeepDiver > Arte > Configurar importação** e, se uma medida mudou, ajuste `MontarHud.cs` e `ComboNaTela.cs` e rode **Montar HUD**.
 
 ## Pérolas
 
@@ -580,7 +581,7 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 | DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz o fundo (cenários, plantas, cardumes, raios de luz e rocha da base) pela lista de alturas e pelo `fundo.json`, e ajusta a cor da câmera |
 | DeepDiver > Cena > Montar praia | `DeepDiver.EditorTools.MontarPraia.Montar` | Cria a cena `Praia` na primeira vez e refaz o cenário e a Topete dela pelos JSON |
 | DeepDiver > Cena > Montar navio e baú | `DeepDiver.EditorTools.MontarNavio.Montar` | Cria ou ajusta o prefab `NavioComBau` pelo `navio.json` |
-| DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas, a área segura e o combo na barra do topo, sem mexer no resto do HUD |
+| DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas, a área segura, a vida e o combo na barra do topo |
 | DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo, da praia e do HUD |
 | DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Ajustes de importação dos sons |
 | DeepDiver > Arte > Montar animações | `DeepDiver.EditorTools.MontarAnimacoes.Montar` | Atualiza os clips pelo `pixel-art/animacoes.json` |

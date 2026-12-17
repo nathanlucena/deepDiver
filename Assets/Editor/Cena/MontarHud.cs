@@ -1,5 +1,7 @@
 using DeepDiver.Cenario;
+using DeepDiver.Combate;
 using DeepDiver.Hud;
+using DeepDiver.Jogador;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -9,8 +11,8 @@ using UnityEngine.UI;
 namespace DeepDiver.EditorTools
 {
     /// <summary>
-    /// Monta o HUD (DIVE-58): o Canvas, o painel da área segura e o combo, nas medidas de
-    /// design/hud/base.py. Reaproveita os objetos que já existem e não mexe no que não é do combo.
+    /// Monta o HUD (DIVE-58 e 35): o Canvas, o painel da área segura, a vida e o combo, nas medidas de
+    /// design/hud/base.py. Reaproveita os objetos que já existem e não mexe no que não é dele.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste
     /// </summary>
@@ -23,6 +25,7 @@ namespace DeepDiver.EditorTools
         // x, y, largura e altura em pixels da arte. A placa conta do canto de cima da área segura, num HUD
         // de 180 pixels de largura. A barra conta do canto da placa, e a parte cheia, do canto do trilho.
         private const float LarguraDoHud = 180f;
+        private static readonly Vector2 PlacaDaVida = new Vector2(2f, 2f);
         private static readonly Rect Placa = new Rect(60f, 2f, 61f, 37f);
         private static readonly Rect Trilho = new Rect(4f, 26f, 53f, 8f);
         private static readonly Rect Cheia = new Rect(1f, 1f, 51f, 6f);
@@ -39,18 +42,19 @@ namespace DeepDiver.EditorTools
                 return;
             }
             var combo = Object.FindAnyObjectByType<Combo>();
-            if (combo == null)
+            var mergulhador = Object.FindAnyObjectByType<Mergulhador>();
+            if (combo == null || mergulhador == null)
             {
-                Debug.LogError("[DeepDiver] Faltou o componente Combo na cena. Nada foi alterado.");
+                Debug.LogError("[DeepDiver] Faltou o Combo ou o Mergulhador na cena. Nada foi alterado.");
                 return;
             }
-            Montar(combo);
+            Montar(combo, mergulhador.GetComponent<Vida>());
             EditorSceneManager.MarkSceneDirty(cena);
             EditorSceneManager.SaveScene(cena);
             Debug.Log("[DeepDiver] HUD montado.");
         }
 
-        private static void Montar(Combo combo)
+        private static void Montar(Combo combo, Vida vida)
         {
             GameObject raiz = GameObject.Find("Hud");
             if (raiz == null)
@@ -71,6 +75,26 @@ namespace DeepDiver.EditorTools
             Obter<AreaSegura>(area.gameObject);
 
             MontarCombo(area, combo);
+            MontarVida(area, vida);
+        }
+
+        // A largura da placa e a dos corações vêm da vida máxima: o VidaNaTela acerta as duas no jogo.
+        private static void MontarVida(RectTransform area, Vida vida)
+        {
+            Image placa = Peca(area, "Vida", "placa", Image.Type.Sliced);
+            Image cheios = Peca(placa.rectTransform, "Cheios", "coracao-cheio", Image.Type.Tiled);
+            Image vazios = Peca(placa.rectTransform, "Vazios", "coracao-vazio", Image.Type.Tiled);
+            PorNoCanto(placa.rectTransform, new Rect(PlacaDaVida, Vector2.zero));
+            PorNoCanto(cheios.rectTransform, Rect.zero);
+            PorNoCanto(vazios.rectTransform, Rect.zero);
+
+            var vidaNaTela = Obter<VidaNaTela>(placa.gameObject);
+            var ajustes = new SerializedObject(vidaNaTela);
+            ajustes.FindProperty("vida").objectReferenceValue = vida;
+            ajustes.FindProperty("cheios").objectReferenceValue = cheios;
+            ajustes.FindProperty("vazios").objectReferenceValue = vazios;
+            ajustes.ApplyModifiedPropertiesWithoutUndo();
+            vidaNaTela.Mostrar(vida.Maxima, vida.Maxima);
         }
 
         private static void MontarCombo(RectTransform area, Combo combo)

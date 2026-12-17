@@ -24,6 +24,7 @@ namespace DeepDiver.Combate
         private float invulneravelAte;
         private bool piscando;
 
+        public int Maxima => config.VidaMaxima;
         public int Atual { get; private set; }
         public bool EstaMorto => Atual <= 0;
         public bool EstaInvulneravel => Time.time < invulneravelAte;
