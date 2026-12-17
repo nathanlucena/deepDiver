@@ -154,6 +154,9 @@ andar 4, abismo
   cardume-abismo: #2c5490 peixinho, #223f75 peixinho sombra, #3f9aa0 luz do peixinho
 ```
 
-## Cores em aprovação (Sprint 5)
+## Praia da abertura
 
-- `#a0dbeb`: tom do meio do céu da praia.
+Aprovada pelo usuário em 17/12/2026 (DIVE-44). Desenho e montagem em `praia/praia.py`, e peças prontas em `praia/pecas/`.
+
+- Cenário de 180x400 px em camadas, com as posições e o ritmo em `praia/pecas/praia.json`. Debaixo da superfície aparece o recife do andar 1, lido de `fundo/pecas/`.
+- O tom do meio do céu, `#a0dbeb`, é a única cor fora da paleta.
