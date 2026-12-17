@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prévia do menu, DIVE-39</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#1b1a33;color:#e8f4f2;font:16px/1.45 system-ui,sans-serif}
+main{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;padding:16px}
+#tela{width:360px;max-width:100%;image-rendering:pixelated;display:block;touch-action:none;cursor:pointer}
+.lado{width:320px;display:grid;gap:12px} h1{font-size:20px;margin:0} p{margin:0;color:#b4c2d2} .g{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;min-height:48px;padding:0 12px;flex:1;border:2px solid #5a6290;background:#26264a;color:#e8f4f2;cursor:pointer}
+button[aria-pressed=true]{background:#f9e6a6;color:#1b1a33;border-color:#f9e6a6} button:focus-visible{outline:3px solid #a5ecec;outline-offset:2px}
+</style></head><body><main>
+<canvas id="tela" width="1080" height="1920" role="img" aria-label="Menu inicial do jogo, sobre a praia"></canvas>
+<div class="lado"><h1>Prévia do menu, DIVE-39</h1>
+<p>Toque em Jogar e arraste os dois volumes na própria tela.</p>
+<div class="g" data-grupo="op"><button data-v="A">Opção A</button><button data-v="B">Opção B</button></div>
+<div class="g" data-grupo="prop"><button data-v="640">9:16</button><button data-v="800">9:20</button><button data-v="960">9:24</button></div>
+<div class="g" data-grupo="titulo"><button data-v="logo">Logo</button><button data-v="texto">Texto simples</button></div>
+<div class="g" data-grupo="guia"><button data-v="nao">Sem marcas</button><button data-v="sim">Recorte e toque</button></div>
+<button id="volta">Voltar ao menu</button>
+<p id="estado" aria-live="polite"></p>
+<p>A tela está em 360 dp de largura, o tamanho do celular. O som não toca aqui.</p>
+</div></main>
+<script>
+"use strict";
+const PECAS = /*PECAS*/null, IMAGENS = /*IMAGENS*/null, CENA = /*CENA*/null, ENTRADA = /*ENTRADA*/null, M = /*MENU*/null;
+const $ = i => document.getElementById(i), cv = $("tela"), c = cv.getContext("2d"), img = {}, pc = {};
+const novo = (w, h) => { const t = document.createElement("canvas"); t.width = w; t.height = h; return t.getContext("2d", { willReadFrequently: true }); };
+const praia = novo(176, 480), menu = novo(180, 200);
+const E = { op: "A", prop: "640", titulo: "logo", guia: "nao" }, vol = { ...M.padrao };
+let tempo = 0, antes = null, jogou = null, aperta = false, arrasta = null;
+
+// ---- praia, a mesma conta de pixel-art/praia/previa.html
+function camada(g, p, t) {
+  const i = img[p.peca], w = p.largura || i.width, corte = p.corte || 0, h = i.height - corte; let [x, y] = p.xy, n = 0;
+  if (p.fps) n = p.quadros[Math.floor(t * p.fps) % p.quadros.length];
+  if (p.volta) { const de = p.desde ?? -50; x = Math.floor((((x + p.px_por_segundo * t - de) % p.volta) + p.volta) % p.volta) + de; }
+  if (p.repete) { x = Math.round(p.px_por_segundo * t) % p.repete; g.drawImage(i, x - p.repete, y); }
+  g.save(); g.translate(x + (p.vira ? w : 0), y); g.scale(p.vira ? -1 : 1, 1); g.drawImage(i, n * w, corte, w, h, 0, 0, w, h); g.restore();
+}
+function cenario() {
+  const g = praia, alta = E.prop !== "640", [x, y, w, h] = CENA[alta ? "camera_9x20" : "camera_9x16"], H = Math.round(w * E.prop / 360), topo = y + h - H;
+  g.canvas.width = w; g.canvas.height = H; g.fillStyle = "#7cc4e0"; g.fillRect(0, 0, w, H); g.setTransform(1, 0, 0, 1, -x, -topo);
+  for (const p of CENA.camadas) camada(g, p, tempo);
+  const u = jogou === null ? null : Math.floor((tempo - jogou) * ENTRADA.entrada.fps), q = u === null ? ENTRADA.pe.quadros[Math.floor(tempo * 2) % 2] : ENTRADA.entrada.quadros[u], xy = u === null ? ENTRADA.parado_xy : ENTRADA.caminho_xy[u];
+  if (xy) g.drawImage(img.topete, q * 48, 0, 48, 40, ...xy, 48, 40);
+  g.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(g.canvas, 0, 0, cv.width, cv.height);
+}
+// ---- menu, só com as peças e as medidas do menu.json
+function fatias(g, nome, x, y, w, h) {
+  const i = pc[nome], b = M.nove_fatias[nome], X = [[0, b, 0, b], [b, i.width - 2 * b, b, w - 2 * b], [i.width - b, b, w - b, b]], Y = [[0, b, 0, b], [b, i.height - 2 * b, b, h - 2 * b], [i.height - b, b, h - b, b]];
+  for (const [sy, sh, dy, dh] of Y) for (const [sx, sw, dx, dw] of X) if (dw > 0 && dh > 0) g.drawImage(i, sx, sy, sw, sh, x + dx, y + dy, dw, dh);
+}
+const pinta = novo(55, 7);
+function numero(g, direita, y, v, cor) {
+  pinta.globalCompositeOperation = "source-over"; pinta.clearRect(0, 0, 55, 7); pinta.drawImage(pc["numeros-7px"], 0, 0); pinta.globalCompositeOperation = "source-in"; pinta.fillStyle = cor; pinta.fillRect(0, 0, 55, 7);
+  const t = v + "%"; [...t].forEach((k, n) => g.drawImage(pinta.canvas, M.numeros.ordem.indexOf(k) * 5, 0, 5, 7, direita - (t.length - n) * 5, y, 5, 7));
+}
+function desenhar(g, op, v, apertado, puxa, titulo) {
+  const o = M.opcoes[op]; g.clearRect(0, 0, 180, 200); g.imageSmoothingEnabled = false;
+  const [, ty, , th] = o.titulo.xywh, l = pc[titulo || o.titulo.peca]; g.drawImage(l, Math.floor((180 - l.width) / 2), ty + Math.floor((th - l.height) / 2));
+  fatias(g, apertado ? "botao-pressionado" : "botao-normal", ...o.jogar.botao); g.drawImage(pc.jogar, o.jogar.texto[0], o.jogar.texto[1] + (apertado ? M.jogar_pressionado_desce : 0));
+  fatias(g, "painel", ...o.painel); if (o.divisa) g.drawImage(pc.divisa, ...o.divisa);
+  for (const [n, d] of Object.entries(o.volumes)) {
+    const p = puxa === n, [x, y, w, h] = d.trilho, meio = x + 4 + Math.floor((w - 8) * v[n] / 100 + .5), k = pc[p ? "punho-arrastado" : "punho-normal"];
+    g.drawImage(pc["som-" + n + (v[n] ? "" : "-mudo")], d.icone[0], d.icone[1]); g.drawImage(pc[n], d.rotulo[0], d.rotulo[1]); numero(g, ...d.numero_direita, v[n], M.numeros[p ? "cor_arrastando" : "cor"]);
+    fatias(g, "trilho", x, y, w, h); if (v[n]) fatias(g, "cheia", x + 1, y + 1, meio - x - 1, h - 2); g.drawImage(k, meio - k.width / 2, y + h / 2 - k.height / 2);
+  }
+}
+const topo = () => E.prop / 4 + M.base_do_bloco_abaixo_do_centro_da_tela - M.opcoes[E.op].altura;
+function marcas() {
+  c.save(); c.strokeStyle = "#ff7a5c"; c.lineWidth = 4; c.setLineDash([11, 7]); const o = M.opcoes[E.op];
+  for (const [x, y, w, h] of [o.jogar.toque, ...Object.values(o.volumes).map(d => d.toque)]) c.strokeRect(x * 6 + 2, (y + topo()) * 6 + 2, w * 6 - 4, h * 6 - 4);
+  c.fillStyle = "rgba(16,38,84,.45)"; c.fillRect(0, 0, 1080, 96); c.fillStyle = "#000"; c.beginPath(); c.arc(540, 50, 33, 0, 7); c.fill(); c.restore();
+}
+function quadro(t) {
+  if (antes !== null) tempo += Math.min(.1, (t - antes) / 1000); antes = t; c.imageSmoothingEnabled = false; cenario();
+  const u = jogou === null ? 0 : (tempo - jogou) / M.sumir.segundos;
+  if (u < 1) { desenhar(menu, E.op, vol, aperta, arrasta, E.titulo === "texto" ? "titulo-texto" : null); c.globalAlpha = 1 - u; c.drawImage(menu.canvas, 0, (topo() - Math.round(M.sumir.sobe * u * u)) * 6, 1080, 1200); c.globalAlpha = 1; if (E.guia === "sim" && !u) marcas(); }
+  $("estado").textContent = jogou !== null ? "Mergulhou: aqui a fase começa." : `Efeitos em ${vol.efeitos}%, Ambiente em ${vol.ambiente}%.`;
+  requestAnimationFrame(quadro);
+}
+// ---- toque
+const ponto = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 180, (e.clientY - r.top) / r.height * E.prop / 2 - topo()]; };
+const em = ([x, y], [a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h;
+const puxar = p => { const [x, , w] = M.opcoes[E.op].volumes[arrasta].trilho, s = M.volume.passo; vol[arrasta] = Math.max(0, Math.min(100, Math.round((p[0] - x - 4) / (w - 8) * 100 / s) * s)); };
+cv.onpointerdown = e => { if (jogou !== null) return; const p = ponto(e), o = M.opcoes[E.op]; try { cv.setPointerCapture(e.pointerId); } catch {} aperta = em(p, o.jogar.toque); arrasta = Object.keys(o.volumes).find(n => em(p, o.volumes[n].toque)) || null; if (arrasta) puxar(p); };
+cv.onpointermove = e => { const p = ponto(e); if (arrasta) puxar(p); else if (e.buttons && aperta) aperta = em(p, M.opcoes[E.op].jogar.toque); };
+cv.onpointerup = () => { if (aperta) jogou = tempo; aperta = false; arrasta = null; }; cv.onpointercancel = () => { aperta = false; arrasta = null; };
+$("volta").onclick = () => { jogou = null; };
+for (const g of document.querySelectorAll("[data-grupo]")) { const k = g.dataset.grupo, marca = () => { for (const b of g.children) b.setAttribute("aria-pressed", b.dataset.v === E[k]); }; g.onclick = e => { if (!e.target.dataset.v) return; E[k] = e.target.dataset.v; if (k === "prop") cv.height = E.prop * 3; marca(); }; marca(); }
+const carrega = (o, d) => Object.entries(o).map(([n, u]) => new Promise((ok, erro) => { const i = new Image(); i.onload = ok; i.onerror = erro; i.src = u; d[n] = i; }));
+Promise.all([...carrega(IMAGENS, img), ...carrega(PECAS, pc)]).then(() => requestAnimationFrame(quadro));
+</script></body></html>

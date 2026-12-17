@@ -1,0 +1,24 @@
+# som ambiente 16x16: onda do mar, luz de cima à esquerda
+paleta:
+. = transparente
+k = #1b1a33 contorno
+B = #2873b5 sombra
+b = #4fb4e0 base
+w = #e8f4f2 espuma
+grade:
+................
+.....kkkkkk.....
+...kkwwwwwwkk...
+..kwwwwwwwwwwk..
+..kwbbbbbwwwwwk.
+.kwbbbbkkkkwwwk.
+.kwbbbk...kwkwk.
+kwbbbbk...kkkkk.
+kwbbbbk.........
+kwbbbbbkk....kkk
+kwbbbbbbbkkkkwwk
+kbbbbbbbbbbwwbbk
+kBbbbwwbbbbbbbBk
+kBBBBBBBwwwBBBBk
+kkkkkkkkkkkkkkkk
+................
