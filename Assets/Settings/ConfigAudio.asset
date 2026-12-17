@@ -15,4 +15,4 @@ MonoBehaviour:
   volumeDosEfeitos: 0.8
   volumeDoGolpe: 0.35
   volumeDoAmbiente: 0.35
-  tempoDeTransicao: 3
+  tempoDeTransicao: 1.05

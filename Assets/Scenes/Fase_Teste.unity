@@ -3706,6 +3706,7 @@ GameObject:
   - component: {fileID: 531435916}
   - component: {fileID: 531435915}
   - component: {fileID: 531435918}
+  - component: {fileID: 531435919}
   m_Layer: 0
   m_Name: GerenciadorDeAudio
   m_TagString: Untagged
@@ -3726,12 +3727,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Audio.GerenciadorDeAudio
   config: {fileID: 11400000, guid: 0fe7c1d674a2cec4284777798d3ff1c5, type: 2}
+  saida: {fileID: 531435919}
   mergulhador: {fileID: 952552296}
   vidaDoMergulhador: {fileID: 952552297}
   arma: {fileID: 952552298}
   gerenciadorDaFase: {fileID: 180051605}
   fase: {fileID: 346528674}
-  saidaDosEfeitos: {fileID: 531435916}
   bracada: {fileID: 8300000, guid: b0057c8900e637b47be6c305fbd8dc87, type: 3}
   mergulho: {fileID: 8300000, guid: 210230d6fff4d97479ab8a4b5f379a66, type: 3}
   ataque: {fileID: 8300000, guid: b15ce63d272e723499e3b50e7e0797fb, type: 3}
@@ -3740,8 +3741,6 @@ MonoBehaviour:
   perola: {fileID: 8300000, guid: 7c2ea6c146496a44883aba35fb5faf54, type: 3}
   vitoria: {fileID: 8300000, guid: 21ec2ee0477038341a351e0c4b9ffb32, type: 3}
   derrota: {fileID: 8300000, guid: cd7e21869cae6a944ae392fd99ba786b, type: 3}
-  saidaDoAmbiente: {fileID: 531435918}
-  ambiente: {fileID: 8300000, guid: 819d45f3f130b9747bb8e8ca776ce6a9, type: 3}
 --- !u!82 &531435916
 AudioSource:
   m_ObjectHideFlags: 0
@@ -3951,6 +3950,22 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &531435919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 531435914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee55b1c2e86dce34ca71a50ab2718e94, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Audio.SaidaDeSom
+  config: {fileID: 11400000, guid: 0fe7c1d674a2cec4284777798d3ff1c5, type: 2}
+  saidaDosEfeitos: {fileID: 531435916}
+  saidaDoAmbiente: {fileID: 531435918}
+  ambiente: {fileID: 8300000, guid: 819d45f3f130b9747bb8e8ca776ce6a9, type: 3}
 --- !u!1 &532009938
 GameObject:
   m_ObjectHideFlags: 0
