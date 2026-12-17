@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navio e baú: prévia</title>
+<style>
+:root { --fundo: #1b1a33; --painel: #26264a; --texto: #e8f4f2; --apagado: #b4c2d2; --destaque: #ffb84d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 4px; }
+p { margin: 0 0 8px; color: var(--apagado); max-width: 68ch; }
+.barra { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; background: var(--fundo); }
+button { min-height: 44px; padding: 8px 12px; border: 2px solid #5a6290; border-radius: 8px; background: var(--painel); color: var(--texto); font: inherit; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--destaque); border-color: var(--destaque); color: #1b1a33; font-weight: 600; }
+button:focus-visible { outline: 3px solid #a5ecec; outline-offset: 2px; }
+canvas { display: block; margin: 0 auto; image-rendering: pixelated; }
+</style>
+
+</head>
+<body>
+<main>
+<h1>Navio e baú: prévia</h1>
+<p>Depois do último peixe, o navio surge do escuro em pontilhado. Quando ele termina de aparecer, o baú surge e brilha.</p>
+<div class="barra">
+<button id="repetir" type="button">Último peixe derrotado</button>
+<button id="pausa" type="button" aria-pressed="false">Pausar</button>
+</div>
+<canvas id="cena" width="180" height="80" aria-label="O andar 4 com o navio naufragado e o baú"></canvas>
+</main>
+<script>
+"use strict";
+const IMAGENS = /*IMAGENS*/{};
+const FUNDO = /*FUNDO*/{};
+const NAVIO = /*NAVIO*/{};
+const TOPETE = /*TOPETE*/{};
+const img = {}, tela = document.getElementById("cena"), c = tela.getContext("2d");
+// A fase começa em x=2, e o teto do andar, em y=8. O chão fica 56 px abaixo. O cenário do fundo tem 32 px de sobra à esquerda.
+const OX = 2, OY = 8, CHAO = OY + 56, FX = OX - 32, ESPERA = 1.5, MOSTRA = 9;
+let pausado = false, inicio = 0;
+
+function quadro(nome, w, n, x, y, vira) {
+  const i = img[nome];
+  c.save();
+  c.translate(x + (vira ? w : 0), y);
+  c.scale(vira ? -1 : 1, 1);
+  c.drawImage(i, n * w, 0, w, i.height, 0, 0, w, i.height);
+  c.restore();
+}
+function cenario(t) {
+  c.drawImage(img.fixo, 0, 0);
+  for (const [nome, k, x, y, atraso, vira] of FUNDO.montagem.enfeites) if (k === 4) {
+    const a = FUNDO[nome], [w, h] = a.quadro;
+    quadro(nome, w, a.quadros[(Math.floor(t * a.fps) + atraso) % a.quadros.length], FX + x, OY + y - h, vira);
+  }
+  for (const [nome, k, x, y, vel] of FUNDO.montagem.cardumes) if (k === 4) {
+    const a = FUNDO[nome], w = a.quadro[0], volta = 164 + w + 24, px = (((x - 12 + vel * t) % volta) + volta) % volta;
+    quadro(nome, w, a.quadros[Math.floor(t * a.fps) % a.quadros.length], Math.round(FX + 38 - w + px), OY + y, vel < 0);
+  }
+}
+function ela(t) {
+  const a = TOPETE.animacoes.nadando, n = Math.floor(t * a.fps) % a.quadros.length, ida = 124, v = (t * 40) % (2 * ida), vai = v < ida;
+  const x = Math.round(OX + 24 + (vai ? v : 2 * ida - v)), y = CHAO - 10, f = a.faca_px[n];
+  c.save(); c.translate(x, y); c.scale(vai ? 1 : -1, 1);
+  if (f) c.drawImage(img.faca, f[0] - 8, -f[1] - 4);
+  c.drawImage(img.topete, a.quadros[n] * 48, 0, 48, 40, -24, -20, 48, 40);
+  c.restore();
+}
+function ajustar() {
+  const d = devicePixelRatio || 1, espaco = Math.min(document.querySelector("main").clientWidth, 1080);
+  let e = Math.floor(espaco * d / tela.width) / d;                     // múltiplo inteiro, para os pixels saírem iguais
+  if (e < 1) e = espaco / tela.width;
+  tela.style.width = tela.width * e + "px"; tela.style.height = tela.height * e + "px";
+}
+let tempo = 0, antes = null;
+function passo(agora) {
+  if (antes !== null && !pausado) tempo += Math.min(.1, (agora - antes) / 1000);
+  antes = agora;
+  cenario(tempo);
+  const n = NAVIO.navio, s = n.surgir, b = NAVIO.bau, u = tempo - inicio - ESPERA, dura = s.quadros / s.fps;
+  if (u >= 0) quadro("navio", s.quadro[0], Math.min(s.quadros - 1, Math.floor(u * s.fps)), OX + n.x_na_fase, CHAO - s.quadro[1]);
+  c.drawImage(img.moldura, 0, 0);
+  if (u >= dura + .3) {
+    const r = b.brilho, [bx, by] = r.canto_do_bau_no_quadro, k = Math.floor((u - dura - .3) * r.fps + r.quadros.length - 7);      // aparece já brilhando
+    quadro("bau", r.quadro[0], r.quadros[k % r.quadros.length], OX + b.x_na_fase - bx, CHAO - b.tamanho[1] - by);
+  }
+  ela(tempo);
+  if (u > dura + MOSTRA) inicio = tempo;
+  requestAnimationFrame(passo);
+}
+document.getElementById("repetir").addEventListener("click", () => { inicio = tempo - ESPERA; });
+document.getElementById("pausa").addEventListener("click", e => { pausado = !pausado; e.currentTarget.setAttribute("aria-pressed", String(pausado)); });
+addEventListener("resize", ajustar);
+Promise.all(Object.entries(IMAGENS).map(([nome, url]) => new Promise((ok, erro) => {
+  const i = new Image(); i.onload = ok; i.onerror = erro; i.src = url; img[nome] = i;
+}))).then(() => { ajustar(); requestAnimationFrame(passo); });
+</script>
+</body>
+</html>
