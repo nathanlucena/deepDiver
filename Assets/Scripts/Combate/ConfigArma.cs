@@ -14,8 +14,17 @@ namespace DeepDiver.Combate
         [Tooltip("Vida que cada golpe tira de cada alvo atingido.")]
         [SerializeField, Min(1)] private int dano = 1;
 
+        [Tooltip("Segundos sem atingir ninguém depois de um golpe que tira vida, no tempo do jogo (para na pausa). " +
+                 "Cartas e armas da loja multiplicam este valor na Arma.")]
+        [SerializeField, Min(0f)] private float tempoDeRecarga = 0.5f;
+
+        [Tooltip("Cor da parte ainda não carregada do desenho da arma, multiplicada pela cor do sprite.")]
+        [SerializeField] private Color corDescarregada = new Color(0.3f, 0.3f, 0.4f, 1f);
+
         public Vector2 TamanhoDoGolpe => tamanhoDoGolpe;
         public int Dano => dano;
+        public float TempoDeRecarga => tempoDeRecarga;
+        public Color CorDescarregada => corDescarregada;
 
         public Vector2 CentroDoGolpe(int sentido)
         {
