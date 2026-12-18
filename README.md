@@ -289,7 +289,7 @@ O componente `Combo`, no objeto `GerenciadorDaFase` da cena, conta os peixes der
 - A barra esvazia em 2 segundos. Vazia, o combo volta a zero de uma vez.
 - Levar dano não muda o combo. Cada fase começa com ele em zero.
 - O jogo pausado congela a barra, que continua do mesmo ponto.
-- No fim da fase ele para como está. Na vitória, o último peixe já está somado quando o `AoVencer` dispara. Na derrota, o valor e a barra ficam parados até a fase recomeçar.
+- Depois do último peixe, a caminho do baú, a barra continua e o combo acaba sozinho, como em qualquer outra hora. Na vitória ele para como está. Na derrota, o valor e a barra ficam parados até a fase recomeçar.
 
 O tempo fica em `Assets/Settings/ConfigCombo.asset`:
 
@@ -373,7 +373,7 @@ Há duas contagens:
 
 O total só recebe as pérolas da fase quando ela termina, na vitória ou na derrota, uma vez só e antes dos eventos `AoVencer` e `AoPerder`. Quem abandona a fase no meio perde as pérolas dela. Essa regra está toda em `PerolasDaFase.cs`: para o abandono também somar, basta quem sai da fase chamar o `Guardar`. Depois do fim, nenhuma pérola é coletada, nem pelo mergulhador morto afundando.
 
-A vitória pausa o jogo na hora em que o último peixe morre, então a pérola dele aparece, mas não dá para coletar.
+O jogo continua depois do último peixe, até o mergulhador chegar ao baú: a pérola dele dá para coletar no caminho, e entra no total guardado na vitória.
 
 Os valores ficam em `Assets/Settings/ConfigPerola.asset`:
 
@@ -391,7 +391,8 @@ O objeto `GerenciadorDaFase` da cena decide quando a fase anda. O estado dele (`
 |---|---|---|
 | `Esperando` | A fase abriu pelo Jogar da praia e a cortina ainda a cobre | Parado |
 | `Jogando` | Logo ao abrir, com Play direto na fase ou no recomeço depois da derrota. Vindo da praia, quando a cortina sai | Andando |
-| `Vencida` | Último peixe derrotado | Parado |
+| `RumoAoBau` | Último peixe derrotado, sem nenhum em aviso nem por nascer. O navio surge e o mergulhador vai até o baú | Andando |
+| `Vencida` | Mergulhador chegou ao baú | Parado |
 | `Perdida` | Mergulhador morto | Andando, até recomeçar |
 
 Só o método `MudarEstado` mexe no `Time.timeScale`. Com o tempo parado, nada nada, nasce, avisa, ataca ou conta, e os gestos não valem. Uma pausa nova (DIVE-40) deve entrar nesse mesmo cálculo, e não mudar o `Time.timeScale` por fora. Ao sair da cena, o `GerenciadorDaFase` volta o tempo para 1: quem for da fase para a praia encontra o tempo andando.
@@ -400,8 +401,8 @@ Quem quiser segurar a fase chama `Esperar()` logo depois de a cena carregar (no 
 
 A fase termina uma vez só:
 
-- **Vitória:** quando o último peixe da fase morre, sem nenhum em aviso nem por nascer, o jogo pausa, o evento `AoVencer` dispara e o Console mostra `[Fase] Vitória`. Ainda não há tela de vitória: para jogar de novo, pare e dê Play outra vez.
-- **Derrota:** quando o mergulhador morre, o evento `AoPerder` dispara, o Console mostra `[Fase] Derrota` e a fase recomeça do zero, com todos os peixes, depois de 2 segundos (campo **Tempo Para Recomecar**). Morto, ele não responde aos gestos.
+- **Vitória:** quando o último peixe da fase morre, sem nenhum em aviso nem por nascer, o evento `AoUltimoPeixe` dispara e o jogo continua. O navio surge no andar 4 (veja [Navio e baú](#navio-e-baú)). Quando o mergulhador chega ao baú, o jogo pausa, o evento `AoVencer` dispara e o Console mostra `[Fase] Vitória`. Numa fase sem ninguém ouvindo o `AoUltimoPeixe` (sem o `ChegadaAoBau`), a vitória vem no último peixe. Ainda não há tela de vitória: para jogar de novo, pare e dê Play outra vez.
+- **Derrota:** quando o mergulhador morre, mesmo a caminho do baú, o evento `AoPerder` dispara, o Console mostra `[Fase] Derrota` e a fase recomeça do zero, com todos os peixes, depois de 2 segundos (campo **Tempo Para Recomecar**). Morto, ele não responde aos gestos.
 
 Com o jogo pausado, os gestos e as teclas não fazem nada.
 
@@ -416,7 +417,7 @@ Todo som sai pelo componente `SaidaDeSom`, na praia e na fase: ele toca os efeit
 | `ataque` e `acerto` | Juntos, quando a faca acerta alguém |
 | `dano` | A cada dano no mergulhador, inclusive o último |
 | `perola` | Ao coletar uma pérola |
-| `vitoria` | No último peixe da fase, mesmo com o jogo pausado |
+| `vitoria` | Quando o mergulhador chega ao baú, mesmo com o jogo pausado |
 | `derrota` | Quando a vida acaba. Dura 1,3 s e termina antes de a fase recomeçar |
 
 A faca está sempre ativa e não há comando de ataque. Por isso o golpe de ar (`ataque`) não toca sozinho: ele soa só quando acerta, baixo, por baixo do `acerto`.
@@ -599,12 +600,24 @@ A faixa `Acima` continua a água 5 unidades acima da fase. Embaixo, a `Base` é 
 
 ### Navio e baú
 
-O prefab `Assets/Prefabs/NavioComBau.prefab` tem o navio naufragado e o baú do andar 4. Ele é só desenho, sem colisor nem regra de vitória, e ainda não está na fase. A origem é o meio da fase, na altura do chão: para usar, crie o prefab em `(0, Fase.AlturaDoAndar(4))`.
+O prefab `Assets/Prefabs/NavioComBau.prefab` tem o navio naufragado e o baú do andar 4. É só desenho, sem colisor: o navio não barra o nado nem empurra ninguém. A origem é o meio da fase, na altura do chão.
 
-- `Navio` surge da água uma vez, em 8 quadros, quando o objeto liga, e para no último (`QuadrosUmaVez`). Os quadros já vêm com o tom do andar 4: deixe a cor do Sprite Renderer em branco. Ele fica na frente do fundo e atrás das paredes, do piso e dos enfeites.
-- `Bau` brilha em laço (`QuadrosEmLaco`). Ele fica na frente dos enfeites e atrás dos peixes e do mergulhador, e aparece desde o começo.
+- `Navio` surge em 8 quadros, do vulto em pontilhado ao desenho, e para no último (`QuadrosUmaVez`). Os quadros já vêm com o tom do andar 4: deixe a cor do Sprite Renderer em branco. Ele fica na frente do fundo e atrás das paredes, do piso e dos enfeites.
+- `Bau` brilha em laço (`QuadrosEmLaco`). Ele fica na frente dos enfeites e atrás dos peixes e do mergulhador: a Topete passa na frente dele.
 
-O lugar e o ritmo vêm de `pixel-art/navio/pecas/navio.json`. Depois de mudar o desenho, rode o `navio.py` e o `cenario.py` e, na Unity, **DeepDiver > Arte > Configurar importação** e **DeepDiver > Cena > Montar navio e baú**. A `navio.png`, sem o tom do andar, e a `bau.png`, sem o brilho, estão importadas, mas o prefab não usa.
+Na fase, quem cuida do navio é o componente `ChegadaAoBau`, no objeto `GerenciadorDaFase`. A fase começa sem navio. No último peixe, ele cria o prefab em `(0, Fase.AlturaDoAndar(4))`, e o navio surge em 2,7 s. Quando o navio termina, o baú aparece aos poucos em 0,4 s e, no mesmo tempo, o coral do piso do andar 4 some aos poucos. Daí em diante, o mergulhador que chegar perto do baú vence a fase, e quem já estava ali vence na hora. Passar perto antes disso não vale. Morrer no caminho é derrota normal, e a fase recomeça sem o navio.
+
+| Campo do `ChegadaAoBau` | Valor | O que faz |
+|---|---|---|
+| Andar | 4 | Andar em que o navio fica |
+| Tempo Do Navio | 2,7 | Segundos do navio surgindo |
+| Tempo Do Bau | 0,4 | Segundos do baú aparecendo e do coral saindo, depois do navio |
+| Distancia Do Bau | 0,5 | Distância, em unidades (8 pixels da arte), entre o corpo do mergulhador e o desenho do baú com o brilho. Dá cerca de meio corpo de folga |
+| Enfeites e Coral | | O Tilemap dos enfeites e o tile do coral que sai |
+
+A aparição segue o tempo do jogo: com o jogo pausado, ela espera junto.
+
+O lugar e o desenho vêm de `pixel-art/navio/pecas/navio.json`. Depois de mudar o desenho, rode o `navio.py` e o `cenario.py` e, na Unity, **DeepDiver > Arte > Configurar importação** e **DeepDiver > Cena > Montar navio e baú**. Esse montador também liga o `ChegadaAoBau` na `Fase_Teste`, só com as referências: os tempos, o andar e a distância ficam como estiverem no Inspector. A `navio.png`, sem o tom do andar, e a `bau.png`, sem o brilho, estão importadas, mas o prefab não usa.
 
 ### Alturas dos andares
 
@@ -677,7 +690,7 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 | DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz o fundo (cenários, plantas, cardumes, raios de luz e rocha da base) pela lista de alturas e pelo `fundo.json`, e ajusta a cor da câmera |
 | DeepDiver > Cena > Montar praia | `DeepDiver.EditorTools.MontarPraia.Montar` | Cria a cena `Praia` na primeira vez e refaz o cenário e a Topete dela pelos JSON |
 | DeepDiver > Cena > Montar menu | `DeepDiver.EditorTools.MontarMenu.Montar` | Monta na `Praia` o menu, o toque, o som e a abertura (cortina e passagem para a fase) pelo `menu.json`, e acerta as cenas do build |
-| DeepDiver > Cena > Montar navio e baú | `DeepDiver.EditorTools.MontarNavio.Montar` | Cria ou ajusta o prefab `NavioComBau` pelo `navio.json` |
+| DeepDiver > Cena > Montar navio e baú | `DeepDiver.EditorTools.MontarNavio.Montar` | Cria ou ajusta o prefab `NavioComBau` pelo `navio.json` e liga o fim da fase no baú (`ChegadaAoBau`) na `Fase_Teste` |
 | DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas, a área segura, a vida, os peixes, as pérolas e o combo na barra do topo |
 | DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo, da praia, do HUD e do menu |
 | DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Ajustes de importação dos sons |

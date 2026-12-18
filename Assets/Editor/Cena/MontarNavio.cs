@@ -1,15 +1,21 @@
 using System;
 using System.IO;
+using DeepDiver.Cenario;
+using DeepDiver.Jogador;
 using DeepDiver.Tela;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.Tilemaps;
 using Object = UnityEngine.Object;
 
 namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Monta o prefab do navio naufragado com o baú (DIVE-46), pelo navio.json. A origem do prefab é o meio
-    /// da fase, na altura do chão do andar. É só desenho: sem colisor e sem regra de vitória.
+    /// da fase, na altura do chão do andar. O prefab é só desenho, sem colisor. Depois liga o fim da fase no
+    /// baú (DIVE-47) na Fase_Teste: o ChegadaAoBau, no objeto do GerenciadorDaFase.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.MontarNavio.Montar
     /// </summary>
@@ -17,6 +23,7 @@ namespace DeepDiver.EditorTools
     {
         private const string CaminhoPrefab = "Assets/Prefabs/NavioComBau.prefab";
         private const string CaminhoDados = "pixel-art/navio/pecas/navio.json";
+        private const string CaminhoCoral = "Assets/Tiles/Coral.asset";
         private const float PixelsPorUnidade = 16f;
 
         // O navio fica entre o fundo e as paredes. O baú, na frente das plantas do piso e atrás dos peixes.
@@ -104,6 +111,46 @@ namespace DeepDiver.EditorTools
                 Object.DestroyImmediate(raiz);
             }
             Debug.Log("[DeepDiver] Prefab do navio montado.");
+            LigarNaFaseTeste();
+        }
+
+        // Os tempos, o andar e a distância ficam como estão no Inspector: só as referências voltam.
+        private static void LigarNaFaseTeste()
+        {
+            if (!MontarAndares.AbrirFaseTeste(out Scene cena, out GameObject raiz, out _))
+            {
+                return;
+            }
+            var gerenciador = Object.FindAnyObjectByType<GerenciadorDaFase>();
+            var mergulhador = Object.FindAnyObjectByType<Mergulhador>();
+            Transform enfeites = null;
+            foreach (Tilemap mapa in raiz.GetComponentsInChildren<Tilemap>(true))
+            {
+                if (mapa.name == "Enfeites")
+                {
+                    enfeites = mapa.transform;
+                }
+            }
+            if (gerenciador == null || mergulhador == null || enfeites == null)
+            {
+                Debug.LogError("[DeepDiver] Faltou o GerenciadorDaFase, o Mergulhador ou o Tilemap Enfeites na cena. " +
+                               "O navio não foi ligado à fase.");
+                return;
+            }
+            if (!gerenciador.TryGetComponent(out ChegadaAoBau chegada))
+            {
+                chegada = gerenciador.gameObject.AddComponent<ChegadaAoBau>();
+            }
+            var ajustes = new SerializedObject(chegada);
+            ajustes.FindProperty("navioComBau").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(CaminhoPrefab);
+            ajustes.FindProperty("fase").objectReferenceValue = Object.FindAnyObjectByType<Fase>();
+            ajustes.FindProperty("mergulhador").objectReferenceValue = mergulhador;
+            ajustes.FindProperty("enfeites").objectReferenceValue = enfeites.GetComponent<Tilemap>();
+            ajustes.FindProperty("coral").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TileBase>(CaminhoCoral);
+            ajustes.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.MarkSceneDirty(cena);
+            EditorSceneManager.SaveScene(cena);
+            Debug.Log("[DeepDiver] Navio ligado ao fim da Fase_Teste.");
         }
 
         private static GameObject ObterPeca(Transform raiz, string nome, Sprite sprite, int ordem, Vector2 posicao)

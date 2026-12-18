@@ -24,6 +24,7 @@ namespace DeepDiver.Cenario
         [SerializeField] private bool sumirNoFim;
 
         private SpriteRenderer desenho;
+        private float ritmo;
         private float inicio;
         private int atual;
 
@@ -55,7 +56,10 @@ namespace DeepDiver.Cenario
 
         /// <summary>Toca do começo, mesmo que já esteja tocando.</summary>
         [ContextMenu("Tocar (só no Play)")]
-        public void Tocar()
+        public void Tocar() => Tocar(quadros.Length / quadrosPorSegundo);
+
+        /// <summary>Toca do começo, com todos os quadros cabendo nesse tempo.</summary>
+        public void Tocar(float segundos)
         {
             if (!Application.isPlaying)
             {
@@ -67,6 +71,7 @@ namespace DeepDiver.Cenario
                 laco.enabled = false;
             }
             Tocando = true;
+            ritmo = quadros.Length / Mathf.Max(segundos, 0.01f);
             inicio = Time.time;
             desenho.enabled = true;
             Mostrar(0);
@@ -78,7 +83,7 @@ namespace DeepDiver.Cenario
             {
                 return;
             }
-            int quadro = (int)((Time.time - inicio) * quadrosPorSegundo);
+            int quadro = (int)((Time.time - inicio) * ritmo);
             if (quadro >= quadros.Length)
             {
                 Terminar();

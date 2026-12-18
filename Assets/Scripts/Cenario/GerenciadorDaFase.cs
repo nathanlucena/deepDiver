@@ -10,6 +10,7 @@ namespace DeepDiver.Cenario
     {
         Esperando,
         Jogando,
+        RumoAoBau,
         Vencida,
         Perdida
     }
@@ -26,7 +27,15 @@ namespace DeepDiver.Cenario
         [Tooltip("Segundos entre a derrota e o recomeço da fase.")]
         [SerializeField, Min(0f)] private float tempoParaRecomecar = 2f;
 
-        /// <summary>Dispara quando o último peixe da fase morre, com o jogo já pausado e as pérolas guardadas.</summary>
+        /// <summary>
+        /// Dispara quando o último peixe da fase morre, sem nenhum em aviso nem por nascer. O jogo continua: a
+        /// fase só é vencida no ChegarAoBau. Fase sem ninguém ouvindo este evento vence aqui mesmo.
+        /// </summary>
+        public event Action AoUltimoPeixe;
+
+        /// <summary>
+        /// Dispara quando o mergulhador chega ao baú, com o jogo já pausado e as pérolas guardadas.
+        /// </summary>
         public event Action AoVencer;
 
         /// <summary>Dispara quando o mergulhador morre, com as pérolas guardadas. A fase recomeça logo depois.</summary>
@@ -71,30 +80,48 @@ namespace DeepDiver.Cenario
         private void MudarEstado(EstadoDaFase novo)
         {
             Estado = novo;
+            // No RumoAoBau o tempo anda: o mergulhador ainda nada até o baú.
             bool parada = novo == EstadoDaFase.Esperando || novo == EstadoDaFase.Vencida;
             Time.timeScale = parada ? 0f : 1f;
         }
 
-        // Peixe em aviso ou por nascer também conta: sem nenhum vivo, a fase pode não ter acabado.
-        private void ConferirVitoria()
+        /// <summary>O mergulhador chegou ao baú. Só vale depois do último peixe, e uma vez só.</summary>
+        public void ChegarAoBau()
         {
-            if (peixes.Restantes == 0 && Estado == EstadoDaFase.Jogando)
+            if (Estado == EstadoDaFase.RumoAoBau)
             {
                 Vencer();
             }
         }
 
+        // Peixe em aviso ou por nascer também conta: sem nenhum vivo, a fase pode não ter acabado.
+        private void ConferirVitoria()
+        {
+            if (peixes.Restantes != 0 || Estado != EstadoDaFase.Jogando)
+            {
+                return;
+            }
+            MudarEstado(EstadoDaFase.RumoAoBau);
+            Debug.Log("[Fase] Último peixe derrotado: falta chegar ao baú.");
+            if (AoUltimoPeixe == null)
+            {
+                Vencer();
+                return;
+            }
+            AoUltimoPeixe.Invoke();
+        }
+
         private void Vencer()
         {
             Terminar(EstadoDaFase.Vencida);
-            Debug.Log("[Fase] Vitória: todos os peixes foram derrotados.");
+            Debug.Log("[Fase] Vitória: o mergulhador chegou ao baú.");
             AoVencer?.Invoke();
         }
 
         private void Perder()
         {
-            // Se o último peixe e o mergulhador morrerem juntos, vale o que aconteceu primeiro.
-            if (Estado != EstadoDaFase.Jogando)
+            // Morrer a caminho do baú é derrota como outra qualquer. Depois da vitória, não conta mais.
+            if (Estado != EstadoDaFase.Jogando && Estado != EstadoDaFase.RumoAoBau)
             {
                 return;
             }
