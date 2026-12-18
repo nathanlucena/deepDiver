@@ -144,6 +144,9 @@ namespace DeepDiver.EditorTools
             new Folha("Telas/texto-jogar-de-novo-escuro"),
             new Folha("Telas/mais-10px"),
             new Folha("Telas/numeros-10px", 7, justo: true),
+            new Folha("Telas/titulo-que-pena"),
+            new Folha("Telas/frase-derrota-a"),
+            new Folha("Telas/texto-recomecar-escuro"),
         };
 
         [MenuItem("DeepDiver/Arte/Configurar importação")]

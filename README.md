@@ -139,7 +139,7 @@ O componente `AnimacaoMergulhador` escuta os eventos do mergulhador, da `Vida` e
 | Mergulho | Do mergulho ou do deslize para baixo na subida até ele se apoiar ou mudar de sentido com um deslize |
 | Ataque | Uma vez, quando a faca acerta alguém. Outro acerto no meio recomeça a animação. Depois volta para a animação da hora |
 | Dano | Uma vez, a cada dano. Tem prioridade sobre o ataque |
-| Morto | Quando a vida acaba, até a fase recomeçar |
+| Morto | Quando a vida acaba, até o jogador sair da fase pela tela de derrota |
 
 Parâmetros do Animator: `Movimento` (número do enum `MovimentoAnimado`) e os gatilhos `Ataque` e `Dano`.
 
@@ -291,7 +291,7 @@ O componente `Combo`, no objeto `GerenciadorDaFase` da cena, conta os peixes der
 - A barra esvazia em 2 segundos. Vazia, o combo volta a zero de uma vez.
 - Levar dano não muda o combo. Cada fase começa com ele em zero.
 - O jogo pausado congela a barra, que continua do mesmo ponto.
-- Depois do último peixe, a caminho do baú, a barra continua e o combo acaba sozinho, como em qualquer outra hora. Na vitória ele para como está. Na derrota, o valor e a barra ficam parados até a fase recomeçar.
+- Depois do último peixe, a caminho do baú, a barra continua e o combo acaba sozinho, como em qualquer outra hora. Na vitória ele para como está. Na derrota, o valor e a barra ficam parados até o jogador sair da fase.
 
 O tempo fica em `Assets/Settings/ConfigCombo.asset`:
 
@@ -337,7 +337,7 @@ O que aparece do combo:
 | Último meio segundo | Aro branco em volta da placa |
 | Fim do combo | O número final apagado e a barra vazia, e depois some. Um peixe nesse meio tempo começa outro combo |
 | Pausa e vitória | Tudo parado, como estava |
-| Derrota | Número e barra parados até a fase recomeçar |
+| Derrota | Número e barra parados até sair da fase |
 
 A barra tem 4 casas, cada uma com um quarto do **Tempo Da Barra** (0,5 s). Os ajustes ficam em `Assets/Settings/ConfigCombo.asset`:
 
@@ -392,11 +392,11 @@ O objeto `GerenciadorDaFase` da cena decide quando a fase anda. O estado dele (`
 
 | Estado | Quando | Tempo do jogo |
 |---|---|---|
-| `Esperando` | A fase abriu pelo Jogar da praia e a cortina ainda a cobre | Parado |
-| `Jogando` | Logo ao abrir, com Play direto na fase ou no recomeço depois da derrota. Vindo da praia, quando a cortina sai | Andando |
+| `Esperando` | A fase abriu pelo Jogar da praia, pelo Recomeçar ou pelo Jogar de novo, e a cortina ainda a cobre | Parado |
+| `Jogando` | Logo ao abrir, com Play direto na fase. Pela cortina, quando ela sai | Andando |
 | `RumoAoBau` | Último peixe derrotado, sem nenhum em aviso nem por nascer. O navio surge e o mergulhador vai até o baú | Andando |
 | `Vencida` | Mergulhador chegou ao baú | Parado |
-| `Perdida` | Mergulhador morto | Andando, até recomeçar |
+| `Perdida` | Mergulhador morto | Andando: ele afunda e os peixes nadam atrás da tela de derrota |
 
 Só o `GerenciadorDaFase` mexe no `Time.timeScale`, num lugar só (`AcertarTempo`), que junta o estado e a pausa. Com o tempo parado, nada nada, nasce, avisa, ataca ou conta, e os gestos não valem. Ao sair da cena, o `GerenciadorDaFase` volta o tempo para 1: quem for da fase para a praia encontra o tempo andando.
 
@@ -407,7 +407,7 @@ Quem quiser segurar a fase chama `Esperar()` logo depois de a cena carregar (no 
 A fase termina uma vez só:
 
 - **Vitória:** quando o último peixe da fase morre, sem nenhum em aviso nem por nascer, o evento `AoUltimoPeixe` dispara e o jogo continua. O navio surge no andar 4 (veja [Navio e baú](#navio-e-baú)). Quando o mergulhador chega ao baú, o jogo pausa, o evento `AoVencer` dispara, o Console mostra `[Fase] Vitória` e a [tela de vitória](#vitória) abre. Numa fase sem ninguém ouvindo o `AoUltimoPeixe` (sem o `ChegadaAoBau`), a vitória vem no último peixe.
-- **Derrota:** quando o mergulhador morre, mesmo a caminho do baú, o evento `AoPerder` dispara, o Console mostra `[Fase] Derrota` e a fase recomeça do zero, com todos os peixes, depois de 2 segundos (campo **Tempo Para Recomecar**). Morto, ele não responde aos gestos.
+- **Derrota:** quando o mergulhador morre, mesmo a caminho do baú, o evento `AoPerder` dispara, o Console mostra `[Fase] Derrota` e, 1,2 s depois, com a animação de morte terminada, a [tela de derrota](#derrota) abre. A fase não recomeça sozinha. Morto, ele não responde aos gestos. Numa fase sem tela de derrota, o campo **Tempo Para Recomecar** do `GerenciadorDaFase` recomeça a fase depois desse tempo; o Montar telas o deixa em 0, que desliga o recomeço sozinho.
 
 Com o jogo pausado, os gestos e as teclas não fazem nada.
 
@@ -421,7 +421,7 @@ As telas que abrem por cima do jogo seguem o `design/telas/` (medidas no `pecas/
 | `Telas/Pausa` | Os componentes `TelaDaPausa` e `PainelDaTela` |
 | `Telas/Pausa/Veu` | Cobre a tela inteira, por cima da fase e do HUD, e segura o dedo: com a tela aberta, nada passa para o jogo |
 | `Telas/Pausa/Painel` | O painel do menu, no centro da tela inteira, com o título, os botões e o aviso das pérolas |
-| `Telas/Vitoria` | Os componentes `TelaDoFim` e `PainelDaTela`, com o mesmo véu e o mesmo painel |
+| `Telas/Vitoria` e `Telas/Derrota` | Os componentes `TelaDoFim` e `PainelDaTela`, com o mesmo véu e o mesmo painel |
 | `Passagem` | Canvas por cima de tudo (ordem 100), com o componente `SaidaDaFase` e a cortina de água |
 | `EventSystem` | Leva o toque às peças, com o Input System novo |
 
@@ -460,6 +460,15 @@ Abre assim que o mergulhador chega ao baú, com o jogo parado: "Parabéns!" e "V
 
 O botão de pausa não aperta com a tela aberta, e o voltar do Android não faz nada nela.
 
+### Derrota
+
+Abre 1,2 s depois de o mergulhador morrer (campo **Espera** do `TelaDoFim` de `Telas/Derrota`), quando a animação de morte da Topete já terminou: "Que pena!" e "Os peixes venceram desta vez.". O jogo continua andando por trás do véu: ela termina de afundar e os peixes nadam. As pérolas aparecem como na vitória, já guardadas.
+
+| Botão | O que faz |
+|---|---|
+| Recomeçar | A cortina cobre a tela e a fase recomeça do andar 1, sem a abertura, com a vida cheia e todos os peixes |
+| Menu | A cortina cobre a tela e o jogo volta para a praia |
+
 ## Sons
 
 Todo som sai pelo componente `SaidaDeSom`, na praia e na fase: ele toca os efeitos, mantém o som de água ao fundo e aplica os [volumes](#volumes). Na praia ele fica no objeto `Som`. Na fase, no objeto `GerenciadorDeAudio`, que escuta os eventos do jogo e diz qual efeito de `Assets/Audio` tocar. Cada som também tem um método público (`TocarBracada`, `TocarPerola` e assim por diante).
@@ -472,7 +481,7 @@ Todo som sai pelo componente `SaidaDeSom`, na praia e na fase: ele toca os efeit
 | `dano` | A cada dano no mergulhador, inclusive o último |
 | `perola` | Ao coletar uma pérola |
 | `vitoria` | Quando o mergulhador chega ao baú, mesmo com o jogo pausado |
-| `derrota` | Quando a vida acaba. Dura 1,3 s e termina antes de a fase recomeçar |
+| `derrota` | Quando a vida acaba. Dura 1,3 s: a tela de derrota abre perto do fim dele |
 
 A faca está sempre ativa e não há comando de ataque. Por isso o golpe de ar (`ataque`) não toca sozinho: ele soa só quando acerta, baixo, por baixo do `acerto`.
 
@@ -601,7 +610,7 @@ Os ajustes ficam no Inspector:
 
 A cortina é desenhada por código, na grade de pixels da arte, e cobre o Canvas inteiro, recorte da câmera incluído, em qualquer proporção. O **Montar menu** volta as peças e as cores a cada vez. Os tempos, a onda e os quadros ficam como estiverem no Inspector.
 
-Com Play direto na `Fase_Teste`, ou no recomeço depois da derrota, não há cortina nem espera: a fase começa na hora.
+Com Play direto na `Fase_Teste` não há cortina nem espera: a fase começa na hora. Saindo da fase (Recomeçar, Jogar de novo ou Menu), a [cortina de saída](#telas-da-fase) faz o mesmo caminho, sem a Topete.
 
 **DeepDiver > Cena > Montar menu** monta esses objetos e põe a praia e a fase na lista do build. Pode rodar de novo: ele reaproveita os que existem e volta as medidas e as peças para as do desenho.
 
@@ -750,7 +759,7 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 | DeepDiver > Cena > Montar menu | `DeepDiver.EditorTools.MontarMenu.Montar` | Monta na `Praia` o menu, o toque, o som e a abertura (cortina e passagem para a fase) pelo `menu.json`, e acerta as cenas do build |
 | DeepDiver > Cena > Montar navio e baú | `DeepDiver.EditorTools.MontarNavio.Montar` | Cria ou ajusta o prefab `NavioComBau` pelo `navio.json` e liga o fim da fase no baú (`ChegadaAoBau`) na `Fase_Teste` |
 | DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas, a área segura, a vida, os peixes, as pérolas e o combo na barra do topo |
-| DeepDiver > Cena > Montar telas | `DeepDiver.EditorTools.MontarTelas.MontarNaFaseTeste` | Monta na `Fase_Teste`, pelo `telas.json`, o botão de pausa no HUD, a pausa, a vitória e a cortina de saída da fase. Rode depois do Montar HUD |
+| DeepDiver > Cena > Montar telas | `DeepDiver.EditorTools.MontarTelas.MontarNaFaseTeste` | Monta na `Fase_Teste`, pelo `telas.json`, o botão de pausa no HUD, a pausa, a vitória, a derrota e a cortina de saída da fase, e desliga o recomeço sozinho na derrota. Rode depois do Montar HUD |
 | DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo, da praia, do HUD, do menu e das telas |
 | DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Ajustes de importação dos sons |
 | DeepDiver > Arte > Montar animações | `DeepDiver.EditorTools.MontarAnimacoes.Montar` | Atualiza os clips pelo `pixel-art/animacoes.json` |

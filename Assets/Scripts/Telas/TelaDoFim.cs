@@ -1,3 +1,4 @@
+using System.Collections;
 using DeepDiver.Cenario;
 using DeepDiver.Coletaveis;
 using DeepDiver.Interface;
@@ -6,17 +7,29 @@ using UnityEngine;
 namespace DeepDiver.Telas
 {
     /// <summary>
-    /// Tela do fim da fase. Mostra as pérolas da fase e o total guardado, que já as inclui, e oferece jogar de novo
-    /// (do andar 1, sem a abertura) ou voltar ao menu, os dois pela cortina. Abre quando o mergulhador chega ao baú.
+    /// Tela do fim da fase, de vitória ou de derrota. Mostra as pérolas da fase e o total guardado, que já as
+    /// inclui, e oferece jogar de novo (do andar 1, sem a abertura) ou voltar ao menu, os dois pela cortina.
     /// </summary>
     public class TelaDoFim : MonoBehaviour
     {
+        private enum Fim
+        {
+            Vitoria,
+            Derrota
+        }
+
+        [Tooltip("Vitória abre quando o mergulhador chega ao baú; derrota, quando ele morre.")]
+        [SerializeField] private Fim fim;
+
+        [Tooltip("Segundos entre o fim e a tela, no tempo do jogo. Na derrota, a Topete termina de morrer antes.")]
+        [SerializeField, Min(0f)] private float espera;
+
         [SerializeField] private GerenciadorDaFase gerenciador;
         [SerializeField] private Fase fase;
         [SerializeField] private SaidaDaFase saidaDaFase;
         [SerializeField] private PainelDaTela tela;
 
-        [Tooltip("O botão de cima: Jogar de novo.")]
+        [Tooltip("O botão de cima: Jogar de novo ou Recomeçar.")]
         [SerializeField] private Botao principal;
         [SerializeField] private Botao menu;
 
@@ -27,21 +40,35 @@ namespace DeepDiver.Telas
 
         private void OnEnable()
         {
-            gerenciador.AoVencer += Mostrar;
+            if (fim == Fim.Vitoria)
+            {
+                gerenciador.AoVencer += Terminar;
+            }
+            else
+            {
+                gerenciador.AoPerder += Terminar;
+            }
             principal.AoApertar += JogarDeNovo;
             menu.AoApertar += IrParaOMenu;
         }
 
         private void OnDisable()
         {
-            gerenciador.AoVencer -= Mostrar;
+            gerenciador.AoVencer -= Terminar;
+            gerenciador.AoPerder -= Terminar;
             principal.AoApertar -= JogarDeNovo;
             menu.AoApertar -= IrParaOMenu;
         }
 
+        private void Terminar() => StartCoroutine(Mostrar());
+
         // O fim da fase já guardou as pérolas dela: o total inclui as desta fase.
-        private void Mostrar()
+        private IEnumerator Mostrar()
         {
+            if (espera > 0f)
+            {
+                yield return new WaitForSeconds(espera);
+            }
             MostrarPerolas(fase.Perolas.Quantidade, CarteiraDePerolas.Total);
             tela.Abrir();
         }

@@ -117,6 +117,7 @@ namespace DeepDiver.EditorTools
         public class Telas
         {
             public Tela vitoria_A;
+            public Tela derrota_A;
             public Tela pausa_com_aviso;
             public Tela pausa_sem_perolas;
         }
@@ -135,6 +136,7 @@ namespace DeepDiver.EditorTools
         {
             string texto = File.ReadAllText(Caminho)
                 .Replace("\"vitoria-A\"", "\"vitoria_A\"")
+                .Replace("\"derrota-A\"", "\"derrota_A\"")
                 .Replace("\"pausa-com-aviso\"", "\"pausa_com_aviso\"")
                 .Replace("\"pausa-sem-perolas\"", "\"pausa_sem_perolas\"");
             return JsonUtility.FromJson<DadosDasTelas>(texto);

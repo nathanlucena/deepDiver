@@ -14,7 +14,7 @@ namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Monta na fase de teste as telas por cima do jogo, pelas medidas do telas.json: a pausa e o botão dela no
-    /// HUD (DIVE-40), a vitória (DIVE-37) e a cortina que leva para fora da fase. Reaproveita os objetos que já existem e não mexe no
+    /// HUD (DIVE-40), a vitória (DIVE-37), a derrota (DIVE-38) e a cortina que leva para fora da fase. Reaproveita os objetos que já existem e não mexe no
     /// que não é dele.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.MontarTelas.MontarNaFaseTeste
@@ -26,6 +26,9 @@ namespace DeepDiver.EditorTools
 
         // Por cima do HUD e por baixo da cortina.
         private const int OrdemDasTelas = 10;
+
+        // A tela de derrota abre depois da animação de morte da Topete (1 s), com ela já parada.
+        private const float EsperaDaDerrota = 1.2f;
 
         // O creme dos números de destaque, o mesmo do título.
         private const string Creme = "#f9e6a6";
@@ -63,7 +66,13 @@ namespace DeepDiver.EditorTools
             canvas.GetComponent<Canvas>().sortingOrder = OrdemDasTelas;
             AceitarToque(canvas);
             MontarPausa(canvas.transform, dados, pausa, gerenciador, fase, saida, som);
-            MontarFim(canvas.transform, "Vitoria", dados.telas.vitoria_A, dados, gerenciador, fase, saida);
+            MontarFim(canvas.transform, "Vitoria", dados.telas.vitoria_A, dados, gerenciador, fase, saida, 0, 0f);
+            MontarFim(canvas.transform, "Derrota", dados.telas.derrota_A, dados, gerenciador, fase, saida, 1,
+                EsperaDaDerrota);
+            // Com a tela de derrota, a fase não recomeça sozinha: quem decide é o jogador.
+            var ajustesDaFase = new SerializedObject(gerenciador);
+            ajustesDaFase.FindProperty("tempoParaRecomecar").floatValue = 0f;
+            ajustesDaFase.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(cena);
             EditorSceneManager.SaveScene(cena);
@@ -203,8 +212,9 @@ namespace DeepDiver.EditorTools
             return raiz;
         }
 
+        // fim: a ordem do enum do TelaDoFim (0 vitória, 1 derrota).
         private static void MontarFim(Transform canvas, string nome, DadosDasTelas.Tela desenho, DadosDasTelas dados,
-            GerenciadorDaFase gerenciador, Fase fase, SaidaDaFase saida)
+            GerenciadorDaFase gerenciador, Fase fase, SaidaDaFase saida, int fim, float espera)
         {
             RectTransform raiz = MontarTela(canvas, nome, dados, desenho.altura, out RectTransform painel);
             MontarPeca(painel, "Titulo", desenho.titulo);
@@ -219,6 +229,8 @@ namespace DeepDiver.EditorTools
 
             var tela = Obter<TelaDoFim>(raiz.gameObject);
             var ajustes = new SerializedObject(tela);
+            ajustes.FindProperty("fim").enumValueIndex = fim;
+            ajustes.FindProperty("espera").floatValue = espera;
             ajustes.FindProperty("gerenciador").objectReferenceValue = gerenciador;
             ajustes.FindProperty("fase").objectReferenceValue = fase;
             ajustes.FindProperty("saidaDaFase").objectReferenceValue = saida;

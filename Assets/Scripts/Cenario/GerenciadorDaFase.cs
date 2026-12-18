@@ -24,7 +24,7 @@ namespace DeepDiver.Cenario
         [SerializeField] private PosicionadorDePeixes peixes;
         [SerializeField] private Vida vidaDoMergulhador;
 
-        [Tooltip("Segundos entre a derrota e o recomeço da fase.")]
+        [Tooltip("Só na fase sem tela de derrota: segundos entre a derrota e o recomeço. Com 0, a fase fica no fim.")]
         [SerializeField, Min(0f)] private float tempoParaRecomecar = 2f;
 
         /// <summary>
@@ -38,7 +38,10 @@ namespace DeepDiver.Cenario
         /// </summary>
         public event Action AoVencer;
 
-        /// <summary>Dispara quando o mergulhador morre, com as pérolas guardadas. A fase recomeça logo depois.</summary>
+        /// <summary>
+        /// Dispara quando o mergulhador morre, com as pérolas guardadas. O jogo continua: o mergulhador afunda e os
+        /// peixes nadam. Quem decide o que vem depois é a tela de derrota.
+        /// </summary>
         public event Action AoPerder;
 
         public EstadoDaFase Estado { get; private set; } = EstadoDaFase.Jogando;
@@ -164,7 +167,10 @@ namespace DeepDiver.Cenario
             Terminar(EstadoDaFase.Perdida);
             Debug.Log("[Fase] Derrota: o mergulhador morreu.");
             AoPerder?.Invoke();
-            StartCoroutine(Recomecar());
+            if (tempoParaRecomecar > 0f)
+            {
+                StartCoroutine(Recomecar());
+            }
         }
 
         // Guarda antes dos eventos: quem ouvir o fim da fase, em qualquer ordem, já encontra o total certo.

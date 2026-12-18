@@ -15,7 +15,8 @@ PAUSA = ("pausa-normal", "pausa-pressionado", "botao-azul-normal", "botao-azul-p
          "aviso-1", "aviso-2", "aviso-3", "texto-continuar-escuro", "texto-recomecar-claro", "texto-menu-claro")
 VITORIA = ("titulo-parabens", "frase-vitoria-a", "rotulo-perolas-da-fase", "rotulo-total-guardado",
            "texto-jogar-de-novo-escuro", "mais-10px")
-for nome in PAUSA + VITORIA:
+DERROTA = ("titulo-que-pena", "frase-derrota-a", "texto-recomecar-escuro")
+for nome in PAUSA + VITORIA + DERROTA:
     shutil.copyfile(f"{PECAS}/{nome}.png", f"{DESTINO}/{nome}.png")
 NUMEROS = abrir(os.path.join(RAIZ, "design", "hud", "pecas", "numeros-10px.png"))
 png(f"{DESTINO}/numeros-10px.png", [[c and (255, 255, 255, 255) for c in l] for l in NUMEROS])
