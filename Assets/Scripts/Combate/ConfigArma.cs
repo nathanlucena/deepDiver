@@ -11,7 +11,11 @@ namespace DeepDiver.Combate
         [Tooltip("Centro da área do golpe em relação ao mergulhador, com ele virado para a direita.")]
         [SerializeField] private Vector2 centroDoGolpe = new Vector2(0.65f, -0.1f);
 
+        [Tooltip("Vida que cada golpe tira de cada alvo atingido.")]
+        [SerializeField, Min(1)] private int dano = 1;
+
         public Vector2 TamanhoDoGolpe => tamanhoDoGolpe;
+        public int Dano => dano;
 
         public Vector2 CentroDoGolpe(int sentido)
         {

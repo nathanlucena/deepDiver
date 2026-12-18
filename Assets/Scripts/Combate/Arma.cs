@@ -58,7 +58,7 @@ namespace DeepDiver.Combate
                 // Quem tem mais de 1 de vida só leva outro golpe no fim da invulnerabilidade.
                 if (alcancados[i].TryGetComponent(out Vida vida))
                 {
-                    acertou |= vida.ReceberDano();
+                    acertou |= vida.ReceberDano(config.Dano);
                 }
             }
             if (acertou)
