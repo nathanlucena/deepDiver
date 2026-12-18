@@ -21,7 +21,6 @@ namespace DeepDiver.Cenario
     public class GerenciadorDaFase : MonoBehaviour
     {
         [SerializeField] private Fase fase;
-        [SerializeField] private PosicionadorDePeixes peixes;
         [SerializeField] private Vida vidaDoMergulhador;
 
         [Tooltip("Só na fase sem tela de derrota: segundos entre a derrota e o recomeço. Com 0, a fase fica no fim.")]
@@ -62,17 +61,9 @@ namespace DeepDiver.Cenario
         // O timeScale não volta sozinho: quem sai da fase com ela parada encontra o tempo andando.
         private void OnDestroy() => Time.timeScale = 1f;
 
-        private void OnEnable()
-        {
-            peixes.AoMudarContagem += ConferirVitoria;
-            vidaDoMergulhador.AoMorrer += Perder;
-        }
+        private void OnEnable() => vidaDoMergulhador.AoMorrer += Perder;
 
-        private void OnDisable()
-        {
-            peixes.AoMudarContagem -= ConferirVitoria;
-            vidaDoMergulhador.AoMorrer -= Perder;
-        }
+        private void OnDisable() => vidaDoMergulhador.AoMorrer -= Perder;
 
         /// <summary>
         /// Segura a fase parada, com tudo já no lugar, até o Comecar. Chame logo depois de a cena carregar.
@@ -131,23 +122,6 @@ namespace DeepDiver.Cenario
             {
                 Vencer();
             }
-        }
-
-        // Peixe em aviso ou por nascer também conta: sem nenhum vivo, a fase pode não ter acabado.
-        private void ConferirVitoria()
-        {
-            if (peixes.Restantes != 0 || Estado != EstadoDaFase.Jogando)
-            {
-                return;
-            }
-            MudarEstado(EstadoDaFase.RumoAoBau);
-            Debug.Log("[Fase] Último peixe derrotado: falta chegar ao baú.");
-            if (AoUltimoPeixe == null)
-            {
-                Vencer();
-                return;
-            }
-            AoUltimoPeixe.Invoke();
         }
 
         private void Vencer()

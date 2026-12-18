@@ -2,10 +2,14 @@ using System;
 using System.Collections.Generic;
 using DeepDiver.Peixes;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace DeepDiver.Cenario
 {
-    /// <summary>Peixes de uma fase: quantos são, de que tipos, onde e em que ritmo nascem.</summary>
+    /// <summary>
+    /// Peixes da partida: de que tipos, onde e em que ritmo nascem, e quantos derrotar em cada profundidade
+    /// para descer. Os peixes nascem sem fim; quem acaba com a partida é a morte do mergulhador.
+    /// </summary>
     [CreateAssetMenu(fileName = "ConfigFase", menuName = "DeepDiver/Config dos peixes da fase")]
     public class ConfigFase : ScriptableObject
     {
@@ -15,14 +19,16 @@ namespace DeepDiver.Cenario
             [Tooltip("Prefab do tipo de peixe.")]
             public Peixe tipo;
 
-            [Tooltip("Quantos peixes deste tipo a fase tem no total, do começo ao fim.")]
-            [Min(0)] public int quantidade;
+            [Tooltip("Chance deste tipo em cada nascimento, contra a soma dos pesos das linhas. Com 0, ele não nasce.")]
+            [FormerlySerializedAs("quantidade")]
+            [Min(0)] public int peso;
 
-            [Tooltip("Andares em que ele pode nascer. O 1 é o do topo.")]
+            [Tooltip("Posições na tela em que ele pode nascer, de 1 (o andar do topo) a 4 (o do fundo). " +
+                     "Depois de uma descida, a posição vale para o andar que estiver nela.")]
             public int[] andares;
         }
 
-        [Tooltip("Uma linha por tipo. A soma das quantidades é o total de peixes da fase.")]
+        [Tooltip("Uma linha por tipo. O peso de cada linha é a chance dela em cada nascimento.")]
         [SerializeField] private GrupoDePeixes[] peixes = Array.Empty<GrupoDePeixes>();
 
         [Header("Ritmo")]
@@ -58,6 +64,20 @@ namespace DeepDiver.Cenario
                  "Se não couberem todos, ela diminui.")]
         [SerializeField, Min(0f)] private float diferencaDeAltura = 0.6f;
 
+        [Header("Cota")]
+        [Tooltip("Peixes a derrotar na profundidade 1 para descer.")]
+        [SerializeField, Min(1)] private int cotaInicial = 5;
+
+        [Tooltip("Quanto a cota cresce a cada ciclo de profundidades.")]
+        [SerializeField, Min(0)] private int aumentoPorCiclo = 1;
+
+        [Tooltip("Profundidades em cada ciclo. Com 4, as profundidades 1 a 4 têm a cota inicial, as 5 a 8 têm " +
+                 "um aumento, e assim por diante.")]
+        [SerializeField, Min(1)] private int profundidadesPorCiclo = 4;
+
+        [Tooltip("A cota nunca passa disto.")]
+        [SerializeField, Min(1)] private int tetoDaCota = 10;
+
         public IReadOnlyList<GrupoDePeixes> Peixes => peixes;
         public int PeixesNoInicio => peixesNoInicio;
         public int MaximoDeVivos => maximoDeVivos;
@@ -68,5 +88,12 @@ namespace DeepDiver.Cenario
         public float TempoParaReagir => tempoParaReagir;
         public float FolgaEntrePeixes => folgaEntrePeixes;
         public float DiferencaDeAltura => diferencaDeAltura;
+
+        /// <summary>Peixes a derrotar na profundidade dada (a partir de 1) para descer.</summary>
+        public int CotaDaProfundidade(int profundidade)
+        {
+            int ciclo = (Mathf.Max(1, profundidade) - 1) / profundidadesPorCiclo;
+            return Mathf.Min(cotaInicial + ciclo * aumentoPorCiclo, tetoDaCota);
+        }
     }
 }

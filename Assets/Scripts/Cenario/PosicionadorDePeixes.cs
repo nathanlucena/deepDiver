@@ -8,20 +8,20 @@ using Random = UnityEngine.Random;
 namespace DeepDiver.Cenario
 {
     /// <summary>
-    /// Cria os peixes da ConfigFase: alguns já na água no começo e os outros ao longo da fase, um de
-    /// cada vez. Bolhas avisam o lugar antes. Se ele deixar de ser seguro durante o aviso, sorteia
-    /// outro e avisa de novo. Também conta quantos peixes ainda faltam.
+    /// Cria os peixes da ConfigFase: alguns já na água no começo e os outros sem fim, um de cada vez, no
+    /// ritmo da config. Bolhas avisam o lugar antes. Se ele deixar de ser seguro durante o aviso, sorteia
+    /// outro e avisa de novo. Quantos derrotar em cada profundidade fica com o ProfundidadeDaPartida.
     /// </summary>
     public class PosicionadorDePeixes : MonoBehaviour
     {
         // Espera até procurar de novo, quando nenhum lugar é seguro.
         private const float TempoEntreTentativas = 0.2f;
 
-        // Cópia de trabalho de uma linha da config: a quantidade vai diminuindo.
+        // Cópia de trabalho de uma linha da config, com os andares que servem.
         private class Grupo
         {
             public Peixe tipo;
-            public int porNascer;
+            public int peso;
             public int[] andares;
         }
 
@@ -39,8 +39,10 @@ namespace DeepDiver.Cenario
         private AvisoDePeixe aviso;
         private LugarDeNascimento lugar;
         private Grupo grupoEmAviso;
+        private Grupo grupoSorteado;
         private float fimDoAviso;
         private float proximoAviso;
+        private int somaDosPesos;
 
         /// <summary>Dispara quando um peixe entra em aviso, nasce ou morre, com as contagens já certas.</summary>
         public event Action AoMudarContagem;
@@ -50,12 +52,6 @@ namespace DeepDiver.Cenario
 
         /// <summary>Peixes anunciados pelas bolhas que ainda não apareceram: 0 ou 1.</summary>
         public int EmAviso => grupoEmAviso != null ? 1 : 0;
-
-        /// <summary>Peixes da fase que ainda não nasceram nem estão em aviso.</summary>
-        public int PorNascer { get; private set; }
-
-        /// <summary>Quantos faltam derrotar. Zero é vitória.</summary>
-        public int Restantes => Vivos + EmAviso + PorNascer;
 
         private void OnEnable()
         {
@@ -75,9 +71,8 @@ namespace DeepDiver.Cenario
             aviso = Instantiate(prefabDoAviso, transform);
             MontarGrupos();
             int noInicio = Mathf.Min(config.PeixesNoInicio, config.MaximoDeVivos);
-            for (int i = 0; i < noInicio && SortearPeixe(0f, false, out Grupo grupo); i++)
+            for (int i = 0; i < noInicio && SortearPeixe(0f, false); i++)
             {
-                TirarDosQueFaltam(grupo);
                 Criar();
             }
             MarcarProximoAviso();
@@ -95,7 +90,7 @@ namespace DeepDiver.Cenario
             {
                 SeguirAviso();
             }
-            else if (PorNascer > 0 && Vivos < config.MaximoDeVivos && Time.time >= proximoAviso)
+            else if (somaDosPesos > 0 && Vivos < config.MaximoDeVivos && Time.time >= proximoAviso)
             {
                 Avisar(false);
             }
@@ -111,24 +106,23 @@ namespace DeepDiver.Cenario
                     Debug.LogWarning($"[Fase] Linha incompleta na {config.name}: falta o tipo de peixe, ou um " +
                                      "andar não existe ou não tem parede dos dois lados.", config);
                 }
-                if (linha.tipo == null || andares.Length == 0)
+                if (linha.tipo == null || andares.Length == 0 || linha.peso <= 0)
                 {
                     continue;
                 }
-                grupos.Add(new Grupo { tipo = linha.tipo, porNascer = linha.quantidade, andares = andares });
-                PorNascer += linha.quantidade;
+                grupos.Add(new Grupo { tipo = linha.tipo, peso = linha.peso, andares = andares });
+                somaDosPesos += linha.peso;
             }
         }
 
         private void Avisar(bool longe)
         {
-            if (!SortearPeixe(config.TempoDeAviso, longe, out Grupo grupo))
+            if (!SortearPeixe(config.TempoDeAviso, longe))
             {
                 proximoAviso = Time.time + TempoEntreTentativas;
                 return;
             }
-            TirarDosQueFaltam(grupo);
-            grupoEmAviso = grupo;
+            grupoEmAviso = grupoSorteado;
             fimDoAviso = Time.time + config.TempoDeAviso;
             aviso.Comecar(lugar.Posicao, fase.EspacoLivre(lugar.Andar) - lugar.Altura);
             AoMudarContagem?.Invoke();
@@ -157,8 +151,6 @@ namespace DeepDiver.Cenario
                 return;
             }
             aviso.Parar();
-            grupoEmAviso.porNascer++;
-            PorNascer++;
             grupoEmAviso = null;
             AoMudarContagem?.Invoke();
         }
@@ -168,32 +160,28 @@ namespace DeepDiver.Cenario
             proximoAviso = Time.time + config.IntervaloEntreNascimentos - config.TempoDeAviso;
         }
 
-        // Quem tem mais peixes por nascer tem mais chance. Se o tipo sorteado não tem lugar, tenta os outros.
-        private bool SortearPeixe(float espera, bool longe, out Grupo grupo)
+        // Quem tem mais peso tem mais chance. Se o tipo sorteado não tem lugar, tenta os outros. O tipo e o
+        // lugar achados ficam no grupoSorteado e no lugar.
+        private bool SortearPeixe(float espera, bool longe)
         {
             int primeiro = 0;
-            int sorteado = Random.Range(0, PorNascer);
-            while (primeiro < grupos.Count - 1 && sorteado >= grupos[primeiro].porNascer)
+            int sorteado = Random.Range(0, somaDosPesos);
+            while (primeiro < grupos.Count - 1 && sorteado >= grupos[primeiro].peso)
             {
-                sorteado -= grupos[primeiro].porNascer;
+                sorteado -= grupos[primeiro].peso;
                 primeiro++;
             }
             for (int i = 0; i < grupos.Count; i++)
             {
-                grupo = grupos[(primeiro + i) % grupos.Count];
-                if (grupo.porNascer > 0 && sorteio.Sortear(grupo.tipo, grupo.andares, espera, longe, out lugar))
+                Grupo grupo = grupos[(primeiro + i) % grupos.Count];
+                if (sorteio.Sortear(grupo.tipo, grupo.andares, espera, longe, out lugar))
                 {
+                    grupoSorteado = grupo;
                     return true;
                 }
             }
-            grupo = null;
+            grupoSorteado = null;
             return false;
-        }
-
-        private void TirarDosQueFaltam(Grupo grupo)
-        {
-            grupo.porNascer--;
-            PorNascer--;
         }
 
         private Peixe Criar()
