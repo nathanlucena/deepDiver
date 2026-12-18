@@ -32,3 +32,4 @@ MonoBehaviour:
   aumentoPorCiclo: 1
   profundidadesPorCiclo: 4
   tetoDaCota: 10
+  duracaoDaDescida: 0.6

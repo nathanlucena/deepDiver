@@ -53,6 +53,11 @@ namespace DeepDiver.Cenario
         /// <summary>Peixes anunciados pelas bolhas que ainda não apareceram: 0 ou 1.</summary>
         public int EmAviso => grupoEmAviso != null ? 1 : 0;
 
+        /// <summary>
+        /// Com verdadeiro, não nasce peixe novo e o aviso em andamento é cancelado. Os que estão na água seguem.
+        /// </summary>
+        public bool Suspenso { get; set; }
+
         private void OnEnable()
         {
             fase.AoPeixeNascer += ContarPeixe;
@@ -81,7 +86,7 @@ namespace DeepDiver.Cenario
         // Com o jogo pausado o FixedUpdate não roda: o aviso espera junto.
         private void FixedUpdate()
         {
-            if (mergulhador.Estado == EstadoMergulhador.Morto)
+            if (mergulhador.Estado == EstadoMergulhador.Morto || Suspenso)
             {
                 CancelarAviso();
                 return;
@@ -189,6 +194,32 @@ namespace DeepDiver.Cenario
             Peixe peixe = Instantiate(lugar.Tipo, transform);
             peixe.Nascer(fase, mergulhador, lugar.Andar, lugar.Posicao.x, lugar.Altura, Random.value < 0.5f ? -1 : 1);
             return peixe;
+        }
+
+        /// <summary>
+        /// O cenário subiu um andar: cancela o aviso, sobe o andar dos peixes e tira da contagem os do andar 1, que
+        /// saem da tela. Os tirados vão para a lista, já retirados do jogo, para quem chamou apagar.
+        /// </summary>
+        public void SubirUmAndar(List<Peixe> retirados)
+        {
+            CancelarAviso();
+            for (int i = vivos.Count - 1; i >= 0; i--)
+            {
+                Peixe peixe = vivos[i];
+                if (peixe.Andar <= 1)
+                {
+                    vivos.RemoveAt(i);
+                    peixe.Retirar();
+                    retirados.Add(peixe);
+                }
+                else
+                {
+                    peixe.SubirUmAndar();
+                }
+            }
+            // O próximo nasce no ritmo normal, contado a partir da volta do jogo.
+            MarcarProximoAviso();
+            AoMudarContagem?.Invoke();
         }
 
         private void ContarPeixe(Peixe peixe)

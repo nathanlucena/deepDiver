@@ -6,6 +6,7 @@ namespace DeepDiver.Tela
     /// Câmera ortográfica fixa que mostra a área inteira da fase em qualquer proporção
     /// de tela em retrato. Em telas mais altas que a fase (19,5:9, 20:9) quem manda é a
     /// largura, para as paredes nunca ficarem cortadas; sobra espaço em cima e embaixo.
+    /// Na descida infinita, ela desce junto com os andares (Descida); fora do jogo a descida é sempre zero.
     /// </summary>
     [ExecuteAlways]
     [RequireComponent(typeof(Camera))]
@@ -16,6 +17,25 @@ namespace DeepDiver.Tela
         private Camera cameraAlvo;
         private int larguraAnterior;
         private int alturaAnterior;
+        private float descida;
+
+        /// <summary>
+        /// Quanto a câmera já desceu, em unidades, a partir do lugar da fase. Só no jogo: não é salvo na cena.
+        /// </summary>
+        public float Descida
+        {
+            get => descida;
+            set
+            {
+                descida = value;
+                Ajustar();
+            }
+        }
+
+        /// <summary>A Descida arredondada ao pixel da arte, que é a que a câmera usa.</summary>
+        public float DescidaNoPixel => configuracao == null
+            ? descida
+            : Mathf.Round(descida * configuracao.PixelsPorUnidade) / configuracao.PixelsPorUnidade;
 
         private void Awake()
         {
@@ -68,7 +88,7 @@ namespace DeepDiver.Tela
 
             Vector2 centro = configuracao.Centro;
             float sobra = cameraAlvo.orthographicSize - configuracao.AlturaEmUnidades * 0.5f;
-            centro.y += Mathf.Max(0f, sobra - configuracao.SobraEmbaixo);
+            centro.y += Mathf.Max(0f, sobra - configuracao.SobraEmbaixo) - DescidaNoPixel;
             transform.position = new Vector3(centro.x, centro.y, transform.position.z);
         }
 

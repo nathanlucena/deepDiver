@@ -10,13 +10,19 @@ namespace DeepDiver.Cenario
     {
         Esperando,
         Jogando,
+
+        /// <summary>O cenário está subindo um andar, com o jogo parado.</summary>
+        Descendo,
+
         RumoAoBau,
         Vencida,
         Perdida
     }
 
     /// <summary>
-    /// Decide quando a fase começa, anda e termina. Cada fase termina uma vez só.
+    /// Decide quando a fase começa, anda e termina. Cada fase termina uma vez só, e a partida só termina pela
+    /// morte do mergulhador: a descida é infinita. O estado Vencida e a tela de vitória ficam no projeto, mas
+    /// nada chama a vitória.
     /// </summary>
     public class GerenciadorDaFase : MonoBehaviour
     {
@@ -46,14 +52,14 @@ namespace DeepDiver.Cenario
         public EstadoDaFase Estado { get; private set; } = EstadoDaFase.Jogando;
 
         /// <summary>
-        /// Pausa do jogador, por cima do estado: ela congela o Jogando ou o RumoAoBau e devolve o mesmo
-        /// estado no Continuar. Com o tempo parado, nada na fase muda o estado enquanto ela dura.
+        /// Pausa do jogador, por cima do estado: ela congela o Jogando, o Descendo ou o RumoAoBau e devolve o
+        /// mesmo estado no Continuar. Com o tempo parado, nada na fase muda o estado enquanto ela dura.
         /// </summary>
         public bool Pausada { get; private set; }
 
         /// <summary>Só o jogo andando pausa: não na abertura, nem depois do fim, nem já pausado.</summary>
-        public bool PodePausar =>
-            !Pausada && (Estado == EstadoDaFase.Jogando || Estado == EstadoDaFase.RumoAoBau);
+        public bool PodePausar => !Pausada && (Estado == EstadoDaFase.Jogando || Estado == EstadoDaFase.Descendo
+                                               || Estado == EstadoDaFase.RumoAoBau);
 
         // A fase começa na hora, a menos que alguém chame o Esperar antes do Start.
         private void Awake() => MudarEstado(EstadoDaFase.Jogando);
@@ -101,6 +107,26 @@ namespace DeepDiver.Cenario
             }
         }
 
+        /// <summary>Para o jogo enquanto o cenário sobe um andar. Devolve falso fora do Jogando.</summary>
+        public bool ComecarDescida()
+        {
+            if (Estado != EstadoDaFase.Jogando)
+            {
+                return false;
+            }
+            MudarEstado(EstadoDaFase.Descendo);
+            return true;
+        }
+
+        /// <summary>O cenário terminou de subir: o jogo volta a andar.</summary>
+        public void TerminarDescida()
+        {
+            if (Estado == EstadoDaFase.Descendo)
+            {
+                MudarEstado(EstadoDaFase.Jogando);
+            }
+        }
+
         private void MudarEstado(EstadoDaFase novo)
         {
             Estado = novo;
@@ -108,10 +134,12 @@ namespace DeepDiver.Cenario
         }
 
         // Só aqui se decide se o tempo do jogo anda. Com ele parado, nada nada, nasce, ataca ou conta, e os
-        // gestos não valem. No RumoAoBau o tempo anda: o mergulhador ainda nada até o baú.
+        // gestos não valem. No RumoAoBau o tempo anda: o mergulhador ainda nada até o baú. No Descendo, não: o
+        // cenário sobe no relógio de verdade, com todos parados.
         private void AcertarTempo()
         {
-            bool parada = Pausada || Estado == EstadoDaFase.Esperando || Estado == EstadoDaFase.Vencida;
+            bool parada = Pausada || Estado == EstadoDaFase.Esperando || Estado == EstadoDaFase.Descendo
+                          || Estado == EstadoDaFase.Vencida;
             Time.timeScale = parada ? 0f : 1f;
         }
 

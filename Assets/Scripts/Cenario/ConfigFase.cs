@@ -78,6 +78,11 @@ namespace DeepDiver.Cenario
         [Tooltip("A cota nunca passa disto.")]
         [SerializeField, Min(1)] private int tetoDaCota = 10;
 
+        [Header("Descida")]
+        [Tooltip("Segundos do cenário subindo um andar depois da cota, no relógio de verdade. O jogo fica parado " +
+                 "enquanto isso.")]
+        [SerializeField, Min(0.05f)] private float duracaoDaDescida = 0.6f;
+
         public IReadOnlyList<GrupoDePeixes> Peixes => peixes;
         public int PeixesNoInicio => peixesNoInicio;
         public int MaximoDeVivos => maximoDeVivos;
@@ -88,6 +93,7 @@ namespace DeepDiver.Cenario
         public float TempoParaReagir => tempoParaReagir;
         public float FolgaEntrePeixes => folgaEntrePeixes;
         public float DiferencaDeAltura => diferencaDeAltura;
+        public float DuracaoDaDescida => duracaoDaDescida;
 
         /// <summary>Peixes a derrotar na profundidade dada (a partir de 1) para descer.</summary>
         public int CotaDaProfundidade(int profundidade)

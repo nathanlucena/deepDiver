@@ -1182,6 +1182,7 @@ GameObject:
   - component: {fileID: 180051607}
   - component: {fileID: 180051608}
   - component: {fileID: 180051609}
+  - component: {fileID: 180051610}
   m_Layer: 0
   m_Name: GerenciadorDaFase
   m_TagString: Untagged
@@ -1270,6 +1271,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.ProfundidadeDaPartida
   config: {fileID: 11400000, guid: 1ce44e8cfa497044e85e983ba0783274, type: 2}
   fase: {fileID: 346528674}
+--- !u!114 &180051610
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180051604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f2296c4ae0094b48b4fe6737f8e2225, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.DescidaDosAndares
+  gerenciador: {fileID: 180051605}
+  profundidade: {fileID: 180051609}
+  config: {fileID: 11400000, guid: 1ce44e8cfa497044e85e983ba0783274, type: 2}
+  fase: {fileID: 346528674}
+  peixes: {fileID: 346528675}
+  mergulhador: {fileID: 952552296}
+  cameraDaFase: {fileID: 1824846347}
+  chaos:
+  - {fileID: 1032022486}
+  - {fileID: 1619032095}
+  - {fileID: 1382029743}
+  - {fileID: 790177860}
+  enfeites: {fileID: 172316154}
+  paredes:
+  - {fileID: 988809620}
+  - {fileID: 346078208}
+  fundo: {fileID: 1968040241}
+  presosATela:
+  - {fileID: 272752654}
+  - {fileID: 444178804}
 --- !u!1 &183023148
 GameObject:
   m_ObjectHideFlags: 0
