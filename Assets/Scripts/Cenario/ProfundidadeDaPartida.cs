@@ -34,6 +34,9 @@ namespace DeepDiver.Cenario
         /// <summary>Quantos faltam para cumprir a cota da profundidade atual.</summary>
         public int Faltam => Mathf.Max(0, Cota - Derrotados);
 
+        /// <summary>Verdadeiro se cumprir a cota da profundidade dada traz o baú.</summary>
+        public bool TemBau(int profundidadeCumprida) => profundidadeCumprida % config.ProfundidadesEntreBaus == 0;
+
         private void OnEnable() => fase.AoPeixeMorrer += Contar;
 
         private void OnDisable() => fase.AoPeixeMorrer -= Contar;

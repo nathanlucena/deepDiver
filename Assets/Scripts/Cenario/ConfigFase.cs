@@ -83,6 +83,14 @@ namespace DeepDiver.Cenario
                  "enquanto isso.")]
         [SerializeField, Min(0.05f)] private float duracaoDaDescida = 0.6f;
 
+        [Header("Baú")]
+        [Tooltip("O baú aparece ao cumprir a cota das profundidades múltiplas deste número. Até ele ser aberto, " +
+                 "não nasce peixe novo.")]
+        [SerializeField, Min(1)] private int profundidadesEntreBaus = 4;
+
+        [Tooltip("Segundos do navio sumindo depois de o baú ser aberto. A descida vem em seguida.")]
+        [SerializeField, Min(0f)] private float tempoDaSaidaDoNavio = 0.5f;
+
         public IReadOnlyList<GrupoDePeixes> Peixes => peixes;
         public int PeixesNoInicio => peixesNoInicio;
         public int MaximoDeVivos => maximoDeVivos;
@@ -94,6 +102,8 @@ namespace DeepDiver.Cenario
         public float FolgaEntrePeixes => folgaEntrePeixes;
         public float DiferencaDeAltura => diferencaDeAltura;
         public float DuracaoDaDescida => duracaoDaDescida;
+        public int ProfundidadesEntreBaus => profundidadesEntreBaus;
+        public float TempoDaSaidaDoNavio => tempoDaSaidaDoNavio;
 
         /// <summary>Peixes a derrotar na profundidade dada (a partir de 1) para descer.</summary>
         public int CotaDaProfundidade(int profundidade)

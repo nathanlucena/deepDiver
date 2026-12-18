@@ -1203,6 +1203,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.GerenciadorDaFase
   fase: {fileID: 346528674}
+  profundidade: {fileID: 180051609}
   vidaDoMergulhador: {fileID: 952552297}
   tempoParaRecomecar: 0
 --- !u!4 &180051606
@@ -1251,6 +1252,7 @@ MonoBehaviour:
   navioComBau: {fileID: 4326946413179336636, guid: 3d7ededa866a7094293553b252a241a9, type: 3}
   fase: {fileID: 346528674}
   mergulhador: {fileID: 952552296}
+  config: {fileID: 11400000, guid: 1ce44e8cfa497044e85e983ba0783274, type: 2}
   andar: 4
   tempoDoNavio: 2.7
   tempoDoBau: 0.4

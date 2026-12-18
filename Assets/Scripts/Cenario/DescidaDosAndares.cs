@@ -101,7 +101,9 @@ namespace DeepDiver.Cenario
         // Com o jogo parado o FixedUpdate não roda: a descida pedida espera a volta.
         private void FixedUpdate()
         {
-            peixes.Suspenso = pendentes > 0 || estado == Estado.Descendo;
+            // Com o baú na tela também não nasce peixe: ele espera ser aberto.
+            peixes.Suspenso = pendentes > 0 || estado == Estado.Descendo
+                              || gerenciador.Estado == EstadoDaFase.RumoAoBau;
             if (estado == Estado.Parada && pendentes > 0 && gerenciador.Estado == EstadoDaFase.Jogando
                 && mergulhador.PodeDescer)
             {

@@ -12,7 +12,7 @@ namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Põe na Fase_Teste a profundidade da partida (DIVE-65) e a descida infinita (DIVE-66), no objeto do
-    /// GerenciadorDaFase, e liga quem as usa. Rode depois do Montar andares e paredes e do Montar fundo, que
+    /// GerenciadorDaFase, e liga quem as usa, inclusive o baú a cada 4 andares (DIVE-67). Rode depois do Montar andares e paredes e do Montar fundo, que
     /// recriam as peças que a descida leva. Pode rodar de novo: só acerta as referências.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.LigarDescida.LigarNaFaseTeste
@@ -49,6 +49,15 @@ namespace DeepDiver.EditorTools
             ProfundidadeDaPartida profundidade = Obter<ProfundidadeDaPartida>(gerenciador.gameObject);
             Ligar(profundidade, ("config", config), ("fase", fase));
             Ligar(peixesNaTela, ("profundidade", profundidade));
+            Ligar(gerenciador, ("profundidade", profundidade));
+            if (gerenciador.TryGetComponent(out ChegadaAoBau chegada))
+            {
+                Ligar(chegada, ("config", config));
+            }
+            else
+            {
+                Debug.LogWarning("[DeepDiver] Sem o ChegadaAoBau na cena, o baú não aparece. Rode o Montar navio.");
+            }
 
             var chaos = new Object[fase.QuantidadeDeAndares];
             for (int andar = 1; andar <= chaos.Length; andar++)

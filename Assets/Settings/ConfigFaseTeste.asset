@@ -33,3 +33,5 @@ MonoBehaviour:
   profundidadesPorCiclo: 4
   tetoDaCota: 10
   duracaoDaDescida: 0.6
+  profundidadesEntreBaus: 4
+  tempoDaSaidaDoNavio: 0.5
