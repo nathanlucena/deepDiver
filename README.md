@@ -372,7 +372,7 @@ Há duas contagens:
 | Contagem | O que é |
 |---|---|
 | Da fase (`PerolasDaFase`, em `Fase.Perolas`) | As pérolas pegas nesta fase. Aparece no [HUD](#hud) e começa em zero a cada fase |
-| Total guardado (`CarteiraDePerolas`) | O que o jogador juntou em todas as fases. Fica no aparelho com PlayerPrefs, numa chave só, e continua depois de fechar o jogo. Ainda não aparece na tela |
+| Total guardado (`CarteiraDePerolas`) | O que o jogador juntou em todas as fases. Fica no aparelho com PlayerPrefs, numa chave só, e continua depois de fechar o jogo. Aparece nas telas do fim da fase |
 
 O total só recebe as pérolas da fase quando ela termina, na vitória ou na derrota, uma vez só e antes dos eventos `AoVencer` e `AoPerder`. Quem abandona a fase no meio perde as pérolas dela. Essa regra está toda em `PerolasDaFase.cs`: para o abandono também somar, basta quem sai da fase chamar o `Guardar`. Depois do fim, nenhuma pérola é coletada, nem pelo mergulhador morto afundando.
 
@@ -406,7 +406,7 @@ Quem quiser segurar a fase chama `Esperar()` logo depois de a cena carregar (no 
 
 A fase termina uma vez só:
 
-- **Vitória:** quando o último peixe da fase morre, sem nenhum em aviso nem por nascer, o evento `AoUltimoPeixe` dispara e o jogo continua. O navio surge no andar 4 (veja [Navio e baú](#navio-e-baú)). Quando o mergulhador chega ao baú, o jogo pausa, o evento `AoVencer` dispara e o Console mostra `[Fase] Vitória`. Numa fase sem ninguém ouvindo o `AoUltimoPeixe` (sem o `ChegadaAoBau`), a vitória vem no último peixe. Ainda não há tela de vitória: para jogar de novo, pare e dê Play outra vez.
+- **Vitória:** quando o último peixe da fase morre, sem nenhum em aviso nem por nascer, o evento `AoUltimoPeixe` dispara e o jogo continua. O navio surge no andar 4 (veja [Navio e baú](#navio-e-baú)). Quando o mergulhador chega ao baú, o jogo pausa, o evento `AoVencer` dispara, o Console mostra `[Fase] Vitória` e a [tela de vitória](#vitória) abre. Numa fase sem ninguém ouvindo o `AoUltimoPeixe` (sem o `ChegadaAoBau`), a vitória vem no último peixe.
 - **Derrota:** quando o mergulhador morre, mesmo a caminho do baú, o evento `AoPerder` dispara, o Console mostra `[Fase] Derrota` e a fase recomeça do zero, com todos os peixes, depois de 2 segundos (campo **Tempo Para Recomecar**). Morto, ele não responde aos gestos.
 
 Com o jogo pausado, os gestos e as teclas não fazem nada.
@@ -421,6 +421,7 @@ As telas que abrem por cima do jogo seguem o `design/telas/` (medidas no `pecas/
 | `Telas/Pausa` | Os componentes `TelaDaPausa` e `PainelDaTela` |
 | `Telas/Pausa/Veu` | Cobre a tela inteira, por cima da fase e do HUD, e segura o dedo: com a tela aberta, nada passa para o jogo |
 | `Telas/Pausa/Painel` | O painel do menu, no centro da tela inteira, com o título, os botões e o aviso das pérolas |
+| `Telas/Vitoria` | Os componentes `TelaDoFim` e `PainelDaTela`, com o mesmo véu e o mesmo painel |
 | `Passagem` | Canvas por cima de tudo (ordem 100), com o componente `SaidaDaFase` e a cortina de água |
 | `EventSystem` | Leva o toque às peças, com o Input System novo |
 
@@ -447,6 +448,17 @@ Com a pausa aberta, o jogo fica parado (`GerenciadorDaFase.Pausar`), o botão do
 Quando a fase tem pérolas, o painel mostra o aviso "Sair agora perde N pérolas da fase." (no singular com 1, até 999) entre o Continuar e o Recomeçar, e o painel cresce. Recomeçar e Menu não guardam as pérolas da fase, sem pedir confirmação: só o fim da fase passa pelo `Guardar` (veja [Pérolas](#pérolas)).
 
 Recomeçar e Menu usam a mesma cortina da abertura: o jogador já conhece essa passagem, e ela esconde a troca de cena. A `SaidaDaFase` leva o Canvas `Passagem` junto para a cena nova enquanto ela carrega e se apaga quando a cortina sai.
+
+### Vitória
+
+Abre assim que o mergulhador chega ao baú, com o jogo parado: "Parabéns!" e "Você achou o baú do navio!". Mostra as pérolas da fase, com o + na frente quando passam de zero (até +999), e o total guardado, que já as inclui (até 99999). As duas linhas ficam presas à direita e crescem para a esquerda (componente `LinhaDePerolas`, com os algarismos de 10 px do HUD em branco, pintados pela cor da linha).
+
+| Botão | O que faz |
+|---|---|
+| Jogar de novo | A cortina cobre a tela e a fase recomeça do andar 1, sem a abertura |
+| Menu | A cortina cobre a tela e o jogo volta para a praia |
+
+O botão de pausa não aperta com a tela aberta, e o voltar do Android não faz nada nela.
 
 ## Sons
 
@@ -738,7 +750,7 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 | DeepDiver > Cena > Montar menu | `DeepDiver.EditorTools.MontarMenu.Montar` | Monta na `Praia` o menu, o toque, o som e a abertura (cortina e passagem para a fase) pelo `menu.json`, e acerta as cenas do build |
 | DeepDiver > Cena > Montar navio e baú | `DeepDiver.EditorTools.MontarNavio.Montar` | Cria ou ajusta o prefab `NavioComBau` pelo `navio.json` e liga o fim da fase no baú (`ChegadaAoBau`) na `Fase_Teste` |
 | DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas, a área segura, a vida, os peixes, as pérolas e o combo na barra do topo |
-| DeepDiver > Cena > Montar telas | `DeepDiver.EditorTools.MontarTelas.MontarNaFaseTeste` | Monta na `Fase_Teste`, pelo `telas.json`, o botão de pausa no HUD, a pausa e a cortina de saída da fase. Rode depois do Montar HUD |
+| DeepDiver > Cena > Montar telas | `DeepDiver.EditorTools.MontarTelas.MontarNaFaseTeste` | Monta na `Fase_Teste`, pelo `telas.json`, o botão de pausa no HUD, a pausa, a vitória e a cortina de saída da fase. Rode depois do Montar HUD |
 | DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo, da praia, do HUD, do menu e das telas |
 | DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Ajustes de importação dos sons |
 | DeepDiver > Arte > Montar animações | `DeepDiver.EditorTools.MontarAnimacoes.Montar` | Atualiza os clips pelo `pixel-art/animacoes.json` |

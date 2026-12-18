@@ -137,6 +137,13 @@ namespace DeepDiver.EditorTools
             new Folha("Telas/texto-continuar-escuro"),
             new Folha("Telas/texto-recomecar-claro"),
             new Folha("Telas/texto-menu-claro"),
+            new Folha("Telas/titulo-parabens"),
+            new Folha("Telas/frase-vitoria-a"),
+            new Folha("Telas/rotulo-perolas-da-fase"),
+            new Folha("Telas/rotulo-total-guardado"),
+            new Folha("Telas/texto-jogar-de-novo-escuro"),
+            new Folha("Telas/mais-10px"),
+            new Folha("Telas/numeros-10px", 7, justo: true),
         };
 
         [MenuItem("DeepDiver/Arte/Configurar importação")]

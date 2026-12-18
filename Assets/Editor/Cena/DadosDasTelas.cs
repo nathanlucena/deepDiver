@@ -62,6 +62,34 @@ namespace DeepDiver.EditorTools
         }
 
         [Serializable]
+        public class Linha
+        {
+            public int[] rotulo;
+            public string rotulo_peca;
+            public int perola_y;
+            public int numero_direita;
+            public int numero_y;
+            public string numero_cor;
+            public int perola_ate_o_numero;
+        }
+
+        [Serializable]
+        public class Contas
+        {
+            public Linha fase;
+            public int[] divisa;
+            public Linha total;
+        }
+
+        [Serializable]
+        public class Numeros
+        {
+            public int espaco;
+            public int limite_fase;
+            public int limite_total;
+        }
+
+        [Serializable]
         public class Aviso
         {
             public int[] perola;
@@ -79,6 +107,7 @@ namespace DeepDiver.EditorTools
         {
             public Peca titulo;
             public Peca frase;
+            public Contas contas;
             public Aviso aviso;
             public Botao[] botoes;
             public int altura;
@@ -87,12 +116,14 @@ namespace DeepDiver.EditorTools
         [Serializable]
         public class Telas
         {
+            public Tela vitoria_A;
             public Tela pausa_com_aviso;
             public Tela pausa_sem_perolas;
         }
 
         public int largura_do_painel;
         public Veu veu;
+        public Numeros numeros;
         public int pressionado_desce;
         public Entrar entrar;
         public Sair sair;
@@ -103,6 +134,7 @@ namespace DeepDiver.EditorTools
         public static DadosDasTelas Ler()
         {
             string texto = File.ReadAllText(Caminho)
+                .Replace("\"vitoria-A\"", "\"vitoria_A\"")
                 .Replace("\"pausa-com-aviso\"", "\"pausa_com_aviso\"")
                 .Replace("\"pausa-sem-perolas\"", "\"pausa_sem_perolas\"");
             return JsonUtility.FromJson<DadosDasTelas>(texto);

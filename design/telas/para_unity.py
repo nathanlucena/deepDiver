@@ -1,14 +1,22 @@
 """Grava em Assets/Sprites/Telas as peças da opção A que o jogo usa nas telas de pausa, vitória e derrota.
 
-Copia as peças de design/telas/pecas. O painel, o botão laranja e os números de 7 px são os do menu, e a pérola
-é a do HUD: já estão no jogo. Rode antes o pecas.py, se o desenho mudou.
+Copia as peças de design/telas/pecas e grava os algarismos de 10 px do HUD em branco puro, porque a Unity
+multiplica a cor do desenho pela cor do componente. O painel, o botão laranja e os números de 7 px são os do menu,
+e a pérola é a do HUD: já estão no jogo. Rode antes o pecas.py, se o desenho mudou.
 Uso: python -X utf8 -B design/telas/para_unity.py
 """
-import os, shutil
-TELAS = os.path.dirname(os.path.abspath(__file__)); PECAS = os.path.join(TELAS, "pecas")
-DESTINO = os.path.join(os.path.dirname(os.path.dirname(TELAS)), "Assets", "Sprites", "Telas"); os.makedirs(DESTINO, exist_ok=True)
+import os, shutil, sys
+TELAS = os.path.dirname(os.path.abspath(__file__)); PECAS = os.path.join(TELAS, "pecas"); RAIZ = os.path.dirname(os.path.dirname(TELAS))
+sys.path.insert(0, os.path.join(RAIZ, "pixel-art", "ferramentas")); sys.path.insert(0, os.path.join(RAIZ, "pixel-art", "icones"))
+from pixels import png
+from tela import abrir
+DESTINO = os.path.join(RAIZ, "Assets", "Sprites", "Telas"); os.makedirs(DESTINO, exist_ok=True)
 PAUSA = ("pausa-normal", "pausa-pressionado", "botao-azul-normal", "botao-azul-pressionado", "titulo-pausa",
          "aviso-1", "aviso-2", "aviso-3", "texto-continuar-escuro", "texto-recomecar-claro", "texto-menu-claro")
-for nome in PAUSA:
+VITORIA = ("titulo-parabens", "frase-vitoria-a", "rotulo-perolas-da-fase", "rotulo-total-guardado",
+           "texto-jogar-de-novo-escuro", "mais-10px")
+for nome in PAUSA + VITORIA:
     shutil.copyfile(f"{PECAS}/{nome}.png", f"{DESTINO}/{nome}.png")
+NUMEROS = abrir(os.path.join(RAIZ, "design", "hud", "pecas", "numeros-10px.png"))
+png(f"{DESTINO}/numeros-10px.png", [[c and (255, 255, 255, 255) for c in l] for l in NUMEROS])
 print(f"{len([n for n in os.listdir(DESTINO) if n.endswith('.png')])} peças em {DESTINO}")
