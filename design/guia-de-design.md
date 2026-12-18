@@ -3,7 +3,7 @@
 - Plataforma: jogo mobile (Android, só retrato), frame base 360x640 dp (9:16), conferido também em 360x800 (9:20)
 - Arquivo do Figma: https://www.figma.com/design/AnUwwqqvyUlBkfpLiNI6Uj
 - Biblioteca de componentes: neste arquivo, página `Componentes`. Telas na página `Telas`, tokens em `Fundamentos`
-- Situação: HUD (DIVE-58) e menu inicial (DIVE-39) aprovados. As outras telas são amostras à espera da aprovação do usuário
+- Situação: HUD (DIVE-58), menu inicial (DIVE-39), vitória, derrota e pausa (DIVE-37, 38 e 40) aprovados
 
 ## Medidas
 
@@ -42,7 +42,7 @@ Jersey 10, do Google Fonts, com licença SIL Open Font License 1.1 (uso comercia
 - HUD (opção A, aprovada em 16/12/2026, DIVE-58): faixa de 40 px de arte (80 dp) no topo da área segura, sobre a água. Vida e peixes à esquerda, pausa e pérolas à direita, combo no centro. Cada item numa placa opaca `placa-hud`. Só a pausa recebe toque, em 56x52 dp. Desenho e peças em `design/hud/`.
 - Combo: aparece no 2. Barra de 2 s em 4 casas de 0,5 s. Níveis em 2, 5 e 10: placa escura, laranja e dourada. Aro branco no último 0,5 s.
 - Menu: ver "Menu inicial".
-- Pausa, vitória e derrota: painel de 296 dp de largura no centro da tela.
+- Pausa, vitória e derrota: ver "Vitória, pausa e derrota".
 
 ## Tom do texto
 
@@ -58,3 +58,14 @@ Opção A, com o logo desenhado, aprovada pelo usuário em 17/12/2026 (DIVE-39).
 - Volume: passo de 5%. Arrastando, o punho cresce e fica creme, e a porcentagem também. Em 0%, o ícone fica cinza e ganha um X.
 - Jogar: o menu some em 0,25 s, subindo 24 dp e ficando transparente, enquanto a Topete salta.
 - Ícones de som em `pixel-art/icones/som-efeitos.txt` e `som-ambiente.txt`.
+
+## Vitória, pausa e derrota
+
+Aprovadas pelo usuário em 18/12/2026 (DIVE-37, 38 e 40), com os textos A: vitória "Parabéns!" / "Você achou o baú do navio!", derrota "Que pena!" / "Os peixes venceram desta vez.", pausa "Pausa". O voltar do Android na pausa funciona como Continuar. Desenho, peças e medidas em `design/telas/` (`pecas/telas.json`); prévia em `design/telas/previa.html`.
+
+- Painel do menu (9 fatias) com 296 dp de largura, centrado na tela inteira. Véu `veu` a 72% por cima da fase e do HUD.
+- Ordem dos botões igual nas três: o principal em cima, laranja, 264x64 dp; os outros embaixo, azuis, 264x56 dp, com 12 dp entre eles. Menu sempre por último.
+- Título com a letra dos botões em traço de 3 px (30 dp de altura da letra), em `texto-destaque`. Frase, rótulos e aviso na letra pequena de 7 px do menu.
+- Pérolas: rótulo à esquerda, pérola e número à direita, com os algarismos de 10 px do HUD. Fase até 999 (com +), total até 99999.
+- Pausa: aviso de pérolas entre Continuar e Recomeçar, só quando a fase tem pérolas. Sem confirmação em Recomeçar e Menu.
+- Entrada: véu em 0,15 s, painel sobe 12 dp e aparece em 0,2 s. Os botões só valem depois. Saída (só no Continuar) em 0,15 s.
