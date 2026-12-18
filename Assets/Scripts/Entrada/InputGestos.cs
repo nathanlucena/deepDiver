@@ -86,8 +86,9 @@ namespace DeepDiver.Entrada
             {
                 return;
             }
-            // O dedo já estava na tela antes de a fase abrir (no menu, por exemplo): não é gesto.
-            if (ponteiro is Touchscreen tela && tela.primaryTouch.startTime.ReadValue() == toqueDeAntes)
+            // O dedo que encosta com o jogo parado não vale, mesmo se soltar depois de o jogo andar.
+            // Nem o que já estava na tela antes de a fase abrir (no menu, por exemplo).
+            if (JogoPausado || ponteiro is Touchscreen tela && tela.primaryTouch.startTime.ReadValue() == toqueDeAntes)
             {
                 ponteiro = null;
                 return;

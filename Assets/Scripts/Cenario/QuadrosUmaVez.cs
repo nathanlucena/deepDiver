@@ -32,6 +32,9 @@ namespace DeepDiver.Cenario
 
         public bool Tocando { get; private set; }
 
+        /// <summary>O quadro na tela, a partir de 0.</summary>
+        public int Quadro => atual;
+
         private void Awake()
         {
             desenho = GetComponent<SpriteRenderer>();

@@ -8,13 +8,14 @@ namespace DeepDiver.Cenario
 {
     public enum EstadoDaFase
     {
+        Esperando,
         Jogando,
         Vencida,
         Perdida
     }
 
     /// <summary>
-    /// Decide o fim da fase. Cada fase termina uma vez só.
+    /// Decide quando a fase começa, anda e termina. Cada fase termina uma vez só.
     /// </summary>
     public class GerenciadorDaFase : MonoBehaviour
     {
@@ -33,11 +34,11 @@ namespace DeepDiver.Cenario
 
         public EstadoDaFase Estado { get; private set; } = EstadoDaFase.Jogando;
 
-        private void Awake()
-        {
-            // A vitória pausa o jogo, e o timeScale não volta sozinho ao recarregar a cena.
-            Time.timeScale = 1f;
-        }
+        // A fase começa na hora, a menos que alguém chame o Esperar antes do Start.
+        private void Awake() => MudarEstado(EstadoDaFase.Jogando);
+
+        // O timeScale não volta sozinho: quem sai da fase com ela parada encontra o tempo andando.
+        private void OnDestroy() => Time.timeScale = 1f;
 
         private void OnEnable()
         {
@@ -49,6 +50,29 @@ namespace DeepDiver.Cenario
         {
             peixes.AoMudarContagem -= ConferirVitoria;
             vidaDoMergulhador.AoMorrer -= Perder;
+        }
+
+        /// <summary>
+        /// Segura a fase parada, com tudo já no lugar, até o Comecar. Chame logo depois de a cena carregar.
+        /// </summary>
+        public void Esperar() => MudarEstado(EstadoDaFase.Esperando);
+
+        /// <summary>Solta a fase que estava esperando.</summary>
+        public void Comecar()
+        {
+            if (Estado == EstadoDaFase.Esperando)
+            {
+                MudarEstado(EstadoDaFase.Jogando);
+            }
+        }
+
+        // Só aqui se decide se o tempo do jogo anda. Com ele parado, nada nada, nasce, ataca ou conta, e os
+        // gestos não valem.
+        private void MudarEstado(EstadoDaFase novo)
+        {
+            Estado = novo;
+            bool parada = novo == EstadoDaFase.Esperando || novo == EstadoDaFase.Vencida;
+            Time.timeScale = parada ? 0f : 1f;
         }
 
         // Peixe em aviso ou por nascer também conta: sem nenhum vivo, a fase pode não ter acabado.
@@ -63,7 +87,6 @@ namespace DeepDiver.Cenario
         private void Vencer()
         {
             Terminar(EstadoDaFase.Vencida);
-            Time.timeScale = 0f;
             Debug.Log("[Fase] Vitória: todos os peixes foram derrotados.");
             AoVencer?.Invoke();
         }
@@ -84,7 +107,7 @@ namespace DeepDiver.Cenario
         // Guarda antes dos eventos: quem ouvir o fim da fase, em qualquer ordem, já encontra o total certo.
         private void Terminar(EstadoDaFase fim)
         {
-            Estado = fim;
+            MudarEstado(fim);
             fase.Perolas.Guardar();
         }
 

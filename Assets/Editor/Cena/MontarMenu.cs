@@ -1,4 +1,5 @@
 using DeepDiver.Audio;
+using DeepDiver.Cenario;
 using DeepDiver.Hud;
 using DeepDiver.Interface;
 using DeepDiver.Menu;
@@ -12,8 +13,8 @@ using static DeepDiver.EditorTools.PecasDaInterface;
 namespace DeepDiver.EditorTools
 {
     /// <summary>
-    /// Monta na praia o menu inicial (DIVE-39), o toque, o som e a passagem para a fase, pelas medidas do
-    /// menu.json, e põe a praia e a fase na lista do build. Reaproveita os objetos que já existem e não mexe
+    /// Monta na praia o menu inicial (DIVE-39), o toque, o som e a passagem para a fase (DIVE-45), pelas
+    /// medidas do menu.json, e põe a praia e a fase na lista do build. Reaproveita os objetos que já existem e não mexe
     /// no que não é dele. O Montar praia também não mexe no menu.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.MontarMenu.Montar
@@ -24,6 +25,7 @@ namespace DeepDiver.EditorTools
         private const string PastaDosSons = "Assets/Audio";
         private const string CaminhoConfigDoAudio = "Assets/Settings/ConfigAudio.asset";
         private const float Pixel = PixelDaArte.Unidades;
+        private const int OrdemDaCortina = 100;
 
         [MenuItem("DeepDiver/Cena/Montar menu")]
         public static void Montar()
@@ -44,15 +46,41 @@ namespace DeepDiver.EditorTools
             AceitarToque(canvas);
             MenuInicial menu = MontarBloco(canvas.transform, dados, saida);
 
-            var ajustes = new SerializedObject(Obter<PassagemParaAFase>(canvas));
-            ajustes.FindProperty("menu").objectReferenceValue = menu;
-            ajustes.FindProperty("saida").objectReferenceValue = saida;
-            ajustes.ApplyModifiedPropertiesWithoutUndo();
+            MontarAbertura(menu, saida);
 
             EditorSceneManager.MarkSceneDirty(cena);
             EditorSceneManager.SaveScene(cena);
             ConfigurarCenasDoBuild.Configurar();
             Debug.Log("[DeepDiver] Menu montado.");
+        }
+
+        // Os tempos e os quadros ficam como estão no Inspector: só as peças e as cores voltam.
+        private static void MontarAbertura(MenuInicial menu, SaidaDeSom saida)
+        {
+            GameObject abertura = MontarCanvas("Abertura");
+            // Por cima do menu, do HUD e do que mais a fase tiver.
+            abertura.GetComponent<Canvas>().sortingOrder = OrdemDaCortina;
+
+            RectTransform lugar = Filho(abertura.transform, "Cortina");
+            lugar.anchorMin = lugar.pivot = Vector2.zero;
+            lugar.anchorMax = Vector2.right;
+            lugar.sizeDelta = lugar.anchoredPosition = Vector2.zero;
+            var cortina = Obter<Cortina>(lugar.gameObject);
+            cortina.color = Cor("#3f9fd0");
+            cortina.raycastTarget = false;
+            var ajustes = new SerializedObject(cortina);
+            ajustes.FindProperty("corDaEspuma").colorValue = Cor("#a5ecec");
+            ajustes.FindProperty("corDaFaixa").colorValue = Cor("#63bde0");
+            ajustes.ApplyModifiedPropertiesWithoutUndo();
+            cortina.enabled = false;
+
+            ajustes = new SerializedObject(Obter<PassagemParaAFase>(abertura));
+            ajustes.FindProperty("menu").objectReferenceValue = menu;
+            ajustes.FindProperty("saida").objectReferenceValue = saida;
+            ajustes.FindProperty("cortina").objectReferenceValue = cortina;
+            ajustes.FindProperty("topete").objectReferenceValue = Object.FindAnyObjectByType<QuadrosUmaVez>();
+            ajustes.FindProperty("mergulho").objectReferenceValue = Som("mergulho");
+            ajustes.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static SaidaDeSom MontarSom()

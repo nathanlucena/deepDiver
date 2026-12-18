@@ -81,13 +81,13 @@ A distância mínima fica em `Assets/Settings/ConfigGestos.asset`, em **polegada
 
 No teclado, cada seta vale um deslize e o espaço vale um toque, pelos mesmos eventos. Cada aperto gera um gesto só, mesmo com outra seta já pressionada. Por isso as setas usam as ações `Deslize...`, e não a `Direcao`, que soma as quatro teclas num vetor.
 
-O dedo que já estava na tela quando a fase abriu, vindo do menu, não vira gesto. O próximo toque já vale.
+O dedo que já estava na tela quando a fase abriu, vindo do menu, não vira gesto. O dedo que encosta com o jogo parado (na abertura ou depois da vitória) também não, mesmo se soltar com o jogo andando. O próximo toque já vale.
 
 Com **Log De Teste** ligado no componente, o Console mostra cada gesto lido (`[Gestos] Deslize: Cima`).
 
 ## Mergulhador
 
-O prefab é `Assets/Prefabs/Mergulhador.prefab`. Ele começa no andar 1 nadando para a direita.
+O prefab é `Assets/Prefabs/Mergulhador.prefab`. Na `Fase_Teste` ele começa no lado esquerdo do andar 1 (x = -3,5), nadando para a direita. A distância mínima para um peixe nascer conta a partir desse ponto.
 
 | Gesto | Tecla | O que faz |
 |---|---|---|
@@ -383,9 +383,22 @@ Os valores ficam em `Assets/Settings/ConfigPerola.asset`:
 | Velocidade De Queda | 0,5 | Unidades por segundo ao afundar |
 | Altura De Repouso | 0,2 | Altura acima do chão em que ela para |
 
-## Fim da fase
+## Começo e fim da fase
 
-O objeto `GerenciadorDaFase` da cena decide o fim da fase, que acontece uma vez só:
+O objeto `GerenciadorDaFase` da cena decide quando a fase anda. O estado dele (`EstadoDaFase`) é um destes:
+
+| Estado | Quando | Tempo do jogo |
+|---|---|---|
+| `Esperando` | A fase abriu pelo Jogar da praia e a cortina ainda a cobre | Parado |
+| `Jogando` | Logo ao abrir, com Play direto na fase ou no recomeço depois da derrota. Vindo da praia, quando a cortina sai | Andando |
+| `Vencida` | Último peixe derrotado | Parado |
+| `Perdida` | Mergulhador morto | Andando, até recomeçar |
+
+Só o método `MudarEstado` mexe no `Time.timeScale`. Com o tempo parado, nada nada, nasce, avisa, ataca ou conta, e os gestos não valem. Uma pausa nova (DIVE-40) deve entrar nesse mesmo cálculo, e não mudar o `Time.timeScale` por fora. Ao sair da cena, o `GerenciadorDaFase` volta o tempo para 1: quem for da fase para a praia encontra o tempo andando.
+
+Quem quiser segurar a fase chama `Esperar()` logo depois de a cena carregar (no `SceneManager.sceneLoaded`, antes do `Start` dos objetos) e `Comecar()` quando ela puder andar. A fase não sabe nada da praia.
+
+A fase termina uma vez só:
 
 - **Vitória:** quando o último peixe da fase morre, sem nenhum em aviso nem por nascer, o jogo pausa, o evento `AoVencer` dispara e o Console mostra `[Fase] Vitória`. Ainda não há tela de vitória: para jogar de novo, pare e dê Play outra vez.
 - **Derrota:** quando o mergulhador morre, o evento `AoPerder` dispara, o Console mostra `[Fase] Derrota` e a fase recomeça do zero, com todos os peixes, depois de 2 segundos (campo **Tempo Para Recomecar**). Morto, ele não responde aos gestos.
@@ -399,7 +412,7 @@ Todo som sai pelo componente `SaidaDeSom`, na praia e na fase: ele toca os efeit
 | Som | Quando toca |
 |---|---|
 | `bracada` | Braçada, pulo no andar do topo e subida no ar |
-| `mergulho` | Mergulho para o andar de baixo e deslize para baixo na subida |
+| `mergulho` | Mergulho para o andar de baixo e deslize para baixo na subida. Na praia, quando a cabeça da Topete entra na água |
 | `ataque` e `acerto` | Juntos, quando a faca acerta alguém |
 | `dano` | A cada dano no mergulhador, inclusive o último |
 | `perola` | Ao coletar uma pérola |
@@ -417,7 +430,7 @@ Os ajustes ficam em `Assets/Settings/ConfigAudio.asset`:
 | Volume Do Ambiente | 0,35 | Som de água ao fundo, separado dos efeitos, até o jogador escolher outro volume no menu |
 | Tempo De Transicao | 1,05 | Segundos que o som de água leva do silêncio ao volume dele, e na volta, seja qual for o volume. Precisa ser menor que o tempo até a fase recomeçar |
 
-O som de água (`ambiente`, 12 s) toca sem parar e começa do silêncio. Na derrota ele some antes de a fase recomeçar, e a cena nova o começa de novo, então nunca há dois ao mesmo tempo. Na vitória ele continua. Ao tocar em Jogar, ele some junto com o menu.
+O som de água (`ambiente`, 12 s) toca sem parar e começa do silêncio. Na derrota ele some antes de a fase recomeçar, e a cena nova o começa de novo, então nunca há dois ao mesmo tempo. Na vitória ele continua. Depois do Jogar, ele some em 0,3 s enquanto a cortina cobre a praia, e o da fase volta do silêncio enquanto ela descobre.
 
 ### Volumes
 
@@ -474,7 +487,7 @@ O jogo abre na cena `Assets/Scenes/Praia.unity`, com o cenário, a Topete de pé
 | `raio-fino` e `raio-largo` | Balançam devagar, só embaixo da água | `BalancoDaLuz` |
 | `Topete` | Fica de pé no laço de dois quadros e tem a entrada na água pronta | `QuadrosEmLaco` e `QuadrosUmaVez` |
 
-A entrada na água ainda não está ligada a nenhum botão. Para ver: aperte **Play**, selecione `Praia/Topete` e, no menu do componente **Quadros Uma Vez** (os três pontos), escolha **Tocar (só no Play)**. No código, chame `Tocar()` e espere o evento `AoTerminar`. No fim, a Topete some.
+A entrada na água toca quando o jogador solta o Jogar (veja [Abertura](#abertura-da-praia-até-a-fase)). Para ver só ela: aperte **Play**, selecione `Praia/Topete` e, no menu do componente **Quadros Uma Vez** (os três pontos), escolha **Tocar (só no Play)**. No fim, a Topete some.
 
 O cenário tem 180 x 400 pixels. Em 9:16 a câmera mostra o meio dele. Em telas mais altas aparece mais céu e mais areia, até o fim do desenho embaixo. Daí em diante a sobra vai toda para o céu, que continua liso por mais 80 pixels (o objeto `Acima`) e cobre até 9:24. Em telas mais largas que 9:16, como as de tablet, falta desenho dos dois lados: 10 pixels de cada lado em 10:16 e 30 em 3:4.
 
@@ -491,16 +504,45 @@ Depois, na Unity, rode **DeepDiver > Arte > Configurar importação** e **DeepDi
 
 | Objeto da cena `Praia` | O que faz |
 |---|---|
-| `Menu` | Canvas na mesma escala do HUD. Tem o componente `PassagemParaAFase`, que abre a fase |
+| `Menu` | Canvas na mesma escala do HUD |
 | `Menu/Bloco` | O componente `MenuInicial`. Fica preso ao centro da tela inteira, e não ao da área segura, para continuar no céu em qualquer proporção |
 | `Menu/Bloco/Jogar` | O componente `Botao`: vale quando o dedo solta, e não vale se o dedo sair antes |
 | `Menu/Bloco/Efeitos` e `Ambiente` | O componente `ControleDeVolume`, de 5 em 5%. Cada um segue só o primeiro dedo que encostar nele e guarda o [volume](#volumes) quando o dedo solta |
 | `EventSystem` | Leva o toque às peças, com o Input System novo |
 | `Som` | O som de água e o efeito que toca ao soltar o volume dos efeitos |
+| `Abertura` | Canvas por cima de tudo, com o componente `PassagemParaAFase`, que leva da praia à fase |
+| `Abertura/Cortina` | A cortina de água (componente `Cortina`), desligada até o Jogar |
 
 Só o Jogar e os dois trilhos têm **Raycast Target**. A área de toque do trilho é maior que o desenho: ela fica no **Raycast Padding** da imagem.
 
-Ao soltar o Jogar, o menu para de receber toque na hora e some em 0,25 s. Ele avisa em dois momentos: `AoJogar`, no instante do toque, e `AoSumir`, quando acaba de sumir. Quem escuta é só o `PassagemParaAFase`, que hoje cala a água no primeiro e abre a fase no segundo. O mergulho da Topete entra nesse componente, sem mexer no menu.
+Ao soltar o Jogar, o menu para de receber toque na hora, avisa pelo evento `AoJogar` e some em 0,25 s. Quem escuta é só o `PassagemParaAFase`.
+
+### Abertura: da praia até a fase
+
+No `AoJogar`, ao mesmo tempo que o menu some:
+
+1. A Topete toca a entrada na água (7 quadros a 10 por segundo). No quadro 3, a cabeça entra na água e toca o som `mergulho`.
+2. No quadro 6 (o anel na água, logo depois do respingo), a cortina sobe de baixo e cobre a tela em 0,3 s. O som de água da praia some nesse tempo.
+3. Com a tela coberta, a fase abre parada (`Esperando`), com tudo no lugar.
+4. A cortina continua subindo e descobre a fase em 0,3 s. Quando ela sai, a fase começa (`Jogando`). O `PassagemParaAFase` e a cortina se apagam.
+
+Do toque até a fase jogável são cerca de 1,4 s. Acontece uma vez só: outro toque, toque duplo ou outro dedo não recomeçam nada, e gestos e teclas durante a abertura não valem nem ficam guardados para depois.
+
+A fase é carregada em segundo plano assim que a praia abre (`LoadSceneAsync` com `allowSceneActivation` desligado), e os objetos dela só são criados com a tela coberta. Assim o carregamento não trava a praia, e o primeiro quadro da fase, o mais demorado, passa por baixo da cortina. Por isso, enquanto a praia estiver na tela, nenhum outro código deve trocar de cena: um `LoadScene` ali termina antes a fase que estava esperando. Para voltar da fase à praia (o botão Menu, por exemplo), basta `SceneManager.LoadScene("Praia")`.
+
+Os ajustes ficam no Inspector:
+
+| Objeto | Campo | Valor | O que faz |
+|---|---|---|---|
+| `Abertura` | Quadro Do Mergulho | 3 | Quadro da Topete, a partir de 0, em que toca o som |
+| `Abertura` | Quadro Da Cortina | 6 | Quadro em que a cortina começa a subir |
+| `Abertura/Cortina` | Tempo Para Cobrir e Tempo Para Descobrir | 0,3 | Segundos de cada metade, no relógio de verdade |
+| `Abertura/Cortina` | Altura e Largura Da Onda, Espessura Da Espuma | 6, 36, 2 | A borda, em pixels da arte |
+| `Abertura/Cortina` | Color, Cor Da Espuma e Cor Da Faixa | `#3f9fd0`, `#a5ecec`, `#63bde0` | Cores da paleta da água |
+
+A cortina é desenhada por código, na grade de pixels da arte, e cobre o Canvas inteiro, recorte da câmera incluído, em qualquer proporção. O **Montar menu** volta as peças e as cores a cada vez. Os tempos, a onda e os quadros ficam como estiverem no Inspector.
+
+Com Play direto na `Fase_Teste`, ou no recomeço depois da derrota, não há cortina nem espera: a fase começa na hora.
 
 **DeepDiver > Cena > Montar menu** monta esses objetos e põe a praia e a fase na lista do build. Pode rodar de novo: ele reaproveita os que existem e volta as medidas e as peças para as do desenho.
 
@@ -634,7 +676,7 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 | DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta os andares, as paredes e os enfeites pela lista de alturas e posiciona o limite da água |
 | DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz o fundo (cenários, plantas, cardumes, raios de luz e rocha da base) pela lista de alturas e pelo `fundo.json`, e ajusta a cor da câmera |
 | DeepDiver > Cena > Montar praia | `DeepDiver.EditorTools.MontarPraia.Montar` | Cria a cena `Praia` na primeira vez e refaz o cenário e a Topete dela pelos JSON |
-| DeepDiver > Cena > Montar menu | `DeepDiver.EditorTools.MontarMenu.Montar` | Monta na `Praia` o menu, o toque, o som e a passagem para a fase pelo `menu.json`, e acerta as cenas do build |
+| DeepDiver > Cena > Montar menu | `DeepDiver.EditorTools.MontarMenu.Montar` | Monta na `Praia` o menu, o toque, o som e a abertura (cortina e passagem para a fase) pelo `menu.json`, e acerta as cenas do build |
 | DeepDiver > Cena > Montar navio e baú | `DeepDiver.EditorTools.MontarNavio.Montar` | Cria ou ajusta o prefab `NavioComBau` pelo `navio.json` |
 | DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas, a área segura, a vida, os peixes, as pérolas e o combo na barra do topo |
 | DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo, da praia, do HUD e do menu |

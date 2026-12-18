@@ -7,7 +7,7 @@ namespace DeepDiver.Menu
 {
     /// <summary>
     /// Menu da praia. Ao tocar em Jogar, ele para de receber toque na hora, sobe e fica transparente.
-    /// O que vem depois não é com ele: quem cuida da passagem para a fase escuta o AoJogar e o AoSumir.
+    /// O que vem depois não é com ele: quem cuida da passagem para a fase escuta o AoJogar.
     /// </summary>
     [RequireComponent(typeof(CanvasGroup))]
     public class MenuInicial : MonoBehaviour
@@ -29,11 +29,6 @@ namespace DeepDiver.Menu
 
         /// <summary>Dispara uma vez, no instante em que o jogador solta o Jogar.</summary>
         public event Action AoJogar;
-
-        /// <summary>Dispara uma vez, quando o menu acaba de sumir.</summary>
-        public event Action AoSumir;
-
-        public float TempoParaSumir => tempoParaSumir;
 
         private void Awake()
         {
@@ -75,7 +70,6 @@ namespace DeepDiver.Menu
             if (parte >= 1f)
             {
                 gameObject.SetActive(false);
-                AoSumir?.Invoke();
             }
         }
     }
