@@ -1,0 +1,254 @@
+{
+ "unidade": "px de arte; 1 px = 2 dp = 2 unidades do Canvas de 360x640, Match 0",
+ "largura": 180,
+ "base_do_bloco_abaixo_do_centro_da_tela": 32,
+ "nove_fatias": {
+  "botao-normal": 3,
+  "botao-pressionado": 4,
+  "painel": 2,
+  "trilho": 2,
+  "cheia": 1
+ },
+ "numeros": {
+  "peca": "numeros-7px",
+  "celula": [
+   5,
+   7
+  ],
+  "ordem": "0123456789%",
+  "cor": "#a5ecec",
+  "cor_arrastando": "#f9e6a6"
+ },
+ "volume": {
+  "passo": 5,
+  "cheia_dentro_do_trilho": 1,
+  "punho_normal": [
+   8,
+   14
+  ],
+  "punho_arrastado": [
+   10,
+   18
+  ],
+  "curso": "centro do punho de trilho.x + 4 até trilho.x + largura - 4"
+ },
+ "jogar_pressionado_desce": 1,
+ "sumir": {
+  "segundos": 0.25,
+  "sobe": 12,
+  "curva": "t*t",
+  "opacidade": "1 - t"
+ },
+ "padrao": {
+  "efeitos": 80,
+  "ambiente": 35
+ },
+ "opcoes": {
+  "A": {
+   "titulo": {
+    "peca": "logo-a",
+    "xywh": [
+     30,
+     0,
+     119,
+     70
+    ]
+   },
+   "jogar": {
+    "botao": [
+     28,
+     78,
+     124,
+     32
+    ],
+    "texto": [
+     71,
+     88,
+     37,
+     13
+    ],
+    "toque": [
+     28,
+     78,
+     124,
+     32
+    ]
+   },
+   "painel": [
+    8,
+    122,
+    164,
+    38
+   ],
+   "divisa": [
+    90,
+    128,
+    1,
+    26
+   ],
+   "volumes": {
+    "efeitos": {
+     "trilho": [
+      33,
+      143,
+      52,
+      8
+     ],
+     "icone": [
+      14,
+      139,
+      16,
+      16
+     ],
+     "rotulo": [
+      14,
+      128,
+      29,
+      7
+     ],
+     "numero_direita": [
+      85,
+      128
+     ],
+     "toque": [
+      29,
+      133,
+      60,
+      27
+     ]
+    },
+    "ambiente": {
+     "trilho": [
+      114,
+      143,
+      52,
+      8
+     ],
+     "icone": [
+      95,
+      139,
+      16,
+      16
+     ],
+     "rotulo": [
+      95,
+      128,
+      36,
+      7
+     ],
+     "numero_direita": [
+      166,
+      128
+     ],
+     "toque": [
+      110,
+      133,
+      60,
+      27
+     ]
+    }
+   },
+   "altura": 160
+  },
+  "B": {
+   "titulo": {
+    "peca": "logo-b",
+    "xywh": [
+     23,
+     0,
+     134,
+     30
+    ]
+   },
+   "jogar": {
+    "botao": [
+     28,
+     44,
+     124,
+     32
+    ],
+    "texto": [
+     71,
+     54,
+     37,
+     13
+    ],
+    "toque": [
+     28,
+     44,
+     124,
+     32
+    ]
+   },
+   "painel": [
+    16,
+    88,
+    148,
+    72
+   ],
+   "volumes": {
+    "efeitos": {
+     "trilho": [
+      50,
+      109,
+      102,
+      8
+     ],
+     "icone": [
+      28,
+      100,
+      16,
+      16
+     ],
+     "rotulo": [
+      50,
+      97,
+      29,
+      7
+     ],
+     "numero_direita": [
+      152,
+      97
+     ],
+     "toque": [
+      46,
+      94,
+      110,
+      27
+     ]
+    },
+    "ambiente": {
+     "trilho": [
+      50,
+      141,
+      102,
+      8
+     ],
+     "icone": [
+      28,
+      132,
+      16,
+      16
+     ],
+     "rotulo": [
+      50,
+      129,
+      36,
+      7
+     ],
+     "numero_direita": [
+      152,
+      129
+     ],
+     "toque": [
+      46,
+      126,
+      110,
+      27
+     ]
+    }
+   },
+   "altura": 160
+  }
+ }
+}

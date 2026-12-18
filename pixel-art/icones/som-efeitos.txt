@@ -1,0 +1,24 @@
+# som de efeitos 16x16: alto-falante com ondas, luz de cima à esquerda
+paleta:
+. = transparente
+k = #1b1a33 contorno
+w = #e8f4f2 base
+g = #8fa3b8 sombra
+y = #f5c945 onda
+grade:
+................
+.....kkk...kkk..
+....kwwk...kyyk.
+...kwwwkkkkkkyyk
+kkkwwwwkkyykkkyk
+kwwkwwwkkkyykkyk
+kwwkwwwkkkkykkyk
+kwwkwwwkkkkykkyk
+kwwkwwwkkkkykkyk
+kwwkwwwkkkkykkyk
+kggkwwgkkkyykkyk
+kkkgwwgkkyykkkyk
+...kgwgkkkkkkyyk
+....kggk...kyyk.
+.....kkk...kkk..
+................

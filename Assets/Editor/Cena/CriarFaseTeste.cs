@@ -30,7 +30,7 @@ namespace DeepDiver.EditorTools
             // A cena nova vem antes de carregar a configuração: o NewScene descarrega
             // assets sem uso da memória, e a referência ficaria vazia.
             Scene cena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            ConfiguracaoFase configuracao = ObterConfiguracao();
+            ConfiguracaoFase configuracao = ObterConfiguracao(CaminhoConfiguracao);
             if (configuracao == null)
             {
                 return;
@@ -41,31 +41,31 @@ namespace DeepDiver.EditorTools
             CriarFase(configuracao);
 
             EditorSceneManager.SaveScene(cena, CaminhoCena);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(CaminhoCena, true) };
-            AssetDatabase.SaveAssets();
-            Debug.Log($"[DeepDiver] Cena criada em {CaminhoCena} e definida como a cena do build.");
+            ConfigurarCenasDoBuild.Configurar();
+            Debug.Log($"[DeepDiver] Cena criada em {CaminhoCena} e posta na lista do build.");
         }
 
-        private static ConfiguracaoFase ObterConfiguracao()
+        /// <summary>Carrega a configuração, ou cria uma com os valores padrão.</summary>
+        public static ConfiguracaoFase ObterConfiguracao(string caminho)
         {
-            var configuracao = AssetDatabase.LoadAssetAtPath<ConfiguracaoFase>(CaminhoConfiguracao);
+            var configuracao = AssetDatabase.LoadAssetAtPath<ConfiguracaoFase>(caminho);
             if (configuracao == null)
             {
-                AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<ConfiguracaoFase>(), CaminhoConfiguracao);
+                AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<ConfiguracaoFase>(), caminho);
                 AssetDatabase.SaveAssets();
-                AssetDatabase.ImportAsset(CaminhoConfiguracao, ImportAssetOptions.ForceSynchronousImport);
+                AssetDatabase.ImportAsset(caminho, ImportAssetOptions.ForceSynchronousImport);
                 // Recarrega do disco: a instância em memória pode ser trocada na importação,
                 // e a referência na cena ficaria vazia.
-                configuracao = AssetDatabase.LoadAssetAtPath<ConfiguracaoFase>(CaminhoConfiguracao);
+                configuracao = AssetDatabase.LoadAssetAtPath<ConfiguracaoFase>(caminho);
             }
             if (configuracao == null)
             {
-                Debug.LogError($"[DeepDiver] Não consegui carregar {CaminhoConfiguracao}.");
+                Debug.LogError($"[DeepDiver] Não consegui carregar {caminho}.");
             }
             return configuracao;
         }
 
-        private static void CriarCamera(ConfiguracaoFase configuracao)
+        public static void CriarCamera(ConfiguracaoFase configuracao)
         {
             var objeto = new GameObject("Main Camera");
             objeto.tag = "MainCamera";
@@ -89,7 +89,7 @@ namespace DeepDiver.EditorTools
             cameraFixa.Ajustar();
         }
 
-        private static void CriarLuzGlobal()
+        public static void CriarLuzGlobal()
         {
             var objeto = new GameObject("Global Light 2D");
             var luz = objeto.AddComponent<Light2D>();

@@ -23,6 +23,7 @@ namespace DeepDiver.Entrada
 
         private Controles controles;
         private Pointer ponteiro;
+        private double toqueDeAntes;
         private Vector2 inicio;
         private Vector2 fim;
         private bool comecou;
@@ -46,6 +47,8 @@ namespace DeepDiver.Entrada
             controles.Jogo.DeslizeBaixo.performed += AoApertarBaixo;
             controles.Jogo.Acao.performed += AoApertarEspaco;
             controles.Jogo.Enable();
+            // O instante em que o toque começou identifica cada um, mesmo se o número do dedo se repetir.
+            toqueDeAntes = Touchscreen.current?.primaryTouch.startTime.ReadValue() ?? 0d;
         }
 
         private void OnDisable()
@@ -58,9 +61,7 @@ namespace DeepDiver.Entrada
             controles.Jogo.DeslizeBaixo.performed -= AoApertarBaixo;
             controles.Jogo.Acao.performed -= AoApertarEspaco;
             controles.Jogo.Disable();
-            ponteiro = null;
-            comecou = false;
-            terminou = false;
+            Esquecer();
         }
 
         private void OnDestroy()
@@ -81,6 +82,13 @@ namespace DeepDiver.Entrada
             ponteiro = contexto.control.device as Pointer;
             if (ponteiro == null)
             {
+                return;
+            }
+            // O dedo que encosta com o jogo parado não vale, mesmo se soltar depois de o jogo andar.
+            // Nem o que já estava na tela antes de a fase abrir (no menu, por exemplo).
+            if (JogoPausado || ponteiro is Touchscreen tela && tela.primaryTouch.startTime.ReadValue() == toqueDeAntes)
+            {
+                ponteiro = null;
                 return;
             }
             inicio = ponteiro.position.ReadValue();
@@ -107,6 +115,13 @@ namespace DeepDiver.Entrada
 
         private void Update()
         {
+            // O dedo que estava na tela quando o jogo parou (na pausa, por exemplo) não vale mais, mesmo se
+            // soltar depois de o jogo voltar.
+            if (JogoPausado)
+            {
+                Esquecer();
+                return;
+            }
             if (comecou)
             {
                 comecou = false;
@@ -131,6 +146,13 @@ namespace DeepDiver.Entrada
             {
                 Tocar();
             }
+        }
+
+        private void Esquecer()
+        {
+            ponteiro = null;
+            comecou = false;
+            terminou = false;
         }
 
         /// <summary>

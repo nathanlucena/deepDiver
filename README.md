@@ -19,7 +19,7 @@ Jogo mobile 2D (Android, tela vertical) de um mergulhador que caça peixes num m
 | Pasta | Conteúdo |
 |---|---|
 | `Assets/Scripts` | Código do jogo (namespace `DeepDiver.*`) |
-| `Assets/Scenes` | Cenas (`Fase_Teste` é a de teste) |
+| `Assets/Scenes` | Cenas do build, nesta ordem: `Praia` (a abertura, com o menu) e `Fase_Teste` (o jogo) |
 | `Assets/Prefabs` | Prefabs |
 | `Assets/Sprites` | Pixel art (`.png`, `.aseprite`, pelo LFS) |
 | `Assets/Animacoes` | Clips de animação e Animator Controllers |
@@ -27,16 +27,16 @@ Jogo mobile 2D (Android, tela vertical) de um mergulhador que caça peixes num m
 | `Assets/Audio` | Sons e músicas (`.wav`, `.mp3`, `.ogg`, pelo LFS) |
 | `Assets/Tiles` | Tiles do cenário: `Piso` e `Parede` (Rule Tile), `Alga` e `Coral` |
 | `Assets/Input` | Mapa de ações `Controles.inputactions` e a classe gerada `Controles.cs` |
-| `Assets/Settings` | Assets do URP e a `ConfiguracaoFaseTeste` |
+| `Assets/Settings` | Assets do URP e as configurações da câmera: `ConfiguracaoFaseTeste` e `ConfiguracaoPraia` |
 | `Assets/Editor` | Scripts de editor (menu **DeepDiver**) |
 | `pixel-art` | Fontes da arte e dos sons: desenhos em texto e os scripts Python que geram os arquivos |
-| `design` | Guia de design das telas e as peças do HUD, com os scripts Python que geram os arquivos |
+| `design` | Guia de design das telas e as peças do HUD, do menu e das telas da fase, com os scripts Python que geram os arquivos |
 
 As pastas vazias têm um `.gitkeep`, para o `.meta` da pasta não ficar órfão num clone novo.
 
 ## Testar no PC (Play Mode e Device Simulator)
 
-1. Abra `Assets/Scenes/Fase_Teste.unity`.
+1. Abra `Assets/Scenes/Praia.unity` para começar pelo menu, como no celular, ou `Assets/Scenes/Fase_Teste.unity` para ir direto à fase.
 2. Na aba **Game**, use o menu do canto superior esquerdo (onde está escrito "Game") e troque para **Simulator**. O mesmo está em **Window > General > Device Simulator**.
 3. No menu de aparelhos da barra do Simulator, escolha o aparelho de referência: **Huawei P40 Pro** (1200 x 2640, cerca de 20:9). A lista que vem com a Unity não tem um aparelho de exatamente 20:9, e esse é o mais próximo.
 4. Confira que a orientação está em retrato (botão de girar na barra do Simulator).
@@ -81,11 +81,15 @@ A distância mínima fica em `Assets/Settings/ConfigGestos.asset`, em **polegada
 
 No teclado, cada seta vale um deslize e o espaço vale um toque, pelos mesmos eventos. Cada aperto gera um gesto só, mesmo com outra seta já pressionada. Por isso as setas usam as ações `Deslize...`, e não a `Direcao`, que soma as quatro teclas num vetor.
 
+O dedo que já estava na tela quando a fase abriu, vindo do menu, não vira gesto. O dedo que encosta com o jogo parado (na abertura, na pausa ou depois da vitória) também não, mesmo se soltar com o jogo andando, e nem o que já estava na tela quando o jogo parou. O próximo toque já vale.
+
+O dedo que começa numa peça que recebe toque (o botão de pausa ou uma tela aberta) também não vira gesto.
+
 Com **Log De Teste** ligado no componente, o Console mostra cada gesto lido (`[Gestos] Deslize: Cima`).
 
 ## Mergulhador
 
-O prefab é `Assets/Prefabs/Mergulhador.prefab`. Ele começa no andar 1 nadando para a direita.
+O prefab é `Assets/Prefabs/Mergulhador.prefab`. Na `Fase_Teste` ele começa no lado esquerdo do andar 1 (x = -3,5), nadando para a direita. A distância mínima para um peixe nascer conta a partir desse ponto.
 
 | Gesto | Tecla | O que faz |
 |---|---|---|
@@ -135,7 +139,7 @@ O componente `AnimacaoMergulhador` escuta os eventos do mergulhador, da `Vida` e
 | Mergulho | Do mergulho ou do deslize para baixo na subida até ele se apoiar ou mudar de sentido com um deslize |
 | Ataque | Uma vez, quando a faca acerta alguém. Outro acerto no meio recomeça a animação. Depois volta para a animação da hora |
 | Dano | Uma vez, a cada dano. Tem prioridade sobre o ataque |
-| Morto | Quando a vida acaba, até a fase recomeçar |
+| Morto | Quando a vida acaba, até o jogador sair da fase pela tela de derrota |
 
 Parâmetros do Animator: `Movimento` (número do enum `MovimentoAnimado`) e os gatilhos `Ataque` e `Dano`.
 
@@ -287,7 +291,7 @@ O componente `Combo`, no objeto `GerenciadorDaFase` da cena, conta os peixes der
 - A barra esvazia em 2 segundos. Vazia, o combo volta a zero de uma vez.
 - Levar dano não muda o combo. Cada fase começa com ele em zero.
 - O jogo pausado congela a barra, que continua do mesmo ponto.
-- No fim da fase ele para como está. Na vitória, o último peixe já está somado quando o `AoVencer` dispara. Na derrota, o valor e a barra ficam parados até a fase recomeçar.
+- Depois do último peixe, a caminho do baú, a barra continua e o combo acaba sozinho, como em qualquer outra hora. Na vitória ele para como está. Na derrota, o valor e a barra ficam parados até o jogador sair da fase.
 
 O tempo fica em `Assets/Settings/ConfigCombo.asset`:
 
@@ -311,15 +315,19 @@ Para acompanhar pelo Console, o `Combo` escreve `[Combo] 3` ao somar e `[Combo] 
 
 ## HUD
 
-O objeto `Hud` da cena é a barra do topo. Por enquanto ela só mostra o combo, e sem combo não há nada na tela.
+O objeto `Hud` da cena é a barra do topo: a vida do mergulhador, os peixes que faltam, o combo, as pérolas da fase e o botão de pausa, no canto de cima, à direita.
 
 | Objeto | O que faz |
 |---|---|
 | `Hud` | Canvas por cima do jogo, com 360 unidades de largura em qualquer tela. 1 pixel da arte vale 2 unidades |
 | `Hud/AreaSegura` | O componente `AreaSegura` ajusta este painel à área segura da tela, e o recorte da câmera nunca cobre o que está nele. O que for novo no HUD entra aqui |
+| `Hud/AreaSegura/Vida` | O componente `VidaNaTela` mostra um coração por ponto da vida máxima do mergulhador. O coração esvazia a cada dano. A placa cresce com a **Vida Maxima**, mas só 3 corações cabem antes da placa do combo |
+| `Hud/AreaSegura/Peixes` | O componente `PeixesNaTela` mostra quantos faltam derrotar: os vivos, o que está em aviso e os que vão nascer. Vai até 99 |
+| `Hud/AreaSegura/Perolas` | O componente `PerolasNaTela` mostra as pérolas pegas nesta fase, até 9999. A placa fica presa à direita e cresce para a esquerda |
 | `Hud/AreaSegura/Combo` | O componente `ComboNaTela` escuta o `Combo` e desenha a placa, o número e a barra. Tem um Canvas só dele, para a barra não refazer o resto do HUD |
+| `Hud/AreaSegura/Pausa` | O botão de pausa (componente `Botao`), 40x36 dp, com uma área de toque de 56x52 dp que vai até o canto da área segura. Montado pelo `MontarTelas`. Fica pressionado enquanto a pausa está aberta e não aperta fora do `Jogando` e do `RumoAoBau` |
 
-O que aparece:
+O que aparece do combo:
 
 | Momento | Na tela |
 |---|---|
@@ -329,7 +337,7 @@ O que aparece:
 | Último meio segundo | Aro branco em volta da placa |
 | Fim do combo | O número final apagado e a barra vazia, e depois some. Um peixe nesse meio tempo começa outro combo |
 | Pausa e vitória | Tudo parado, como estava |
-| Derrota | Número e barra parados até a fase recomeçar |
+| Derrota | Número e barra parados até sair da fase |
 
 A barra tem 4 casas, cada uma com um quarto do **Tempo Da Barra** (0,5 s). Os ajustes ficam em `Assets/Settings/ConfigCombo.asset`:
 
@@ -342,9 +350,9 @@ A barra tem 4 casas, cada uma com um quarto do **Tempo Da Barra** (0,5 s). Os aj
 | Tempo Do Aviso | 0,5 | Segundos antes do fim em que o aro aparece. Continua valendo se o **Tempo Da Barra** mudar |
 | Tempo Do Fim | 0,4 | Segundos que o número final fica na tela |
 
-Nenhuma peça do combo tem **Raycast Target**: o `InputGestos` ignora o dedo que começa sobre a interface, e ligar esse campo criaria uma área da tela em que o deslize não funciona. Só um botão deve ter.
+Nenhuma peça do HUD tem **Raycast Target**: o `InputGestos` ignora o dedo que começa sobre a interface, e ligar esse campo criaria uma área da tela em que o deslize não funciona. Só um botão deve ter.
 
-**DeepDiver > Cena > Montar HUD** monta esses objetos. Pode rodar de novo: ele reaproveita os que existem, volta as medidas, as cores e as peças do combo para as do desenho e não mexe no resto do HUD.
+**DeepDiver > Cena > Montar HUD** monta esses objetos. Pode rodar de novo: ele reaproveita os que existem, volta as medidas, as cores e as peças para as do desenho e não mexe em objetos que não são dele.
 
 O desenho é a opção A de `design/hud`, e as medidas estão no `base.py` de lá. Para refazer as peças, rode na raiz do projeto:
 
@@ -353,59 +361,155 @@ python -X utf8 -B design/hud/hud.py
 python -X utf8 -B design/hud/para_unity.py
 ```
 
-O `hud.py` grava as peças em `design/hud/pecas`, as amostras em `design/amostras` e a prévia `previa.html`, que abre no navegador. Ele usa como fundo duas telas do jogo que não vão para o git, `DIVE-56-jogo-9x16.png` e `DIVE-56-jogo-9x20.png`, em `pixel-art/amostra/sprint-6`, e precisa que a pasta `design/amostras` exista. O `para_unity.py` não depende disso: ele copia para `Assets/Sprites/Hud` só as peças que o jogo usa e desenha os algarismos em branco, para a Unity pôr a cor. Depois, rode **DeepDiver > Arte > Configurar importação** e, se uma medida mudou, ajuste `MontarHud.cs` e `ComboNaTela.cs` e rode **Montar HUD**.
+O `hud.py` grava as peças em `design/hud/pecas`, as amostras em `design/amostras` e a prévia `previa.html`, que abre no navegador. Ele usa como fundo duas telas do jogo que não vão para o git, `DIVE-56-jogo-9x16.png` e `DIVE-56-jogo-9x20.png`, em `pixel-art/amostra/sprint-6`, e precisa que a pasta `design/amostras` exista. O `para_unity.py` não depende disso: ele grava em `Assets/Sprites/Hud` só as peças e os ícones que o jogo usa e desenha os algarismos do combo em branco, para a Unity pôr a cor. Os números são imagens, escritas pelo `NumeroNaTela`. Depois, rode **DeepDiver > Arte > Configurar importação** e, se uma medida mudou, ajuste `MontarHud.cs` e o componente da peça e rode **Montar HUD**.
 
 ## Pérolas
 
 Todo peixe derrotado solta uma pérola (`Assets/Prefabs/Perola.prefab`), que nasce onde ele morreu e afunda devagar até perto do chão do andar. O mergulhador coleta ao encostar. "Pérola" é um nome provisório.
 
-O total fica guardado no aparelho com PlayerPrefs: continua depois de fechar o jogo e não zera na derrota. A chave está numa constante só, em `Assets/Scripts/Coletaveis/CarteiraDePerolas.cs`. Ainda não há contador na tela: o total aparece no Console a cada coleta.
+Há duas contagens:
 
-A vitória pausa o jogo na hora em que o último peixe morre, então a pérola dele aparece, mas não dá para coletar.
+| Contagem | O que é |
+|---|---|
+| Da fase (`PerolasDaFase`, em `Fase.Perolas`) | As pérolas pegas nesta fase. Aparece no [HUD](#hud) e começa em zero a cada fase |
+| Total guardado (`CarteiraDePerolas`) | O que o jogador juntou em todas as fases. Fica no aparelho com PlayerPrefs, numa chave só, e continua depois de fechar o jogo. Aparece nas telas do fim da fase |
+
+O total só recebe as pérolas da fase quando ela termina, na vitória ou na derrota, uma vez só e antes dos eventos `AoVencer` e `AoPerder`. Quem abandona a fase no meio perde as pérolas dela. Essa regra está toda em `PerolasDaFase.cs`: para o abandono também somar, basta quem sai da fase chamar o `Guardar`. Depois do fim, nenhuma pérola é coletada, nem pelo mergulhador morto afundando.
+
+O jogo continua depois do último peixe, até o mergulhador chegar ao baú: a pérola dele dá para coletar no caminho, e entra no total guardado na vitória.
 
 Os valores ficam em `Assets/Settings/ConfigPerola.asset`:
 
 | Campo | Valor | Efeito |
 |---|---|---|
-| Valor | 1 | Quanto cada pérola soma no total |
+| Valor | 1 | Quanto cada pérola vale na contagem da fase |
 | Velocidade De Queda | 0,5 | Unidades por segundo ao afundar |
 | Altura De Repouso | 0,2 | Altura acima do chão em que ela para |
 
-## Fim da fase
+## Começo e fim da fase
 
-O objeto `GerenciadorDaFase` da cena decide o fim da fase, que acontece uma vez só:
+O objeto `GerenciadorDaFase` da cena decide quando a fase anda. O estado dele (`EstadoDaFase`) é um destes:
 
-- **Vitória:** quando o último peixe da fase morre, sem nenhum em aviso nem por nascer, o jogo pausa, o evento `AoVencer` dispara e o Console mostra `[Fase] Vitória`. Ainda não há tela de vitória: para jogar de novo, pare e dê Play outra vez.
-- **Derrota:** quando o mergulhador morre, o evento `AoPerder` dispara, o Console mostra `[Fase] Derrota` e a fase recomeça do zero, com todos os peixes, depois de 2 segundos (campo **Tempo Para Recomecar**). Morto, ele não responde aos gestos.
+| Estado | Quando | Tempo do jogo |
+|---|---|---|
+| `Esperando` | A fase abriu pelo Jogar da praia, pelo Recomeçar ou pelo Jogar de novo, e a cortina ainda a cobre | Parado |
+| `Jogando` | Logo ao abrir, com Play direto na fase. Pela cortina, quando ela sai | Andando |
+| `RumoAoBau` | Último peixe derrotado, sem nenhum em aviso nem por nascer. O navio surge e o mergulhador vai até o baú | Andando |
+| `Vencida` | Mergulhador chegou ao baú | Parado |
+| `Perdida` | Mergulhador morto | Andando: ele afunda e os peixes nadam atrás da tela de derrota |
+
+Só o `GerenciadorDaFase` mexe no `Time.timeScale`, num lugar só (`AcertarTempo`), que junta o estado e a pausa. Com o tempo parado, nada nada, nasce, avisa, ataca ou conta, e os gestos não valem. Ao sair da cena, o `GerenciadorDaFase` volta o tempo para 1: quem for da fase para a praia encontra o tempo andando.
+
+A pausa do jogador fica por cima do estado (`Pausada`): `Pausar()` congela a fase só no `Jogando` e no `RumoAoBau` (`PodePausar`), e `Continuar()` devolve o mesmo estado. Na abertura (`Esperando`) e depois do fim (`Vencida` e `Perdida`) ela não abre. Veja [Pausa](#pausa).
+
+Quem quiser segurar a fase chama `Esperar()` logo depois de a cena carregar (no `SceneManager.sceneLoaded`, antes do `Start` dos objetos) e `Comecar()` quando ela puder andar. A fase não sabe nada da praia.
+
+A fase termina uma vez só:
+
+- **Vitória:** quando o último peixe da fase morre, sem nenhum em aviso nem por nascer, o evento `AoUltimoPeixe` dispara e o jogo continua. O navio surge no andar 4 (veja [Navio e baú](#navio-e-baú)). Quando o mergulhador chega ao baú, o jogo pausa, o evento `AoVencer` dispara, o Console mostra `[Fase] Vitória` e a [tela de vitória](#vitória) abre. Numa fase sem ninguém ouvindo o `AoUltimoPeixe` (sem o `ChegadaAoBau`), a vitória vem no último peixe.
+- **Derrota:** quando o mergulhador morre, mesmo a caminho do baú, o evento `AoPerder` dispara, o Console mostra `[Fase] Derrota` e, 1,2 s depois, com a animação de morte terminada, a [tela de derrota](#derrota) abre. A fase não recomeça sozinha. Morto, ele não responde aos gestos. Numa fase sem tela de derrota, o campo **Tempo Para Recomecar** do `GerenciadorDaFase` recomeça a fase depois desse tempo; o Montar telas o deixa em 0, que desliga o recomeço sozinho.
 
 Com o jogo pausado, os gestos e as teclas não fazem nada.
 
+## Telas da fase
+
+As telas que abrem por cima do jogo seguem o `design/telas/` (medidas no `pecas/telas.json`, peças copiadas para `Assets/Sprites/Telas` pelo `design/telas/para_unity.py`). Monte com **DeepDiver > Cena > Montar telas**.
+
+| Objeto da `Fase_Teste` | O que faz |
+|---|---|
+| `Telas` | Canvas por cima do HUD (ordem 10), na mesma escala dele |
+| `Telas/Pausa` | Os componentes `TelaDaPausa` e `PainelDaTela` |
+| `Telas/Pausa/Veu` | Cobre a tela inteira, por cima da fase e do HUD, e segura o dedo: com a tela aberta, nada passa para o jogo |
+| `Telas/Pausa/Painel` | O painel do menu, no centro da tela inteira, com o título, os botões e o aviso das pérolas |
+| `Telas/Vitoria` e `Telas/Derrota` | Os componentes `TelaDoFim` e `PainelDaTela`, com o mesmo véu e o mesmo painel |
+| `Passagem` | Canvas por cima de tudo (ordem 100), com o componente `SaidaDaFase` e a cortina de água |
+| `EventSystem` | Leva o toque às peças, com o Input System novo |
+
+O `PainelDaTela` faz a entrada e a saída de toda tela, no relógio de verdade: o véu escurece em 0,15 s, o painel sobe 6 pixels da arte (12 dp) e aparece em 0,2 s, e só então os botões valem. Um dedo que encosta durante a entrada cai no véu e não aperta nada, mesmo se soltar depois em cima de um botão. Depois de um botão valer, a tela não recebe mais toque: o toque duplo vale uma vez.
+
+O véu do desenho tem 72% de opacidade, misturado em sRGB. O projeto usa espaço linear, que mistura de outro jeito e deixa o véu mais claro: por isso o `Veu` usa 86%, a opacidade que mais se aproxima do desenho (diferença média de 5 em 255 por cor na fase de teste). O painel, os botões e o botão de pausa saem iguais ao desenho, pixel a pixel.
+
+### Pausa
+
+| Como abre | Quando |
+|---|---|
+| Botão de pausa do HUD | Só no `Jogando` e no `RumoAoBau`. Na abertura e depois do fim ele fica na tela, mas não aperta |
+| Sozinha | Quando o jogo vai para o segundo plano ou perde o foco (a cortina de notificações do Android, por exemplo; no Editor, trocar de programa), nos mesmos estados |
+
+Com a pausa aberta, o jogo fica parado (`GerenciadorDaFase.Pausar`), o botão do HUD fica pressionado e o som abaixa (veja [Sons](#sons)).
+
+| Botão | O que faz |
+|---|---|
+| Continuar | O painel e o véu somem em 0,15 s e só então o jogo volta, no mesmo estado |
+| Recomeçar | A cortina de água cobre a tela e a fase recomeça do andar 1, sem a abertura. A fase nova espera a cortina sair para andar |
+| Menu | A cortina cobre a tela e o jogo volta para a praia, com o menu no céu e a abertura pronta para o próximo Jogar |
+| Voltar do Android | Com a pausa aberta, o mesmo que Continuar. No Editor, a tecla Esc. Fora da pausa, o jogo não trata o voltar |
+
+Quando a fase tem pérolas, o painel mostra o aviso "Sair agora perde N pérolas da fase." (no singular com 1, até 999) entre o Continuar e o Recomeçar, e o painel cresce. Recomeçar e Menu não guardam as pérolas da fase, sem pedir confirmação: só o fim da fase passa pelo `Guardar` (veja [Pérolas](#pérolas)).
+
+Recomeçar e Menu usam a mesma cortina da abertura: o jogador já conhece essa passagem, e ela esconde a troca de cena. A `SaidaDaFase` leva o Canvas `Passagem` junto para a cena nova enquanto ela carrega e se apaga quando a cortina sai.
+
+### Vitória
+
+Abre assim que o mergulhador chega ao baú, com o jogo parado: "Parabéns!" e "Você achou o baú do navio!". Mostra as pérolas da fase, com o + na frente quando passam de zero (até +999), e o total guardado, que já as inclui (até 99999). As duas linhas ficam presas à direita e crescem para a esquerda (componente `LinhaDePerolas`, com os algarismos de 10 px do HUD em branco, pintados pela cor da linha).
+
+| Botão | O que faz |
+|---|---|
+| Jogar de novo | A cortina cobre a tela e a fase recomeça do andar 1, sem a abertura |
+| Menu | A cortina cobre a tela e o jogo volta para a praia |
+
+O botão de pausa não aperta com a tela aberta, e o voltar do Android não faz nada nela.
+
+### Derrota
+
+Abre 1,2 s depois de o mergulhador morrer (campo **Espera** do `TelaDoFim` de `Telas/Derrota`), quando a animação de morte da Topete já terminou: "Que pena!" e "Os peixes venceram desta vez.". O jogo continua andando por trás do véu: ela termina de afundar e os peixes nadam. As pérolas aparecem como na vitória, já guardadas.
+
+| Botão | O que faz |
+|---|---|
+| Recomeçar | A cortina cobre a tela e a fase recomeça do andar 1, sem a abertura, com a vida cheia e todos os peixes |
+| Menu | A cortina cobre a tela e o jogo volta para a praia |
+
 ## Sons
 
-O objeto `GerenciadorDeAudio` da cena escuta os eventos do jogo e toca os efeitos de `Assets/Audio`. Cada som também tem um método público (`TocarBracada`, `TocarPerola` e assim por diante).
+Todo som sai pelo componente `SaidaDeSom`, na praia e na fase: ele toca os efeitos, mantém o som de água ao fundo e aplica os [volumes](#volumes). Na praia ele fica no objeto `Som`. Na fase, no objeto `GerenciadorDeAudio`, que escuta os eventos do jogo e diz qual efeito de `Assets/Audio` tocar. Cada som também tem um método público (`TocarBracada`, `TocarPerola` e assim por diante).
 
 | Som | Quando toca |
 |---|---|
 | `bracada` | Braçada, pulo no andar do topo e subida no ar |
-| `mergulho` | Mergulho para o andar de baixo e deslize para baixo na subida |
+| `mergulho` | Mergulho para o andar de baixo e deslize para baixo na subida. Na praia, quando a cabeça da Topete entra na água |
 | `ataque` e `acerto` | Juntos, quando a faca acerta alguém |
 | `dano` | A cada dano no mergulhador, inclusive o último |
 | `perola` | Ao coletar uma pérola |
-| `vitoria` | No último peixe da fase, mesmo com o jogo pausado |
-| `derrota` | Quando a vida acaba. Dura 1,3 s e termina antes de a fase recomeçar |
+| `vitoria` | Quando o mergulhador chega ao baú, mesmo com o jogo pausado |
+| `derrota` | Quando a vida acaba. Dura 1,3 s: a tela de derrota abre perto do fim dele |
 
 A faca está sempre ativa e não há comando de ataque. Por isso o golpe de ar (`ataque`) não toca sozinho: ele soa só quando acerta, baixo, por baixo do `acerto`.
 
-Os volumes ficam em `Assets/Settings/ConfigAudio.asset`:
+Os ajustes ficam em `Assets/Settings/ConfigAudio.asset`:
 
 | Campo | Valor | Efeito |
 |---|---|---|
-| Volume Dos Efeitos | 0,8 | Todos os efeitos |
+| Volume Dos Efeitos | 0,8 | Todos os efeitos, até o jogador escolher outro volume no menu |
 | Volume Do Golpe | 0,35 | Volume do golpe de ar em relação aos outros efeitos |
-| Volume Do Ambiente | 0,35 | Som de água ao fundo, separado dos efeitos. Vale na hora, com o jogo rodando |
-| Tempo De Transicao | 3 | Segundos do silêncio ao volume máximo do ambiente. Com 0,35 de volume, a subida leva cerca de 1 s |
+| Volume Do Ambiente | 0,35 | Som de água ao fundo, separado dos efeitos, até o jogador escolher outro volume no menu |
+| Tempo De Transicao | 1,05 | Segundos que o som de água leva do silêncio ao volume dele, e na volta, seja qual for o volume. Precisa ser menor que o tempo até a fase recomeçar |
+| Ambiente Na Pausa | 0,4 | Parte do volume do som de água que continua com o jogo pausado |
+| Tempo Para Abafar | 0,3 | Segundos do som de água, do silêncio ao volume todo, ao baixar na pausa e ao voltar no Continuar |
 
-O som de água (`ambiente`, 12 s) toca sem parar e começa do silêncio. Na derrota ele some antes de a fase recomeçar, e a cena nova o começa de novo, então nunca há dois ao mesmo tempo. Na vitória ele continua.
+O som de água (`ambiente`, 12 s) toca sem parar e começa do silêncio. Na derrota ele some antes de a fase recomeçar, e a cena nova o começa de novo, então nunca há dois ao mesmo tempo. Na vitória ele continua. Depois do Jogar, ele some em 0,3 s enquanto a cortina cobre a praia, e o da fase volta do silêncio enquanto ela descobre.
+
+Na pausa (`SaidaDeSom.Abafar`), o efeito que estiver tocando para onde está e volta do mesmo ponto no Continuar, e o som de água baixa para 40% do volume, sem sumir: o jogo parado continua debaixo da água. Nenhum som novo toca na pausa. Recomeçar e Menu calam o som de água enquanto a cortina cobre a tela.
+
+### Volumes
+
+O jogador escolhe os dois volumes no [menu](#menu-inicial). A escolha fica no aparelho com PlayerPrefs, em porcentagem, e vale para todas as cenas:
+
+| Chave | O que guarda |
+|---|---|
+| `DeepDiver.VolumeDosEfeitos` | Volume dos efeitos, de 0 a 100 |
+| `DeepDiver.VolumeDoAmbiente` | Volume do som de água, de 0 a 100 |
+
+Só a `SaidaDeSom` conhece as chaves. Sem escolha guardada, valem os volumes do `ConfigAudio.asset`, que o jogo nunca altera. Depois que você mexe num volume no menu, mudar o valor dele no asset não faz mais efeito no seu PC. Para voltar ao padrão, apague as duas chaves com `PlayerPrefs.DeleteKey`. O **Edit > Clear All PlayerPrefs** também apaga o total de pérolas.
 
 Os WAV são gerados por `python pixel-art/ferramentas/sons.py`, que usa só a biblioteca padrão do Python 3. Som novo em `Assets/Audio`: rode **DeepDiver > Arte > Configurar sons** para aplicar os ajustes de importação.
 
@@ -415,7 +519,7 @@ Os WAV são gerados por `python pixel-art/ferramentas/sons.py`, que usa só a bi
 - A área da fase é **176 x 320 pixels** da arte (11 x 20 unidades). Os 40 pixels de cima são a faixa do HUD, e abaixo dela vêm os 4 andares. O andar 1 tem 80 pixels livres (5 unidades) e os andares 2 a 4 têm 56 (3,5 unidades). Cada piso tem 8 pixels.
 - Cada parede ocupa 6 pixels dentro da área da fase, e a água entre elas tem 164 pixels (10,25 unidades). Em 9:16 a câmera mostra 180 pixels de largura, e a parede aparece com 8. Em 9:20 ela mostra 176, e a parede aparece com 6.
 - Os valores ficam no asset `Assets/Settings/ConfiguracaoFaseTeste.asset` (tipo `ConfiguracaoFase`, criado em **Create > DeepDiver > Configuração da fase**). Se mudar a faixa do HUD (**Altura Do Hud Em Pixels**) ou a parede (**Parede Em Pixels**), monte o cenário de novo. As pontas do piso são desenhadas para a parede de 6 pixels: com outro valor, mude também `PONTA` em `cenario.py`.
-- `CameraVerticalFixa` (na Main Camera) deixa a câmera ortográfica e calcula o tamanho por `max(altura / 2, largura / (2 x aspecto))`. Em telas mais altas que 9:16 a largura manda, então a área da fase nunca é cortada. Sobra água em cima e rocha embaixo.
+- `CameraVerticalFixa` (na Main Camera) deixa a câmera ortográfica e calcula o tamanho por `max(altura / 2, largura / (2 x aspecto))`. Em telas mais altas que 9:16 a largura manda, então a área da fase nunca é cortada. Sobra água em cima e rocha embaixo. **Sobra Embaixo Em Pixels** diz quanto desenho existe embaixo da área: a câmera não passa do fim dele, e o resto da sobra vai para cima. Na fase são 80 pixels, que bastam até 9:24. Na praia são 40.
 
 ## Arte
 
@@ -423,19 +527,103 @@ Os desenhos são grades de texto em `pixel-art/sprites/*.txt` (uma letra por pix
 
 | Script | O que gera |
 |---|---|
-| `cenario.py` | Piso, paredes, rocha da base, algas, corais, bolhas e pérola. Também copia as peças do fundo para `Assets/Sprites/Fundo` |
-| `personagens.py` | Copia o mergulhador, a faca e os peixes para `Assets/Sprites` e junta os dados deles no `pixel-art/animacoes.json` |
+| `cenario.py` | Piso, paredes, rocha da base, algas, corais, bolhas e pérola. Também copia as peças do fundo, da praia e do navio para `Fundo`, `Praia` e `Navio`, em `Assets/Sprites` |
+| `personagens.py` | Copia o mergulhador (o da fase e o da praia), a faca e os peixes para `Assets/Sprites` e junta os dados deles no `pixel-art/animacoes.json` |
 
-Para mudar um desenho, edite o `.txt` (ou o script, no caso das pontas do piso e da rocha da base) e rode na raiz do projeto. O mergulhador e a faca são desenhados em `pixel-art/protagonista/animacoes` (rode antes o `montar_folhas.py` de lá), os peixes, em `pixel-art/peixes` (rode antes o `montar_peixes.py`), e o fundo, em `pixel-art/fundo` (rode antes o `fundo.py`).
+Para mudar um desenho, edite o `.txt` (ou o script, no caso das pontas do piso e da rocha da base) e rode na raiz do projeto. O mergulhador e a faca são desenhados em `pixel-art/protagonista/animacoes` (rode antes o `montar_folhas.py` de lá), os peixes, em `pixel-art/peixes` (rode antes o `montar_peixes.py`), o fundo, em `pixel-art/fundo` (rode antes o `fundo.py`), a praia, em `pixel-art/praia` (rode antes o `praia.py`), e o navio e o baú, em `pixel-art/navio` (rode antes o `navio.py`).
 
 ```
 python pixel-art/ferramentas/cenario.py
 python pixel-art/ferramentas/personagens.py
 ```
 
-A Unity reimporta sozinha ao voltar para o Editor. O `cenario.py` aceita o caminho de um PNG no fim da linha, para gravar uma prévia ampliada. Imagem nova, ou folha com outro número de quadros: acrescente na lista de `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**, que aplica 16 pixels por unidade, Point, sem compressão, sem mipmap e Full Rect, corta as folhas em quadros e monta os atlas do fundo e do HUD.
+A Unity reimporta sozinha ao voltar para o Editor. O `cenario.py` aceita o caminho de um PNG no fim da linha, para gravar uma prévia ampliada. Imagem nova, ou folha com outro número de quadros: acrescente na lista de `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**, que aplica 16 pixels por unidade, Point, sem compressão, sem mipmap e Full Rect, corta as folhas em quadros e monta os atlas do fundo, da praia, do HUD e do menu.
 
 O `animacoes.json` diz os quadros, a velocidade e a posição da faca em cada animação. Quando ele mudar, rode **DeepDiver > Arte > Montar animações**, que atualiza os clips em `Assets/Animacoes`. Os Animator Controllers são criados só na primeira vez; depois, mude as transições na janela **Animator**.
+
+## Praia da abertura
+
+O jogo abre na cena `Assets/Scenes/Praia.unity`, com o cenário, a Topete de pé na areia e o [menu](#menu-inicial). Ela é separada da `Fase_Teste` porque recomeçar a partida recarrega a fase, e isso não pode voltar para a praia.
+
+**DeepDiver > Cena > Montar praia** cria a cena na primeira vez. Depois, apaga e refaz só o objeto `Praia/Cenario` e volta a Topete ao lugar e aos quadros do desenho. O resto da cena, com o menu e o som, fica como está. As posições e os ritmos vêm de `pixel-art/praia/pecas/praia.json` e de `pixel-art/protagonista/animacoes/entrada.json`.
+
+| Peça | O que faz | Componente |
+|---|---|---|
+| `Acima`, `ceu-e-mar`, `ilha` e `areia` | Parados | |
+| `brilhos-do-mar`, `espuma`, `coqueiro` e `planta-recife` | Trocam de quadro no lugar | `QuadrosEmLaco` |
+| `nuvem-1` a `4`, `nuvens-do-horizonte` e `cardume-recife` | Andam e dão a volta fora da tela. Cada um fica dentro de um objeto no meio do caminho dele | `NadoDoCardume` |
+| `raio-fino` e `raio-largo` | Balançam devagar, só embaixo da água | `BalancoDaLuz` |
+| `Topete` | Fica de pé no laço de dois quadros e tem a entrada na água pronta | `QuadrosEmLaco` e `QuadrosUmaVez` |
+
+A entrada na água toca quando o jogador solta o Jogar (veja [Abertura](#abertura-da-praia-até-a-fase)). Para ver só ela: aperte **Play**, selecione `Praia/Topete` e, no menu do componente **Quadros Uma Vez** (os três pontos), escolha **Tocar (só no Play)**. No fim, a Topete some.
+
+O cenário tem 180 x 400 pixels. Em 9:16 a câmera mostra o meio dele. Em telas mais altas aparece mais céu e mais areia, até o fim do desenho embaixo. Daí em diante a sobra vai toda para o céu, que continua liso por mais 80 pixels (o objeto `Acima`) e cobre até 9:24. Em telas mais largas que 9:16, como as de tablet, falta desenho dos dois lados: 10 pixels de cada lado em 10:16 e 30 em 3:4.
+
+Para refazer depois de mudar um desenho ou um lugar, rode na raiz do projeto:
+
+```
+python -X utf8 -B pixel-art/praia/praia.py
+python pixel-art/ferramentas/cenario.py
+```
+
+Depois, na Unity, rode **DeepDiver > Arte > Configurar importação** e **DeepDiver > Cena > Montar praia**.
+
+## Menu inicial
+
+| Objeto da cena `Praia` | O que faz |
+|---|---|
+| `Menu` | Canvas na mesma escala do HUD |
+| `Menu/Bloco` | O componente `MenuInicial`. Fica preso ao centro da tela inteira, e não ao da área segura, para continuar no céu em qualquer proporção |
+| `Menu/Bloco/Jogar` | O componente `Botao`: vale quando o dedo solta, e não vale se o dedo sair antes |
+| `Menu/Bloco/Efeitos` e `Ambiente` | O componente `ControleDeVolume`, de 5 em 5%. Cada um segue só o primeiro dedo que encostar nele e guarda o [volume](#volumes) quando o dedo solta |
+| `EventSystem` | Leva o toque às peças, com o Input System novo |
+| `Som` | O som de água e o efeito que toca ao soltar o volume dos efeitos |
+| `Abertura` | Canvas por cima de tudo, com o componente `PassagemParaAFase`, que leva da praia à fase |
+| `Abertura/Cortina` | A cortina de água (componente `Cortina`), desligada até o Jogar |
+
+Só o Jogar e os dois trilhos têm **Raycast Target**. A área de toque do trilho é maior que o desenho: ela fica no **Raycast Padding** da imagem.
+
+Ao soltar o Jogar, o menu para de receber toque na hora, avisa pelo evento `AoJogar` e some em 0,25 s. Quem escuta é só o `PassagemParaAFase`.
+
+### Abertura: da praia até a fase
+
+No `AoJogar`, ao mesmo tempo que o menu some:
+
+1. A Topete toca a entrada na água (7 quadros a 10 por segundo). No quadro 3, a cabeça entra na água e toca o som `mergulho`.
+2. No quadro 6 (o anel na água, logo depois do respingo), a cortina sobe de baixo e cobre a tela em 0,3 s. O som de água da praia some nesse tempo.
+3. Com a tela coberta, a fase abre parada (`Esperando`), com tudo no lugar.
+4. A cortina continua subindo e descobre a fase em 0,3 s. Quando ela sai, a fase começa (`Jogando`). O `PassagemParaAFase` e a cortina se apagam.
+
+Do toque até a fase jogável são cerca de 1,4 s. Acontece uma vez só: outro toque, toque duplo ou outro dedo não recomeçam nada, e gestos e teclas durante a abertura não valem nem ficam guardados para depois.
+
+A fase é carregada em segundo plano assim que a praia abre (`LoadSceneAsync` com `allowSceneActivation` desligado), e os objetos dela só são criados com a tela coberta. Assim o carregamento não trava a praia, e o primeiro quadro da fase, o mais demorado, passa por baixo da cortina. Por isso, enquanto a praia estiver na tela, nenhum outro código deve trocar de cena: um `LoadScene` ali termina antes a fase que estava esperando. Para voltar da fase à praia (o botão Menu, por exemplo), basta `SceneManager.LoadScene("Praia")`.
+
+Os ajustes ficam no Inspector:
+
+| Objeto | Campo | Valor | O que faz |
+|---|---|---|---|
+| `Abertura` | Quadro Do Mergulho | 3 | Quadro da Topete, a partir de 0, em que toca o som |
+| `Abertura` | Quadro Da Cortina | 6 | Quadro em que a cortina começa a subir |
+| `Abertura/Cortina` | Tempo Para Cobrir e Tempo Para Descobrir | 0,3 | Segundos de cada metade, no relógio de verdade |
+| `Abertura/Cortina` | Altura e Largura Da Onda, Espessura Da Espuma | 6, 36, 2 | A borda, em pixels da arte |
+| `Abertura/Cortina` | Color, Cor Da Espuma e Cor Da Faixa | `#3f9fd0`, `#a5ecec`, `#63bde0` | Cores da paleta da água |
+
+A cortina é desenhada por código, na grade de pixels da arte, e cobre o Canvas inteiro, recorte da câmera incluído, em qualquer proporção. O **Montar menu** volta as peças e as cores a cada vez. Os tempos, a onda e os quadros ficam como estiverem no Inspector.
+
+Com Play direto na `Fase_Teste` não há cortina nem espera: a fase começa na hora. Saindo da fase (Recomeçar, Jogar de novo ou Menu), a [cortina de saída](#telas-da-fase) faz o mesmo caminho, sem a Topete.
+
+**DeepDiver > Cena > Montar menu** monta esses objetos e põe a praia e a fase na lista do build. Pode rodar de novo: ele reaproveita os que existem e volta as medidas e as peças para as do desenho.
+
+Para outra tela com toque, como a da pausa, o montador dela pode usar o `PecasDaInterface`: o `MontarCanvas` acerta a escala e o `AceitarToque` põe o raycaster e o `EventSystem`. O `Botao` e o `ControleDeVolume` também servem para lá.
+
+O desenho é a opção A de `design/menu`, e as medidas estão em `design/menu/pecas/menu.json`. Para refazer as peças, rode na raiz do projeto:
+
+```
+python -X utf8 -B design/menu/menu.py
+python -X utf8 -B design/menu/para_unity.py
+```
+
+Depois, na Unity, rode **DeepDiver > Arte > Configurar importação** e **DeepDiver > Cena > Montar menu**.
 
 ## Andares e paredes
 
@@ -476,6 +664,29 @@ python pixel-art/ferramentas/cenario.py
 Depois, na Unity, rode **DeepDiver > Arte > Configurar importação** e **DeepDiver > Cena > Montar fundo**. O `fundo.py` grava as peças e o `fundo.json` (quadros, ritmo e lugar de cada uma) em `pixel-art/fundo/pecas`, e também uma prévia animada, o `previa.html`, que abre no navegador. O `contraste.py` mede se os personagens continuam se destacando. Todas as peças vão para um atlas só, o `Assets/Sprites/Fundo/Fundo.spriteatlasv2`, para o celular desenhar o fundo de uma vez. O desenho de cada andar tem a altura exata dele: se mudar a altura, **Montar fundo** avisa no Console que o desenho precisa de ajuste.
 
 A faixa `Acima` continua a água 5 unidades acima da fase. Embaixo, a `Base` é a rocha que aparece em telas mais altas que 9:16: ela desce 5 unidades e escurece a cada 8 pixels. Os dois, e os raios, cobrem telas de até 9:24. O fundo tem 15 unidades de largura e a câmera mostra 11,25 em 9:16.
+
+### Navio e baú
+
+O prefab `Assets/Prefabs/NavioComBau.prefab` tem o navio naufragado e o baú do andar 4. É só desenho, sem colisor: o navio não barra o nado nem empurra ninguém. A origem é o meio da fase, na altura do chão.
+
+- `Navio` surge em 8 quadros, do vulto em pontilhado ao desenho, e para no último (`QuadrosUmaVez`). Os quadros já vêm com o tom do andar 4: deixe a cor do Sprite Renderer em branco. Ele fica na frente do fundo e atrás das paredes, do piso e dos enfeites.
+- `Bau` brilha em laço (`QuadrosEmLaco`). Ele fica na frente dos enfeites e atrás dos peixes e do mergulhador: a Topete passa na frente dele.
+
+Na fase, quem cuida do navio é o componente `ChegadaAoBau`, no objeto `GerenciadorDaFase`. A fase começa sem navio. No último peixe, ele cria o prefab em `(0, Fase.AlturaDoAndar(4))`, e o navio surge em 2,7 s. Quando o navio termina, o baú aparece aos poucos em 0,4 s e, no mesmo tempo, o coral do piso do andar 4 some aos poucos. Daí em diante, o mergulhador que chegar perto do baú vence a fase, e quem já estava ali vence na hora. Passar perto antes disso não vale. Morrer no caminho é derrota normal, e a fase recomeça sem o navio.
+
+| Campo do `ChegadaAoBau` | Valor | O que faz |
+|---|---|---|
+| Andar | 4 | Andar em que o navio fica |
+| Tempo Do Navio | 2,7 | Segundos do navio surgindo |
+| Tempo Do Bau | 0,4 | Segundos do baú aparecendo e do coral saindo, depois do navio |
+| Distancia Do Bau | 0,5 | Distância, em unidades (8 pixels da arte), entre o corpo do mergulhador e o desenho do baú com o brilho. Dá cerca de meio corpo de folga |
+| Enfeites e Coral | | O Tilemap dos enfeites e o tile do coral que sai |
+
+A aparição segue o tempo do jogo: com o jogo pausado, ela espera junto.
+
+O lugar e o desenho vêm de `pixel-art/navio/pecas/navio.json`. Depois de mudar o desenho, rode o `navio.py` e o `cenario.py` e, na Unity, **DeepDiver > Arte > Configurar importação** e **DeepDiver > Cena > Montar navio e baú**. Esse montador também liga o `ChegadaAoBau` na `Fase_Teste`, só com as referências: os tempos, o andar e a distância ficam como estiverem no Inspector. A `navio.png`, sem o tom do andar, e a `bau.png`, sem o brilho, estão importadas, mas o prefab não usa.
+
+### Alturas dos andares
 
 As alturas ficam na lista **Alturas Dos Andares** do componente `Fase`, do topo para o fundo:
 
@@ -528,6 +739,9 @@ O Player Settings já está pronto: nome **DeepDiver**, pacote `com.nathanlucena
 1. Instale no Unity Hub: **Installs > 6000.7.0f1 > Add modules > Android Build Support** (com OpenJDK e Android SDK & NDK Tools).
 2. **File > Build Profiles > Android > Switch Platform**.
 3. Confira em **Project Settings > Player > Android** se os valores acima continuam lá.
+4. Confira em **File > Build Profiles > Scene List** se a lista tem a `Praia` e a `Fase_Teste`, nessa ordem. O app abre na primeira. Para refazer a lista, rode **DeepDiver > Configuração > Cenas do build**.
+
+O projeto não tem script que gera o APK: o build usa essa lista.
 
 ## Menu DeepDiver (scripts de editor)
 
@@ -537,11 +751,16 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 |---|---|---|
 | DeepDiver > Configuração > Player Settings do Android | `DeepDiver.EditorTools.ConfigurarBuildAndroid.Configurar` | Nome, pacote, retrato, IL2CPP, ARM64 e API mínima |
 | DeepDiver > Configuração > Camadas e matriz de colisão 2D | `DeepDiver.EditorTools.ConfigurarFisica2D.Configurar` | Camadas 6 a 11 e a matriz acima |
+| DeepDiver > Configuração > Cenas do build | `DeepDiver.EditorTools.ConfigurarCenasDoBuild.Configurar` | Põe a `Praia` e a `Fase_Teste` no começo da lista de cenas do build |
 | DeepDiver > Cena > Criar Fase_Teste | `DeepDiver.EditorTools.CriarFaseTeste.Criar` | Cria o cenário de teste: câmera, luz, andares, paredes e fundo (não sobrescreve se a cena existir) |
 | DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta os andares, as paredes e os enfeites pela lista de alturas e posiciona o limite da água |
 | DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz o fundo (cenários, plantas, cardumes, raios de luz e rocha da base) pela lista de alturas e pelo `fundo.json`, e ajusta a cor da câmera |
-| DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas, a área segura e o combo na barra do topo, sem mexer no resto do HUD |
-| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo e do HUD |
+| DeepDiver > Cena > Montar praia | `DeepDiver.EditorTools.MontarPraia.Montar` | Cria a cena `Praia` na primeira vez e refaz o cenário e a Topete dela pelos JSON |
+| DeepDiver > Cena > Montar menu | `DeepDiver.EditorTools.MontarMenu.Montar` | Monta na `Praia` o menu, o toque, o som e a abertura (cortina e passagem para a fase) pelo `menu.json`, e acerta as cenas do build |
+| DeepDiver > Cena > Montar navio e baú | `DeepDiver.EditorTools.MontarNavio.Montar` | Cria ou ajusta o prefab `NavioComBau` pelo `navio.json` e liga o fim da fase no baú (`ChegadaAoBau`) na `Fase_Teste` |
+| DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas, a área segura, a vida, os peixes, as pérolas e o combo na barra do topo |
+| DeepDiver > Cena > Montar telas | `DeepDiver.EditorTools.MontarTelas.MontarNaFaseTeste` | Monta na `Fase_Teste`, pelo `telas.json`, o botão de pausa no HUD, a pausa, a vitória, a derrota e a cortina de saída da fase, e desliga o recomeço sozinho na derrota. Rode depois do Montar HUD |
+| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo, da praia, do HUD, do menu e das telas |
 | DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Ajustes de importação dos sons |
 | DeepDiver > Arte > Montar animações | `DeepDiver.EditorTools.MontarAnimacoes.Montar` | Atualiza os clips pelo `pixel-art/animacoes.json` |
 

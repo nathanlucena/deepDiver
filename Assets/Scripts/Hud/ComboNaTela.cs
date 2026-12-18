@@ -13,15 +13,11 @@ namespace DeepDiver.Hud
     [RequireComponent(typeof(Canvas))]
     public class ComboNaTela : MonoBehaviour
     {
-        /// <summary>Unidades do Canvas em 1 pixel da arte.</summary>
-        public const float UnidadesPorPixel = 2f;
-
         // Medidas em pixels da arte, do design/hud/base.py. A origem é o canto de cima, à esquerda, da placa.
         private const int LarguraDaPlaca = 61;
         private const int AlturaDoVezes = 14;
         private const int AlturaDoNumero = 4;
         private const int EspacoDepoisDoVezes = 3;
-        private const int EspacoEntreAlgarismos = 2;
 
         // A barra tem 4 casas de 12 pixels, com 1 de separação entre elas.
         private const int Casas = 4;
@@ -52,12 +48,7 @@ namespace DeepDiver.Hud
         [SerializeField] private Image aro;
         [SerializeField] private Image barra;
         [SerializeField] private Image vezes;
-
-        [Tooltip("Da esquerda para a direita. A quantidade limita o maior número mostrado.")]
-        [SerializeField] private Image[] algarismos;
-
-        [Tooltip("De 0 a 9.")]
-        [SerializeField] private Sprite[] numeros;
+        [SerializeField] private NumeroNaTela numero;
 
         [Header("Estilos")]
         [SerializeField] private Estilo nivel1;
@@ -174,61 +165,19 @@ namespace DeepDiver.Hud
         {
             placa.sprite = estilo.placa;
             placa.rectTransform.sizeDelta =
-                etapa == Etapa.Acerto ? crescimentoNoAcerto * UnidadesPorPixel : Vector2.zero;
+                etapa == Etapa.Acerto ? crescimentoNoAcerto * PixelDaArte.Unidades : Vector2.zero;
             barra.sprite = estilo.barra;
             vezes.color = estilo.numero;
-            foreach (Image algarismo in algarismos)
-            {
-                algarismo.color = estilo.numero;
-            }
+            numero.Pintar(estilo.numero);
         }
 
-        // O "x" e os algarismos ficam juntos no centro da placa. Cada algarismo tem a própria largura.
-        private void Escrever(int numero)
+        // O "x" e o número ficam juntos no centro da placa.
+        private void Escrever(int novoValor)
         {
-            int limite = 1;
-            for (int i = 0; i < algarismos.Length; i++)
-            {
-                limite *= 10;
-            }
-            numero = Mathf.Min(numero, limite - 1);
-
-            int quantidade = 1;
-            int divisor = 1;
-            while (numero / divisor >= 10)
-            {
-                divisor *= 10;
-                quantidade++;
-            }
-
             int larguraDoVezes = (int)vezes.sprite.rect.width + EspacoDepoisDoVezes;
-            int largura = larguraDoVezes + (quantidade - 1) * EspacoEntreAlgarismos;
-            for (int i = 0; i < algarismos.Length; i++)
-            {
-                algarismos[i].enabled = i < quantidade;
-                if (i < quantidade)
-                {
-                    algarismos[i].sprite = numeros[numero / divisor % 10];
-                    divisor /= 10;
-                    largura += (int)algarismos[i].sprite.rect.width;
-                }
-            }
-
-            int x = (LarguraDaPlaca - largura) / 2;
-            Posicionar(vezes, x, AlturaDoVezes);
-            x += larguraDoVezes;
-            for (int i = 0; i < quantidade; i++)
-            {
-                Posicionar(algarismos[i], x, AlturaDoNumero);
-                x += (int)algarismos[i].sprite.rect.width + EspacoEntreAlgarismos;
-            }
-        }
-
-        private static void Posicionar(Image peca, int x, int y)
-        {
-            RectTransform lugar = peca.rectTransform;
-            lugar.sizeDelta = peca.sprite.rect.size * UnidadesPorPixel;
-            lugar.anchoredPosition = new Vector2(x, -y) * UnidadesPorPixel;
+            int x = (LarguraDaPlaca - larguraDoVezes - numero.Escrever(novoValor)) / 2;
+            PixelDaArte.Posicionar(vezes, x, AlturaDoVezes);
+            numero.Posicionar(x + larguraDoVezes, AlturaDoNumero);
         }
 
         // De pixel em pixel da arte, e só quando ele muda: cada mudança refaz o desenho deste Canvas.

@@ -11,7 +11,7 @@ from pixels import pasta, ARTE as R
 SAIDA = pasta("Sprites", "Personagens")
 PROTAGONISTA, PEIXES = f"{R}/protagonista/animacoes", f"{R}/peixes"
 
-for origem, destino in ((f"{PROTAGONISTA}/topete-folha.png", "mergulhador"), (f"{PROTAGONISTA}/faca.png", "faca"),
+for origem, destino in ((f"{PROTAGONISTA}/topete-folha.png", "mergulhador"), (f"{PROTAGONISTA}/topete-praia-folha.png", "mergulhador-praia"), (f"{PROTAGONISTA}/faca.png", "faca"),
                         (f"{PEIXES}/peixe-passivo-folha.png", "peixe-passivo"), (f"{PEIXES}/peixe-agressivo-folha.png", "peixe-agressivo")):
     shutil.copyfile(origem, f"{SAIDA}/{destino}.png")
 

@@ -4,7 +4,7 @@ namespace DeepDiver.Cenario
 {
     /// <summary>
     /// Cardume do fundo: atravessa a tela devagar, some atrás de uma parede e volta pela outra.
-    /// É só desenho. Segue o tempo do jogo: na pausa, para junto.
+    /// Também leva as nuvens da praia. É só desenho. Segue o tempo do jogo: na pausa, para junto.
     /// </summary>
     [RequireComponent(typeof(SpriteRenderer))]
     public class NadoDoCardume : MonoBehaviour

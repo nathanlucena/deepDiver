@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DeepDiver: vitória, derrota e pausa (amostra)</title>
+<style>
+  body { margin: 0; background: #102654; color: #e8f4f2; font: 15px/1.45 system-ui, sans-serif; display: flex; gap: 28px; padding: 24px; }
+  aside { width: 320px; flex: none; }
+  h1 { font-size: 19px; margin: 0 0 12px; color: #f9e6a6; }
+  fieldset { border: 1px solid #2873b5; margin: 0 0 14px; padding: 8px 12px 12px; }
+  legend { color: #a5ecec; padding: 0 4px; }
+  label { display: block; margin: 4px 0; cursor: pointer; }
+  input[type=number] { width: 90px; background: #173875; color: #e8f4f2; border: 1px solid #2873b5; padding: 3px 6px; }
+  button.acao { background: #205599; color: #e8f4f2; border: 1px solid #3f9fd0; padding: 6px 12px; cursor: pointer; margin: 4px 4px 0 0; }
+  #mensagem { min-height: 48px; margin-top: 12px; color: #f9e6a6; }
+  canvas { image-rendering: pixelated; display: block; touch-action: none; cursor: pointer; }
+  .nota { color: #8fa3b8; font-size: 13px; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Vitória, derrota e pausa</h1>
+  <fieldset><legend>Tela</legend>
+    <label><input type="radio" name="tela" value="vitoria" checked> Vitória (DIVE-37)</label>
+    <label><input type="radio" name="tela" value="derrota"> Derrota (DIVE-38)</label>
+    <label><input type="radio" name="tela" value="pausa"> Pausa (DIVE-40): jogo rodando, toque na pausa</label>
+  </fieldset>
+  <fieldset><legend>Textos</legend>
+    <label><input type="radio" name="op" value="A" checked> Opção A (recomendada)</label>
+    <label><input type="radio" name="op" value="B"> Opção B</label>
+    <div class="nota">A pausa tem um texto só.</div>
+  </fieldset>
+  <fieldset><legend>Proporção</legend>
+    <label><input type="radio" name="prop" value="9x16" checked> 9:16 (360x640 dp)</label>
+    <label><input type="radio" name="prop" value="9x20"> 9:20 (360x800 dp)</label>
+  </fieldset>
+  <fieldset><legend>Pérolas</legend>
+    <label>Da fase (até 999) <input type="number" id="fase" min="0" max="999" value="7"></label>
+    <label>Total guardado, já somado (até 99999) <input type="number" id="total" min="0" max="99999" value="42"></label>
+  </fieldset>
+  <fieldset><legend>Ver</legend>
+    <label><input type="checkbox" id="recorte"> Recorte da câmera e área segura</label>
+    <label><input type="checkbox" id="alvos"> Alvos de toque</label>
+    <button class="acao" id="repetir">Abrir de novo</button>
+  </fieldset>
+  <div id="mensagem"></div>
+  <p class="nota">O botão vale quando o dedo solta em cima dele. Se o dedo sair antes, não vale. A fase e o HUD do fundo são imagens fixas: o número de pérolas do HUD não muda com o campo.</p>
+</aside>
+<main><canvas id="c"></canvas></main>
+<script>
+const PECAS = /*PECAS*/null, FASES = /*FASES*/null, HUDS = /*HUDS*/null, M = /*MEDIDAS*/null, TEXTOS = /*TEXTOS*/null, FONTE = /*FONTE*/null, DIG = /*DIG*/null;
+const SEGURO = 16, L = M.largura_do_painel, PAD = 8, ESCALA = 2;
+const ALTURA = { "9x16": 320, "9x20": 400 }, CAMERA = { "9x16": [180, 320], "9x20": [176, 391] };
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), 255];
+const COR = { creme: hex("#f9e6a6"), branco: hex("#e8f4f2"), ciano: hex("#a5ecec"), painelLuz: hex("#2873b5"), veu: hex(M.veu.cor) };
+
+// ---- imagens em pixels, para montar a interface pixel a pixel, como o script
+const IMG = {}, PIX = {};
+function carregar(fonte, alvo) {
+  return Promise.all(Object.entries(fonte).map(([n, uri]) => new Promise(ok => {
+    const i = new Image(); i.onload = () => {
+      alvo[n] = i; const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const x = c.getContext("2d"); x.drawImage(i, 0, 0);
+      const d = x.getImageData(0, 0, i.width, i.height).data; PIX[n] = { w: i.width, h: i.height, px: (a, b) => { const o = (b * i.width + a) * 4; return d[o + 3] ? [d[o], d[o + 1], d[o + 2], 255] : null; } }; ok();
+    }; i.src = uri;
+  })));
+}
+function tela(w, h) { return { w, h, d: new Array(w * h).fill(null) }; }
+function pixel(T, x, y, c) { if (c && x >= 0 && y >= 0 && x < T.w && y < T.h) T.d[y * T.w + x] = c; }
+function por(T, n, x, y) { const I = typeof n === "string" ? PIX[n] : n; for (let j = 0; j < I.h; j++) for (let i = 0; i < I.w; i++) pixel(T, x + i, y + j, I.px(i, j)); }
+function ret(T, x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) pixel(T, x + i, y + j, c); }
+function fatias(T, n, x, y, w, h) {
+  const I = PIX[n], b = M.nove_fatias[n], eixo = (i, t, o) => i < b ? i : i >= t - b ? o - (t - i) : b + (i - b) % (o - 2 * b);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) pixel(T, x + i, y + j, I.px(eixo(i, w, I.w), eixo(j, h, I.h)));
+}
+function grade(G, cor, gap) {                                  // letras desenhadas a partir do desenho em texto
+  const w = G.reduce((s, g) => s + g[0].length, 0) + gap * (G.length - 1), h = Math.max(...G.map(g => g.length)), T = tela(w, h); let x = 0;
+  for (const g of G) { g.forEach((l, j) => [...l].forEach((p, i) => p === "#" && pixel(T, x + i, j, cor))); x += g[0].length + gap; }
+  return { w, h, px: (a, b) => T.d[b * w + a] };
+}
+const numero = (t, cor) => grade([...t].map(c => DIG[c]), cor, 1);
+const pequena = (t, cor) => grade([...t].map(c => FONTE[c]), cor, 1);
+const chave = (t, op, n) => t !== "pausa" ? `${t}-${op}` : n ? "pausa-com-aviso" : "pausa-sem-perolas";
+
+function painel(t, op, fase, total, apertado) {
+  const d = M.telas[chave(t, op, fase)], P = tela(L, d.altura); fatias(P, "painel", 0, 0, L, d.altura);
+  for (const parte of ["titulo", "frase"]) if (d[parte]) por(P, d[parte].peca, d[parte].xywh[0], d[parte].xywh[1]);
+  if (d.contas) {
+    const c = d.contas, [x, y, w, h] = c.divisa; ret(P, x, y, w, h, COR.painelLuz);
+    for (const [linha, v] of [["fase", fase ? "+" + Math.min(fase, 999) : "0"], ["total", String(Math.min(total, 99999))]]) {
+      const e = c[linha]; por(P, e.rotulo_peca, e.rotulo[0], e.rotulo[1]); const N = numero(v, hex(e.numero_cor)), nx = e.numero_direita - N.w;
+      por(P, N, nx, e.numero_y); por(P, "perola", nx - e.perola_ate_o_numero - 16, e.perola_y);
+    }
+  }
+  if (d.aviso) {
+    const a = d.aviso; por(P, "perola", a.perola[0], a.perola[1]); por(P, "aviso-1", a.linha1[0], a.linha1[1]);
+    const N = pequena(String(Math.min(fase, 999)), COR.creme); por(P, N, a.numero_x, a.linha2_y);
+    por(P, fase !== 1 ? a.linha2_plural : a.linha2_singular, a.numero_x + N.w + a.linha2_depois_do_numero, a.linha2_y);
+  }
+  d.botoes.forEach((b, i) => { const ap = apertado === i ? 1 : 0; fatias(P, `${b.peca}-${ap ? "pressionado" : "normal"}`, ...b.xywh); por(P, b.texto, b.texto_xy[0], b.texto_xy[1] + ap); });
+  return P;
+}
+function hudDe(t, est) { const T = tela(180, 44); por(T, `hud:${t}-${est}`, 0, 0); return T; }
+// mesma conta do camada() do script, com o painel inteiro (aberto = 1)
+function camada(t, H, op, fase, total, apertado, pausa) {
+  const U = tela(180, H), Hd = hudDe(t, pausa); for (let j = 0; j < 44; j++) for (let i = 0; i < 180; i++) pixel(U, i, SEGURO + j, Hd.d[j * 180 + i]);
+  const a = Math.round(255 * M.veu.opacidade), v = COR.veu;
+  U.d = U.d.map(c => c ? [0, 1, 2].map(k => Math.round(c[k] + (v[k] - c[k]) * a / 255)).concat(255) : [v[0], v[1], v[2], a]);
+  const P = painel(t, op, fase, total, apertado), y0 = Math.floor(H / 2) - Math.floor(P.h / 2);
+  for (let j = 0; j < P.h; j++) for (let i = 0; i < P.w; i++) { const c = P.d[j * P.w + i]; if (c && y0 + j < H) U.d[(y0 + j) * 180 + 16 + i] = c; }
+  return U;
+}
+function hash(U) { let h = 2166136261; for (const c of U.d) for (const b of (c || [0, 0, 0, 0])) { h ^= b; h = Math.imul(h, 16777619) >>> 0; } return h.toString(16); }
+window.hashes = casos => casos.map(([t, p, op, fase, total, apertado, pausa]) => hash(camada(t, ALTURA[p], op, fase, total, apertado, pausa)));
+
+// ---- estado e desenho
+const S = { tela: "vitoria", op: "A", prop: "9x16", fase: 7, total: 42, aberto: 1, abrindo: 0, fechando: 0, rodando: false, apertado: null, pausaApertada: false };
+function desenhar(agora) {
+  const H = ALTURA[S.prop], [cw, ch] = CAMERA[S.prop]; cv.width = 180 * ESCALA; cv.height = H * ESCALA; ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(IMG[`fase:${S.tela}-${S.prop}`], 0, 0, cw, ch, 0, 0, cv.width, cv.height);
+  if (S.rodando) {
+    ctx.drawImage(IMG[`hud:${S.tela}-${S.pausaApertada ? "pressionado" : "normal"}`], 0, SEGURO * ESCALA, 180 * ESCALA, 44 * ESCALA);
+  } else {
+    const e = M.entrar, k = S.aberto, aVeu = Math.min(1, k * e.segundos / e.veu_segundos), aP = 1 - (1 - k) ** 2;
+    ctx.drawImage(IMG[`hud:${S.tela}-${S.tela === "pausa" ? "pressionado" : "normal"}`], 0, SEGURO * ESCALA, 180 * ESCALA, 44 * ESCALA);
+    ctx.fillStyle = `rgba(${COR.veu.slice(0, 3)},${M.veu.opacidade * aVeu})`; ctx.fillRect(0, 0, cv.width, cv.height);
+    const P = painel(S.tela, S.op, S.fase, S.total, S.apertado), y0 = Math.floor(H / 2) - Math.floor(P.h / 2) + Math.round(e.sobe * (1 - aP));
+    const c = document.createElement("canvas"); c.width = P.w; c.height = P.h; const x = c.getContext("2d"), id = x.createImageData(P.w, P.h);
+    P.d.forEach((p, i) => p && id.data.set(p, i * 4)); x.putImageData(id, 0, 0);
+    ctx.globalAlpha = aP; ctx.drawImage(c, 16 * ESCALA, y0 * ESCALA, P.w * ESCALA, P.h * ESCALA); ctx.globalAlpha = 1;
+    if (document.getElementById("alvos").checked) { ctx.strokeStyle = "#ff7a5c"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); for (const [x, y, w, h] of alvos()) ctx.strokeRect(x * ESCALA + 1, y * ESCALA + 1, w * ESCALA - 2, h * ESCALA - 2); ctx.setLineDash([]); }
+  }
+  if (document.getElementById("alvos").checked && S.rodando) { const [x, y, w, h] = M.pausa_no_hud.toque; ctx.strokeStyle = "#ff7a5c"; ctx.setLineDash([6, 4]); ctx.strokeRect(x * ESCALA + 1, (y + SEGURO) * ESCALA + 1, w * ESCALA - 2, h * ESCALA - 2); ctx.setLineDash([]); }
+  if (document.getElementById("recorte").checked) {
+    ctx.fillStyle = "rgba(16,38,84,.55)"; ctx.fillRect(0, 0, cv.width, SEGURO * ESCALA); ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(cv.width / 2, 17, 11, 0, 7); ctx.fill();
+    if (S.prop === "9x20") { ctx.fillStyle = "rgba(16,38,84,.55)"; ctx.fillRect(0, cv.height - 24, cv.width, 24); }
+  }
+}
+function alvos() {
+  const d = M.telas[chave(S.tela, S.op, S.fase)], y0 = Math.floor(ALTURA[S.prop] / 2) - Math.floor(d.altura / 2);
+  return d.botoes.map(b => [16 + b.toque[0], y0 + b.toque[1], b.toque[2], b.toque[3]]);
+}
+function animar(de, para, seg, fim) {
+  const t0 = performance.now();
+  (function passo(t) { const u = Math.min(1, (t - t0) / 1000 / seg); S.aberto = de + (para - de) * u; desenhar(); if (u < 1) requestAnimationFrame(passo); else fim && fim(); })(t0);
+}
+function abrir() { S.rodando = false; S.apertado = null; S.travado = true; animar(0, 1, M.entrar.segundos, () => { S.travado = false; desenhar(); }); }
+function dizer(t) { document.getElementById("mensagem").textContent = t; }
+const ACOES = {
+  "Jogar de novo": "Jogar de novo: a cortina de água cobre a tela e a fase recomeça no andar 1.",
+  "Recomeçar": "Recomeçar: a cortina de água cobre a tela e a fase recomeça no andar 1.",
+  "Menu": "Menu: a cortina de água cobre a tela e o jogo volta para a praia.",
+};
+function soltar(i) {
+  const b = M.telas[chave(S.tela, S.op, S.fase)].botoes[i], nome = b.texto.replace(/^texto-|-(escuro|claro)$/g, "");
+  const rotulo = { "jogar-de-novo": "Jogar de novo", "recomecar": "Recomeçar", "menu": "Menu", "continuar": "Continuar" }[nome];
+  if (rotulo === "Continuar") { dizer("Continuar: o painel e o véu somem em 0,15 s e o jogo volta do ponto em que parou."); S.travado = true; animar(1, 0, M.sair.segundos, () => { S.rodando = true; S.travado = false; desenhar(); }); return; }
+  dizer(ACOES[rotulo] + (S.tela === "pausa" && S.fase ? ` As ${S.fase} pérolas da fase não são guardadas.` : ""));
+}
+const ponto = ev => { const r = cv.getBoundingClientRect(); return [Math.floor((ev.clientX - r.left) / ESCALA), Math.floor((ev.clientY - r.top) / ESCALA)]; };
+const dentro = ([x, y], [a, b, w, h]) => x >= a && y >= b && x < a + w && y < b + h;
+let dedo = null;
+cv.addEventListener("pointerdown", ev => {
+  if (dedo !== null || S.travado) return; const p = ponto(ev);
+  if (S.rodando) { const [x, y, w, h] = M.pausa_no_hud.toque; if (dentro(p, [x, y + SEGURO, w, h])) { dedo = ev.pointerId; S.pausaApertada = true; cv.setPointerCapture(ev.pointerId); desenhar(); } return; }
+  const i = alvos().findIndex(r => dentro(p, r)); if (i < 0) return; dedo = ev.pointerId; S.apertado = i; cv.setPointerCapture(ev.pointerId); desenhar();
+});
+cv.addEventListener("pointermove", ev => {
+  if (ev.pointerId !== dedo) return; const p = ponto(ev);
+  if (S.rodando) { const [x, y, w, h] = M.pausa_no_hud.toque; if (!dentro(p, [x, y + SEGURO, w, h])) { S.pausaApertada = false; dedo = null; desenhar(); } return; }
+  if (S.apertado !== null && !dentro(p, alvos()[S.apertado])) { S.apertado = null; dedo = null; desenhar(); dizer("O dedo saiu do botão: o toque não vale."); }
+});
+cv.addEventListener("pointerup", ev => {
+  if (ev.pointerId !== dedo) return; dedo = null;
+  if (S.rodando) { if (S.pausaApertada) { S.pausaApertada = false; dizer("Pausa: o jogo congela e o painel abre."); abrir(); } return; }
+  const i = S.apertado; S.apertado = null; desenhar(); if (i !== null) soltar(i);
+});
+cv.addEventListener("pointercancel", () => { dedo = null; S.apertado = null; S.pausaApertada = false; desenhar(); });
+function ler() {
+  S.tela = document.querySelector("[name=tela]:checked").value; S.op = S.tela === "pausa" ? "A" : document.querySelector("[name=op]:checked").value;
+  S.prop = document.querySelector("[name=prop]:checked").value;
+  S.fase = Math.max(0, Math.min(999, +document.getElementById("fase").value || 0)); S.total = Math.max(0, Math.min(99999, +document.getElementById("total").value || 0));
+}
+document.querySelectorAll("[name=tela]").forEach(e => e.addEventListener("change", () => { ler(); dizer(""); if (S.tela === "pausa") { S.rodando = true; desenhar(); } else abrir(); }));
+document.querySelectorAll("[name=op],[name=prop],#recorte,#alvos,#fase,#total").forEach(e => e.addEventListener("input", () => { ler(); desenhar(); }));
+document.getElementById("repetir").addEventListener("click", () => { ler(); abrir(); });
+Promise.all([carregar(PECAS, {}), carregar(Object.fromEntries(Object.entries(FASES).map(([k, v]) => ["fase:" + k, v])), IMG),
+             carregar(Object.fromEntries(Object.entries(HUDS).map(([k, v]) => ["hud:" + k, v])), IMG)]).then(() => { ler(); abrir(); });
+</script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 using System;
+using DeepDiver.Coletaveis;
 using DeepDiver.Peixes;
 using UnityEngine;
 namespace DeepDiver.Cenario
@@ -21,6 +22,9 @@ namespace DeepDiver.Cenario
 
         /// <summary>Dispara quando um peixe desta fase morre.</summary>
         public event Action<Peixe> AoPeixeMorrer;
+
+        /// <summary>Pérolas pegas desde que a fase começou.</summary>
+        public PerolasDaFase Perolas { get; } = new PerolasDaFase();
 
         public int QuantidadeDeAndares => alturasDosAndares.Length;
 

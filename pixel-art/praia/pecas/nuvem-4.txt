@@ -1,0 +1,11 @@
+# nuvem solta, 28x6
+paleta:
+. = transparente
+a = #c8f0f5 cor
+grade:
+............................
+.........aaaaaaaaa..........
+........aaaaaaaaaaaaaaaaaaa.
+.aaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaa
+.aaaaaaaaaaaaaaaaaaaaaaaaaa.

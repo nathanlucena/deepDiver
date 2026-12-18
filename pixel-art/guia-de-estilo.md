@@ -154,6 +154,18 @@ andar 4, abismo
   cardume-abismo: #2c5490 peixinho, #223f75 peixinho sombra, #3f9aa0 luz do peixinho
 ```
 
-## Cores em aprovação (Sprint 5)
+## Praia da abertura
 
-- `#a0dbeb`: tom do meio do céu da praia.
+Aprovada pelo usuário em 17/12/2026 (DIVE-44). Desenho e montagem em `praia/praia.py`, e peças prontas em `praia/pecas/`.
+
+- Cenário de 180x400 px em camadas, com as posições e o ritmo em `praia/pecas/praia.json`. Debaixo da superfície aparece o recife do andar 1, lido de `fundo/pecas/`.
+- O tom do meio do céu, `#a0dbeb`, é a única cor fora da paleta.
+
+## Navio e baú
+
+Aprovados pelo usuário em 17/12/2026 (DIVE-46). Desenho em `navio/navio.py`, e peças prontas em `navio/pecas/`.
+
+- Navio: 96x46 px, com 10 px livres até o piso de cima. Os quadros já estão escurecidos em 40%, como os enfeites do andar 4.
+- Baú: 20x17 px, com as cores puras da paleta. Não escurece. O brilho tem 8 quadros de 26x23 px.
+- O navio surge do escuro em pontilhado, em 8 quadros: primeiro um vulto em `#0c1d43`, depois o desenho.
+- O coral do piso do andar 4 sai quando o navio aparece, para o baú ficar sozinho.

@@ -1,5 +1,4 @@
 using DeepDiver.Cenario;
-using DeepDiver.Coletaveis;
 using DeepDiver.Combate;
 using DeepDiver.Jogador;
 using UnityEngine;
@@ -7,24 +6,23 @@ using UnityEngine;
 namespace DeepDiver.Audio
 {
     /// <summary>
-    /// Toca os sons da fase. Escuta os eventos do jogo, e cada som também tem um método público.
+    /// Diz quais sons tocam na fase e quando. Quem toca é a SaidaDeSom. Escuta os eventos do jogo, e cada som
+    /// também tem um método público.
     /// O áudio da Unity não para com o Time.timeScale, então a vitória toca com o jogo pausado.
     /// </summary>
     public class GerenciadorDeAudio : MonoBehaviour
     {
-        // O primeiro quadro depois de carregar a cena é longo e pularia a subida do volume.
-        private const float MaiorQuadro = 0.1f;
-
         [SerializeField] private ConfigAudio config;
+        [SerializeField] private SaidaDeSom saida;
 
         [Header("Quem faz barulho")]
         [SerializeField] private Mergulhador mergulhador;
         [SerializeField] private Vida vidaDoMergulhador;
         [SerializeField] private Arma arma;
         [SerializeField] private GerenciadorDaFase gerenciadorDaFase;
+        [SerializeField] private Fase fase;
 
         [Header("Efeitos")]
-        [SerializeField] private AudioSource saidaDosEfeitos;
         [SerializeField] private AudioClip bracada;
         [SerializeField] private AudioClip mergulho;
         [SerializeField] private AudioClip ataque;
@@ -34,20 +32,15 @@ namespace DeepDiver.Audio
         [SerializeField] private AudioClip vitoria;
         [SerializeField] private AudioClip derrota;
 
-        [Header("Ambiente")]
-        [SerializeField] private AudioSource saidaDoAmbiente;
-        [SerializeField] private AudioClip ambiente;
-
         private void OnEnable()
         {
             mergulhador.AoDarBracada += TocarBracada;
             mergulhador.AoMergulhar += TocarMergulho;
             arma.AoAcertar += TocarGolpeCerteiro;
             vidaDoMergulhador.AoReceberDano += TocarDano;
-            CarteiraDePerolas.AoSomar += TocarPerola;
+            fase.Perolas.AoColetar += TocarPerola;
             gerenciadorDaFase.AoVencer += TocarVitoria;
-            gerenciadorDaFase.AoPerder += TocarDerrota;
-            TocarAmbiente();
+            gerenciadorDaFase.AoPerder += EncerrarComDerrota;
         }
 
         private void OnDisable()
@@ -56,27 +49,9 @@ namespace DeepDiver.Audio
             mergulhador.AoMergulhar -= TocarMergulho;
             arma.AoAcertar -= TocarGolpeCerteiro;
             vidaDoMergulhador.AoReceberDano -= TocarDano;
-            CarteiraDePerolas.AoSomar -= TocarPerola;
+            fase.Perolas.AoColetar -= TocarPerola;
             gerenciadorDaFase.AoVencer -= TocarVitoria;
-            gerenciadorDaFase.AoPerder -= TocarDerrota;
-        }
-
-        // Este objeto morre com a cena: ao recomeçar há sempre um ambiente só, que volta do silêncio.
-        // Na derrota ele some antes, para o recarregamento não cortar o som no meio.
-        private void Update()
-        {
-            float alvo = gerenciadorDaFase.Estado == EstadoDaFase.Perdida ? 0f : config.VolumeDoAmbiente;
-            float passo = Mathf.Min(Time.unscaledDeltaTime, MaiorQuadro) / config.TempoDeTransicao;
-            saidaDoAmbiente.volume = Mathf.MoveTowards(saidaDoAmbiente.volume, alvo, passo);
-        }
-
-        /// <summary>Começa o som de água, do silêncio e sem parar.</summary>
-        public void TocarAmbiente()
-        {
-            saidaDoAmbiente.clip = ambiente;
-            saidaDoAmbiente.loop = true;
-            saidaDoAmbiente.volume = 0f;
-            saidaDoAmbiente.Play();
+            gerenciadorDaFase.AoPerder -= EncerrarComDerrota;
         }
 
         public void TocarBracada() => Tocar(bracada);
@@ -96,9 +71,13 @@ namespace DeepDiver.Audio
             TocarAcerto();
         }
 
-        private void Tocar(AudioClip som, float volume = 1f)
+        // O ambiente some antes de a fase recomeçar, para o recarregamento não cortar o som no meio.
+        private void EncerrarComDerrota()
         {
-            saidaDosEfeitos.PlayOneShot(som, volume * config.VolumeDosEfeitos);
+            TocarDerrota();
+            saida.CalarAmbiente();
         }
+
+        private void Tocar(AudioClip som, float volume = 1f) => saida.Tocar(som, volume);
     }
 }

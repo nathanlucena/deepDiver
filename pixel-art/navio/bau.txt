@@ -1,0 +1,28 @@
+# bau do tesouro 20x17, luz de cima à esquerda
+paleta:
+. = transparente
+k = #1b1a33 contorno
+m = #8a4a30 madeira sombra
+u = #b87f4c madeira
+o = #d98a3a ouro sombra
+y = #f5c945 ouro
+Y = #fff0a0 ouro luz
+w = #ffffff brilho
+grade:
+...kkkkkkkkkkkkkk...
+..kYYuuuuuuuuuuyok..
+.kYwyuuuuuuuuuuyyok.
+.kYyyuuuuuuuuuuyyok.
+kYyyuuuuuuuuuuuuyyok
+kYyyuuuuuuuuuuuuyyok
+kYyymmmmmmmmmmmmyyok
+kYYYYYYYyyyyyyyyyyok
+kooooookkkkkkooooook
+kkkkkkkkYwYykkkkkkkk
+kYyyuuukYkkykuuuyyok
+kYyyuuukYkkykuuuyyok
+kYyyummkyyyokmmuyyok
+kYyymmmmkkkkmmmmyyok
+kYYYyyyyyyyyyyyyyyok
+kooooooooooooooooook
+kkkkkkkkkkkkkkkkkkkk

@@ -17,7 +17,7 @@ namespace DeepDiver.EditorTools
     public static class MontarFundo
     {
         private const string Nome = "Fundo";
-        private const string CaminhoQuadrado = "Assets/Sprites/Quadrado.png";
+        public const string CaminhoQuadrado = "Assets/Sprites/Quadrado.png";
         private const string Pasta = "Fundo";
         private const float PixelsPorUnidade = 16f;
         private const float LarguraDoCenario = 240f;
@@ -158,13 +158,19 @@ namespace DeepDiver.EditorTools
                 desenho.transform.localPosition = new Vector3(Horizontal(valores[1], desenho.sprite),
                     topos[valores[0] - 1] - valores[2] / PixelsPorUnidade - meia.y, 0f);
 
-                var ajustes = new SerializedObject(desenho.gameObject.AddComponent<NadoDoCardume>());
-                ajustes.FindProperty("velocidadeEmPixels").floatValue = valores[3];
-                ajustes.FindProperty("ondaEmPixels").floatValue = valores[4];
-                ajustes.FindProperty("alcanceEmPixels").floatValue =
-                    (configuracao.LarguraEntreParedes * 0.5f + meia.x) * PixelsPorUnidade + FolgaAtrasDaParede;
-                ajustes.ApplyModifiedPropertiesWithoutUndo();
+                PorParaNadar(desenho.gameObject, valores[3], valores[4],
+                    (configuracao.LarguraEntreParedes * 0.5f + meia.x) * PixelsPorUnidade + FolgaAtrasDaParede);
             }
+        }
+
+        /// <summary>Põe um NadoDoCardume no objeto. Medidas em pixels da arte.</summary>
+        public static void PorParaNadar(GameObject objeto, float velocidade, float onda, float alcance)
+        {
+            var ajustes = new SerializedObject(objeto.AddComponent<NadoDoCardume>());
+            ajustes.FindProperty("velocidadeEmPixels").floatValue = velocidade;
+            ajustes.FindProperty("ondaEmPixels").floatValue = onda;
+            ajustes.FindProperty("alcanceEmPixels").floatValue = alcance;
+            ajustes.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static SpriteRenderer CriarAnimado(Transform fundo, DadosDoFundo dados, string peca, int adiantamento, int ordem)
@@ -172,18 +178,33 @@ namespace DeepDiver.EditorTools
             (float ritmo, int[] numeros) = dados.Animacao(peca);
             Sprite[] quadros = System.Array.ConvertAll(numeros, numero => ImportarArte.Quadro($"{Pasta}/{peca}", numero));
             SpriteRenderer desenho = Criar(fundo, peca, quadros[adiantamento % quadros.Length], Vector2.zero, ordem);
+            Animar(desenho.gameObject, quadros, ritmo, adiantamento);
+            return desenho;
+        }
 
-            var ajustes = new SerializedObject(desenho.gameObject.AddComponent<QuadrosEmLaco>());
-            ajustes.FindProperty("quadrosPorSegundo").floatValue = ritmo;
+        /// <summary>Põe ou ajusta o QuadrosEmLaco do objeto.</summary>
+        public static void Animar(GameObject objeto, Sprite[] quadros, float ritmo, int adiantamento)
+        {
+            if (!objeto.TryGetComponent(out QuadrosEmLaco laco))
+            {
+                laco = objeto.AddComponent<QuadrosEmLaco>();
+            }
+            var ajustes = new SerializedObject(laco);
+            PreencherQuadros(ajustes, quadros, ritmo);
             ajustes.FindProperty("adiantamento").intValue = adiantamento;
+            ajustes.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Os campos que o QuadrosEmLaco e o QuadrosUmaVez têm em comum.</summary>
+        public static void PreencherQuadros(SerializedObject ajustes, Sprite[] quadros, float ritmo)
+        {
+            ajustes.FindProperty("quadrosPorSegundo").floatValue = ritmo;
             SerializedProperty lista = ajustes.FindProperty("quadros");
             lista.arraySize = quadros.Length;
             for (int i = 0; i < quadros.Length; i++)
             {
                 lista.GetArrayElementAtIndex(i).objectReferenceValue = quadros[i];
             }
-            ajustes.ApplyModifiedPropertiesWithoutUndo();
-            return desenho;
         }
 
         // O x do fundo.json conta da borda esquerda do cenário até a da peça, em pixels.
@@ -192,13 +213,13 @@ namespace DeepDiver.EditorTools
             return (x - LarguraDoCenario * 0.5f) / PixelsPorUnidade + peca.bounds.extents.x;
         }
 
-        private static void RepetirNaHorizontal(SpriteRenderer desenho, float largura)
+        public static void RepetirNaHorizontal(SpriteRenderer desenho, float largura)
         {
             desenho.drawMode = SpriteDrawMode.Tiled;
             desenho.size = new Vector2(largura, desenho.sprite.bounds.size.y);
         }
 
-        private static SpriteRenderer Criar(Transform pai, string nome, Sprite sprite, Vector2 posicao, int ordem)
+        public static SpriteRenderer Criar(Transform pai, string nome, Sprite sprite, Vector2 posicao, int ordem)
         {
             var objeto = new GameObject(nome);
             objeto.transform.SetParent(pai, false);

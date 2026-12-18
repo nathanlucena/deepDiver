@@ -1,0 +1,11 @@
+# espuma, 4 quadros de 92x5, 368x5
+paleta:
+. = transparente
+a = #a5ecec cor
+b = #e8f4f2 cor
+grade:
+................................................................................................................................................................................................................................................................................................................................................................................
+....bbbb.....bbbbb.....bbb........bbbbbb......bbbb.......bbb.....bbbbbbb..........bbbb....bb......bbbb.....bbbbb.....bbb........bbbbbb......bbbb.......bbb.....bbbbbbb..........bbbb............bbbb.....bbbbb.....bbb........bbbbbb......bbbb.......bbb.....bbbbbbb..........bbbb........bbbb.....bbbbb.....bbb........bbbbbb......bbbb.......bbb.....bbbbbbb..........bbbb....
+bbbbaaaabbbbbaaaaabbbbbaaabbbbbbbbaaaaaabbbbbbaaaabbbbbbbaaabbbbbaaaaaaabbbbbbbbbbaaaabbbbaabbbbbbaaaabbbbbaaaaabbbbbaaabbbbbbbbaaaaaabbbbbbaaaabbbbbbbaaabbbbbaaaaaaabbbbbbbbbbaaaabbbbbbbbbbbbaaaabbbbbaaaaabbbbbaaabbbbbbbbaaaaaabbbbbbaaaabbbbbbbaaabbbbbaaaaaaabbbbbbbbbbaaaabbbbbbbbaaaabbbbbaaaaabbbbbaaabbbbbbbbaaaaaabbbbbbaaaabbbbbbbaaabbbbbaaaaaaabbbbbbbbbbaaaabbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+.......aaaaa..............aaaaa..............aaaaa..............aaaaa..............aaaaa.......aaaaa..............aaaaa..............aaaaa..............aaaaa..............aaaaa........aaaa..............aaaaa..............aaaaa..............aaaaa..............aaaaa...............aaaaa..............aaaaa..............aaaaa..............aaaaa..............aaaaa........

@@ -9,7 +9,8 @@ namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Configura a importação da pixel art: 16 pixels por unidade, Point, sem compressão, corta as
-    /// folhas em quadros e junta as peças do fundo e as do HUD em atlas. Rode depois de acrescentar uma imagem ou de mudar o número de quadros.
+    /// folhas em quadros e junta as peças do fundo, as da praia, as do HUD, as do menu e as das telas em atlas.
+    /// Rode depois de acrescentar uma imagem ou de mudar o número de quadros.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.ImportarArte.Importar
     /// </summary>
@@ -19,7 +20,7 @@ namespace DeepDiver.EditorTools
         private const int PixelsPorUnidade = 16;
 
         // As peças de cada uma destas pastas vão para uma textura só, para a Unity desenhá-las juntas.
-        private static readonly string[] PastasComAtlas = { "Fundo", "Hud" };
+        private static readonly string[] PastasComAtlas = { "Fundo", "Praia", "Hud", "Menu", "Telas" };
 
         private readonly struct Folha
         {
@@ -67,7 +68,25 @@ namespace DeepDiver.EditorTools
             new Folha("Fundo/cardume-abismo", 26),
             new Folha("Fundo/raio-fino"),
             new Folha("Fundo/raio-largo"),
+            new Folha("Praia/ceu-e-mar"),
+            new Folha("Praia/nuvem-1"),
+            new Folha("Praia/nuvem-2"),
+            new Folha("Praia/nuvem-3"),
+            new Folha("Praia/nuvem-4"),
+            new Folha("Praia/nuvens-do-horizonte"),
+            new Folha("Praia/ilha"),
+            new Folha("Praia/brilhos-do-mar", 180),
+            new Folha("Praia/raio-fino"),
+            new Folha("Praia/raio-largo"),
+            new Folha("Praia/espuma", 92),
+            new Folha("Praia/areia"),
+            new Folha("Praia/coqueiro", 60),
+            new Folha("Navio/navio"),
+            new Folha("Navio/navio-surgindo-folha", 96),
+            new Folha("Navio/bau"),
+            new Folha("Navio/bau-brilho-folha", 26),
             new Folha("Personagens/mergulhador", 48),
+            new Folha("Personagens/mergulhador-praia", 48),
             new Folha("Personagens/faca"),
             new Folha("Personagens/peixe-passivo", 32),
             new Folha("Personagens/peixe-agressivo", 40),
@@ -84,6 +103,50 @@ namespace DeepDiver.EditorTools
             new Folha("Hud/barra-a-cheia-creme"),
             new Folha("Hud/numeros-20px", 14, justo: true),
             new Folha("Hud/vezes-10px"),
+            new Folha("Hud/placa", borda: 3),
+            new Folha("Hud/coracao-cheio"),
+            new Folha("Hud/coracao-vazio"),
+            new Folha("Hud/peixe"),
+            new Folha("Hud/perola"),
+            new Folha("Hud/numeros-10px", 7, justo: true),
+            new Folha("Menu/logo-a"),
+            new Folha("Menu/botao-normal", borda: 3),
+            new Folha("Menu/botao-pressionado", borda: 4),
+            new Folha("Menu/jogar"),
+            new Folha("Menu/painel", borda: 2),
+            new Folha("Menu/divisa"),
+            new Folha("Menu/efeitos"),
+            new Folha("Menu/ambiente"),
+            new Folha("Menu/som-efeitos"),
+            new Folha("Menu/som-efeitos-mudo"),
+            new Folha("Menu/som-ambiente"),
+            new Folha("Menu/som-ambiente-mudo"),
+            new Folha("Menu/trilho", borda: 2),
+            new Folha("Menu/cheia", borda: 1),
+            new Folha("Menu/punho-normal"),
+            new Folha("Menu/punho-arrastado"),
+            new Folha("Menu/numeros-7px", 5),
+            new Folha("Telas/pausa-normal"),
+            new Folha("Telas/pausa-pressionado"),
+            new Folha("Telas/botao-azul-normal", borda: 3),
+            new Folha("Telas/botao-azul-pressionado", borda: 4),
+            new Folha("Telas/titulo-pausa"),
+            new Folha("Telas/aviso-1"),
+            new Folha("Telas/aviso-2"),
+            new Folha("Telas/aviso-3"),
+            new Folha("Telas/texto-continuar-escuro"),
+            new Folha("Telas/texto-recomecar-claro"),
+            new Folha("Telas/texto-menu-claro"),
+            new Folha("Telas/titulo-parabens"),
+            new Folha("Telas/frase-vitoria-a"),
+            new Folha("Telas/rotulo-perolas-da-fase"),
+            new Folha("Telas/rotulo-total-guardado"),
+            new Folha("Telas/texto-jogar-de-novo-escuro"),
+            new Folha("Telas/mais-10px"),
+            new Folha("Telas/numeros-10px", 7, justo: true),
+            new Folha("Telas/titulo-que-pena"),
+            new Folha("Telas/frase-derrota-a"),
+            new Folha("Telas/texto-recomecar-escuro"),
         };
 
         [MenuItem("DeepDiver/Arte/Configurar importação")]

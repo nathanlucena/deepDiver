@@ -1,10 +1,12 @@
-"""Tiles com bordas, rocha da base, bolhas, enfeites e pérola, em Assets/Sprites. Leva também as peças do fundo.
+"""Tiles com bordas, rocha da base, bolhas, enfeites e pérola, em Assets/Sprites. Leva também as peças do fundo, da praia e do navio.
 
 Uso: python cenario.py [previa.png]
 """
-import glob, os, shutil, sys
+import glob, json, os, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pixels import ler, cores, png, folha, hx, pasta, ARTE as R
+sys.path.append(f"{R}/icones")
+from tela import abrir
 CENARIO, FUNDO, EFEITOS, COLETAVEIS = (pasta("Sprites", n) for n in ("Cenario", "Fundo", "Efeitos", "Coletaveis"))
 spr = lambda n: ler(f"{R}/sprites/{n}.txt")
 MARINHO = hx("#101e46")
@@ -31,8 +33,13 @@ png(f"{COLETAVEIS}/perola.png", cores(*spr("perola")))
 # Alga em 2 quadros, balançando: o segundo é o primeiro espelhado.
 pal, g = spr("alga"); png(f"{CENARIO}/alga-balanco.png", folha([cores(pal, g), cores(pal, [l[::-1] for l in g])]))
 
-# Fundo vivo: as peças são desenhadas em fundo/ (fundo.py). Aqui elas só são copiadas.
-for origem in sorted(glob.glob(f"{R}/fundo/pecas/*.png")): shutil.copyfile(origem, f"{FUNDO}/{os.path.basename(origem)}")
+# Peças desenhadas em fundo/ (fundo.py), praia/ (praia.py) e navio/ (navio.py). Aqui elas só são copiadas.
+PRAIA, NAVIO = pasta("Sprites", "Praia"), pasta("Sprites", "Navio")
+for nome, destino in (("fundo", FUNDO), ("praia", PRAIA), ("navio", NAVIO)):
+    for origem in sorted(glob.glob(f"{R}/{nome}/pecas/*.png")): shutil.copyfile(origem, f"{destino}/{os.path.basename(origem)}")
+# Na praia os raios começam na superfície: perdem as linhas de cima, que ficariam no céu.
+for c in json.load(open(f"{R}/praia/pecas/praia.json", encoding="utf-8"))["camadas"]:
+    if "corte" in c: png(f"{PRAIA}/{c['peca']}.png", abrir(f"{R}/fundo/pecas/{c['peca']}.png")[c["corte"]:])
 # Bolhas em 3 tamanhos, numa folha de 8x8.
 B = {".": None, "o": hx("#c8f0f5"), "w": hx("#ffffff"), "d": hx("#7cc4e0")}
 b = [["........"] * 2 + ["...oo...", "..o..o..", "..o..d..", "...dd..."] + ["........"] * 2,

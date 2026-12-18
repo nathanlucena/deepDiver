@@ -1,0 +1,663 @@
+{
+ "unidade": "px de arte; 1 px = 2 dp = 2 unidades do Canvas de 360x640, Match 0",
+ "largura_do_painel": 148,
+ "painel": "peça painel do menu (9 fatias, borda 2), centrado na tela inteira, na horizontal e na vertical",
+ "veu": {
+  "cor": "#102654",
+  "opacidade": 0.72,
+  "cobre": "a tela inteira, por cima da fase e do HUD"
+ },
+ "nove_fatias": {
+  "botao-normal": 3,
+  "botao-pressionado": 4,
+  "painel": 2,
+  "botao-azul-normal": 3,
+  "botao-azul-pressionado": 4
+ },
+ "do_menu": [
+  "painel",
+  "botao-normal",
+  "botao-pressionado"
+ ],
+ "numeros": {
+  "pecas": "numeros-10px do HUD (já no jogo) e mais-10px",
+  "espaco": 1,
+  "limite_fase": 999,
+  "limite_total": 99999
+ },
+ "pressionado_desce": 1,
+ "entrar": {
+  "segundos": 0.2,
+  "veu_segundos": 0.15,
+  "sobe": 6,
+  "curva": "1 - (1 - t)^2",
+  "opacidade": "t",
+  "toque_so_depois": true
+ },
+ "sair": {
+  "segundos": 0.15,
+  "desce": 0,
+  "opacidade": "1 - t",
+  "so_em": "Continuar; Menu e Recomeçar usam a cortina de água"
+ },
+ "pausa_no_hud": {
+  "peca_normal": "pausa-normal",
+  "peca_pressionado": "pausa-pressionado",
+  "xywh_na_area_segura": [
+   158,
+   2,
+   20,
+   18
+  ],
+  "toque": [
+   152,
+   0,
+   28,
+   26
+  ]
+ },
+ "telas": {
+  "vitoria-A": {
+   "titulo": {
+    "peca": "titulo-parabens",
+    "xywh": [
+     21,
+     6,
+     105,
+     20
+    ]
+   },
+   "frase": {
+    "peca": "frase-vitoria-a",
+    "xywh": [
+     16,
+     30,
+     115,
+     10
+    ]
+   },
+   "contas": {
+    "fase": {
+     "rotulo": [
+      8,
+      51,
+      66,
+      10
+     ],
+     "rotulo_peca": "rotulo-perolas-da-fase",
+     "perola_y": 48,
+     "perola_wh": [
+      16,
+      16
+     ],
+     "numero_direita": 140,
+     "numero_y": 51,
+     "numero_cor": "#e8f4f2",
+     "perola_ate_o_numero": 3,
+     "sinal": "+ antes do número, só acima de 0"
+    },
+    "divisa": [
+     8,
+     68,
+     132,
+     1
+    ],
+    "total": {
+     "rotulo": [
+      8,
+      75,
+      64,
+      10
+     ],
+     "rotulo_peca": "rotulo-total-guardado",
+     "perola_y": 72,
+     "perola_wh": [
+      16,
+      16
+     ],
+     "numero_direita": 140,
+     "numero_y": 75,
+     "numero_cor": "#f9e6a6",
+     "perola_ate_o_numero": 3
+    }
+   },
+   "botoes": [
+    {
+     "peca": "botao",
+     "xywh": [
+      8,
+      98,
+      132,
+      32
+     ],
+     "texto": "texto-jogar-de-novo-escuro",
+     "texto_xy": [
+      26,
+      108
+     ],
+     "toque": [
+      8,
+      98,
+      132,
+      32
+     ]
+    },
+    {
+     "peca": "botao-azul",
+     "xywh": [
+      8,
+      136,
+      132,
+      28
+     ],
+     "texto": "texto-menu-claro",
+     "texto_xy": [
+      57,
+      144
+     ],
+     "toque": [
+      8,
+      136,
+      132,
+      28
+     ]
+    }
+   ],
+   "altura": 172
+  },
+  "vitoria-B": {
+   "titulo": {
+    "peca": "titulo-tesouro",
+    "xywh": [
+     29,
+     6,
+     90,
+     20
+    ]
+   },
+   "frase": {
+    "peca": "frase-vitoria-b",
+    "xywh": [
+     29,
+     30,
+     89,
+     10
+    ]
+   },
+   "contas": {
+    "fase": {
+     "rotulo": [
+      8,
+      51,
+      66,
+      10
+     ],
+     "rotulo_peca": "rotulo-perolas-da-fase",
+     "perola_y": 48,
+     "perola_wh": [
+      16,
+      16
+     ],
+     "numero_direita": 140,
+     "numero_y": 51,
+     "numero_cor": "#e8f4f2",
+     "perola_ate_o_numero": 3,
+     "sinal": "+ antes do número, só acima de 0"
+    },
+    "divisa": [
+     8,
+     68,
+     132,
+     1
+    ],
+    "total": {
+     "rotulo": [
+      8,
+      75,
+      64,
+      10
+     ],
+     "rotulo_peca": "rotulo-total-guardado",
+     "perola_y": 72,
+     "perola_wh": [
+      16,
+      16
+     ],
+     "numero_direita": 140,
+     "numero_y": 75,
+     "numero_cor": "#f9e6a6",
+     "perola_ate_o_numero": 3
+    }
+   },
+   "botoes": [
+    {
+     "peca": "botao",
+     "xywh": [
+      8,
+      98,
+      132,
+      32
+     ],
+     "texto": "texto-jogar-de-novo-escuro",
+     "texto_xy": [
+      26,
+      108
+     ],
+     "toque": [
+      8,
+      98,
+      132,
+      32
+     ]
+    },
+    {
+     "peca": "botao-azul",
+     "xywh": [
+      8,
+      136,
+      132,
+      28
+     ],
+     "texto": "texto-menu-claro",
+     "texto_xy": [
+      57,
+      144
+     ],
+     "toque": [
+      8,
+      136,
+      132,
+      28
+     ]
+    }
+   ],
+   "altura": 172
+  },
+  "derrota-A": {
+   "titulo": {
+    "peca": "titulo-que-pena",
+    "xywh": [
+     23,
+     6,
+     102,
+     20
+    ]
+   },
+   "frase": {
+    "peca": "frase-derrota-a",
+    "xywh": [
+     8,
+     30,
+     132,
+     10
+    ]
+   },
+   "contas": {
+    "fase": {
+     "rotulo": [
+      8,
+      51,
+      66,
+      10
+     ],
+     "rotulo_peca": "rotulo-perolas-da-fase",
+     "perola_y": 48,
+     "perola_wh": [
+      16,
+      16
+     ],
+     "numero_direita": 140,
+     "numero_y": 51,
+     "numero_cor": "#e8f4f2",
+     "perola_ate_o_numero": 3,
+     "sinal": "+ antes do número, só acima de 0"
+    },
+    "divisa": [
+     8,
+     68,
+     132,
+     1
+    ],
+    "total": {
+     "rotulo": [
+      8,
+      75,
+      64,
+      10
+     ],
+     "rotulo_peca": "rotulo-total-guardado",
+     "perola_y": 72,
+     "perola_wh": [
+      16,
+      16
+     ],
+     "numero_direita": 140,
+     "numero_y": 75,
+     "numero_cor": "#f9e6a6",
+     "perola_ate_o_numero": 3
+    }
+   },
+   "botoes": [
+    {
+     "peca": "botao",
+     "xywh": [
+      8,
+      98,
+      132,
+      32
+     ],
+     "texto": "texto-recomecar-escuro",
+     "texto_xy": [
+      37,
+      108
+     ],
+     "toque": [
+      8,
+      98,
+      132,
+      32
+     ]
+    },
+    {
+     "peca": "botao-azul",
+     "xywh": [
+      8,
+      136,
+      132,
+      28
+     ],
+     "texto": "texto-menu-claro",
+     "texto_xy": [
+      57,
+      144
+     ],
+     "toque": [
+      8,
+      136,
+      132,
+      28
+     ]
+    }
+   ],
+   "altura": 172
+  },
+  "derrota-B": {
+   "titulo": {
+    "peca": "titulo-ops",
+    "xywh": [
+     53,
+     6,
+     42,
+     20
+    ]
+   },
+   "frase": {
+    "peca": "frase-derrota-b",
+    "xywh": [
+     20,
+     30,
+     107,
+     10
+    ]
+   },
+   "contas": {
+    "fase": {
+     "rotulo": [
+      8,
+      51,
+      66,
+      10
+     ],
+     "rotulo_peca": "rotulo-perolas-da-fase",
+     "perola_y": 48,
+     "perola_wh": [
+      16,
+      16
+     ],
+     "numero_direita": 140,
+     "numero_y": 51,
+     "numero_cor": "#e8f4f2",
+     "perola_ate_o_numero": 3,
+     "sinal": "+ antes do número, só acima de 0"
+    },
+    "divisa": [
+     8,
+     68,
+     132,
+     1
+    ],
+    "total": {
+     "rotulo": [
+      8,
+      75,
+      64,
+      10
+     ],
+     "rotulo_peca": "rotulo-total-guardado",
+     "perola_y": 72,
+     "perola_wh": [
+      16,
+      16
+     ],
+     "numero_direita": 140,
+     "numero_y": 75,
+     "numero_cor": "#f9e6a6",
+     "perola_ate_o_numero": 3
+    }
+   },
+   "botoes": [
+    {
+     "peca": "botao",
+     "xywh": [
+      8,
+      98,
+      132,
+      32
+     ],
+     "texto": "texto-recomecar-escuro",
+     "texto_xy": [
+      37,
+      108
+     ],
+     "toque": [
+      8,
+      98,
+      132,
+      32
+     ]
+    },
+    {
+     "peca": "botao-azul",
+     "xywh": [
+      8,
+      136,
+      132,
+      28
+     ],
+     "texto": "texto-menu-claro",
+     "texto_xy": [
+      57,
+      144
+     ],
+     "toque": [
+      8,
+      136,
+      132,
+      28
+     ]
+    }
+   ],
+   "altura": 172
+  },
+  "pausa-com-aviso": {
+   "titulo": {
+    "peca": "titulo-pausa",
+    "xywh": [
+     42,
+     6,
+     63,
+     20
+    ]
+   },
+   "aviso": {
+    "perola": [
+     8,
+     70,
+     16,
+     16
+    ],
+    "linha1": [
+     28,
+     68,
+     72,
+     10
+    ],
+    "numero_x": 28,
+    "numero_y": 79,
+    "linha2_y": 78,
+    "numero": "numeros-7px do menu, em creme",
+    "linha2_depois_do_numero": 3,
+    "linha2_plural": "aviso-2",
+    "linha2_singular": "aviso-3",
+    "so_com_perolas": true
+   },
+   "botoes": [
+    {
+     "peca": "botao",
+     "xywh": [
+      8,
+      30,
+      132,
+      32
+     ],
+     "texto": "texto-continuar-escuro",
+     "texto_xy": [
+      42,
+      40
+     ],
+     "toque": [
+      8,
+      30,
+      132,
+      32
+     ]
+    },
+    {
+     "peca": "botao-azul",
+     "xywh": [
+      8,
+      94,
+      132,
+      28
+     ],
+     "texto": "texto-recomecar-claro",
+     "texto_xy": [
+      37,
+      102
+     ],
+     "toque": [
+      8,
+      94,
+      132,
+      28
+     ]
+    },
+    {
+     "peca": "botao-azul",
+     "xywh": [
+      8,
+      128,
+      132,
+      28
+     ],
+     "texto": "texto-menu-claro",
+     "texto_xy": [
+      57,
+      136
+     ],
+     "toque": [
+      8,
+      128,
+      132,
+      28
+     ]
+    }
+   ],
+   "altura": 164
+  },
+  "pausa-sem-perolas": {
+   "titulo": {
+    "peca": "titulo-pausa",
+    "xywh": [
+     42,
+     6,
+     63,
+     20
+    ]
+   },
+   "botoes": [
+    {
+     "peca": "botao",
+     "xywh": [
+      8,
+      30,
+      132,
+      32
+     ],
+     "texto": "texto-continuar-escuro",
+     "texto_xy": [
+      42,
+      40
+     ],
+     "toque": [
+      8,
+      30,
+      132,
+      32
+     ]
+    },
+    {
+     "peca": "botao-azul",
+     "xywh": [
+      8,
+      68,
+      132,
+      28
+     ],
+     "texto": "texto-recomecar-claro",
+     "texto_xy": [
+      37,
+      76
+     ],
+     "toque": [
+      8,
+      68,
+      132,
+      28
+     ]
+    },
+    {
+     "peca": "botao-azul",
+     "xywh": [
+      8,
+      102,
+      132,
+      28
+     ],
+     "texto": "texto-menu-claro",
+     "texto_xy": [
+      57,
+      110
+     ],
+     "toque": [
+      8,
+      102,
+      132,
+      28
+     ]
+    }
+   ],
+   "altura": 138
+  }
+ }
+}
