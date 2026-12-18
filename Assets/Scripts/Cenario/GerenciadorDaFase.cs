@@ -43,6 +43,16 @@ namespace DeepDiver.Cenario
 
         public EstadoDaFase Estado { get; private set; } = EstadoDaFase.Jogando;
 
+        /// <summary>
+        /// Pausa do jogador, por cima do estado: ela congela o Jogando ou o RumoAoBau e devolve o mesmo
+        /// estado no Continuar. Com o tempo parado, nada na fase muda o estado enquanto ela dura.
+        /// </summary>
+        public bool Pausada { get; private set; }
+
+        /// <summary>Só o jogo andando pausa: não na abertura, nem depois do fim, nem já pausado.</summary>
+        public bool PodePausar =>
+            !Pausada && (Estado == EstadoDaFase.Jogando || Estado == EstadoDaFase.RumoAoBau);
+
         // A fase começa na hora, a menos que alguém chame o Esperar antes do Start.
         private void Awake() => MudarEstado(EstadoDaFase.Jogando);
 
@@ -75,13 +85,39 @@ namespace DeepDiver.Cenario
             }
         }
 
-        // Só aqui se decide se o tempo do jogo anda. Com ele parado, nada nada, nasce, ataca ou conta, e os
-        // gestos não valem.
+        /// <summary>Congela a fase. Devolve falso se ela não pode pausar agora.</summary>
+        public bool Pausar()
+        {
+            if (!PodePausar)
+            {
+                return false;
+            }
+            Pausada = true;
+            AcertarTempo();
+            return true;
+        }
+
+        /// <summary>Solta a fase pausada, no estado em que ela estava.</summary>
+        public void Continuar()
+        {
+            if (Pausada)
+            {
+                Pausada = false;
+                AcertarTempo();
+            }
+        }
+
         private void MudarEstado(EstadoDaFase novo)
         {
             Estado = novo;
-            // No RumoAoBau o tempo anda: o mergulhador ainda nada até o baú.
-            bool parada = novo == EstadoDaFase.Esperando || novo == EstadoDaFase.Vencida;
+            AcertarTempo();
+        }
+
+        // Só aqui se decide se o tempo do jogo anda. Com ele parado, nada nada, nasce, ataca ou conta, e os
+        // gestos não valem. No RumoAoBau o tempo anda: o mergulhador ainda nada até o baú.
+        private void AcertarTempo()
+        {
+            bool parada = Pausada || Estado == EstadoDaFase.Esperando || Estado == EstadoDaFase.Vencida;
             Time.timeScale = parada ? 0f : 1f;
         }
 

@@ -9,7 +9,7 @@ namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Configura a importação da pixel art: 16 pixels por unidade, Point, sem compressão, corta as
-    /// folhas em quadros e junta as peças do fundo, as da praia, as do HUD e as do menu em atlas.
+    /// folhas em quadros e junta as peças do fundo, as da praia, as do HUD, as do menu e as das telas em atlas.
     /// Rode depois de acrescentar uma imagem ou de mudar o número de quadros.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.ImportarArte.Importar
@@ -20,7 +20,7 @@ namespace DeepDiver.EditorTools
         private const int PixelsPorUnidade = 16;
 
         // As peças de cada uma destas pastas vão para uma textura só, para a Unity desenhá-las juntas.
-        private static readonly string[] PastasComAtlas = { "Fundo", "Praia", "Hud", "Menu" };
+        private static readonly string[] PastasComAtlas = { "Fundo", "Praia", "Hud", "Menu", "Telas" };
 
         private readonly struct Folha
         {
@@ -126,6 +126,17 @@ namespace DeepDiver.EditorTools
             new Folha("Menu/punho-normal"),
             new Folha("Menu/punho-arrastado"),
             new Folha("Menu/numeros-7px", 5),
+            new Folha("Telas/pausa-normal"),
+            new Folha("Telas/pausa-pressionado"),
+            new Folha("Telas/botao-azul-normal", borda: 3),
+            new Folha("Telas/botao-azul-pressionado", borda: 4),
+            new Folha("Telas/titulo-pausa"),
+            new Folha("Telas/aviso-1"),
+            new Folha("Telas/aviso-2"),
+            new Folha("Telas/aviso-3"),
+            new Folha("Telas/texto-continuar-escuro"),
+            new Folha("Telas/texto-recomecar-claro"),
+            new Folha("Telas/texto-menu-claro"),
         };
 
         [MenuItem("DeepDiver/Arte/Configurar importação")]

@@ -30,7 +30,7 @@ Jogo mobile 2D (Android, tela vertical) de um mergulhador que caça peixes num m
 | `Assets/Settings` | Assets do URP e as configurações da câmera: `ConfiguracaoFaseTeste` e `ConfiguracaoPraia` |
 | `Assets/Editor` | Scripts de editor (menu **DeepDiver**) |
 | `pixel-art` | Fontes da arte e dos sons: desenhos em texto e os scripts Python que geram os arquivos |
-| `design` | Guia de design das telas e as peças do HUD e do menu, com os scripts Python que geram os arquivos |
+| `design` | Guia de design das telas e as peças do HUD, do menu e das telas da fase, com os scripts Python que geram os arquivos |
 
 As pastas vazias têm um `.gitkeep`, para o `.meta` da pasta não ficar órfão num clone novo.
 
@@ -81,7 +81,9 @@ A distância mínima fica em `Assets/Settings/ConfigGestos.asset`, em **polegada
 
 No teclado, cada seta vale um deslize e o espaço vale um toque, pelos mesmos eventos. Cada aperto gera um gesto só, mesmo com outra seta já pressionada. Por isso as setas usam as ações `Deslize...`, e não a `Direcao`, que soma as quatro teclas num vetor.
 
-O dedo que já estava na tela quando a fase abriu, vindo do menu, não vira gesto. O dedo que encosta com o jogo parado (na abertura ou depois da vitória) também não, mesmo se soltar com o jogo andando. O próximo toque já vale.
+O dedo que já estava na tela quando a fase abriu, vindo do menu, não vira gesto. O dedo que encosta com o jogo parado (na abertura, na pausa ou depois da vitória) também não, mesmo se soltar com o jogo andando, e nem o que já estava na tela quando o jogo parou. O próximo toque já vale.
+
+O dedo que começa numa peça que recebe toque (o botão de pausa ou uma tela aberta) também não vira gesto.
 
 Com **Log De Teste** ligado no componente, o Console mostra cada gesto lido (`[Gestos] Deslize: Cima`).
 
@@ -313,7 +315,7 @@ Para acompanhar pelo Console, o `Combo` escreve `[Combo] 3` ao somar e `[Combo] 
 
 ## HUD
 
-O objeto `Hud` da cena é a barra do topo: a vida do mergulhador, os peixes que faltam, o combo e as pérolas da fase. O canto de cima, à direita, fica livre para o botão de pausa.
+O objeto `Hud` da cena é a barra do topo: a vida do mergulhador, os peixes que faltam, o combo, as pérolas da fase e o botão de pausa, no canto de cima, à direita.
 
 | Objeto | O que faz |
 |---|---|
@@ -323,6 +325,7 @@ O objeto `Hud` da cena é a barra do topo: a vida do mergulhador, os peixes que 
 | `Hud/AreaSegura/Peixes` | O componente `PeixesNaTela` mostra quantos faltam derrotar: os vivos, o que está em aviso e os que vão nascer. Vai até 99 |
 | `Hud/AreaSegura/Perolas` | O componente `PerolasNaTela` mostra as pérolas pegas nesta fase, até 9999. A placa fica presa à direita e cresce para a esquerda |
 | `Hud/AreaSegura/Combo` | O componente `ComboNaTela` escuta o `Combo` e desenha a placa, o número e a barra. Tem um Canvas só dele, para a barra não refazer o resto do HUD |
+| `Hud/AreaSegura/Pausa` | O botão de pausa (componente `Botao`), 40x36 dp, com uma área de toque de 56x52 dp que vai até o canto da área segura. Montado pelo `MontarTelas`. Fica pressionado enquanto a pausa está aberta e não aperta fora do `Jogando` e do `RumoAoBau` |
 
 O que aparece do combo:
 
@@ -395,7 +398,9 @@ O objeto `GerenciadorDaFase` da cena decide quando a fase anda. O estado dele (`
 | `Vencida` | Mergulhador chegou ao baú | Parado |
 | `Perdida` | Mergulhador morto | Andando, até recomeçar |
 
-Só o método `MudarEstado` mexe no `Time.timeScale`. Com o tempo parado, nada nada, nasce, avisa, ataca ou conta, e os gestos não valem. Uma pausa nova (DIVE-40) deve entrar nesse mesmo cálculo, e não mudar o `Time.timeScale` por fora. Ao sair da cena, o `GerenciadorDaFase` volta o tempo para 1: quem for da fase para a praia encontra o tempo andando.
+Só o `GerenciadorDaFase` mexe no `Time.timeScale`, num lugar só (`AcertarTempo`), que junta o estado e a pausa. Com o tempo parado, nada nada, nasce, avisa, ataca ou conta, e os gestos não valem. Ao sair da cena, o `GerenciadorDaFase` volta o tempo para 1: quem for da fase para a praia encontra o tempo andando.
+
+A pausa do jogador fica por cima do estado (`Pausada`): `Pausar()` congela a fase só no `Jogando` e no `RumoAoBau` (`PodePausar`), e `Continuar()` devolve o mesmo estado. Na abertura (`Esperando`) e depois do fim (`Vencida` e `Perdida`) ela não abre. Veja [Pausa](#pausa).
 
 Quem quiser segurar a fase chama `Esperar()` logo depois de a cena carregar (no `SceneManager.sceneLoaded`, antes do `Start` dos objetos) e `Comecar()` quando ela puder andar. A fase não sabe nada da praia.
 
@@ -405,6 +410,43 @@ A fase termina uma vez só:
 - **Derrota:** quando o mergulhador morre, mesmo a caminho do baú, o evento `AoPerder` dispara, o Console mostra `[Fase] Derrota` e a fase recomeça do zero, com todos os peixes, depois de 2 segundos (campo **Tempo Para Recomecar**). Morto, ele não responde aos gestos.
 
 Com o jogo pausado, os gestos e as teclas não fazem nada.
+
+## Telas da fase
+
+As telas que abrem por cima do jogo seguem o `design/telas/` (medidas no `pecas/telas.json`, peças copiadas para `Assets/Sprites/Telas` pelo `design/telas/para_unity.py`). Monte com **DeepDiver > Cena > Montar telas**.
+
+| Objeto da `Fase_Teste` | O que faz |
+|---|---|
+| `Telas` | Canvas por cima do HUD (ordem 10), na mesma escala dele |
+| `Telas/Pausa` | Os componentes `TelaDaPausa` e `PainelDaTela` |
+| `Telas/Pausa/Veu` | Cobre a tela inteira, por cima da fase e do HUD, e segura o dedo: com a tela aberta, nada passa para o jogo |
+| `Telas/Pausa/Painel` | O painel do menu, no centro da tela inteira, com o título, os botões e o aviso das pérolas |
+| `Passagem` | Canvas por cima de tudo (ordem 100), com o componente `SaidaDaFase` e a cortina de água |
+| `EventSystem` | Leva o toque às peças, com o Input System novo |
+
+O `PainelDaTela` faz a entrada e a saída de toda tela, no relógio de verdade: o véu escurece em 0,15 s, o painel sobe 6 pixels da arte (12 dp) e aparece em 0,2 s, e só então os botões valem. Um dedo que encosta durante a entrada cai no véu e não aperta nada, mesmo se soltar depois em cima de um botão. Depois de um botão valer, a tela não recebe mais toque: o toque duplo vale uma vez.
+
+O véu do desenho tem 72% de opacidade, misturado em sRGB. O projeto usa espaço linear, que mistura de outro jeito e deixa o véu mais claro: por isso o `Veu` usa 86%, a opacidade que mais se aproxima do desenho (diferença média de 5 em 255 por cor na fase de teste). O painel, os botões e o botão de pausa saem iguais ao desenho, pixel a pixel.
+
+### Pausa
+
+| Como abre | Quando |
+|---|---|
+| Botão de pausa do HUD | Só no `Jogando` e no `RumoAoBau`. Na abertura e depois do fim ele fica na tela, mas não aperta |
+| Sozinha | Quando o jogo vai para o segundo plano ou perde o foco (a cortina de notificações do Android, por exemplo; no Editor, trocar de programa), nos mesmos estados |
+
+Com a pausa aberta, o jogo fica parado (`GerenciadorDaFase.Pausar`), o botão do HUD fica pressionado e o som abaixa (veja [Sons](#sons)).
+
+| Botão | O que faz |
+|---|---|
+| Continuar | O painel e o véu somem em 0,15 s e só então o jogo volta, no mesmo estado |
+| Recomeçar | A cortina de água cobre a tela e a fase recomeça do andar 1, sem a abertura. A fase nova espera a cortina sair para andar |
+| Menu | A cortina cobre a tela e o jogo volta para a praia, com o menu no céu e a abertura pronta para o próximo Jogar |
+| Voltar do Android | Com a pausa aberta, o mesmo que Continuar. No Editor, a tecla Esc. Fora da pausa, o jogo não trata o voltar |
+
+Quando a fase tem pérolas, o painel mostra o aviso "Sair agora perde N pérolas da fase." (no singular com 1, até 999) entre o Continuar e o Recomeçar, e o painel cresce. Recomeçar e Menu não guardam as pérolas da fase, sem pedir confirmação: só o fim da fase passa pelo `Guardar` (veja [Pérolas](#pérolas)).
+
+Recomeçar e Menu usam a mesma cortina da abertura: o jogador já conhece essa passagem, e ela esconde a troca de cena. A `SaidaDaFase` leva o Canvas `Passagem` junto para a cena nova enquanto ela carrega e se apaga quando a cortina sai.
 
 ## Sons
 
@@ -430,8 +472,12 @@ Os ajustes ficam em `Assets/Settings/ConfigAudio.asset`:
 | Volume Do Golpe | 0,35 | Volume do golpe de ar em relação aos outros efeitos |
 | Volume Do Ambiente | 0,35 | Som de água ao fundo, separado dos efeitos, até o jogador escolher outro volume no menu |
 | Tempo De Transicao | 1,05 | Segundos que o som de água leva do silêncio ao volume dele, e na volta, seja qual for o volume. Precisa ser menor que o tempo até a fase recomeçar |
+| Ambiente Na Pausa | 0,4 | Parte do volume do som de água que continua com o jogo pausado |
+| Tempo Para Abafar | 0,3 | Segundos do som de água, do silêncio ao volume todo, ao baixar na pausa e ao voltar no Continuar |
 
 O som de água (`ambiente`, 12 s) toca sem parar e começa do silêncio. Na derrota ele some antes de a fase recomeçar, e a cena nova o começa de novo, então nunca há dois ao mesmo tempo. Na vitória ele continua. Depois do Jogar, ele some em 0,3 s enquanto a cortina cobre a praia, e o da fase volta do silêncio enquanto ela descobre.
+
+Na pausa (`SaidaDeSom.Abafar`), o efeito que estiver tocando para onde está e volta do mesmo ponto no Continuar, e o som de água baixa para 40% do volume, sem sumir: o jogo parado continua debaixo da água. Nenhum som novo toca na pausa. Recomeçar e Menu calam o som de água enquanto a cortina cobre a tela.
 
 ### Volumes
 
@@ -692,7 +738,8 @@ Cada um pode ser rodado de novo pelo menu ou em batchmode com `-executeMethod`:
 | DeepDiver > Cena > Montar menu | `DeepDiver.EditorTools.MontarMenu.Montar` | Monta na `Praia` o menu, o toque, o som e a abertura (cortina e passagem para a fase) pelo `menu.json`, e acerta as cenas do build |
 | DeepDiver > Cena > Montar navio e baú | `DeepDiver.EditorTools.MontarNavio.Montar` | Cria ou ajusta o prefab `NavioComBau` pelo `navio.json` e liga o fim da fase no baú (`ChegadaAoBau`) na `Fase_Teste` |
 | DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas, a área segura, a vida, os peixes, as pérolas e o combo na barra do topo |
-| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo, da praia, do HUD e do menu |
+| DeepDiver > Cena > Montar telas | `DeepDiver.EditorTools.MontarTelas.MontarNaFaseTeste` | Monta na `Fase_Teste`, pelo `telas.json`, o botão de pausa no HUD, a pausa e a cortina de saída da fase. Rode depois do Montar HUD |
+| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | Ajustes de importação da pixel art, corte das folhas em quadros e atlas do fundo, da praia, do HUD, do menu e das telas |
 | DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Ajustes de importação dos sons |
 | DeepDiver > Arte > Montar animações | `DeepDiver.EditorTools.MontarAnimacoes.Montar` | Atualiza os clips pelo `pixel-art/animacoes.json` |
 

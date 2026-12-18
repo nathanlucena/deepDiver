@@ -61,9 +61,7 @@ namespace DeepDiver.Entrada
             controles.Jogo.DeslizeBaixo.performed -= AoApertarBaixo;
             controles.Jogo.Acao.performed -= AoApertarEspaco;
             controles.Jogo.Disable();
-            ponteiro = null;
-            comecou = false;
-            terminou = false;
+            Esquecer();
         }
 
         private void OnDestroy()
@@ -117,6 +115,13 @@ namespace DeepDiver.Entrada
 
         private void Update()
         {
+            // O dedo que estava na tela quando o jogo parou (na pausa, por exemplo) não vale mais, mesmo se
+            // soltar depois de o jogo voltar.
+            if (JogoPausado)
+            {
+                Esquecer();
+                return;
+            }
             if (comecou)
             {
                 comecou = false;
@@ -141,6 +146,13 @@ namespace DeepDiver.Entrada
             {
                 Tocar();
             }
+        }
+
+        private void Esquecer()
+        {
+            ponteiro = null;
+            comecou = false;
+            terminou = false;
         }
 
         /// <summary>

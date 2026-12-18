@@ -22,7 +22,9 @@ namespace DeepDiver.Audio
         // Quanto do volume escolhido o ambiente já alcançou, de 0 a 1.
         private float subida;
         private bool calado;
-        private float tempoParaCalar;
+        private bool abafado;
+        // Segundos da mudança de volume em andamento, do silêncio ao volume todo.
+        private float tempoDaMudanca;
 
         public VolumeEscolhido VolumeDosEfeitos { get; private set; }
         public VolumeEscolhido VolumeDoAmbiente { get; private set; }
@@ -37,6 +39,8 @@ namespace DeepDiver.Audio
         private void OnEnable()
         {
             calado = false;
+            abafado = false;
+            tempoDaMudanca = config.TempoDeTransicao;
             subida = 0f;
             saidaDoAmbiente.clip = ambiente;
             saidaDoAmbiente.loop = true;
@@ -46,9 +50,9 @@ namespace DeepDiver.Audio
 
         private void Update()
         {
-            float tempo = calado ? tempoParaCalar : config.TempoDeTransicao;
-            float passo = Mathf.Min(Time.unscaledDeltaTime, MaiorQuadro) / tempo;
-            subida = Mathf.MoveTowards(subida, calado ? 0f : 1f, passo);
+            float alvo = calado ? 0f : abafado ? config.AmbienteNaPausa : 1f;
+            float passo = Mathf.Min(Time.unscaledDeltaTime, MaiorQuadro) / tempoDaMudanca;
+            subida = Mathf.MoveTowards(subida, alvo, passo);
             saidaDoAmbiente.volume = subida * VolumeDoAmbiente.Valor;
         }
 
@@ -64,7 +68,28 @@ namespace DeepDiver.Audio
         public void CalarAmbiente(float? segundos = null)
         {
             calado = true;
-            tempoParaCalar = Mathf.Max(segundos ?? config.TempoDeTransicao, 0.01f);
+            tempoDaMudanca = Mathf.Max(segundos ?? config.TempoDeTransicao, 0.01f);
+        }
+
+        /// <summary>
+        /// Na pausa: os efeitos param onde estão e o som de água baixa, sem sumir. Com falso, tudo volta.
+        /// </summary>
+        public void Abafar(bool abafar)
+        {
+            if (abafar == abafado)
+            {
+                return;
+            }
+            abafado = abafar;
+            tempoDaMudanca = config.TempoParaAbafar;
+            if (abafar)
+            {
+                saidaDosEfeitos.Pause();
+            }
+            else
+            {
+                saidaDosEfeitos.UnPause();
+            }
         }
     }
 }
