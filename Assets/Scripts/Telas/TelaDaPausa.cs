@@ -107,6 +107,13 @@ namespace DeepDiver.Telas
 
         private void Pausar()
         {
+            // Saindo do Continuar, a fase ainda está pausada e o PodePausar recusa: sem isto, o jogo voltaria
+            // a andar com o app fora de foco. A tela volta e o jogo continua parado.
+            if (tela.Saindo)
+            {
+                tela.CancelarSaida();
+                return;
+            }
             if (!gerenciador.Pausar())
             {
                 return;

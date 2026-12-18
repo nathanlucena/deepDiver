@@ -21,7 +21,8 @@ namespace DeepDiver.Telas
         [Tooltip("Vitória abre quando o mergulhador chega ao baú; derrota, quando ele morre.")]
         [SerializeField] private Fim fim;
 
-        [Tooltip("Segundos entre o fim e a tela, no tempo do jogo. Na derrota, a Topete termina de morrer antes.")]
+        [Tooltip("Segundos entre o fim e a tela, no relógio de verdade: na vitória o jogo já está parado. " +
+                 "Na derrota, a Topete termina de morrer antes.")]
         [SerializeField, Min(0f)] private float espera;
 
         [SerializeField] private GerenciadorDaFase gerenciador;
@@ -67,7 +68,8 @@ namespace DeepDiver.Telas
         {
             if (espera > 0f)
             {
-                yield return new WaitForSeconds(espera);
+                // Na vitória o timeScale é 0: o WaitForSeconds nunca terminaria.
+                yield return new WaitForSecondsRealtime(espera);
             }
             MostrarPerolas(fase.Perolas.Quantidade, CarteiraDePerolas.Total);
             tela.Abrir();

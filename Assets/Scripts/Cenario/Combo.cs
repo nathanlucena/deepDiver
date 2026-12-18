@@ -6,8 +6,9 @@ namespace DeepDiver.Cenario
 {
     /// <summary>
     /// Conta os peixes derrotados em sequência. Cada um soma 1 e enche a barra de tempo; quando ela
-    /// esvazia, o combo volta a zero. No fim da fase ele para como está: na vitória porque o jogo
-    /// pausa, e na derrota porque deixa de contar.
+    /// esvazia, o combo volta a zero. Na derrota ele para como está e deixa de contar. Na vitória o
+    /// tempo ainda anda até o baú (RumoAoBau): a barra segue esvaziando no caminho e pode zerar o
+    /// combo antes de o jogo parar.
     /// </summary>
     // Antes dos outros, para assinar a morte do peixe primeiro: no AoVencer, o último peixe já está somado.
     [DefaultExecutionOrder(-10)]
