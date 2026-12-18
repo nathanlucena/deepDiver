@@ -12,6 +12,11 @@ namespace DeepDiver.Peixes
         [Tooltip("Velocidade ao perseguir o mergulhador. Só o peixe agressivo usa.")]
         [SerializeField, Min(0f)] private float velocidadePerseguicao = 2f;
 
+        [Tooltip("Só o agressivo usa. Persegue só com o centro do mergulhador até esta parte da altura dele acima " +
+                 "ou abaixo do próprio centro: 0,5 = metade da altura, para cima e para baixo. A altura é lida do " +
+                 "colisor do mergulhador durante o jogo.")]
+        [SerializeField, Min(0f)] private float fatorDaAlturaNaPerseguicao = 0.5f;
+
         [Tooltip("Do centro até a ponta de cima ou de baixo do desenho, em unidades, no maior quadro (inclui a derrota). " +
                  "Mantém o desenho fora dos pisos.")]
         [SerializeField, Min(0f)] private float meiaAlturaDoDesenho = 0.6875f;
@@ -38,6 +43,7 @@ namespace DeepDiver.Peixes
 
         public float Velocidade => velocidade;
         public float VelocidadePerseguicao => velocidadePerseguicao;
+        public float FatorDaAlturaNaPerseguicao => fatorDaAlturaNaPerseguicao;
         public float MeiaAlturaDoDesenho => meiaAlturaDoDesenho;
         public float Ondulacao => ondulacao;
         public float TempoDaOndulacao => tempoDaOndulacao;
