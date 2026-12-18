@@ -25,7 +25,6 @@ namespace DeepDiver.EditorTools
         private const string PastaDosSons = "Assets/Audio";
         private const string CaminhoConfigDoAudio = "Assets/Settings/ConfigAudio.asset";
         private const float Pixel = PixelDaArte.Unidades;
-        private const int OrdemDaCortina = 100;
 
         [MenuItem("DeepDiver/Cena/Montar menu")]
         public static void Montar()
@@ -58,23 +57,9 @@ namespace DeepDiver.EditorTools
         private static void MontarAbertura(MenuInicial menu, SaidaDeSom saida)
         {
             GameObject abertura = MontarCanvas("Abertura");
-            // Por cima do menu, do HUD e do que mais a fase tiver.
-            abertura.GetComponent<Canvas>().sortingOrder = OrdemDaCortina;
+            Cortina cortina = MontarCortina(abertura);
 
-            RectTransform lugar = Filho(abertura.transform, "Cortina");
-            lugar.anchorMin = lugar.pivot = Vector2.zero;
-            lugar.anchorMax = Vector2.right;
-            lugar.sizeDelta = lugar.anchoredPosition = Vector2.zero;
-            var cortina = Obter<Cortina>(lugar.gameObject);
-            cortina.color = Cor("#3f9fd0");
-            cortina.raycastTarget = false;
-            var ajustes = new SerializedObject(cortina);
-            ajustes.FindProperty("corDaEspuma").colorValue = Cor("#a5ecec");
-            ajustes.FindProperty("corDaFaixa").colorValue = Cor("#63bde0");
-            ajustes.ApplyModifiedPropertiesWithoutUndo();
-            cortina.enabled = false;
-
-            ajustes = new SerializedObject(Obter<PassagemParaAFase>(abertura));
+            var ajustes = new SerializedObject(Obter<PassagemParaAFase>(abertura));
             ajustes.FindProperty("menu").objectReferenceValue = menu;
             ajustes.FindProperty("saida").objectReferenceValue = saida;
             ajustes.FindProperty("cortina").objectReferenceValue = cortina;
@@ -210,27 +195,6 @@ namespace DeepDiver.EditorTools
             var config = new SerializedObject(saida).FindProperty("config").objectReferenceValue as ConfigAudio;
             controle.Mostrar(Mathf.RoundToInt(100f * (ordem == 0 ? config.VolumeDosEfeitos : config.VolumeDoAmbiente)));
             return controle;
-        }
-
-        // A área do dedo pode ser maior que a peça: o que passa dela entra como margem negativa.
-        private static void AceitarToqueEm(Image peca, Rect area, Rect toque)
-        {
-            peca.raycastTarget = true;
-            peca.raycastPadding = new Vector4(toque.xMin - area.xMin, area.yMax - toque.yMax,
-                area.xMax - toque.xMax, toque.yMin - area.yMin) * Pixel;
-        }
-
-        private static Rect Dentro(Rect area, int[] xywh)
-        {
-            Rect peca = DadosDoMenu.Area(xywh);
-            peca.position -= area.position;
-            return peca;
-        }
-
-        private static Color Cor(string codigo)
-        {
-            ColorUtility.TryParseHtmlString(codigo, out Color cor);
-            return cor;
         }
 
         private static Image Peca(Transform pai, string nome, string sprite, Image.Type tipo)

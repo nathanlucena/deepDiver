@@ -1,4 +1,5 @@
 using DeepDiver.Hud;
+using DeepDiver.Interface;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -14,6 +15,9 @@ namespace DeepDiver.EditorTools
     public static class PecasDaInterface
     {
         private const float Pixel = PixelDaArte.Unidades;
+
+        // Por cima do menu, do HUD, das telas e do que mais a cena tiver.
+        private const int OrdemDaCortina = 100;
 
         /// <summary>Canvas por cima de tudo, com 180 pixels da arte de largura em qualquer tela.</summary>
         public static GameObject MontarCanvas(string nome)
@@ -47,6 +51,56 @@ namespace DeepDiver.EditorTools
                 eventos = new GameObject("EventSystem").AddComponent<EventSystem>();
             }
             Obter<InputSystemUIInputModule>(eventos.gameObject);
+        }
+
+        /// <summary>
+        /// A cortina de água, desligada, num Canvas só dela por cima de tudo. As cores voltam; os tempos ficam
+        /// como estão no Inspector.
+        /// </summary>
+        public static Cortina MontarCortina(GameObject canvas)
+        {
+            canvas.GetComponent<Canvas>().sortingOrder = OrdemDaCortina;
+            RectTransform lugar = Filho(canvas.transform, "Cortina");
+            lugar.anchorMin = lugar.pivot = Vector2.zero;
+            lugar.anchorMax = Vector2.right;
+            lugar.sizeDelta = lugar.anchoredPosition = Vector2.zero;
+            var cortina = Obter<Cortina>(lugar.gameObject);
+            cortina.color = Cor("#3f9fd0");
+            cortina.raycastTarget = false;
+            var ajustes = new SerializedObject(cortina);
+            ajustes.FindProperty("corDaEspuma").colorValue = Cor("#a5ecec");
+            ajustes.FindProperty("corDaFaixa").colorValue = Cor("#63bde0");
+            ajustes.ApplyModifiedPropertiesWithoutUndo();
+            cortina.enabled = false;
+            return cortina;
+        }
+
+        /// <summary>
+        /// Deixa a peça receber o dedo. A área do dedo pode ser maior que a peça: o que passa dela entra como
+        /// margem negativa. As duas em pixels da arte, no mesmo pai.
+        /// </summary>
+        public static void AceitarToqueEm(Image peca, Rect area, Rect toque)
+        {
+            peca.raycastTarget = true;
+            peca.raycastPadding = new Vector4(toque.xMin - area.xMin, area.yMax - toque.yMax,
+                area.xMax - toque.xMax, toque.yMin - area.yMin) * Pixel;
+        }
+
+        /// <summary>Retângulo x, y, largura e altura de uma lista do JSON, em pixels da arte.</summary>
+        public static Rect Area(int[] xywh) => new Rect(xywh[0], xywh[1], xywh[2], xywh[3]);
+
+        /// <summary>O retângulo do JSON contado a partir do canto da área, para pôr a peça dentro dela.</summary>
+        public static Rect Dentro(Rect area, int[] xywh)
+        {
+            Rect peca = Area(xywh);
+            peca.position -= area.position;
+            return peca;
+        }
+
+        public static Color Cor(string codigo)
+        {
+            ColorUtility.TryParseHtmlString(codigo, out Color cor);
+            return cor;
         }
 
         public static Image Peca(Transform pai, string nome, Sprite sprite, Image.Type tipo)
