@@ -67,6 +67,20 @@ namespace DeepDiver.Combate
             return true;
         }
 
+        /// <summary>
+        /// Deixa invulnerável, piscando, pelos segundos dados, contados no tempo do jogo. Não encurta uma
+        /// invulnerabilidade mais longa que já esteja valendo.
+        /// </summary>
+        public void Proteger(float segundos)
+        {
+            if (EstaMorto || segundos <= 0f)
+            {
+                return;
+            }
+            invulneravelAte = Mathf.Max(invulneravelAte, Time.time + segundos);
+            piscando = true;
+        }
+
         private void MostrarSprites(bool mostrar)
         {
             foreach (SpriteRenderer sprite in sprites)

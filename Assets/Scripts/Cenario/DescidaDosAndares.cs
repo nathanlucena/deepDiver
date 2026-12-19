@@ -244,6 +244,12 @@ namespace DeepDiver.Cenario
             }
             estado = Estado.Parada;
             gerenciador.TerminarDescida();
+            // Levado, ele pousa onde estiver: pode ser em cima de um peixe. O tempo do jogo, parado na
+            // descida, só começa a contar a proteção daqui em diante.
+            if (levado)
+            {
+                mergulhador.Proteger(config.ProtecaoDepoisDaDescida);
+            }
             Debug.Log($"[Fase] Desceu para a profundidade {profundidade.Profundidade}.");
         }
 

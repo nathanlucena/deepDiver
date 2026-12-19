@@ -83,6 +83,11 @@ namespace DeepDiver.Cenario
                  "enquanto isso.")]
         [SerializeField, Min(0.05f)] private float duracaoDaDescida = 0.6f;
 
+        [Tooltip("Segundos sem levar dano depois de uma descida em que o mergulhador foi levado junto, do andar " +
+                 "que saiu para o novo andar do topo. Contam no tempo do jogo, a partir de quando ele volta a " +
+                 "andar. Ele pisca enquanto isso.")]
+        [SerializeField, Min(0f)] private float protecaoDepoisDaDescida = 1f;
+
         [Header("Baú")]
         [Tooltip("O baú aparece ao cumprir a cota das profundidades múltiplas deste número. Até ele ser aberto, " +
                  "não nasce peixe novo.")]
@@ -102,6 +107,7 @@ namespace DeepDiver.Cenario
         public float FolgaEntrePeixes => folgaEntrePeixes;
         public float DiferencaDeAltura => diferencaDeAltura;
         public float DuracaoDaDescida => duracaoDaDescida;
+        public float ProtecaoDepoisDaDescida => protecaoDepoisDaDescida;
         public int ProfundidadesEntreBaus => profundidadesEntreBaus;
         public float TempoDaSaidaDoNavio => tempoDaSaidaDoNavio;
 

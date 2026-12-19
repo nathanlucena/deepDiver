@@ -177,6 +177,9 @@ namespace DeepDiver.Jogador
             corpo.interpolation = interpolacaoGuardada;
         }
 
+        /// <summary>Fica sem levar dano, piscando, pelos segundos dados do tempo do jogo.</summary>
+        public void Proteger(float segundos) => vida.Proteger(segundos);
+
         private void Start()
         {
             AndarAtual = fase.AndarNaAltura(corpo.position.y);
