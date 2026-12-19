@@ -66,6 +66,15 @@ namespace DeepDiver.Cenario
                  "o limite de cima da água (Superficie).")]
         [SerializeField] private Transform[] presosATela;
 
+        [Tooltip("O tom do topo (Fundo/Acima), preso à tela e atrás dos cenários. Ele cobre o que o andar 1 tem a " +
+                 "mais que os outros, onde o cenário de 4 unidades que sobe para o topo não chega. Vai também em " +
+                 "Presos A Tela.")]
+        [SerializeField] private SpriteRenderer topo;
+
+        [Tooltip("A água do alto de cada cenário, do andar 1 ao 4. O último vale para os andares novos. Na descida, " +
+                 "o tom do topo passa para a cor do cenário que sobe para o andar 1.")]
+        [SerializeField] private Color[] aguaDosCenarios = System.Array.Empty<Color>();
+
         private readonly List<Andar> andares = new List<Andar>();
         private readonly List<Enfeite> moldeDosEnfeites = new List<Enfeite>();
         private readonly List<Peixe> retirados = new List<Peixe>();
@@ -89,6 +98,11 @@ namespace DeepDiver.Cenario
             for (int i = 0; i < presosATela.Length; i++)
             {
                 lugaresPresos[i] = presosATela[i].position;
+            }
+            if (topo == null || aguaDosCenarios.Length == 0)
+            {
+                Debug.LogWarning("[Fase] A descida está sem o tom do topo: rode DeepDiver > Cena > Ligar " +
+                                 "profundidade e descida.", this);
             }
             SepararOFundo();
             GuardarMoldes();
@@ -208,6 +222,8 @@ namespace DeepDiver.Cenario
             andares.RemoveAt(0);
             andares.Add(novo);
             fase.SubirUmAndar();
+            Color topoAntes = topo != null ? topo.color : default;
+            Color topoDepois = AguaDoAndar(fase.Descidas + 1, topoAntes);
 
             float levadoAteAgora = 0f;
             for (float tempo = 0f; tempo < config.DuracaoDaDescida;)
@@ -231,6 +247,10 @@ namespace DeepDiver.Cenario
                     levadoAteAgora = alvo;
                 }
                 Sumir(1f - parte);
+                if (topo != null)
+                {
+                    topo.color = Color.Lerp(topoAntes, topoDepois, parte);
+                }
             }
 
             TerminarSaida(saindo);
@@ -390,6 +410,16 @@ namespace DeepDiver.Cenario
                 }
             }
             parede.transform.localPosition += Vector3.down * distancia;
+        }
+
+        // A água do alto do cenário do andar de número dado (o primeiro é 1). Os novos repetem o último.
+        private Color AguaDoAndar(int numero, Color semCor)
+        {
+            if (aguaDosCenarios.Length == 0)
+            {
+                return semCor;
+            }
+            return aguaDosCenarios[Mathf.Clamp(numero, 1, aguaDosCenarios.Length) - 1];
         }
 
         private int LinhasPorAndar(Tilemap mapa)

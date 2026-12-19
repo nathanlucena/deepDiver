@@ -70,7 +70,10 @@ namespace DeepDiver.EditorTools
                 ("enfeites", Mapa(grade, "Enfeites")), ("fundo", fundo));
             LigarLista(descida, "chaos", chaos);
             LigarLista(descida, "paredes", Mapa(paredes, "Parede_Esquerda"), Mapa(paredes, "Parede_Direita"));
-            LigarLista(descida, "presosATela", fundo.Find("Base"), superficie);
+            Transform topo = fundo.Find("Acima");
+            LigarLista(descida, "presosATela", fundo.Find("Base"), superficie, topo);
+            Ligar(descida, ("topo", topo != null ? topo.GetComponent<SpriteRenderer>() : null));
+            LigarCores(descida, "aguaDosCenarios", MontarFundo.AguaDosCenarios);
 
             EditorSceneManager.MarkSceneDirty(cena);
             EditorSceneManager.SaveScene(cena);
@@ -95,6 +98,18 @@ namespace DeepDiver.EditorTools
                     Debug.LogError($"[DeepDiver] {alvo.GetType().Name}: faltou o item {i + 1} de {campo}.", alvo);
                 }
                 lista.GetArrayElementAtIndex(i).objectReferenceValue = valores[i];
+            }
+            ajustes.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void LigarCores(Object alvo, string campo, Color[] cores)
+        {
+            var ajustes = new SerializedObject(alvo);
+            SerializedProperty lista = ajustes.FindProperty(campo);
+            lista.arraySize = cores.Length;
+            for (int i = 0; i < cores.Length; i++)
+            {
+                lista.GetArrayElementAtIndex(i).colorValue = cores[i];
             }
             ajustes.ApplyModifiedPropertiesWithoutUndo();
         }

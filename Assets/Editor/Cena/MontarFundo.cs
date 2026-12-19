@@ -40,10 +40,19 @@ namespace DeepDiver.EditorTools
         // Quanto o cardume passa da face da parede antes de trocar de lado, em pixels da arte.
         private const float FolgaAtrasDaParede = 12f;
 
-        // Água mais clara do andar 1, que continua acima da fase em telas altas, e a mais escura do
-        // andar 4, que é a cor da câmera (CORES, em pixel-art/fundo/cenas.py).
-        private static readonly Color TomDoTopo = new Color32(0x63, 0xBD, 0xE0, 255);
+        // A água alta (a do alto) de cada cenário, na ordem dos Cenarios, e a mais escura do andar 4, que é a
+        // cor da câmera (CORES, em pixel-art/fundo/cenas.py). A do andar 1 continua acima da fase em telas altas.
+        public static readonly Color[] AguaDosCenarios =
+        {
+            new Color32(0x63, 0xBD, 0xE0, 255),
+            new Color32(0x2F, 0x80, 0xC2, 255),
+            new Color32(0x20, 0x55, 0x99, 255),
+            new Color32(0x17, 0x38, 0x75, 255)
+        };
         private static readonly Color TomDoFundo = new Color32(0x10, 0x26, 0x54, 255);
+
+        // Atrás dos cenários: o tom do topo só aparece onde nenhum cenário cobre.
+        private const int OrdemDoTopo = OrdemDoCenario - 1;
 
         [MenuItem("DeepDiver/Cena/Montar fundo")]
         public static void MontarNaFaseTeste()
@@ -74,13 +83,16 @@ namespace DeepDiver.EditorTools
             float meiaAltura = configuracao.AlturaEmUnidades * 0.5f;
             float largura = configuracao.LarguraEmUnidades + 2f * MontarAndares.SobraDosLados;
 
-            // O tom do topo cobre a faixa do HUD e a sobra acima da fase. Os cenários vêm abaixo.
+            // O tom do topo cobre a faixa do HUD e a sobra acima da fase, e desce, atrás do cenário, até o chão do
+            // andar 1: na descida infinita ele fica preso à tela e cobre o espaço que o andar 1 tem a mais que os
+            // outros, onde o cenário de 4 unidades que sobe para o topo não chega.
             float topoDaAgua = configuracao.TopoDaAgua - origem;
             float topoDoFundo = meiaAltura + MontarAndares.SobraVertical;
+            float baseDoTopo = fase.AlturaDoAndar(1) - origem;
             SpriteRenderer acima = Criar(fundo, "Acima", AssetDatabase.LoadAssetAtPath<Sprite>(CaminhoQuadrado),
-                new Vector2(0f, (topoDaAgua + topoDoFundo) * 0.5f), OrdemDoCenario);
-            acima.transform.localScale = new Vector3(largura, topoDoFundo - topoDaAgua, 1f);
-            acima.color = TomDoTopo;
+                new Vector2(0f, (baseDoTopo + topoDoFundo) * 0.5f), OrdemDoTopo);
+            acima.transform.localScale = new Vector3(largura, topoDoFundo - baseDoTopo, 1f);
+            acima.color = AguaDosCenarios[0];
 
             float[] topos = MontarCenarios(fundo, fase, origem, topoDaAgua);
             MontarEnfeites(fundo, dados, topos);
