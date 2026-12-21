@@ -4,8 +4,9 @@ using UnityEngine;
 namespace DeepDiver.Cenario
 {
     /// <summary>
-    /// Bolha grande que sobe devagar no espaço de um andar e some perto do piso de cima, ou depois de um tempo. O
-    /// mergulhador que encosta nela recupera oxigênio. Segue o tempo do jogo: na pausa e na descida, espera.
+    /// Bolha grande que sobe devagar no espaço de um andar e estoura perto do piso de cima, ou depois de um
+    /// tempo. O mergulhador que encosta nela recupera oxigênio, e ela estoura também. Segue
+    /// o tempo do jogo: na pausa e na descida, espera.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D))]
     public class BolhaDeOxigenio : MonoBehaviour
@@ -13,17 +14,20 @@ namespace DeepDiver.Cenario
         [SerializeField] private ConfigRespiracao config;
         [SerializeField] private SpriteRenderer desenho;
 
+        [Tooltip("A animação do estouro, no objeto do desenho. Toca ao ser pega e ao acabar o tempo.")]
+        [SerializeField] private QuadrosUmaVez estouro;
+
         private Rigidbody2D corpo;
         private CircleCollider2D colisor;
         private Respiracao respiracao;
         private float nasceuEm;
-        private float someEm;
+        private float estouraEm;
 
         /// <summary>Raio do colisor. Funciona também no prefab.</summary>
         public float Raio => GetComponent<CircleCollider2D>().radius;
 
         /// <summary>
-        /// Já venceu ou foi pega. O objeto ainda pode existir por um instante: quem procura bolhas deve pular esta.
+        /// Já venceu ou foi pega. O objeto ainda existe enquanto estoura: quem procura bolhas deve pular esta.
         /// </summary>
         public bool Acabou { get; private set; }
 
@@ -40,7 +44,7 @@ namespace DeepDiver.Cenario
             respiracao = quemRespira;
             float subida = Mathf.Max(0f, teto - colisor.radius - transform.position.y);
             nasceuEm = Time.time;
-            someEm = nasceuEm + Mathf.Min(config.TempoDaBolha, subida / config.VelocidadeDaBolha);
+            estouraEm = nasceuEm + Mathf.Min(config.TempoDaBolha, subida / config.VelocidadeDaBolha);
             MudarOpacidade();
         }
 
@@ -48,9 +52,9 @@ namespace DeepDiver.Cenario
 
         private void FixedUpdate()
         {
-            if (Time.time >= someEm)
+            if (Time.time >= estouraEm)
             {
-                Acabar();
+                Estourar();
                 return;
             }
             corpo.MovePosition(corpo.position + Vector2.up * (config.VelocidadeDaBolha * Time.fixedDeltaTime));
@@ -60,17 +64,22 @@ namespace DeepDiver.Cenario
         {
             if (enabled && outro.TryGetComponent(out Mergulhador _) && respiracao.Repor(config.ValorDaBolha))
             {
-                Acabar();
+                Estourar();
             }
         }
 
-        // O Destroy não apaga na hora: desligada, ela não repõe duas vezes.
-        private void Acabar()
+        // Desligada, ela para onde está e não repõe duas vezes. O objeto se apaga no fim da animação.
+        private void Estourar()
         {
             Acabou = true;
             Retirar();
-            Destroy(gameObject);
+            // Pega ainda aparecendo, ela estouraria meio transparente.
+            PorOpacidade(1f);
+            estouro.AoTerminar += Apagar;
+            estouro.Tocar();
         }
+
+        private void Apagar() => Destroy(gameObject);
 
         /// <summary>
         /// Tira a bolha do jogo, sem repor nada: ela para e não pode mais ser pega. Quem chamou a apaga, na hora
@@ -82,12 +91,16 @@ namespace DeepDiver.Cenario
             enabled = false;
         }
 
-        // Aparece e some aos poucos. É só visual: ela já pode ser pega, e ainda pode até o fim.
+        // Aparece aos poucos. É só visual: ela já pode ser pega.
         private void MudarOpacidade()
         {
-            float parte = Mathf.Min(Time.time - nasceuEm, someEm - Time.time) / config.TempoParaSurgirDaBolha;
+            PorOpacidade(Mathf.Clamp01((Time.time - nasceuEm) / config.TempoParaSurgirDaBolha));
+        }
+
+        private void PorOpacidade(float opacidade)
+        {
             Color cor = desenho.color;
-            cor.a = Mathf.Clamp01(parte);
+            cor.a = opacidade;
             desenho.color = cor;
         }
     }

@@ -1,10 +1,11 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DeepDiver.Cenario
 {
     /// <summary>
-    /// Solta as bolhas grandes de oxigênio, uma por vez, num lugar livre de um dos andares da tela. O relógio
-    /// anda só no Jogando, como o gasto da barra. A bolha que já está na água segue o tempo do jogo, como os
+    /// Solta as bolhas grandes de oxigênio num lugar livre de um dos andares da tela, até o máximo da config
+    /// ao mesmo tempo. O relógio anda só no Jogando, como o gasto da barra. A bolha que já está na água segue o tempo do jogo, como os
     /// peixes: no RumoAoBau ela continua subindo, e na descida quem cuida dela é a DescidaDosAndares.
     /// </summary>
     [RequireComponent(typeof(GerenciadorDaFase))]
@@ -30,13 +31,20 @@ namespace DeepDiver.Cenario
         private readonly Collider2D[] encostados = new Collider2D[1];
         private GerenciadorDaFase gerenciador;
         private ContactFilter2D filtro;
-        private BolhaDeOxigenio naTela;
+        private readonly List<BolhaDeOxigenio> naTela = new List<BolhaDeOxigenio>();
 
         /// <summary>Segundos de jogo até a próxima bolha poder nascer.</summary>
         public float Falta => Mathf.Max(0f, ritmo.Falta);
 
-        /// <summary>A bolha na água, ou nulo.</summary>
-        public BolhaDeOxigenio NaTela => naTela;
+        /// <summary>Quantas bolhas estão na água, sem as que estão estourando.</summary>
+        public int NaTela
+        {
+            get
+            {
+                TirarAsQueAcabaram();
+                return naTela.Count;
+            }
+        }
 
         private void Awake()
         {
@@ -59,11 +67,24 @@ namespace DeepDiver.Cenario
                 ritmo.Socorrer(config.SocorroMaximo);
             }
             ritmo.Passar(Time.fixedDeltaTime);
-            if (ritmo.Pronta && naTela == null && SortearLugar(out Vector2 lugar, out float teto))
+            if (ritmo.Pronta && NaTela < config.MaximoNaTela && SortearLugar(out Vector2 lugar, out float teto))
             {
-                naTela = Instantiate(prefab, lugar, Quaternion.identity, transform);
-                naTela.Nascer(respiracao, teto);
+                BolhaDeOxigenio bolha = Instantiate(prefab, lugar, Quaternion.identity, transform);
+                bolha.Nascer(respiracao, teto);
+                naTela.Add(bolha);
                 Marcar();
+            }
+        }
+
+        // A que a descida levou já foi apagada, e a que está estourando já deu lugar à próxima.
+        private void TirarAsQueAcabaram()
+        {
+            for (int i = naTela.Count - 1; i >= 0; i--)
+            {
+                if (naTela[i] == null || naTela[i].Acabou)
+                {
+                    naTela.RemoveAt(i);
+                }
             }
         }
 

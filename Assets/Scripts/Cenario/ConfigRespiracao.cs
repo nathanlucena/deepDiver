@@ -10,14 +10,14 @@ namespace DeepDiver.Cenario
         [SerializeField, Min(1f)] private float barraMaxima = 100f;
 
         [Tooltip("Oxigênio gasto por segundo no primeiro ciclo de profundidades.")]
-        [SerializeField, Min(0f)] private float gastoPorSegundo = 2f;
+        [SerializeField, Min(0f)] private float gastoPorSegundo = 3f;
 
         [Tooltip("Quanto o gasto cresce a cada ciclo, em parte do gasto do primeiro: 0,05 é 5%. A soma é " +
                  "simples: 5%, 10%, 15%. Quantas profundidades há num ciclo vem da ConfigFase.")]
         [SerializeField, Min(0f)] private float aumentoPorCiclo = 0.05f;
 
         [Tooltip("O gasto por segundo nunca passa disto com o aumento dos ciclos.")]
-        [SerializeField, Min(0f)] private float tetoDoGasto = 3f;
+        [SerializeField, Min(0f)] private float tetoDoGasto = 4.5f;
 
         [Tooltip("Com a barra vazia, perde 1 coração a cada tantos segundos, até recuperar oxigênio.")]
         [SerializeField, Min(0.1f)] private float intervaloDoDano = 4f;
@@ -30,25 +30,28 @@ namespace DeepDiver.Cenario
         [SerializeField, Range(0f, 1f)] private float fatorDeReposicao = 0.85f;
 
         [Tooltip("Parte da barra máxima que cada bolha repõe.")]
-        [SerializeField, Range(0f, 1f)] private float valorDaBolha = 0.25f;
+        [SerializeField, Range(0f, 1f)] private float valorDaBolha = 0.2f;
 
         [Tooltip("Segundos a mais ou a menos, no máximo, no intervalo entre duas bolhas.")]
-        [SerializeField, Min(0f)] private float variacaoDoIntervalo = 5f;
+        [SerializeField, Min(0f)] private float variacaoDoIntervalo = 2.5f;
+
+        [Tooltip("Máximo de bolhas ao mesmo tempo na tela. Com todas na água, a próxima espera uma ser pega ou estourar.")]
+        [SerializeField, Min(1)] private int maximoNaTela = 2;
 
         [Tooltip("Com a barra abaixo desta parte da máxima, a próxima bolha vem de socorro e a barra do HUD fica " +
                  "vermelha. O risco da barra é um desenho fixo em 25%.")]
         [SerializeField, Range(0f, 1f)] private float limiteDoSocorro = 0.25f;
 
         [Tooltip("Segundos, no máximo, até a bolha de socorro aparecer.")]
-        [SerializeField, Min(0f)] private float socorroMaximo = 6f;
+        [SerializeField, Min(0f)] private float socorroMaximo = 4f;
 
         [Tooltip("Velocidade com que a bolha sobe, em unidades por segundo.")]
         [SerializeField, Min(0.01f)] private float velocidadeDaBolha = 0.3f;
 
-        [Tooltip("Segundos, no máximo, da bolha na água. Ela some antes se chegar perto do piso de cima.")]
+        [Tooltip("Segundos, no máximo, da bolha na água. Ela estoura antes se chegar perto do piso de cima.")]
         [SerializeField, Min(0.1f)] private float tempoDaBolha = 8f;
 
-        [Tooltip("Segundos que o desenho leva para aparecer e para sumir. Ela pode ser pega o tempo todo.")]
+        [Tooltip("Segundos que o desenho leva para aparecer. Ela já pode ser pega enquanto isso.")]
         [SerializeField, Min(0.01f)] private float tempoParaSurgirDaBolha = 0.3f;
 
         public float BarraMaxima => barraMaxima;
@@ -57,6 +60,7 @@ namespace DeepDiver.Cenario
         public float FatorDeReposicao => fatorDeReposicao;
         public float ValorDaBolha => valorDaBolha;
         public float VariacaoDoIntervalo => variacaoDoIntervalo;
+        public int MaximoNaTela => maximoNaTela;
         public float LimiteDoSocorro => limiteDoSocorro;
         public float SocorroMaximo => socorroMaximo;
         public float VelocidadeDaBolha => velocidadeDaBolha;
