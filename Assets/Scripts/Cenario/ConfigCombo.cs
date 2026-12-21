@@ -22,7 +22,7 @@ namespace DeepDiver.Cenario
         [SerializeField, Min(0f)] private float tempoDoAcerto = 0.08f;
 
         [Tooltip("O aro branco aparece quando faltam estes segundos para a barra esvaziar.")]
-        [SerializeField, Min(0f)] private float tempoDoAviso = 0.75f;
+        [SerializeField, Min(0f)] private float tempoDoAviso = 0.5f;
 
         [Tooltip("Segundos que o número final fica na tela, apagado, depois que o combo acaba.")]
         [SerializeField, Min(0f)] private float tempoDoFim = 0.4f;

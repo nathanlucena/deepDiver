@@ -17,5 +17,5 @@ MonoBehaviour:
   inicioDoNivel2: 5
   inicioDoNivel3: 10
   tempoDoAcerto: 0.08
-  tempoDoAviso: 0.75
+  tempoDoAviso: 0.5
   tempoDoFim: 0.4
