@@ -161,6 +161,7 @@ Aprovados pelo usuário em 21/12/2026 (DIVE-69). Desenho e medidas em `drops/dro
 - Bolha grande: 20x20 px, 5 cores, 4 quadros a 6 por segundo, em laço. É a família das bolhas do mergulhador, que têm no máximo 8 px, e por isso não tem contorno escuro. O anel duplo, `#ffffff` por fora e `#c8f0f5` por dentro, mais escuro embaixo à direita, é o que a separa da água nos quatro andares. O vidro é `#3fa9c9` com `#7cc4e0`, e a luz de baixo é `#a5ecec`.
 - Coração de drop: 11x10 px, 5 cores, um quadro só. O balanço é feito por código. Por dentro é um coração de 9x8, quase do tamanho da pérola (8x8), nas cores do ícone de vida: contorno `#1b1a33`, `#7d1f4a`, `#d9304a`, `#ff7a5c` e brilho `#e8f4f2`.
 - Borda clara: 1 px de `#e8f4f2` em volta do contorno. Separa o coração do peixe agressivo, que tem o mesmo vermelho e não tem essa borda, e mantém a silhueta na água escura, onde o contorno some. Vale só para o coração: a pérola e os outros itens ficam como estão.
+- Estouro da bolha e falta de ar (DIVE-89, aprovados em 21/12/2026): `bolha-estouro`, 4 quadros de 32x32 px a 12 por segundo, toca uma vez, com o centro da bolha grande; `falta-de-ar`, 3 bolhinhas cheias de 5, 4 e 2 px em células de 6x6, para não parecerem os anéis vazios da braçada e do aviso de peixe.
 
 ## Praia da abertura
 
