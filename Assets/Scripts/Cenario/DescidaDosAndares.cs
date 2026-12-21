@@ -13,7 +13,7 @@ namespace DeepDiver.Cenario
     /// Descida infinita. A cada cota cumprida, com o mergulhador de pé num chão, o jogo para e a câmera desce um
     /// andar no relógio de verdade: o andar do topo sai por cima, sumindo, e um andar novo entra pelo fundo,
     /// montado com as peças do andar 4 (chão, algas, coral e o fundo vivo). A tela continua com 4 andares.
-    /// Quem está no mundo (mergulhador, peixes, pérolas, bolhas de oxigênio, navio) não se mexe: a câmera é que desce, e o andar de
+    /// Quem está no mundo (mergulhador, peixes, pérolas, corações, bolhas de oxigênio, navio) não se mexe: a câmera é que desce, e o andar de
     /// cada um passa a ser a posição de cima. Só o mergulhador do andar do topo é levado para baixo, junto com
     /// a câmera, até o novo andar do topo. As paredes são iguais em toda a altura: elas descem um andar no fim,
     /// com a cor de cada linha trocada pela de baixo, e ninguém vê a troca. Os andares que saem são apagados.
@@ -229,7 +229,7 @@ namespace DeepDiver.Cenario
                 SomarQuemSome(peixe.transform);
             }
             RetirarBolhasDoTopo();
-            RecolherPerolasDoTopo();
+            RecolherColetaveisDoTopo();
             bool levado = !mergulhador.SubirComOAndar();
 
             andares[andares.Count - 1].chao.gameObject.AddComponent<PlataformaAndar>();
@@ -345,14 +345,14 @@ namespace DeepDiver.Cenario
             }
         }
 
-        // A pérola que ficou no andar que sai é do jogador: ele derrotou o peixe que a soltou.
-        private void RecolherPerolasDoTopo()
+        // A pérola ou o coração que ficou no andar que sai é do jogador: ele derrotou o peixe que o soltou.
+        private void RecolherColetaveisDoTopo()
         {
-            foreach (Perola perola in FindObjectsByType<Perola>())
+            foreach (Coletavel coletavel in FindObjectsByType<Coletavel>())
             {
-                if (fase.AndarDoEspaco(perola.transform.position.y) == 1)
+                if (fase.AndarDoEspaco(coletavel.transform.position.y) == 1)
                 {
-                    perola.Recolher();
+                    coletavel.Recolher();
                 }
             }
         }

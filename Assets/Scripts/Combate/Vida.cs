@@ -26,6 +26,9 @@ namespace DeepDiver.Combate
         /// <summary>Dispara a cada dano que tira vida, inclusive o último.</summary>
         public event Action AoReceberDano;
 
+        /// <summary>Dispara a cada cura que devolve vida, com o Atual já novo.</summary>
+        public event Action AoCurar;
+
         /// <summary>Dispara uma vez só, quando a vida chega a zero.</summary>
         public event Action AoMorrer;
 
@@ -36,6 +39,7 @@ namespace DeepDiver.Combate
         public int Maxima => config.VidaMaxima;
         public int Atual { get; private set; }
         public bool EstaMorto => Atual <= 0;
+        public bool EstaCheia => Atual >= Maxima;
         public bool EstaInvulneravel => Time.time < invulneravelAte;
 
         private void Awake()
@@ -80,6 +84,18 @@ namespace DeepDiver.Combate
                 invulneravelAte = Time.time + config.TempoInvulneravel;
                 piscando = true;
             }
+            return true;
+        }
+
+        /// <summary>Devolve a quantidade de vida dada, até a máxima. Devolve falso se já estava cheia ou morto.</summary>
+        public bool Curar(int quantidade = 1)
+        {
+            if (EstaMorto || EstaCheia || quantidade <= 0)
+            {
+                return false;
+            }
+            Atual = Mathf.Min(Maxima, Atual + quantidade);
+            AoCurar?.Invoke();
             return true;
         }
 
