@@ -35,18 +35,25 @@ namespace DeepDiver.Cenario
         [Tooltip("Quantos peixes já estão na água quando a fase começa, sem aviso.")]
         [SerializeField, Min(0)] private int peixesNoInicio = 5;
 
-        [Tooltip("Máximo de peixes ao mesmo tempo na fase, contando o que está em aviso.")]
-        [SerializeField, Min(1)] private int maximoDeVivos = 6;
+        [Tooltip("Máximo de peixes ao mesmo tempo na fase, na profundidade 1, contando o que está em aviso.")]
+        [SerializeField, Min(1)] private int maximoDeVivos = 10;
+
+        [Tooltip("Quanto o máximo de peixes ao mesmo tempo cresce a cada ciclo de profundidades. O ciclo é o da cota.")]
+        [SerializeField, Min(0)] private int aumentoDeVivosPorCiclo = 1;
+
+        [Tooltip("O máximo de peixes ao mesmo tempo nunca passa disto. Na prática, o Maximo Por Andar vezes os " +
+                 "andares também limita.")]
+        [SerializeField, Min(1)] private int tetoDeVivos = 14;
 
         [Tooltip("Máximo de peixes ao mesmo tempo num andar, contando o que está em aviso. " +
                  "Com mais de 2, as alturas ficam mais próximas.")]
-        [SerializeField, Min(1)] private int maximoPorAndar = 2;
+        [SerializeField, Min(1)] private int maximoPorAndar = 3;
 
         [Tooltip("Segundos, no mínimo, entre um nascimento e o seguinte. Inclui o tempo do aviso.")]
-        [SerializeField, Min(0f)] private float intervaloEntreNascimentos = 2f;
+        [SerializeField, Min(0f)] private float intervaloEntreNascimentos = 1.2f;
 
         [Tooltip("Segundos de bolhas antes de o peixe aparecer.")]
-        [SerializeField, Min(0f)] private float tempoDeAviso = 1f;
+        [SerializeField, Min(0f)] private float tempoDeAviso = 0.7f;
 
         [Tooltip("Segundos que o desenho do peixe leva para ficar opaco. O colisor vale desde o começo.")]
         [SerializeField, Min(0f)] private float tempoParaSurgir = 0.25f;
@@ -66,17 +73,17 @@ namespace DeepDiver.Cenario
 
         [Header("Cota")]
         [Tooltip("Peixes a derrotar na profundidade 1 para descer.")]
-        [SerializeField, Min(1)] private int cotaInicial = 5;
+        [SerializeField, Min(1)] private int cotaInicial = 10;
 
         [Tooltip("Quanto a cota cresce a cada ciclo de profundidades.")]
-        [SerializeField, Min(0)] private int aumentoPorCiclo = 1;
+        [SerializeField, Min(0)] private int aumentoPorCiclo = 2;
 
         [Tooltip("Profundidades em cada ciclo. Com 4, as profundidades 1 a 4 têm a cota inicial, as 5 a 8 têm " +
                  "um aumento, e assim por diante.")]
         [SerializeField, Min(1)] private int profundidadesPorCiclo = 4;
 
         [Tooltip("A cota nunca passa disto.")]
-        [SerializeField, Min(1)] private int tetoDaCota = 10;
+        [SerializeField, Min(1)] private int tetoDaCota = 20;
 
         [Header("Descida")]
         [Tooltip("Segundos do cenário subindo um andar depois da cota, no relógio de verdade. O jogo fica parado " +
@@ -98,7 +105,6 @@ namespace DeepDiver.Cenario
 
         public IReadOnlyList<GrupoDePeixes> Peixes => peixes;
         public int PeixesNoInicio => peixesNoInicio;
-        public int MaximoDeVivos => maximoDeVivos;
         public int MaximoPorAndar => maximoPorAndar;
         public float IntervaloEntreNascimentos => intervaloEntreNascimentos;
         public float TempoDeAviso => tempoDeAviso;
@@ -116,6 +122,12 @@ namespace DeepDiver.Cenario
         /// assim por diante.
         /// </summary>
         public int CicloDaProfundidade(int profundidade) => (Mathf.Max(1, profundidade) - 1) / profundidadesPorCiclo;
+
+        /// <summary>Máximo de peixes ao mesmo tempo na profundidade dada (a partir de 1).</summary>
+        public int MaximoDeVivosNaProfundidade(int profundidade)
+        {
+            return Mathf.Min(maximoDeVivos + CicloDaProfundidade(profundidade) * aumentoDeVivosPorCiclo, tetoDeVivos);
+        }
 
         /// <summary>Peixes a derrotar na profundidade dada (a partir de 1) para descer.</summary>
         public int CotaDaProfundidade(int profundidade)

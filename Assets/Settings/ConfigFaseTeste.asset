@@ -20,18 +20,20 @@ MonoBehaviour:
     peso: 6
     andares: 0300000004000000i
   peixesNoInicio: 5
-  maximoDeVivos: 6
-  maximoPorAndar: 2
-  intervaloEntreNascimentos: 2
-  tempoDeAviso: 1
+  maximoDeVivos: 10
+  aumentoDeVivosPorCiclo: 1
+  tetoDeVivos: 14
+  maximoPorAndar: 3
+  intervaloEntreNascimentos: 1.2
+  tempoDeAviso: 0.7
   tempoParaSurgir: 0.25
   tempoParaReagir: 0.5
   folgaEntrePeixes: 0.2
   diferencaDeAltura: 0.6
-  cotaInicial: 5
-  aumentoPorCiclo: 1
+  cotaInicial: 10
+  aumentoPorCiclo: 2
   profundidadesPorCiclo: 4
-  tetoDaCota: 10
+  tetoDaCota: 20
   duracaoDaDescida: 0.6
   profundidadesEntreBaus: 4
   tempoDaSaidaDoNavio: 0.5

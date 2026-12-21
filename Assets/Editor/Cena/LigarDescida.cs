@@ -48,6 +48,7 @@ namespace DeepDiver.EditorTools
             Object config = new SerializedObject(peixes).FindProperty("config").objectReferenceValue;
             ProfundidadeDaPartida profundidade = Obter<ProfundidadeDaPartida>(gerenciador.gameObject);
             Ligar(profundidade, ("config", config), ("fase", fase));
+            Ligar(peixes, ("profundidade", profundidade));
             Ligar(peixesNaTela, ("profundidade", profundidade));
             Ligar(gerenciador, ("profundidade", profundidade));
             if (gerenciador.TryGetComponent(out ChegadaAoBau chegada))

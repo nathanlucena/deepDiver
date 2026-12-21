@@ -4317,6 +4317,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.PosicionadorDePeixes
   config: {fileID: 11400000, guid: 1ce44e8cfa497044e85e983ba0783274, type: 2}
   fase: {fileID: 346528674}
+  profundidade: {fileID: 180051609}
   mergulhador: {fileID: 952552296}
   camadaParede:
     serializedVersion: 2
