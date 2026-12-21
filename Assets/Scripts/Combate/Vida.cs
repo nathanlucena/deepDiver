@@ -3,9 +3,18 @@ using UnityEngine;
 
 namespace DeepDiver.Combate
 {
+    /// <summary>De onde veio o dano. A falta de ar não é um golpe: a invulnerabilidade não a barra.</summary>
+    public enum OrigemDoDano
+    {
+        Arma,
+        Peixe,
+        FaltaDeAr
+    }
+
     /// <summary>
-    /// Vida de quem leva dano: o mergulhador e os peixes. Cada dano tira a quantidade dada (1 se não
-    /// disser), faz piscar e deixa invulnerável por um instante.
+    /// Vida de quem leva dano: o mergulhador e os peixes. Cada golpe tira a quantidade dada (1 se não
+    /// disser), faz piscar e deixa invulnerável por um instante. A falta de ar passa pela invulnerabilidade
+    /// e não dá nenhuma: ficar sem ar não protege dos peixes.
     /// </summary>
     public class Vida : MonoBehaviour
     {
@@ -47,10 +56,14 @@ namespace DeepDiver.Combate
             MostrarSprites(!apagado);
         }
 
-        /// <summary>Tira a quantidade de vida dada, sem passar de zero. Devolve falso se estava invulnerável ou morto.</summary>
-        public bool ReceberDano(int quantidade = 1)
+        /// <summary>
+        /// Tira a quantidade de vida dada, sem passar de zero. Devolve falso se estava morto ou, num golpe,
+        /// invulnerável.
+        /// </summary>
+        public bool ReceberDano(OrigemDoDano origem, int quantidade = 1)
         {
-            if (EstaMorto || EstaInvulneravel || quantidade <= 0)
+            bool golpe = origem != OrigemDoDano.FaltaDeAr;
+            if (EstaMorto || (golpe && EstaInvulneravel) || quantidade <= 0)
             {
                 return false;
             }
@@ -62,8 +75,11 @@ namespace DeepDiver.Combate
                 AoMorrer?.Invoke();
                 return true;
             }
-            invulneravelAte = Time.time + config.TempoInvulneravel;
-            piscando = true;
+            if (golpe)
+            {
+                invulneravelAte = Time.time + config.TempoInvulneravel;
+                piscando = true;
+            }
             return true;
         }
 
