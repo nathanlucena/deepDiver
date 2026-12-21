@@ -8,8 +8,8 @@ namespace DeepDiver.Cenario
         [Tooltip("Segundos que a barra leva para esvaziar depois de cada peixe derrotado. Vazia, o combo volta a zero.")]
         [SerializeField, Min(0.1f)] private float tempoDaBarra = 3f;
 
-        [Header("Na tela")]
-        [Tooltip("Combo a partir do qual a placa aparece. Abaixo dele o tempo conta, mas nada é mostrado.")]
+        [Header("Na tela e nos drops")]
+        [Tooltip("Combo a partir do qual a placa aparece, no nível 1. Abaixo dele o tempo conta, mas nada é mostrado.")]
         [SerializeField, Min(1)] private int minimoNaTela = 2;
 
         [Tooltip("Combo a partir do qual a placa fica laranja.")]
@@ -34,5 +34,19 @@ namespace DeepDiver.Cenario
         public float TempoDoAcerto => tempoDoAcerto;
         public float TempoDoAviso => tempoDoAviso;
         public float TempoDoFim => tempoDoFim;
+
+        /// <summary>Nível do combo dado: 0 é sem combo, e de 1 a 3 são os da placa e os dos drops.</summary>
+        public int Nivel(int combo)
+        {
+            if (combo >= inicioDoNivel3)
+            {
+                return 3;
+            }
+            if (combo >= inicioDoNivel2)
+            {
+                return 2;
+            }
+            return combo >= minimoNaTela ? 1 : 0;
+        }
     }
 }

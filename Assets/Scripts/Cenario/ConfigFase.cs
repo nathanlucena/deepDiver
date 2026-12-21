@@ -111,11 +111,16 @@ namespace DeepDiver.Cenario
         public int ProfundidadesEntreBaus => profundidadesEntreBaus;
         public float TempoDaSaidaDoNavio => tempoDaSaidaDoNavio;
 
+        /// <summary>
+        /// Ciclo da profundidade dada (a partir de 1): 0 no primeiro grupo de profundidades, 1 no seguinte, e
+        /// assim por diante.
+        /// </summary>
+        public int CicloDaProfundidade(int profundidade) => (Mathf.Max(1, profundidade) - 1) / profundidadesPorCiclo;
+
         /// <summary>Peixes a derrotar na profundidade dada (a partir de 1) para descer.</summary>
         public int CotaDaProfundidade(int profundidade)
         {
-            int ciclo = (Mathf.Max(1, profundidade) - 1) / profundidadesPorCiclo;
-            return Mathf.Min(cotaInicial + ciclo * aumentoPorCiclo, tetoDaCota);
+            return Mathf.Min(cotaInicial + CicloDaProfundidade(profundidade) * aumentoPorCiclo, tetoDaCota);
         }
     }
 }

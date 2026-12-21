@@ -154,11 +154,12 @@ namespace DeepDiver.Hud
 
         private Estilo EstiloDoNivel()
         {
-            if (valor >= config.InicioDoNivel3)
+            return config.Nivel(valor) switch
             {
-                return nivel3;
-            }
-            return valor >= config.InicioDoNivel2 ? nivel2 : nivel1;
+                3 => nivel3,
+                2 => nivel2,
+                _ => nivel1
+            };
         }
 
         private void Vestir(in Estilo estilo)

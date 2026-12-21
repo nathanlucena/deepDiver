@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5fad5c8051647d46a01f51609bb4306, type: 3}
+  m_Name: ConfigDrops
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Coletaveis.ConfigDrops
+  porNivel:
+  - coracao: 0.02
+    perolaDupla: 0
+  - coracao: 0.04
+    perolaDupla: 0.1
+  - coracao: 0.07
+    perolaDupla: 0.2
+  - coracao: 0.1
+    perolaDupla: 0.3
+  tetoDaDupla: 0.75
+  distanciaEntreDrops: 0.55
+  curaDoCoracao: 1
+  velocidadeDoCoracao: 0.5
+  alturaDoCoracao: 0.4
+  balancoEmPixels: 1
+  tempoDoBalanco: 1.2

@@ -3,9 +3,18 @@ using UnityEngine;
 
 namespace DeepDiver.Combate
 {
+    /// <summary>De onde veio o dano. A falta de ar não é um golpe: a invulnerabilidade não a barra.</summary>
+    public enum OrigemDoDano
+    {
+        Arma,
+        Peixe,
+        FaltaDeAr
+    }
+
     /// <summary>
-    /// Vida de quem leva dano: o mergulhador e os peixes. Cada dano tira a quantidade dada (1 se não
-    /// disser), faz piscar e deixa invulnerável por um instante.
+    /// Vida de quem leva dano: o mergulhador e os peixes. Cada golpe tira a quantidade dada (1 se não
+    /// disser), faz piscar e deixa invulnerável por um instante. A falta de ar passa pela invulnerabilidade
+    /// e não dá nenhuma: ficar sem ar não protege dos peixes.
     /// </summary>
     public class Vida : MonoBehaviour
     {
@@ -17,6 +26,9 @@ namespace DeepDiver.Combate
         /// <summary>Dispara a cada dano que tira vida, inclusive o último.</summary>
         public event Action AoReceberDano;
 
+        /// <summary>Dispara a cada cura que devolve vida, com o Atual já novo.</summary>
+        public event Action AoCurar;
+
         /// <summary>Dispara uma vez só, quando a vida chega a zero.</summary>
         public event Action AoMorrer;
 
@@ -27,6 +39,7 @@ namespace DeepDiver.Combate
         public int Maxima => config.VidaMaxima;
         public int Atual { get; private set; }
         public bool EstaMorto => Atual <= 0;
+        public bool EstaCheia => Atual >= Maxima;
         public bool EstaInvulneravel => Time.time < invulneravelAte;
 
         private void Awake()
@@ -47,10 +60,14 @@ namespace DeepDiver.Combate
             MostrarSprites(!apagado);
         }
 
-        /// <summary>Tira a quantidade de vida dada, sem passar de zero. Devolve falso se estava invulnerável ou morto.</summary>
-        public bool ReceberDano(int quantidade = 1)
+        /// <summary>
+        /// Tira a quantidade de vida dada, sem passar de zero. Devolve falso se estava morto ou, num golpe,
+        /// invulnerável.
+        /// </summary>
+        public bool ReceberDano(OrigemDoDano origem, int quantidade = 1)
         {
-            if (EstaMorto || EstaInvulneravel || quantidade <= 0)
+            bool golpe = origem != OrigemDoDano.FaltaDeAr;
+            if (EstaMorto || (golpe && EstaInvulneravel) || quantidade <= 0)
             {
                 return false;
             }
@@ -59,11 +76,30 @@ namespace DeepDiver.Combate
             AoReceberDano?.Invoke();
             if (EstaMorto)
             {
+                // A falta de ar mata também no meio do pisca. Antes do AoMorrer: quem ouve ainda desliga o que
+                // não deve aparecer, como as partes da arma.
+                piscando = false;
+                MostrarSprites(true);
                 AoMorrer?.Invoke();
                 return true;
             }
-            invulneravelAte = Time.time + config.TempoInvulneravel;
-            piscando = true;
+            if (golpe)
+            {
+                invulneravelAte = Time.time + config.TempoInvulneravel;
+                piscando = true;
+            }
+            return true;
+        }
+
+        /// <summary>Devolve a quantidade de vida dada, até a máxima. Devolve falso se já estava cheia ou morto.</summary>
+        public bool Curar(int quantidade = 1)
+        {
+            if (EstaMorto || EstaCheia || quantidade <= 0)
+            {
+                return false;
+            }
+            Atual = Mathf.Min(Maxima, Atual + quantidade);
+            AoCurar?.Invoke();
             return true;
         }
 

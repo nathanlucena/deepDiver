@@ -19,9 +19,17 @@ namespace DeepDiver.Hud
         [SerializeField] private Image cheios;
         [SerializeField] private Image vazios;
 
-        private void OnEnable() => vida.AoReceberDano += Atualizar;
+        private void OnEnable()
+        {
+            vida.AoReceberDano += Atualizar;
+            vida.AoCurar += Atualizar;
+        }
 
-        private void OnDisable() => vida.AoReceberDano -= Atualizar;
+        private void OnDisable()
+        {
+            vida.AoReceberDano -= Atualizar;
+            vida.AoCurar -= Atualizar;
+        }
 
         // No Start a Vida já passou pelo Awake, e ainda não houve quadro desenhado.
         private void Start() => Atualizar();

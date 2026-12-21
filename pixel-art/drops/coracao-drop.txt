@@ -1,0 +1,19 @@
+# coração de drop, 11x10, luz de cima à esquerda
+paleta:
+. = transparente
+k = #1b1a33 contorno
+R = #7d1f4a vermelho sombra
+r = #d9304a vermelho
+l = #ff7a5c vermelho luz
+w = #e8f4f2 borda clara
+grade:
+..www.www..
+.wkkkwkkkw.
+wkllrkrrrkw
+wklwrrrrRkw
+wklrrrrrRkw
+.wkrrrrRkw.
+..wkrrRkw..
+...wkRkw...
+....wkw....
+.....w.....

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace DeepDiver.Combate
 {
     /// <summary>
-    /// Causa 1 de dano em quem encosta neste colisor. Confere a cada passo de física, e não só
+    /// Causa 1 de dano de peixe em quem encosta neste colisor. Confere a cada passo de física, e não só
     /// no começo do contato: quem continua encostado leva outro dano quando a invulnerabilidade acaba.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
@@ -32,7 +32,7 @@ namespace DeepDiver.Combate
             {
                 if (encostados[i].TryGetComponent(out Vida vida))
                 {
-                    vida.ReceberDano();
+                    vida.ReceberDano(OrigemDoDano.Peixe);
                 }
             }
         }
