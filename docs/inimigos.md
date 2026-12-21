@@ -1,0 +1,171 @@
+# Inimigos
+
+Hoje o jogo tem dois inimigos, os dois peixes: o passivo e o agressivo. Outros inimigos estão só no plano (veja [Planejado](#planejado-não-implementado)).
+
+## Regras comuns
+
+- O peixe nada de parede a parede no andar em que nasceu, numa altura sorteada ao nascer, com uma ondulação leve. Vira ao chegar perto da parede.
+- O corpo é `Kinematic` e o colisor é `Trigger`: ele não sente gravidade e não empurra o mergulhador.
+- Encostar tira 1 coração do mergulhador (componente `DanoAoEncostar`, alvo na camada `Mergulhador`). Encostado, ele tira outro quando a invulnerabilidade do mergulhador acaba.
+- A faca tira 1 de vida. Os dois têm 1 de vida, então morrem no primeiro golpe. Com mais de 1, um peixe só leva outro golpe depois de 0,3 s de invulnerabilidade (`Tempo Invulneravel` da `ConfigVida`).
+- Ao morrer: solta uma pérola, dá lugar ao efeito de derrota e avisa a `Fase` (`AvisarMorte`), que conta para a cota, o combo e os drops.
+- O efeito de derrota (`PeixePassivoDerrotado` e `PeixeAgressivoDerrotado`, componente `EfeitoDeDerrota`) toca a animação de dano, sobe até 0,5 unidade (menos perto do piso de cima) e some em 0,5 s, no relógio real. É só desenho.
+- Na descida, o peixe do andar que sai da tela é retirado (`Peixe.Retirar`): não solta pérola e não conta para a cota.
+
+## Peixe passivo
+
+| Item | Valor |
+|---|---|
+| Prefab | `Assets/Prefabs/PeixePassivo.prefab` |
+| Classe | `Peixe` |
+| Config de movimento | `Assets/Settings/ConfigPeixePassivo.asset` |
+| Config de vida | `Assets/Settings/VidaPeixePassivo.asset` |
+| Quadro da arte | 32x24 px (`Assets/Sprites/Personagens/peixe-passivo.png`) |
+| Colisor | 1,125 x 0,8125 unidade (18x13 px) |
+| Andares em que nasce | 1, 2, 3 e 4 |
+| Peso no sorteio | 14 (70% dos nascimentos) |
+
+Comportamento: só patrulha, a 1,5 unidade por segundo. Não persegue.
+
+## Peixe agressivo
+
+| Item | Valor |
+|---|---|
+| Prefab | `Assets/Prefabs/PeixeAgressivo.prefab` |
+| Classe | `PeixeAgressivo` (herda de `Peixe`) |
+| Config de movimento | `Assets/Settings/ConfigPeixeAgressivo.asset` |
+| Config de vida | `Assets/Settings/VidaPeixeAgressivo.asset` |
+| Quadro da arte | 40x32 px (`Assets/Sprites/Personagens/peixe-agressivo.png`) |
+| Colisor | 1,3125 x 1 unidade (21x16 px) |
+| Andares em que nasce | 3 e 4 |
+| Peso no sorteio | 6 (30% dos nascimentos) |
+
+Comportamento:
+
+- Patrulha como o passivo, a 1,5 unidade por segundo.
+- Persegue quando o mergulhador está vivo, no mesmo andar e mais ou menos na mesma altura: o centro do mergulhador até meia altura dele (`Fator Da Altura Na Perseguicao` 0,5) acima ou abaixo do centro do peixe.
+- Perseguindo, nada a 2 unidades por segundo, só para os lados: a altura não muda. Abaixo dos 2,5 do nado do mergulhador, dá para fugir nadando.
+- Se o mergulhador sai dessa faixa, volta à patrulha.
+- Com o jogo rodando, selecione o peixe para ver a faixa no Scene: amarela quando persegue, cinza quando não.
+
+## Valores de movimento (`ConfigPeixe`)
+
+| Campo | Passivo | Agressivo | Efeito |
+|---|---|---|---|
+| Velocidade | 1,5 | 1,5 | Unidades por segundo na patrulha |
+| Velocidade Perseguicao | 2 | 2 | Unidades por segundo ao perseguir. Só o agressivo usa |
+| Fator Da Altura Na Perseguicao | 0,5 | 0,5 | Parte da altura do mergulhador aceita acima ou abaixo. Só o agressivo usa |
+| Meia Altura Do Desenho | 0,6875 | 0,8125 | Do centro à ponta de cima ou de baixo do maior quadro. Mantém o desenho fora dos pisos |
+| Ondulacao | 0,125 | 0,125 | Quanto sobe e desce em volta da altura sorteada |
+| Tempo Da Ondulacao | 2,5 | 2,5 | Segundos de uma ondulação completa |
+| Espaco No Andar Do Topo | 3,9 | 3,9 | Quanto do andar 1 ele usa, do chão para cima. Acima disso um pulo do chão não alcança |
+| Faixa Evitada | 1,3 a 1,73 | 1,39 a 1,82 | Alturas do centro que ele nunca usa, já com a ondulação |
+| Folga Da Parede | 0,45 | 0,55 | Distância entre o colisor e a parede em que ele vira. Cobre a cauda |
+
+Os valores podem mudar no Inspector com o jogo rodando: a `ConfigPeixe` avisa pelo evento `AoMudar`, e o peixe passa para a altura permitida mais próxima.
+
+## Altura do nado
+
+Cada peixe sorteia ao nascer uma altura do centro, medida do chão do andar, em todo o espaço em que o desenho cabe com a ondulação, menos a faixa evitada. A conta fica em `AlturasDeNado`.
+
+| Peixe | Andares 2 a 4 | Andar 1 |
+|---|---|---|
+| Passivo | 0,81 a 1,18 ou 1,86 a 2,69 | 0,81 a 1,18 ou 1,86 a 3,09 |
+| Agressivo | 0,94 a 1,27 ou 1,95 a 2,56 | 0,94 a 1,27 ou 1,95 a 2,96 |
+
+- Com o mergulhador no chão, a faca alcança os peixes da faixa de baixo. Para os da faixa de cima, é preciso subir, descer ou pular na hora certa.
+- Nenhum peixe nasce entre as duas faixas: ali a faca não o alcança do chão e ele bateria de frente na cabeça do mergulhador.
+- Dois peixes no mesmo andar nascem com pelo menos 0,6 unidade de diferença de altura (`Diferenca De Altura`). Se não couber, a diferença diminui.
+
+## Como um peixe nasce
+
+Quem cuida é o `PosicionadorDePeixes`, no objeto `Fase`, com a `ConfigFaseTeste`.
+
+1. O tipo é sorteado pelo peso das linhas da lista **Peixes**. Se o tipo sorteado não tem lugar, tenta os outros.
+2. O andar é sorteado entre os da linha, sem passar de 3 peixes por andar. Depois vêm a altura e a posição.
+3. O lugar precisa ser seguro: longe do mergulhador (pelo **Tempo Para Reagir**, 0,5 s), longe dos outros peixes (**Folga Entre Peixes**, 0,2) e com a cauda fora da parede. Sem lugar, tenta de novo a cada 0,2 s.
+4. As bolhas do prefab `Assets/Prefabs/AvisoDePeixe.prefab` sobem do lugar por 0,7 s.
+5. Se o lugar deixar de ser seguro durante o aviso, o aviso recomeça em outro lugar, o mais demorado de alcançar.
+6. O peixe aparece aos poucos em 0,25 s. Isso é só desenho: ele já nada, causa dano e leva golpe.
+
+Com os valores atuais, a distância segura de centro a centro fica em cerca de 3,2 unidades para os lados no passivo e 3,6 no agressivo, e cerca de 3,8 na vertical (5,3 enquanto o mergulhador troca de andar). O peixe só precisa estar longe numa das duas direções. A distância sai das velocidades, então se ajusta sozinha.
+
+## Como criar um inimigo novo
+
+O exemplo é um peixe com outro jeito de nadar. Um inimigo que não seja peixe (sem andar, sem patrulha) precisa de um sistema próprio de nascimento, que hoje não existe.
+
+### 1. Arte
+
+1. Desenhe os quadros em `pixel-art/peixes/peixes.py` e rode o `montar_peixes.py` dessa pasta. Ele grava a folha e o `animacoes.json` ali.
+2. Em `pixel-art/ferramentas/personagens.py`, acrescente a folha nova na lista de cópia e no `animacoes.json` geral. Rode o script: ele copia para `Assets/Sprites/Personagens`.
+3. Em `Assets/Editor/Arte/ImportarArte.cs`, acrescente uma `Folha` com a largura do quadro, como `new Folha("Personagens/peixe-agressivo", 40)`. Rode **DeepDiver > Arte > Configurar importação**.
+4. Em `Assets/Editor/Arte/MontarAnimacoes.cs`, acrescente uma chamada `MontarPeixe("NomeDoPrefab", CriarClips("nome-da-folha", "NomeDoPrefab"))`. Rode **DeepDiver > Arte > Montar animações**. O clip `Dano` é usado pelo efeito de derrota.
+
+Detalhes dos scripts em [arte-e-audio.md](arte-e-audio.md).
+
+### 2. Código
+
+Crie `Assets/Scripts/Peixes/PeixeNovo.cs` (um arquivo por classe), no namespace `DeepDiver.Peixes`, herdando de `Peixe`:
+
+```csharp
+namespace DeepDiver.Peixes
+{
+    public class PeixeNovo : Peixe
+    {
+        // Maior velocidade horizontal possível: o sorteio de lugar seguro usa este valor.
+        public override float VelocidadeMaxima => Config.Velocidade;
+
+        // Velocidade horizontal deste passo de física. A base patrulha de parede a parede.
+        protected override float Nadar()
+        {
+            return base.Nadar();
+        }
+    }
+}
+```
+
+- `Nadar` só decide a velocidade horizontal. A altura e a ondulação continuam com o `Peixe`.
+- Use `Mergulhador`, `Fase`, `Corpo`, `Config`, `Sentido`, `Andar`, `TemParede(lado)` e `Virar(lado)`, que a base expõe.
+- Se o novo comportamento precisa de números, crie um ScriptableObject próprio em `Assets/Scripts/Peixes` com `[CreateAssetMenu(menuName = "DeepDiver/...")]`. Não ponha número fixo no código.
+- O dano por contato é do `DanoAoEncostar`. Um dano diferente pede outro componente na pasta `Combate`.
+
+### 3. Configs
+
+1. **Create > DeepDiver > Config de peixe**: salve em `Assets/Settings/ConfigPeixeNovo.asset` e preencha as medidas do desenho (`Meia Altura Do Desenho`, `Faixa Evitada`, `Folga Da Parede`).
+2. **Create > DeepDiver > Config de vida**: salve em `Assets/Settings/VidaPeixeNovo.asset`.
+
+### 4. Prefabs
+
+Duplique `PeixePassivo.prefab` e `PeixePassivoDerrotado.prefab` e ajuste a cópia:
+
+| Peça | O que conferir |
+|---|---|
+| Raiz | Camada `Peixe`. `Rigidbody2D` `Kinematic`. `BoxCollider2D` com `Is Trigger`, do tamanho do corpo |
+| Componente do peixe | Troque o `Peixe` pelo `PeixeNovo`. Ligue `Config`, `Visual`, `Camada Parede` (`Parede`), `Perola` (`Assets/Prefabs/Perola.prefab`) e `Efeito De Derrota` (o prefab derrotado novo) |
+| `Vida` | `Config` com a `VidaPeixeNovo` e `Visual` com o filho dos sprites |
+| `DanoAoEncostar` | `Alvos` na camada `Mergulhador` |
+| Filho `Visual` | `SpriteRenderer` e `Animator` com o controller de `Assets/Animacoes/NomeDoPrefab` |
+| Prefab derrotado | `SpriteRenderer`, `Animator` com o mesmo controller e `EfeitoDeDerrota` |
+
+### 5. Registrar para nascer
+
+Abra `Assets/Settings/ConfigFaseTeste.asset` e acrescente uma linha na lista **Peixes**:
+
+| Campo | O que pôr |
+|---|---|
+| Tipo | O prefab novo |
+| Peso | Chance contra a soma dos pesos. Com 0, ele não nasce |
+| Andares | Posições na tela, de 1 (topo) a 4 (fundo) |
+
+O `PosicionadorDePeixes` avisa no Console se a linha estiver incompleta.
+
+### 6. Conferir
+
+1. Abra `Assets/Scenes/Fase_Teste.unity` e dê Play.
+2. Confira no Console as linhas `[Fase]` de cota e o nascimento sem aviso de linha incompleta.
+3. Confira que o peixe vira antes da parede, que a faca o acerta e que ele solta a pérola.
+4. Atualize este documento e o [balanceamento.md](balanceamento.md) no mesmo commit (veja [contribuindo.md](contribuindo.md)).
+
+## Planejado (não implementado)
+
+Inimigos previstos para sprints futuras, sem nenhum código hoje: alga, espada, baiacu, enguia e tubarão.
