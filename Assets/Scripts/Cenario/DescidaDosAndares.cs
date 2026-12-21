@@ -331,8 +331,8 @@ namespace DeepDiver.Cenario
         }
 
         // A bolha do andar que sai some com ele, sem repor oxigênio: como o peixe, ela não foi pega. As outras
-        // ficam onde estão no mundo e continuam subindo no andar delas. A que venceu ou foi pega neste quadro ainda
-        // aparece na busca, mas já vai ser apagada: ela não entra na lista.
+        // ficam onde estão no mundo e continuam subindo no andar delas. A que já venceu ou foi pega não entra na
+        // lista, mesmo que a busca ainda a encontre: ela vai ser apagada, e a descida não pode contar com ela.
         private void RetirarBolhasDoTopo()
         {
             foreach (BolhaDeOxigenio bolha in FindObjectsByType<BolhaDeOxigenio>())

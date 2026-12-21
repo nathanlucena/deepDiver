@@ -23,7 +23,7 @@ namespace DeepDiver.Cenario
         public float Raio => GetComponent<CircleCollider2D>().radius;
 
         /// <summary>
-        /// Já venceu ou foi pega. O objeto ainda existe até o fim do quadro: quem procura bolhas deve pular esta.
+        /// Já venceu ou foi pega. O objeto ainda pode existir por um instante: quem procura bolhas deve pular esta.
         /// </summary>
         public bool Acabou { get; private set; }
 
@@ -64,7 +64,7 @@ namespace DeepDiver.Cenario
             }
         }
 
-        // O Destroy só vale no fim do quadro: desligada, ela não repõe duas vezes.
+        // O Destroy não apaga na hora: desligada, ela não repõe duas vezes.
         private void Acabar()
         {
             Acabou = true;
