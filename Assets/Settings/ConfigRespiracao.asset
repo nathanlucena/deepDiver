@@ -13,16 +13,17 @@ MonoBehaviour:
   m_Name: ConfigRespiracao
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.ConfigRespiracao
   barraMaxima: 100
-  gastoPorSegundo: 2
+  gastoPorSegundo: 3
   aumentoPorCiclo: 0.05
-  tetoDoGasto: 3
+  tetoDoGasto: 4.5
   intervaloDoDano: 4
   devolucaoPorAndar: 0.2
   fatorDeReposicao: 0.85
-  valorDaBolha: 0.25
-  variacaoDoIntervalo: 5
+  valorDaBolha: 0.2
+  variacaoDoIntervalo: 2.5
+  maximoNaTela: 2
   limiteDoSocorro: 0.25
-  socorroMaximo: 6
+  socorroMaximo: 4
   velocidadeDaBolha: 0.3
   tempoDaBolha: 8
   tempoParaSurgirDaBolha: 0.3

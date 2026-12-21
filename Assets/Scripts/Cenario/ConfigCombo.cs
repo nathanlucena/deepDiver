@@ -6,7 +6,7 @@ namespace DeepDiver.Cenario
     public class ConfigCombo : ScriptableObject
     {
         [Tooltip("Segundos que a barra leva para esvaziar depois de cada peixe derrotado. Vazia, o combo volta a zero.")]
-        [SerializeField, Min(0.1f)] private float tempoDaBarra = 3f;
+        [SerializeField, Min(0.1f)] private float tempoDaBarra = 2f;
 
         [Header("Na tela e nos drops")]
         [Tooltip("Combo a partir do qual a placa aparece, no nível 1. Abaixo dele o tempo conta, mas nada é mostrado.")]
@@ -22,7 +22,7 @@ namespace DeepDiver.Cenario
         [SerializeField, Min(0f)] private float tempoDoAcerto = 0.08f;
 
         [Tooltip("O aro branco aparece quando faltam estes segundos para a barra esvaziar.")]
-        [SerializeField, Min(0f)] private float tempoDoAviso = 0.75f;
+        [SerializeField, Min(0f)] private float tempoDoAviso = 0.5f;
 
         [Tooltip("Segundos que o número final fica na tela, apagado, depois que o combo acaba.")]
         [SerializeField, Min(0f)] private float tempoDoFim = 0.4f;

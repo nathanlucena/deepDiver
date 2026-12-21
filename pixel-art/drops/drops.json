@@ -18,5 +18,30 @@
    11,
    10
   ]
+ },
+ "bolha-estouro": {
+  "quadro": [
+   32,
+   32
+  ],
+  "fps": 12,
+  "repete": false,
+  "quadros": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "falta-de-ar": {
+  "quadro": [
+   6,
+   6
+  ],
+  "desenhos": [
+   0,
+   1,
+   2
+  ]
  }
 }

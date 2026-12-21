@@ -27,6 +27,10 @@ namespace DeepDiver.Cenario
 
         [SerializeField] private ConfigFase config;
         [SerializeField] private Fase fase;
+
+        [Tooltip("Diz a profundidade atual, de que depende o máximo de peixes ao mesmo tempo.")]
+        [SerializeField] private ProfundidadeDaPartida profundidade;
+
         [SerializeField] private Mergulhador mergulhador;
         [SerializeField] private LayerMask camadaParede;
 
@@ -53,6 +57,8 @@ namespace DeepDiver.Cenario
         /// <summary>Peixes anunciados pelas bolhas que ainda não apareceram: 0 ou 1.</summary>
         public int EmAviso => grupoEmAviso != null ? 1 : 0;
 
+        private int MaximoDeVivos => config.MaximoDeVivosNaProfundidade(profundidade.Profundidade);
+
         /// <summary>
         /// Com verdadeiro, não nasce peixe novo e o aviso em andamento é cancelado. Os que estão na água seguem.
         /// </summary>
@@ -75,7 +81,7 @@ namespace DeepDiver.Cenario
             sorteio = new SorteioDeLugar(config, fase, mergulhador, camadaParede, vivos);
             aviso = Instantiate(prefabDoAviso, transform);
             MontarGrupos();
-            int noInicio = Mathf.Min(config.PeixesNoInicio, config.MaximoDeVivos);
+            int noInicio = Mathf.Min(config.PeixesNoInicio, MaximoDeVivos);
             for (int i = 0; i < noInicio && SortearPeixe(0f, false); i++)
             {
                 Criar();
@@ -95,7 +101,7 @@ namespace DeepDiver.Cenario
             {
                 SeguirAviso();
             }
-            else if (somaDosPesos > 0 && Vivos < config.MaximoDeVivos && Time.time >= proximoAviso)
+            else if (somaDosPesos > 0 && Vivos < MaximoDeVivos && Time.time >= proximoAviso)
             {
                 Avisar(false);
             }

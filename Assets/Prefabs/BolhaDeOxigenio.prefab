@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6053298574436812961}
   - component: {fileID: 7876160698188585997}
   - component: {fileID: 4081154757637669204}
+  - component: {fileID: 241612412664376384}
   m_Layer: 11
   m_Name: Visual
   m_TagString: Untagged
@@ -112,6 +113,27 @@ MonoBehaviour:
   - {fileID: -956980318, guid: f468133e3940aad49a1ecbbf76e8ff02, type: 3}
   quadrosPorSegundo: 6
   adiantamento: 0
+--- !u!114 &241612412664376384
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4179617510799774346}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21fbdf4a56c17c3468ce1126b7d29546, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.QuadrosUmaVez
+  quadros:
+  - {fileID: 2029900077951906178, guid: 47bd11dfb30f6ec40a96f0a847973bcf, type: 3}
+  - {fileID: -6281301032156136141, guid: 47bd11dfb30f6ec40a96f0a847973bcf, type: 3}
+  - {fileID: 8999094836990774148, guid: 47bd11dfb30f6ec40a96f0a847973bcf, type: 3}
+  - {fileID: -5113420694168990651, guid: 47bd11dfb30f6ec40a96f0a847973bcf, type: 3}
+  quadrosPorSegundo: 12
+  posicoes: []
+  tocarAoLigar: 0
+  sumirNoFim: 1
 --- !u!1 &5062275014367609795
 GameObject:
   m_ObjectHideFlags: 0
@@ -224,3 +246,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.BolhaDeOxigenio
   config: {fileID: 11400000, guid: fd239e8bac74ac3409be113d8d314342, type: 2}
   desenho: {fileID: 7876160698188585997}
+  estouro: {fileID: 241612412664376384}

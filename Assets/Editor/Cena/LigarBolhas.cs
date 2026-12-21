@@ -18,8 +18,10 @@ namespace DeepDiver.EditorTools
         private const string CaminhoPrefab = "Assets/Prefabs/BolhaDeOxigenio.prefab";
 
         // Do pixel-art/drops/drops.json.
+        // As duas folhas têm 4 quadros.
         private const int Quadros = 4;
         private const float QuadrosPorSegundo = 6f;
+        private const float QuadrosPorSegundoDoEstouro = 12f;
         private const float Raio = 0.55f;
 
         [MenuItem("DeepDiver/Cena/Ligar bolhas de oxigênio")]
@@ -42,14 +44,18 @@ namespace DeepDiver.EditorTools
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssetIfDirty(config);
 
-            var quadros = new Sprite[Quadros];
-            for (int i = 0; i < quadros.Length; i++)
-            {
-                quadros[i] = ImportarArte.Quadro("Coletaveis/bolha-grande-folha", i);
-            }
+            Sprite[] quadros = LerQuadros("Coletaveis/bolha-grande-folha");
+            Sprite[] quadrosDoEstouro = LerQuadros("Coletaveis/bolha-estouro-folha");
             var prefab = PrefabDeColetavel.Montar<BolhaDeOxigenio>(CaminhoPrefab, quadros[0], Raio, (campos, desenho) =>
             {
                 MontarFundo.Animar(desenho.gameObject, quadros, QuadrosPorSegundo, 0);
+                var estouro = PecasDaInterface.Obter<QuadrosUmaVez>(desenho.gameObject);
+                var doEstouro = new SerializedObject(estouro);
+                MontarFundo.PreencherQuadros(doEstouro, quadrosDoEstouro, QuadrosPorSegundoDoEstouro);
+                doEstouro.FindProperty("tocarAoLigar").boolValue = false;
+                doEstouro.FindProperty("sumirNoFim").boolValue = true;
+                doEstouro.ApplyModifiedPropertiesWithoutUndo();
+                campos.FindProperty("estouro").objectReferenceValue = estouro;
                 campos.FindProperty("config").objectReferenceValue = config;
                 campos.FindProperty("desenho").objectReferenceValue = desenho;
             });
@@ -68,6 +74,16 @@ namespace DeepDiver.EditorTools
             EditorSceneManager.MarkSceneDirty(cena);
             EditorSceneManager.SaveScene(cena);
             Debug.Log("[DeepDiver] Bolhas de oxigênio ligadas na Fase_Teste.");
+        }
+
+        private static Sprite[] LerQuadros(string folha)
+        {
+            var quadros = new Sprite[Quadros];
+            for (int i = 0; i < quadros.Length; i++)
+            {
+                quadros[i] = ImportarArte.Quadro(folha, i);
+            }
+            return quadros;
         }
     }
 }

@@ -1,0 +1,151 @@
+# Arte e áudio
+
+De onde vem a arte e o som do jogo, como gerar de novo e como levar para a Unity. As regras de estilo estão em `pixel-art/guia-de-estilo.md`, e as de interface, em [design/guia-de-design.md](../design/guia-de-design.md).
+
+## Unidade e medidas
+
+- 16 pixels da arte por unidade da Unity.
+- Sprites com Pixels Per Unit 16, Filter Mode Point, sem compressão, sem mipmap e malha Full Rect. Quem aplica é o **DeepDiver > Arte > Configurar importação**.
+- A área da fase tem 176x320 pixels da arte (11 x 20 unidades). Os 40 pixels de cima são a faixa do HUD.
+- O andar 1 tem 80 pixels livres (5 unidades). Os andares 2 a 4 têm 56 (3,5 unidades). Cada piso tem 8 pixels. De um chão ao outro são 64 pixels (4 unidades).
+- Cada parede ocupa 6 pixels dentro da área. A água entre as paredes tem 164 pixels (10,25 unidades).
+- Em 9:16 a câmera mostra 180x320 pixels; em 9:20, 176x391. Os valores ficam em `Assets/Settings/ConfiguracaoFaseTeste.asset` (veja [balanceamento.md](balanceamento.md#tela-e-câmera)).
+- A `CameraVerticalFixa` calcula o tamanho por `max(altura / 2, largura / (2 x aspecto))`. Em telas mais altas que 9:16, a largura manda e sobra água em cima e rocha embaixo. A câmera não passa do fim do desenho de baixo (`sobraEmbaixoEmPixels`: 80 na fase, 40 na praia).
+- No HUD e nas telas, 1 pixel da arte vale 2 unidades do Canvas (2 dp em 9:16).
+
+| Peça | Quadro |
+|---|---|
+| Mergulhador | 48x40 px. Colisor de 18x20 px (1,125 x 1,25 unidade) |
+| Faca | 16x8 px, filho `Visual/DesenhoDaFaca` |
+| Peixe passivo | 32x24 px |
+| Peixe agressivo | 40x32 px |
+| Bolha grande de oxigênio | 20x20 px |
+| Ícones do HUD | 16x16 px |
+
+## Fontes da arte
+
+Tudo é gerado por scripts Python 3 que usam só a biblioteca padrão. Rode na raiz do projeto.
+
+PowerShell:
+
+```powershell
+python -X utf8 -B pixel-art/ferramentas/cenario.py
+```
+
+bash (macOS ou Git Bash):
+
+```bash
+python3 -X utf8 -B pixel-art/ferramentas/cenario.py
+```
+
+No Windows, se o `python` abrir a Microsoft Store, use o caminho completo do interpretador instalado.
+
+### `pixel-art`
+
+| Pasta ou script | O que faz | Grava em |
+|---|---|---|
+| `pixel-art/sprites/*.txt` | Desenhos em grade de texto, uma letra por pixel, com a paleta no começo | |
+| `pixel-art/ferramentas/cenario.py` | Tiles, rocha da base, bolhas, enfeites e pérola. Copia as peças do fundo, da praia, do navio e dos drops. Aceita o caminho de um PNG no fim, para uma prévia ampliada | `Assets/Sprites` |
+| `pixel-art/ferramentas/personagens.py` | Copia o mergulhador (fase e praia), a faca e os peixes e junta os dados no `pixel-art/animacoes.json` | `Assets/Sprites/Personagens` |
+| `pixel-art/ferramentas/sons.py` | Gera os 8 efeitos e o ambiente | `Assets/Audio` |
+| `pixel-art/protagonista/animacoes/montar_folhas.py` | Folhas do mergulhador e da faca (desenhos em `topete.py`) e o `entrada.json` da praia | A própria pasta |
+| `pixel-art/peixes/montar_peixes.py` | Folhas dos peixes (desenhos em `peixes.py`) | A própria pasta |
+| `pixel-art/fundo/fundo.py` | Peças do fundo vivo e o `pecas/fundo.json`, lido pelo **Montar fundo**. O `contraste.py` mede se os personagens se destacam do fundo | `pixel-art/fundo/pecas` |
+| `pixel-art/praia/praia.py` | Camadas da praia e o `pecas/praia.json`, lido pelo **Montar praia** | `pixel-art/praia/pecas` |
+| `pixel-art/navio/navio.py` | Navio, baú e o `pecas/navio.json`, lido pelo **Montar navio e baú** | `pixel-art/navio/pecas` |
+| `pixel-art/drops/drops.py` | Bolha grande, estouro da bolha, coração de drop e bolhinhas da falta de ar | A própria pasta |
+
+Os scripts que gravam na própria pasta não tocam em `Assets`. Depois deles, rode o `cenario.py` ou o `personagens.py`, que levam as peças para `Assets/Sprites`.
+
+### `design`
+
+| Script | O que faz | Grava em |
+|---|---|---|
+| `design/hud/hud.py` | Peças e prévia do HUD (opção A). As medidas ficam em `design/hud/base.py` | `design/hud/pecas` e `design/amostras` |
+| `design/hud/oxigenio.py` | Peças da barra de oxigênio (opção B) | `design/hud/pecas` e `design/amostras` |
+| `design/hud/para_unity.py` | Copia as peças do HUD que o jogo usa. Grava os algarismos em branco, para a Unity pôr a cor | `Assets/Sprites/Hud` |
+| `design/menu/pecas.py` e `menu.py` | Peças, medidas (`pecas/menu.json`) e prévia do menu | `design/menu/pecas` |
+| `design/menu/para_unity.py` | Copia as peças do menu | `Assets/Sprites/Menu` |
+| `design/telas/pecas.py` e `telas.py` | Peças, medidas (`pecas/telas.json`) e prévia da pausa, vitória e derrota | `design/telas/pecas` |
+| `design/telas/para_unity.py` | Copia as peças das telas | `Assets/Sprites/Telas` |
+
+O `hud.py` usa como fundo duas capturas do jogo que não vão para o git, em `pixel-art/amostra/sprint-6`, e precisa que a pasta `design/amostras` exista. O `para_unity.py` não depende delas.
+
+## Refazer uma peça
+
+| Mudou | Rode | Depois, na Unity |
+|---|---|---|
+| Tile, rocha, alga, coral ou pérola | `pixel-art/ferramentas/cenario.py` | Configurar importação |
+| Mergulhador ou faca | `montar_folhas.py`, depois `personagens.py` | Configurar importação e Montar animações |
+| Peixe | `montar_peixes.py`, depois `personagens.py` | Configurar importação e Montar animações |
+| Fundo | `fundo.py`, depois `cenario.py` | Configurar importação e Montar fundo |
+| Praia | `praia.py`, depois `cenario.py` | Configurar importação e Montar praia |
+| Navio ou baú | `navio.py`, depois `cenario.py` | Configurar importação e Montar navio e baú |
+| Bolha, coração ou bolhinhas de falta de ar | `drops.py`, depois `cenario.py` | Configurar importação |
+| HUD | `hud.py` ou `oxigenio.py`, depois `design/hud/para_unity.py` | Configurar importação e, se uma medida mudou, ajuste `MontarHud.cs` e rode Montar HUD |
+| Menu | `pecas.py` e `menu.py`, depois `design/menu/para_unity.py` | Configurar importação e Montar menu |
+| Telas | `pecas.py` e `telas.py`, depois `design/telas/para_unity.py` | Configurar importação e Montar telas |
+
+## Importar na Unity
+
+- **DeepDiver > Arte > Configurar importação** (`ImportarArte.Importar`) aplica os ajustes de importação, corta as folhas em quadros e monta os atlas `Fundo`, `Praia`, `Hud`, `Menu` e `Telas` (`*.spriteatlasv2`).
+- Imagem nova, ou folha com outro número de quadros: acrescente uma `Folha` na lista de `Assets/Editor/Arte/ImportarArte.cs`. O segundo número é a largura de cada quadro; com 0, a imagem é um sprite só. `borda` é a do 9-slice.
+- **DeepDiver > Arte > Montar animações** (`MontarAnimacoes.Montar`) lê o `pixel-art/animacoes.json` (quadros, velocidade e posição da faca) e atualiza os clips em `Assets/Animacoes`. O Animator Controller só é criado na primeira vez.
+- A Unity reimporta sozinha os arquivos alterados ao voltar para o Editor. O menu é para os ajustes de importação e para imagens novas.
+- O batchmode está em [cena-e-editor.md](cena-e-editor.md#batchmode).
+
+### Animações do mergulhador
+
+O `AnimacaoMergulhador` comanda o Animator do filho `Visual`. Só cuida do desenho.
+
+| Animação | Quando toca |
+|---|---|
+| Parado, Nadando | Apoiado num chão, conforme o estado |
+| Bracada | Da braçada, do pulo ou da subida no ar até ele se apoiar ou mudar de sentido |
+| Mergulho | Do mergulho ou do deslize para baixo na subida até ele se apoiar ou mudar de sentido |
+| Ataque | Uma vez, quando a faca acerta. Outro acerto recomeça |
+| Dano | Uma vez, a cada dano. Tem prioridade sobre o ataque |
+| Morto | Quando a vida acaba |
+
+Parâmetros: `Movimento` (o enum `MovimentoAnimado`) e os gatilhos `Ataque` e `Dano`. A faca é o sprite `Visual/DesenhoDaFaca`; os clips movem a posição dela quadro a quadro.
+
+O filho `Visual/Bolhas` é um Particle System. O `BolhasMergulhador` solta poucas bolhas nadando, 7 na braçada e 5 a cada dano.
+
+### Azul da falta de ar
+
+O corpo do mergulhador usa `Assets/Materiais/Mergulhador.mat`, com o shader `SpriteComMistura.shader`: o Sprite-Lit-Default da URP 2D com uma mistura de cor por cima. O `AvisoDeFaltaDeAr` muda `_CorDaMistura` e `_ForcaDaMistura` por um `MaterialPropertyBlock`, sem mexer na cor do sprite. As bolhinhas da cabeça usam `FaltaDeAr.mat` e a folha `Assets/Sprites/Efeitos/falta-de-ar-folha.png`.
+
+## Áudio
+
+Os WAV ficam em `Assets/Audio`: 44,1 kHz, 16 bits, mono, gerados pelo `pixel-art/ferramentas/sons.py`. Depois de acrescentar um som, rode **DeepDiver > Arte > Configurar sons**: os efeitos ficam descomprimidos na memória e o ambiente fica em Vorbis.
+
+| Som | Duração | Quando toca |
+|---|---|---|
+| `bracada` | 0,38 s | Braçada, pulo no andar do topo e subida no ar |
+| `mergulho` | 0,5 s | Mergulho e deslize para baixo na subida. Na praia, quando a Topete entra na água |
+| `ataque` e `acerto` | 0,13 s e 0,16 s | Juntos, quando a faca acerta. O `ataque` toca baixo, por baixo do `acerto` |
+| `dano` | 0,32 s | A cada dano no mergulhador, inclusive o último |
+| `perola` | 0,52 s | A cada pérola pega |
+| `derrota` | 1,3 s | Quando a vida acaba. A tela de derrota abre perto do fim dele |
+| `vitoria` | 0,98 s | Ligado ao `AoVencer`, que não dispara na descida infinita |
+| `ambiente` | 12 s | Som de água ao fundo, em laço |
+
+- Todo som sai pelo `SaidaDeSom`. Na fase ele fica no objeto `GerenciadorDeAudio`, junto do `GerenciadorDeAudio`, que ouve os eventos do jogo. Na praia, no objeto `Som`.
+- O som de água começa do silêncio a cada cena. Na derrota, ele some; na troca de cena pela cortina, também.
+- Na pausa, o efeito que estiver tocando para e volta do mesmo ponto no Continuar, e o som de água baixa para 40% do volume.
+- Volumes padrão e tempos ficam em `Assets/Settings/ConfigAudio.asset` (veja [balanceamento.md](balanceamento.md#áudio)).
+
+### Volumes do jogador
+
+O jogador escolhe dois volumes no menu, de 5 em 5%. A escolha fica no aparelho com PlayerPrefs:
+
+| Chave | O que guarda |
+|---|---|
+| `DeepDiver.VolumeDosEfeitos` | Volume dos efeitos, de 0 a 100 |
+| `DeepDiver.VolumeDoAmbiente` | Volume do som de água, de 0 a 100 |
+
+Só a `SaidaDeSom` conhece as chaves. Sem escolha guardada, valem os volumes do `ConfigAudio`. Depois de mexer num volume no menu, mudar o asset não faz mais efeito no seu PC: apague as duas chaves com `PlayerPrefs.DeleteKey`. **Edit > Clear All PlayerPrefs** apaga também o total de pérolas.
+
+## Git LFS
+
+Imagens e sons vão pelo Git LFS (`*.png`, `*.wav` e outros binários; veja o `.gitattributes`). Confira com `git lfs ls-files`.
