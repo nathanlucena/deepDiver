@@ -154,6 +154,14 @@ andar 4, abismo
   cardume-abismo: #2c5490 peixinho, #223f75 peixinho sombra, #3f9aa0 luz do peixinho
 ```
 
+## Bolha grande e coração de drop
+
+Aprovados pelo usuário em 21/12/2026 (DIVE-69). Desenho e medidas em `drops/drops.py`, e quadros e ritmo em `drops/drops.json`. Só cores da paleta, sem escurecer com o andar.
+
+- Bolha grande: 20x20 px, 5 cores, 4 quadros a 6 por segundo, em laço. É a família das bolhas do mergulhador, que têm no máximo 8 px, e por isso não tem contorno escuro. O anel duplo, `#ffffff` por fora e `#c8f0f5` por dentro, mais escuro embaixo à direita, é o que a separa da água nos quatro andares. O vidro é `#3fa9c9` com `#7cc4e0`, e a luz de baixo é `#a5ecec`.
+- Coração de drop: 11x10 px, 5 cores, um quadro só. O balanço é feito por código. Por dentro é um coração de 9x8, quase do tamanho da pérola (8x8), nas cores do ícone de vida: contorno `#1b1a33`, `#7d1f4a`, `#d9304a`, `#ff7a5c` e brilho `#e8f4f2`.
+- Borda clara: 1 px de `#e8f4f2` em volta do contorno. Separa o coração do peixe agressivo, que tem o mesmo vermelho e não tem essa borda, e mantém a silhueta na água escura, onde o contorno some. Vale só para o coração: a pérola e os outros itens ficam como estão.
+
 ## Praia da abertura
 
 Aprovada pelo usuário em 17/12/2026 (DIVE-44). Desenho e montagem em `praia/praia.py`, e peças prontas em `praia/pecas/`.

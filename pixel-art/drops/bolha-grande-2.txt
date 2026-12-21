@@ -1,0 +1,29 @@
+# bolha grande, quadro 3 de 4, 20x20, luz de cima à esquerda
+paleta:
+. = transparente
+c = #3fa9c9 vidro
+b = #7cc4e0 bolha sombra
+i = #a5ecec vidro luz
+B = #c8f0f5 bolha
+W = #ffffff brilho
+grade:
+.......WWWWWW.......
+.....WWBBBBBBWW.....
+...WWBBbbbbbbBBWW...
+..WBBbbbbbbbbbbBBW..
+..WBbbbWWWWcccccBW..
+.WBbbbWWcccccccccBW.
+.WBbbWWccccccccccBW.
+WBbbbWcccccccccccciB
+WBbbcWcccccccccccciB
+WBbbcWcccccBBccccciB
+WBbbccccccBccBcccciB
+WBbbcciiccBccBcccciB
+WBbbcciicccBBccccciB
+.WBbcccccBccccccciB.
+.WBbccccccccccccciB.
+..WBcccccccccccciB..
+..WBBcccccccccciiB..
+...WWBBcccccciiBB...
+.....WWiiiiiiBB.....
+.......BBBBBB.......

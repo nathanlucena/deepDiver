@@ -1,0 +1,22 @@
+{
+ "bolha-grande": {
+  "quadro": [
+   20,
+   20
+  ],
+  "fps": 6,
+  "repete": true,
+  "quadros": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "coracao-drop": {
+  "tamanho": [
+   11,
+   10
+  ]
+ }
+}
