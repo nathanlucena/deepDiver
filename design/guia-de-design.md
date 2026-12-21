@@ -87,11 +87,11 @@ Opção A, com o logo desenhado, aprovada pelo usuário em 17/12/2026 (DIVE-39).
 
 ## Vitória, pausa e derrota
 
-Aprovadas pelo usuário em 18/12/2026 (DIVE-37, 38 e 40), com os textos A: vitória "Parabéns!" / "Você achou o baú do navio!", derrota "Que pena!" / "Os peixes venceram desta vez.", pausa "Pausa". O voltar do Android na pausa funciona como Continuar. Desenho, peças e medidas em `design/telas/` (`pecas/telas.json`); prévia em `design/telas/previa.html`.
+Aprovadas pelo usuário em 18/12/2026 (DIVE-37, 38 e 40), com os textos A: vitória "Parabéns!" / "Você achou o baú do navio!", derrota "Que pena!" / "Os peixes venceram desta vez.", pausa "Pausa". O voltar do Android na pausa funciona como Continuar. Na descida infinita a vitória não abre: o baú guarda as pérolas e a partida segue. A tela continua na cena e no desenho. Desenho, peças e medidas em `design/telas/` (`pecas/telas.json`); prévia em `design/telas/previa.html`.
 
 - Painel do menu (9 fatias) com 296 dp de largura, centrado na tela inteira. Véu `veu` a 72% por cima da fase e do HUD.
 - Ordem dos botões igual nas três: o principal em cima, laranja, 264x64 dp; os outros embaixo, azuis, 264x56 dp, com 12 dp entre eles. Menu sempre por último.
 - Título com a letra dos botões em traço de 3 px (30 dp de altura da letra), em `texto-destaque`. Frase, rótulos e aviso na letra pequena de 7 px do menu.
 - Pérolas: rótulo à esquerda, pérola e número à direita, com os algarismos de 10 px do HUD. Fase até 999 (com +), total até 99999.
-- Pausa: aviso de pérolas entre Continuar e Recomeçar, só quando a fase tem pérolas. Sem confirmação em Recomeçar e Menu.
+- Pausa: aviso de pérolas entre Continuar e Recomeçar, só quando há pérolas em risco (as pegas desde o último baú, que se perdem ao sair). Sem confirmação em Recomeçar e Menu.
 - Entrada: véu em 0,15 s, painel sobe 12 dp e aparece em 0,2 s. Os botões só valem depois. Saída (só no Continuar) em 0,15 s.
