@@ -76,6 +76,10 @@ namespace DeepDiver.Combate
             AoReceberDano?.Invoke();
             if (EstaMorto)
             {
+                // A falta de ar mata também no meio do pisca. Antes do AoMorrer: quem ouve ainda desliga o que
+                // não deve aparecer, como as partes da arma.
+                piscando = false;
+                MostrarSprites(true);
                 AoMorrer?.Invoke();
                 return true;
             }
