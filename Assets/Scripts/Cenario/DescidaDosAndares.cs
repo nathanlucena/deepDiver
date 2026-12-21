@@ -112,20 +112,33 @@ namespace DeepDiver.Cenario
             }
         }
 
-        // Com o jogo parado o FixedUpdate não roda: a descida pedida espera a volta.
-        private void FixedUpdate()
+        // Com a descida pedida, ou o baú na tela, não nasce peixe: eles esperam a descida e o baú.
+        private void FixedUpdate() => AcertarPeixes();
+
+        // A descida começa aqui, e não no FixedUpdate: no meio do passo de física, os FixedUpdate que ainda
+        // faltavam (dano, arma) rodariam já no Descendo, e uma morte ou uma cota ali se perderia. No Update os
+        // passos do quadro já rodaram, e o próximo só vem com o jogo de volta ao Jogando. A pausa espera junto.
+        private void Update()
         {
-            // Com o baú na tela também não nasce peixe: ele espera ser aberto.
-            peixes.Suspenso = pendentes > 0 || estado == Estado.Descendo
-                              || gerenciador.Estado == EstadoDaFase.RumoAoBau;
             if (estado == Estado.Parada && pendentes > 0 && gerenciador.Estado == EstadoDaFase.Jogando
-                && mergulhador.PodeDescer)
+                && !gerenciador.Pausada && mergulhador.PodeDescer)
             {
                 StartCoroutine(Descer());
             }
         }
 
-        private void PedirDescida(int cumprida) => pendentes++;
+        private void AcertarPeixes()
+        {
+            peixes.Suspenso = pendentes > 0 || estado == Estado.Descendo
+                              || gerenciador.Estado == EstadoDaFase.RumoAoBau;
+        }
+
+        // Na hora da cota, ainda dentro do passo de física: nenhum peixe nasce entre o pedido e a descida.
+        private void PedirDescida(int cumprida)
+        {
+            pendentes++;
+            AcertarPeixes();
+        }
 
         // Cada peça do fundo vai para o grupo do andar dela, para o andar inteiro sair e entrar de uma vez.
         private void SepararOFundo()
@@ -263,6 +276,8 @@ namespace DeepDiver.Cenario
                 mergulhador.Soltar();
             }
             estado = Estado.Parada;
+            // Se ele morreu no meio, a fase já está Perdida e o TerminarDescida não a devolve ao Jogando: a
+            // descida só termina de montar o cenário. O Proteger não vale para quem já morreu.
             gerenciador.TerminarDescida();
             // Levado, ele pousa onde estiver: pode ser em cima de um peixe. O tempo do jogo, parado na
             // descida, só começa a contar a proteção daqui em diante.

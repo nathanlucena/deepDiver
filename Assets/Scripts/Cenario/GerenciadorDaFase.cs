@@ -63,6 +63,9 @@ namespace DeepDiver.Cenario
         public bool PodePausar => !Pausada && (Estado == EstadoDaFase.Jogando || Estado == EstadoDaFase.Descendo
                                                || Estado == EstadoDaFase.RumoAoBau);
 
+        // Cotas de baú cumpridas fora do Jogando, à espera da volta a ele.
+        private int bausPendentes;
+
         // A fase começa na hora, a menos que alguém chame o Esperar antes do Start.
         private void Awake() => MudarEstado(EstadoDaFase.Jogando);
 
@@ -91,7 +94,7 @@ namespace DeepDiver.Cenario
         {
             if (Estado == EstadoDaFase.Esperando)
             {
-                MudarEstado(EstadoDaFase.Jogando);
+                VoltarAJogar();
             }
         }
 
@@ -114,6 +117,7 @@ namespace DeepDiver.Cenario
             {
                 Pausada = false;
                 AcertarTempo();
+                PedirBauGuardado();
             }
         }
 
@@ -133,7 +137,7 @@ namespace DeepDiver.Cenario
         {
             if (Estado == EstadoDaFase.Descendo)
             {
-                MudarEstado(EstadoDaFase.Jogando);
+                VoltarAJogar();
             }
         }
 
@@ -154,15 +158,39 @@ namespace DeepDiver.Cenario
         }
 
         // A cota de uma profundidade de baú vira o baú, e não a vitória. A descida espera o baú ser aberto.
+        // Cumprida fora do Jogando (no caminho de outro baú, por exemplo), ela fica guardada até a volta.
         private void ConferirBau(int cumprida)
         {
-            if (Estado != EstadoDaFase.Jogando || !profundidade.TemBau(cumprida) || AoPedirBau == null)
+            if (!profundidade.TemBau(cumprida) || AoPedirBau == null)
             {
                 return;
             }
-            MudarEstado(EstadoDaFase.RumoAoBau);
+            if (Estado == EstadoDaFase.Perdida || Estado == EstadoDaFase.Vencida)
+            {
+                return;
+            }
+            bausPendentes++;
             Debug.Log($"[Fase] Profundidade {cumprida} cumprida: o baú vai aparecer.");
+            PedirBauGuardado();
+        }
+
+        // Só no Jogando o baú aparece. Chamado na cota e a cada volta ao Jogando.
+        private void PedirBauGuardado()
+        {
+            if (Estado != EstadoDaFase.Jogando || Pausada || bausPendentes == 0 || AoPedirBau == null)
+            {
+                return;
+            }
+            bausPendentes--;
+            MudarEstado(EstadoDaFase.RumoAoBau);
             AoPedirBau.Invoke();
+        }
+
+        // Toda volta ao Jogando passa por aqui, para o baú guardado aparecer antes de a descida começar.
+        private void VoltarAJogar()
+        {
+            MudarEstado(EstadoDaFase.Jogando);
+            PedirBauGuardado();
         }
 
         /// <summary>
@@ -183,7 +211,7 @@ namespace DeepDiver.Cenario
         {
             if (Estado == EstadoDaFase.RumoAoBau)
             {
-                MudarEstado(EstadoDaFase.Jogando);
+                VoltarAJogar();
             }
         }
 
@@ -197,11 +225,14 @@ namespace DeepDiver.Cenario
 
         private void Perder()
         {
-            // Morrer a caminho do baú é derrota como outra qualquer. Depois da vitória, não conta mais.
-            if (Estado != EstadoDaFase.Jogando && Estado != EstadoDaFase.RumoAoBau)
+            // Morrer a caminho do baú é derrota como outra qualquer, e na descida também: o TerminarDescida não
+            // desfaz o Perdida. Depois da vitória, não conta mais.
+            if (Estado != EstadoDaFase.Jogando && Estado != EstadoDaFase.RumoAoBau
+                && Estado != EstadoDaFase.Descendo)
             {
                 return;
             }
+            bausPendentes = 0;
             // As em risco ficam de fora: só o que um baú guardou vai para o total.
             MudarEstado(EstadoDaFase.Perdida);
             fase.Perolas.Encerrar();
