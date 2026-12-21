@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5dff8521b19a2914da6513f7fa5f5b07, type: 3}
   m_Name: ConfigCombo
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.ConfigCombo
-  tempoDaBarra: 3
+  tempoDaBarra: 2
   minimoNaTela: 2
   inicioDoNivel2: 5
   inicioDoNivel3: 10
