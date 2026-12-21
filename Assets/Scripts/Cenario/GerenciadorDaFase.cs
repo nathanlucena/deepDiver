@@ -41,6 +41,11 @@ namespace DeepDiver.Cenario
         public event Action AoPedirBau;
 
         /// <summary>
+        /// Dispara quando o mergulhador abre o baú, com as pérolas já guardadas e a fase ainda no RumoAoBau.
+        /// </summary>
+        public event Action AoAbrirBau;
+
+        /// <summary>
         /// Dispara na vitória, com o jogo já pausado e as pérolas guardadas. Na descida infinita, nada vence.
         /// </summary>
         public event Action AoVencer;
@@ -203,6 +208,7 @@ namespace DeepDiver.Cenario
             {
                 fase.Perolas.Guardar();
                 Debug.Log($"[Fase] Baú aberto. Pérolas guardadas na partida: {fase.Perolas.GuardadasNaPartida}.");
+                AoAbrirBau?.Invoke();
             }
         }
 

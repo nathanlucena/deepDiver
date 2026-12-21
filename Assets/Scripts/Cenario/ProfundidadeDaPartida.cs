@@ -25,6 +25,9 @@ namespace DeepDiver.Cenario
         /// <summary>A partir de 1.</summary>
         public int Profundidade { get; private set; } = 1;
 
+        /// <summary>Ciclo da profundidade atual, a partir de 0. A dificuldade cresce com ele.</summary>
+        public int Ciclo => config.CicloDaProfundidade(Profundidade);
+
         /// <summary>Peixes derrotados na profundidade atual.</summary>
         public int Derrotados { get; private set; }
 
