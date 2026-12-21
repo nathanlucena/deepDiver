@@ -6,11 +6,14 @@ namespace DeepDiver.Cenario
 {
     /// <summary>
     /// Conta os peixes derrotados em sequência. Cada um soma 1 e enche a barra de tempo; quando ela
-    /// esvazia, o combo volta a zero. Na derrota ele para como está e deixa de contar. Na vitória o
-    /// tempo ainda anda até o baú (RumoAoBau): a barra segue esvaziando no caminho e pode zerar o
-    /// combo antes de o jogo parar.
+    /// esvazia, o combo volta a zero. Com o baú na tela (RumoAoBau) o tempo anda: a barra segue
+    /// esvaziando enquanto o mergulhador vai até o baú, e pode zerar o combo no caminho. A pausa e a
+    /// descida param o tempo, e a barra espera junto. Na derrota o combo congela como está e deixa de
+    /// contar.
     /// </summary>
-    // Antes dos outros, para assinar a morte do peixe primeiro: no AoVencer, o último peixe já está somado.
+    // Antes dos outros, para assinar a morte do peixe antes da ProfundidadeDaPartida: quando a cota
+    // pede o baú ou a descida, o último peixe já está somado. E assina o AoPerder antes da tela do fim
+    // e do som, para quem ouvir a derrota já encontrar o combo congelado.
     [DefaultExecutionOrder(-10)]
     [RequireComponent(typeof(GerenciadorDaFase))]
     public class Combo : MonoBehaviour
@@ -35,7 +38,7 @@ namespace DeepDiver.Cenario
 
         /// <summary>
         /// Dispara quando a barra esvazia, com o valor que o combo tinha, logo depois do AoMudar com 0.
-        /// Na vitória e na derrota não dispara: o combo em andamento continua no Valor.
+        /// Na derrota não dispara: o combo em andamento continua no Valor.
         /// </summary>
         public event Action<int> AoAcabar;
 
