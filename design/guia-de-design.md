@@ -3,7 +3,7 @@
 - Plataforma: jogo mobile (Android, só retrato), frame base 360x640 dp (9:16), conferido também em 360x800 (9:20)
 - Arquivo do Figma: https://www.figma.com/design/AnUwwqqvyUlBkfpLiNI6Uj
 - Biblioteca de componentes: neste arquivo, página `Componentes`. Telas na página `Telas`, tokens em `Fundamentos`
-- Situação: HUD (DIVE-58), menu inicial (DIVE-39), vitória, derrota e pausa (DIVE-37, 38 e 40) aprovados
+- Situação: HUD (DIVE-58), barra de oxigênio (DIVE-68), menu inicial (DIVE-39), vitória, derrota e pausa (DIVE-37, 38 e 40) aprovados
 
 ## Medidas
 
@@ -39,10 +39,36 @@ Jersey 10, do Google Fonts, com licença SIL Open Font License 1.1 (uso comercia
 
 ## Posição na tela
 
-- HUD (opção A, aprovada em 16/12/2026, DIVE-58): faixa de 40 px de arte (80 dp) no topo da área segura, sobre a água. Vida e peixes à esquerda, pausa e pérolas à direita, combo no centro. Cada item numa placa opaca `placa-hud`. Só a pausa recebe toque, em 56x52 dp. Desenho e peças em `design/hud/`.
+- HUD (opção A, aprovada em 16/12/2026, DIVE-58): faixa de 40 px de arte (80 dp) no topo da área segura, sobre a água. Vida e oxigênio à esquerda, peixes, pausa e pérolas à direita, combo no centro (os peixes mudaram de lado no DIVE-68). Cada item numa placa opaca `placa-hud`. Só a pausa recebe toque, em 56x52 dp. Desenho e peças em `design/hud/`.
+- Oxigênio: ver "Barra de oxigênio".
 - Combo: aparece no 2. Barra de 2 s em 4 casas de 0,5 s. Níveis em 2, 5 e 10: placa escura, laranja e dourada. Aro branco no último 0,5 s.
 - Menu: ver "Menu inicial".
 - Pausa, vitória e derrota: ver "Vitória, pausa e derrota".
+
+## Barra de oxigênio
+
+Opção B, aprovada pelo usuário em 21/12/2026 (DIVE-68). Desenho e medidas em `design/hud/oxigenio.py` (`OXI`), e peças em `design/hud/pecas/oxigenio-*.png`. Medidas em px de arte: x, y, largura, altura.
+
+| Parte | Conta do canto | Medida |
+| --- | --- | --- |
+| Placa do oxigênio | da área segura | 2, 21, 50, 18 |
+| Bolha | da placa | 0, 1, 16, 16 |
+| Trilho e parte cheia | da placa | 16, 4, 33, 10 |
+| Parte cheia no alerta | da placa | 17, 5, 31, 8 |
+| Risco de 25% | do trilho | 8, 0, 1, 10 |
+| Placa dos peixes | da área segura | 123, 2, 34, 18 |
+
+- Placa dos peixes: fica à esquerda da pausa, presa à borda direita (23 px até a borda), com o ícone em 1, 1 e o número em 18, 4. Ela entra 5 px na área de toque da pausa e não pode bloquear o toque.
+- Preenchimento: sempre a fração `Atual / Máxima`, em pixels inteiros. Normal: 33 px vezes a fração. Alerta: 31 px vezes a fração, com pelo menos 1 px enquanto houver ar.
+- Normal, de 25% para cima: azul #7CC4E0, luz #C8F0F5 em cima (2 px), sombra #4FB4E0 embaixo (1 px), trilho #34345C e risco #1B1A33 no limite de 25%.
+- Alerta, abaixo de 25% da máxima: o risco some e o trilho vira #1B1A33 com borda #D9304A. Pisca em dois momentos de 0,25 s: vermelho #D9304A com luz #FF7A5C; depois vermelho claro #FF7A5C, com aro #E8F4F2 em volta da placa.
+- Vazia: não pisca. Trilho do alerta sem a parte cheia, e a bolha apagada (#8FA3B8 e #34345C).
+- Contraste: azul no trilho 6,0:1, vermelho no trilho do alerta 3,6:1, vermelho claro 6,6:1, bolha 8,7:1. No trilho normal o vermelho ficaria em 2,5:1, por isso ele escurece.
+
+Propostas, ainda sem aprovação:
+
+- Corações (decisão na Sprint 10): até 3 inteiros; 4 e 5 sobrepostos, a cada 12 e 9 px; de 6 a 10, um coração e o número ("8/10"). A placa ficaria com no máximo 56 px.
+- Respirador (decisão na Sprint 12): placa, trilho e parte cheia crescem 2 px por nível, de 50 px em 100 até 56 px em 160.
 
 ## Tom do texto
 
