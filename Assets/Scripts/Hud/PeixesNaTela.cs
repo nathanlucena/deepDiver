@@ -9,8 +9,8 @@ namespace DeepDiver.Hud
     /// </summary>
     public class PeixesNaTela : MonoBehaviour
     {
-        // Em pixels da arte, do design/hud/base.py, a partir do canto da placa.
-        private const int XDoNumero = 20;
+        // Em pixels da arte, do design/guia-de-design.md, a partir do canto da placa.
+        private const int XDoNumero = 18;
         private const int YDoNumero = 4;
 
         [SerializeField] private ProfundidadeDaPartida profundidade;

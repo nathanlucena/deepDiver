@@ -35,7 +35,8 @@ namespace DeepDiver.Cenario
         [Tooltip("Segundos a mais ou a menos, no máximo, no intervalo entre duas bolhas.")]
         [SerializeField, Min(0f)] private float variacaoDoIntervalo = 5f;
 
-        [Tooltip("Com a barra abaixo desta parte da máxima, a próxima bolha vem de socorro.")]
+        [Tooltip("Com a barra abaixo desta parte da máxima, a próxima bolha vem de socorro e a barra do HUD fica " +
+                 "vermelha. O risco da barra é um desenho fixo em 25%.")]
         [SerializeField, Range(0f, 1f)] private float limiteDoSocorro = 0.25f;
 
         [Tooltip("Segundos, no máximo, até a bolha de socorro aparecer.")]
