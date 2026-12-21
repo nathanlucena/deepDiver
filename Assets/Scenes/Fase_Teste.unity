@@ -1536,6 +1536,7 @@ GameObject:
   - component: {fileID: 180051608}
   - component: {fileID: 180051609}
   - component: {fileID: 180051610}
+  - component: {fileID: 180051611}
   m_Layer: 0
   m_Name: GerenciadorDaFase
   m_TagString: Untagged
@@ -1665,6 +1666,23 @@ MonoBehaviour:
   - {r: 0.18431373, g: 0.5019608, b: 0.7607843, a: 1}
   - {r: 0.1254902, g: 0.33333334, b: 0.6, a: 1}
   - {r: 0.09019608, g: 0.21960784, b: 0.45882353, a: 1}
+--- !u!114 &180051611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180051604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dbb595e732766e4193911995149a25f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.Respiracao
+  config: {fileID: 11400000, guid: fd239e8bac74ac3409be113d8d314342, type: 2}
+  profundidade: {fileID: 180051609}
+  vidaDoMergulhador: {fileID: 952552297}
+  logNoEditor: 1
+  logNoBuild: 0
 --- !u!1 &214823036
 GameObject:
   m_ObjectHideFlags: 0
