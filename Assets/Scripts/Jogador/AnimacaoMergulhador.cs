@@ -82,7 +82,7 @@ namespace DeepDiver.Jogador
             else if (levouDano)
             {
                 animator.ResetTrigger(Ataque);
-                animator.SetTrigger(Dano);
+                TocarDano();
             }
             else if (acertou)
             {
@@ -97,6 +97,22 @@ namespace DeepDiver.Jogador
             deuBracada = false;
             levouDano = false;
             acertou = false;
+        }
+
+        private void TocarDano()
+        {
+            bool noDano = animator.GetCurrentAnimatorStateInfo(0).shortNameHash == Dano;
+            bool entrando = animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).shortNameHash == Dano;
+            if (noDano || entrando)
+            {
+                // Sem transição do dano para ele mesmo, o gatilho ficaria guardado e tocaria de novo no fim.
+                animator.ResetTrigger(Dano);
+                animator.Play(Dano, 0, 0f);
+            }
+            else
+            {
+                animator.SetTrigger(Dano);
+            }
         }
 
         private void TocarAtaque()
