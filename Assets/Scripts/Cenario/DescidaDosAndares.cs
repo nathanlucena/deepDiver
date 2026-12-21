@@ -13,7 +13,7 @@ namespace DeepDiver.Cenario
     /// Descida infinita. A cada cota cumprida, com o mergulhador de pé num chão, o jogo para e a câmera desce um
     /// andar no relógio de verdade: o andar do topo sai por cima, sumindo, e um andar novo entra pelo fundo,
     /// montado com as peças do andar 4 (chão, algas, coral e o fundo vivo). A tela continua com 4 andares.
-    /// Quem está no mundo (mergulhador, peixes, pérolas, navio) não se mexe: a câmera é que desce, e o andar de
+    /// Quem está no mundo (mergulhador, peixes, pérolas, bolhas de oxigênio, navio) não se mexe: a câmera é que desce, e o andar de
     /// cada um passa a ser a posição de cima. Só o mergulhador do andar do topo é levado para baixo, junto com
     /// a câmera, até o novo andar do topo. As paredes são iguais em toda a altura: elas descem um andar no fim,
     /// com a cor de cada linha trocada pela de baixo, e ninguém vê a troca. Os andares que saem são apagados.
@@ -78,6 +78,7 @@ namespace DeepDiver.Cenario
         private readonly List<Andar> andares = new List<Andar>();
         private readonly List<Enfeite> moldeDosEnfeites = new List<Enfeite>();
         private readonly List<Peixe> retirados = new List<Peixe>();
+        private readonly List<BolhaDeOxigenio> bolhasRetiradas = new List<BolhaDeOxigenio>();
         private readonly List<SpriteRenderer> sumindo = new List<SpriteRenderer>();
         private readonly List<Color> coresDeQuemSome = new List<Color>();
         private readonly List<Enfeite> enfeitesQueSomem = new List<Enfeite>();
@@ -227,6 +228,7 @@ namespace DeepDiver.Cenario
             {
                 SomarQuemSome(peixe.transform);
             }
+            RetirarBolhasDoTopo();
             RecolherPerolasDoTopo();
             bool levado = !mergulhador.SubirComOAndar();
 
@@ -328,6 +330,21 @@ namespace DeepDiver.Cenario
             }
         }
 
+        // A bolha do andar que sai some com ele, sem repor oxigênio: como o peixe, ela não foi pega. As outras
+        // ficam onde estão no mundo e continuam subindo no andar delas.
+        private void RetirarBolhasDoTopo()
+        {
+            foreach (BolhaDeOxigenio bolha in FindObjectsByType<BolhaDeOxigenio>())
+            {
+                if (fase.AndarDoEspaco(bolha.transform.position.y) == 1)
+                {
+                    bolha.Retirar();
+                    bolhasRetiradas.Add(bolha);
+                    SomarQuemSome(bolha.transform);
+                }
+            }
+        }
+
         // A pérola que ficou no andar que sai é do jogador: ele derrotou o peixe que a soltou.
         private void RecolherPerolasDoTopo()
         {
@@ -370,6 +387,11 @@ namespace DeepDiver.Cenario
                 Destroy(peixe.gameObject);
             }
             retirados.Clear();
+            foreach (BolhaDeOxigenio bolha in bolhasRetiradas)
+            {
+                Destroy(bolha.gameObject);
+            }
+            bolhasRetiradas.Clear();
             foreach (Enfeite enfeite in enfeitesQueSomem)
             {
                 enfeites.SetTile(enfeite.celula, null);

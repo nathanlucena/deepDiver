@@ -92,18 +92,21 @@ namespace DeepDiver.Cenario
             }
         }
 
-        /// <summary>Devolve uma parte da barra máxima (0,25 é 25%), sem passar dela. Morto, não respira.</summary>
-        public void Repor(float fracao)
+        /// <summary>
+        /// Devolve uma parte da barra máxima (0,25 é 25%), sem passar dela. Morto, não respira: devolve falso.
+        /// </summary>
+        public bool Repor(float fracao)
         {
             if (fracao <= 0f || vidaDoMergulhador.EstaMorto)
             {
-                return;
+                return false;
             }
             float antes = oxigenio.Atual;
             oxigenio.Repor(fracao);
             dezenaNoLog = Dezena;
             Escrever($"[Respiração] Reposição: de {antes:0.0} para {oxigenio.Atual:0.0}.");
             AoRepor?.Invoke();
+            return true;
         }
 
         /// <summary>Multiplica a barra máxima da config. A barra continua na mesma fração. 1 é sem melhoria.</summary>

@@ -42,7 +42,7 @@ namespace DeepDiver.Cenario
             paredes = new Vector2[fase.QuantidadeDeAndares];
             for (int andar = 1; andar <= paredes.Length; andar++)
             {
-                paredes[andar - 1] = MedirParedes(andar, camadaParede);
+                MedirParedes(fase, andar, camadaParede, out paredes[andar - 1]);
                 if (andar > 1)
                 {
                     maiorSubida = Mathf.Max(maiorSubida, fase.AlturaDoAndar(andar - 1) - fase.AlturaDoAndar(andar));
@@ -196,12 +196,18 @@ namespace DeepDiver.Cenario
             return alturasOcupadas.Count;
         }
 
-        private Vector2 MedirParedes(int andar, LayerMask camadaParede)
+        /// <summary>
+        /// Faces de dentro das paredes do andar, onde elas estão agora: x = esquerda, y = direita. Devolve falso,
+        /// com as duas iguais, se faltar parede.
+        /// </summary>
+        public static bool MedirParedes(Fase fase, int andar, LayerMask camadaParede, out Vector2 faces)
         {
             var origem = new Vector2(fase.transform.position.x, fase.AlturaDoAndar(andar) + AlturaDaMedida);
             RaycastHit2D esquerda = Physics2D.Raycast(origem, Vector2.left, AlcanceDaMedida, camadaParede);
             RaycastHit2D direita = Physics2D.Raycast(origem, Vector2.right, AlcanceDaMedida, camadaParede);
-            return esquerda && direita ? new Vector2(esquerda.point.x, direita.point.x) : Vector2.zero;
+            bool achou = esquerda && direita;
+            faces = achou ? new Vector2(esquerda.point.x, direita.point.x) : Vector2.zero;
+            return achou;
         }
     }
 }

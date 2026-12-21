@@ -42,6 +42,15 @@ namespace DeepDiver.Cenario
         [Tooltip("Segundos, no máximo, até a bolha de socorro aparecer.")]
         [SerializeField, Min(0f)] private float socorroMaximo = 6f;
 
+        [Tooltip("Velocidade com que a bolha sobe, em unidades por segundo.")]
+        [SerializeField, Min(0.01f)] private float velocidadeDaBolha = 0.3f;
+
+        [Tooltip("Segundos, no máximo, da bolha na água. Ela some antes se chegar perto do piso de cima.")]
+        [SerializeField, Min(0.1f)] private float tempoDaBolha = 8f;
+
+        [Tooltip("Segundos que o desenho leva para aparecer e para sumir. Ela pode ser pega o tempo todo.")]
+        [SerializeField, Min(0.01f)] private float tempoParaSurgirDaBolha = 0.3f;
+
         public float BarraMaxima => barraMaxima;
         public float IntervaloDoDano => intervaloDoDano;
         public float DevolucaoPorAndar => devolucaoPorAndar;
@@ -50,8 +59,20 @@ namespace DeepDiver.Cenario
         public float VariacaoDoIntervalo => variacaoDoIntervalo;
         public float LimiteDoSocorro => limiteDoSocorro;
         public float SocorroMaximo => socorroMaximo;
+        public float VelocidadeDaBolha => velocidadeDaBolha;
+        public float TempoDaBolha => tempoDaBolha;
+        public float TempoParaSurgirDaBolha => tempoParaSurgirDaBolha;
 
         /// <summary>Oxigênio gasto por segundo no ciclo dado (a partir de 0), sem nenhuma melhoria.</summary>
         public float GastoDoCiclo(int ciclo) => Oxigenio.Gasto(gastoPorSegundo, aumentoPorCiclo, ciclo, tetoDoGasto);
+
+        /// <summary>
+        /// Segundos, em média, entre duas bolhas no ciclo dado. Usa a barra e o gasto sem melhorias: uma barra
+        /// maior não deixa as bolhas mais raras, e gastar menos também não. A melhoria fica inteira com o jogador.
+        /// </summary>
+        public float IntervaloDasBolhas(int ciclo)
+        {
+            return RitmoDasBolhas.Media(valorDaBolha * barraMaxima, GastoDoCiclo(ciclo), fatorDeReposicao);
+        }
     }
 }

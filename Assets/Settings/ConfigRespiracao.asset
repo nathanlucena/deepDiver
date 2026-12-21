@@ -23,3 +23,6 @@ MonoBehaviour:
   variacaoDoIntervalo: 5
   limiteDoSocorro: 0.25
   socorroMaximo: 6
+  velocidadeDaBolha: 0.3
+  tempoDaBolha: 8
+  tempoParaSurgirDaBolha: 0.3

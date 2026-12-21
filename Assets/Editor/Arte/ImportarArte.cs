@@ -91,6 +91,8 @@ namespace DeepDiver.EditorTools
             new Folha("Personagens/peixe-passivo", 32),
             new Folha("Personagens/peixe-agressivo", 40),
             new Folha("Coletaveis/perola"),
+            new Folha("Coletaveis/bolha-grande-folha", 20),
+            new Folha("Coletaveis/coracao-drop"),
             new Folha("Efeitos/bolhas", 8),
             new Folha("Hud/combo-nivel-1", borda: 3),
             new Folha("Hud/combo-nivel-2", borda: 3),
