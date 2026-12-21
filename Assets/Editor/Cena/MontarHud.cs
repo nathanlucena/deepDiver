@@ -48,17 +48,17 @@ namespace DeepDiver.EditorTools
             var combo = Object.FindAnyObjectByType<Combo>();
             var mergulhador = Object.FindAnyObjectByType<Mergulhador>();
             var fase = Object.FindAnyObjectByType<Fase>();
-            var peixes = Object.FindAnyObjectByType<PosicionadorDePeixes>();
-            if (combo == null || mergulhador == null || fase == null || peixes == null)
+            var profundidade = Object.FindAnyObjectByType<ProfundidadeDaPartida>();
+            if (combo == null || mergulhador == null || fase == null || profundidade == null)
             {
-                Debug.LogError("[DeepDiver] Faltou o Combo, o Mergulhador, a Fase ou o PosicionadorDePeixes na cena. " +
-                               "Nada foi alterado.");
+                Debug.LogError("[DeepDiver] Faltou o Combo, o Mergulhador, a Fase ou o ProfundidadeDaPartida na cena " +
+                               "(este vem do menu DeepDiver > Cena > Ligar profundidade e descida). Nada foi alterado.");
                 return;
             }
             RectTransform area = MontarArea();
             MontarCombo(area, combo);
             MontarVida(area, mergulhador.GetComponent<Vida>());
-            MontarPeixes(area, peixes);
+            MontarPeixes(area, profundidade);
             MontarPerolas(area, fase);
             EditorSceneManager.MarkSceneDirty(cena);
             EditorSceneManager.SaveScene(cena);
@@ -93,7 +93,7 @@ namespace DeepDiver.EditorTools
             vidaNaTela.Mostrar(vida.Maxima, vida.Maxima);
         }
 
-        private static void MontarPeixes(RectTransform area, PosicionadorDePeixes peixes)
+        private static void MontarPeixes(RectTransform area, ProfundidadeDaPartida profundidade)
         {
             Image placa = Peca(area, "Peixes", "placa", Image.Type.Sliced);
             PorNoCanto(placa.rectTransform, PlacaDosPeixes);
@@ -101,7 +101,7 @@ namespace DeepDiver.EditorTools
             PorNoCanto(icone.rectTransform, new Rect(2f, 1f, 16f, 16f));
 
             var ajustes = new SerializedObject(Obter<PeixesNaTela>(placa.gameObject));
-            ajustes.FindProperty("peixes").objectReferenceValue = peixes;
+            ajustes.FindProperty("profundidade").objectReferenceValue = profundidade;
             PorNumero(ajustes.FindProperty("numero"), placa.rectTransform, $"{Pasta}/numeros-10px", 2, 1,
                 new Vector2(20f, 4f));
             ajustes.ApplyModifiedPropertiesWithoutUndo();

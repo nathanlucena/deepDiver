@@ -4,8 +4,8 @@ using UnityEngine;
 namespace DeepDiver.Combate
 {
     /// <summary>
-    /// Vida de quem leva dano: o mergulhador e os peixes. Cada dano tira 1, faz piscar e
-    /// deixa invulnerável por um instante.
+    /// Vida de quem leva dano: o mergulhador e os peixes. Cada dano tira a quantidade dada (1 se não
+    /// disser), faz piscar e deixa invulnerável por um instante.
     /// </summary>
     public class Vida : MonoBehaviour
     {
@@ -47,15 +47,15 @@ namespace DeepDiver.Combate
             MostrarSprites(!apagado);
         }
 
-        /// <summary>Tira 1 de vida. Devolve falso se estava invulnerável ou morto.</summary>
-        public bool ReceberDano()
+        /// <summary>Tira a quantidade de vida dada, sem passar de zero. Devolve falso se estava invulnerável ou morto.</summary>
+        public bool ReceberDano(int quantidade = 1)
         {
-            if (EstaMorto || EstaInvulneravel)
+            if (EstaMorto || EstaInvulneravel || quantidade <= 0)
             {
                 return false;
             }
 
-            Atual--;
+            Atual = Mathf.Max(0, Atual - quantidade);
             AoReceberDano?.Invoke();
             if (EstaMorto)
             {
@@ -65,6 +65,20 @@ namespace DeepDiver.Combate
             invulneravelAte = Time.time + config.TempoInvulneravel;
             piscando = true;
             return true;
+        }
+
+        /// <summary>
+        /// Deixa invulnerável, piscando, pelos segundos dados, contados no tempo do jogo. Não encurta uma
+        /// invulnerabilidade mais longa que já esteja valendo.
+        /// </summary>
+        public void Proteger(float segundos)
+        {
+            if (EstaMorto || segundos <= 0f)
+            {
+                return;
+            }
+            invulneravelAte = Mathf.Max(invulneravelAte, Time.time + segundos);
+            piscando = true;
         }
 
         private void MostrarSprites(bool mostrar)

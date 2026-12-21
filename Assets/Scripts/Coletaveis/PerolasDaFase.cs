@@ -3,40 +3,52 @@ using System;
 namespace DeepDiver.Coletaveis
 {
     /// <summary>
-    /// Pérolas pegas nesta fase, separadas do total guardado. Elas só vão para o total no fim da fase, na
-    /// vitória ou na derrota. Esta é a regra inteira: quem abandona a fase não passa pelo Guardar e perde
-    /// as pérolas dela. Se abandonar também tiver de somar, basta quem sai chamar o Guardar.
+    /// Pérolas pegas na partida, em duas partes: as guardadas, que já foram para o total salvo num baú, e as em
+    /// risco, pegas desde o último baú. Cada baú aberto guarda as em risco (Guardar), várias vezes por partida.
+    /// Na morte ou na saída pela pausa, as em risco se perdem: quem sai não passa pelo Guardar. Depois do fim
+    /// (Encerrar), nenhuma pérola é pega.
     /// </summary>
     public class PerolasDaFase
     {
-        private bool guardadas;
+        private bool encerrada;
 
-        /// <summary>Dispara a cada coleta, com a Quantidade já certa.</summary>
+        /// <summary>Dispara a cada coleta, com os números já certos.</summary>
         public event Action AoColetar;
 
-        public int Quantidade { get; private set; }
+        /// <summary>Pegas desde o último baú. Elas se perdem se a partida acabar antes do próximo.</summary>
+        public int EmRisco { get; private set; }
 
-        /// <summary>Devolve falso se a fase já acabou: a pérola fica onde está.</summary>
+        /// <summary>Pegas na partida que já foram para o total salvo.</summary>
+        public int GuardadasNaPartida { get; private set; }
+
+        /// <summary>Todas as pegas na partida, guardadas ou não.</summary>
+        public int Quantidade => GuardadasNaPartida + EmRisco;
+
+        /// <summary>Devolve falso se a partida já acabou: a pérola fica onde está.</summary>
         public bool Coletar(int valor)
         {
-            if (guardadas)
+            if (encerrada)
             {
                 return false;
             }
-            Quantidade += valor;
+            EmRisco += valor;
             AoColetar?.Invoke();
             return true;
         }
 
-        /// <summary>Põe as pérolas da fase no total guardado. Só a primeira chamada vale.</summary>
+        /// <summary>Põe as pérolas em risco no total salvo. Pode ser chamado a cada baú.</summary>
         public void Guardar()
         {
-            if (guardadas)
+            if (encerrada || EmRisco == 0)
             {
                 return;
             }
-            guardadas = true;
-            CarteiraDePerolas.Somar(Quantidade);
+            CarteiraDePerolas.Somar(EmRisco);
+            GuardadasNaPartida += EmRisco;
+            EmRisco = 0;
         }
+
+        /// <summary>Fim da partida: as em risco ficam de fora do total, e mais nenhuma é pega.</summary>
+        public void Encerrar() => encerrada = true;
     }
 }

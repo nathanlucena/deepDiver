@@ -10,8 +10,9 @@ namespace DeepDiver.Telas
 {
     /// <summary>
     /// A pausa da fase. Abre pelo botão do HUD ou sozinha, quando o jogo vai para o segundo plano, e só com a
-    /// fase andando (Jogando ou RumoAoBau). Continuar devolve o jogo; Recomeçar e Menu saem pela cortina, sem
-    /// guardar as pérolas da fase. O voltar do Android, com a pausa aberta, é o Continuar.
+    /// fase andando (Jogando, Descendo ou RumoAoBau). Continuar devolve o jogo; Recomeçar e Menu saem pela cortina
+    /// e perdem as pérolas em risco (as pegas desde o último baú), que é o que o aviso mostra. O voltar do Android,
+    /// com a pausa aberta, é o Continuar.
     /// </summary>
     public class TelaDaPausa : MonoBehaviour
     {
@@ -28,7 +29,7 @@ namespace DeepDiver.Telas
         [SerializeField] private Botao menu;
 
         [Header("Aviso das pérolas, em pixels da arte")]
-        [Tooltip("Aparece só com pérolas na fase.")]
+        [Tooltip("Aparece só com pérolas em risco: as pegas desde o último baú.")]
         [SerializeField] private GameObject aviso;
         [SerializeField] private NumeroNaTela numero;
         [SerializeField] private Color corDoNumero = Color.white;
@@ -95,7 +96,7 @@ namespace DeepDiver.Telas
             }
         }
 
-        // Fora do Jogando e do RumoAoBau o botão fica na tela, mas não aperta.
+        // Fora do Jogando, do Descendo e do RumoAoBau o botão fica na tela, mas não aperta.
         private void AcertarBotao()
         {
             bool podePausar = gerenciador.PodePausar;
@@ -107,13 +108,20 @@ namespace DeepDiver.Telas
 
         private void Pausar()
         {
+            // Saindo do Continuar, a fase ainda está pausada e o PodePausar recusa: sem isto, o jogo voltaria
+            // a andar com o app fora de foco. A tela volta e o jogo continua parado.
+            if (tela.Saindo)
+            {
+                tela.CancelarSaida();
+                return;
+            }
             if (!gerenciador.Pausar())
             {
                 return;
             }
             pausa.Preso = true;
             som.Abafar(true);
-            MostrarAviso(fase.Perolas.Quantidade);
+            MostrarAviso(fase.Perolas.EmRisco);
             tela.Abrir();
         }
 

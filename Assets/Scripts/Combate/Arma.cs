@@ -5,8 +5,10 @@ namespace DeepDiver.Combate
 {
     /// <summary>
     /// Arma sempre ativa na frente de quem a segura: atinge todo alvo que entrar na área, sem
-    /// precisar de comando. Fica num filho do mergulhador, na camada Ataque: para trocar de arma,
-    /// troque a ConfigArma ou este objeto. Para guardá-la, desligue o componente.
+    /// precisar de comando. Depois de um golpe que tira vida, recarrega e não atinge ninguém até
+    /// terminar; o desenho da arma mostra a carga, do cabo até a ponta. Fica num filho do mergulhador,
+    /// na camada Ataque: para trocar de arma, troque a ConfigArma ou este objeto. Para guardá-la,
+    /// desligue o componente.
     /// </summary>
     public class Arma : MonoBehaviour
     {
@@ -14,6 +16,10 @@ namespace DeepDiver.Combate
 
         [Tooltip("Corpo de quem segura a arma. A área do golpe acompanha a posição dele.")]
         [SerializeField] private Rigidbody2D portador;
+
+        [Tooltip("Desenho da arma na mão de quem a segura (o DesenhoDaFaca). Mostra a recarga. Vazio, a recarga " +
+                 "vale do mesmo jeito, mas não aparece.")]
+        [SerializeField] private SpriteRenderer desenhoDaArma;
 
         [Header("Depuração")]
         [Tooltip("Mostra a área do golpe, que é maior que o desenho da faca.")]
@@ -24,19 +30,47 @@ namespace DeepDiver.Combate
         public event Action AoAcertar;
 
         private readonly Collider2D[] alcancados = new Collider2D[16];
+        private readonly Recarga recarga = new Recarga();
         private ContactFilter2D alvos;
+        private PreenchimentoDaArma preenchimento;
         private int sentido = 1;
+        private float multiplicadorDaRecarga = 1f;
+
+        /// <summary>
+        /// Multiplica o tempo de recarga da ConfigArma: abaixo de 1 recarrega mais rápido. Para cartas e armas
+        /// da loja. Vale a partir do próximo golpe.
+        /// </summary>
+        public float MultiplicadorDaRecarga
+        {
+            get => multiplicadorDaRecarga;
+            set => multiplicadorDaRecarga = Mathf.Max(0f, value);
+        }
+
+        /// <summary>Segundos de recarga depois de cada golpe, já com o multiplicador.</summary>
+        public float TempoDeRecarga => config.TempoDeRecarga * multiplicadorDaRecarga;
+
+        /// <summary>Verdadeiro quando a arma pode golpear de novo.</summary>
+        public bool Pronta => recarga.Pronta(Time.time);
 
         private void Awake()
         {
             // Quem leva o golpe sai da matriz de colisão da camada deste objeto (Ataque).
             alvos = new ContactFilter2D { useTriggers = true };
             alvos.SetLayerMask(Physics2D.GetLayerCollisionMask(gameObject.layer));
+            if (desenhoDaArma != null && desenhoDaArma.sprite != null)
+            {
+                preenchimento = new PreenchimentoDaArma(desenhoDaArma, config.CorDescarregada);
+            }
+            else
+            {
+                Debug.LogWarning("[Arma] Sem o Desenho Da Arma: a recarga não aparece na tela.", this);
+            }
         }
 
         private void OnDisable()
         {
             desenhoDoGolpe.enabled = false;
+            preenchimento?.Mostrar(1f, true);
         }
 
         private void Update()
@@ -46,10 +80,22 @@ namespace DeepDiver.Combate
             desenhoDoGolpe.transform.localScale = config.TamanhoDoGolpe;
         }
 
+        // Depois da Vida, que pisca o desenho no Update. A arma só aparece cheia quando o último passo
+        // da física já a encontrou pronta: assim ela nunca parece cheia antes de poder golpear.
+        private void LateUpdate()
+        {
+            preenchimento?.Mostrar(recarga.Progresso(Time.time), recarga.Pronta(Time.fixedTime));
+        }
+
         // Consulta a área a cada passo, em vez de usar um colisor Trigger: assim quem já estava
         // dentro também é atingido, e a arma não entra nas checagens de parede do mergulhador.
+        // Recarregando, não consulta: quem entra na área nesse tempo não leva dano.
         private void FixedUpdate()
         {
+            if (!recarga.Pronta(Time.time))
+            {
+                return;
+            }
             Vector2 centro = portador.position + config.CentroDoGolpe(sentido);
             int total = Physics2D.OverlapBox(centro, config.TamanhoDoGolpe, 0f, alvos, alcancados);
             bool acertou = false;
@@ -58,11 +104,13 @@ namespace DeepDiver.Combate
                 // Quem tem mais de 1 de vida só leva outro golpe no fim da invulnerabilidade.
                 if (alcancados[i].TryGetComponent(out Vida vida))
                 {
-                    acertou |= vida.ReceberDano();
+                    acertou |= vida.ReceberDano(config.Dano);
                 }
             }
+            // Vários alvos no mesmo passo são um golpe só: todos levam dano e a recarga começa uma vez.
             if (acertou)
             {
+                recarga.Comecar(Time.time, TempoDeRecarga);
                 AoAcertar?.Invoke();
             }
         }

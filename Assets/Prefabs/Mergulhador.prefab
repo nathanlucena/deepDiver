@@ -2826,5 +2826,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Combate.Arma
   config: {fileID: 11400000, guid: c18ca6109dd801f46bacd0e1750b0b2b, type: 2}
   portador: {fileID: 1178601421678173946}
+  desenhoDaArma: {fileID: 635055374553009539}
   mostrarGolpe: 0
   desenhoDoGolpe: {fileID: 6542000622326662958}

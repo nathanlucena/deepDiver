@@ -4,7 +4,8 @@ using UnityEngine;
 namespace DeepDiver.Peixes
 {
     /// <summary>
-    /// Patrulha como o passivo e, com o mergulhador no mesmo andar, nada na direção dele.
+    /// Patrulha como o passivo e, com o mergulhador no mesmo andar e mais ou menos na mesma altura,
+    /// nada na direção dele. Se o mergulhador sai dessa faixa, volta à patrulha.
     /// O dano fica no componente DanoAoEncostar.
     /// </summary>
     public class PeixeAgressivo : Peixe
@@ -12,11 +13,15 @@ namespace DeepDiver.Peixes
         // Distância em que ele já está em cima do mergulhador. Sem ela, viraria a cada passo.
         private const float FolgaDeAlinhamento = 0.1f;
 
+        // Só para o desenho da faixa de altura no Editor.
+        private const float LarguraDoGizmo = 6f;
+
         public override float VelocidadeMaxima => Mathf.Max(Config.Velocidade, Config.VelocidadePerseguicao);
 
         protected override float Nadar()
         {
-            bool persegue = Mergulhador.AndarAtual == Andar && Mergulhador.Estado != EstadoMergulhador.Morto;
+            bool persegue = Mergulhador.AndarAtual == Andar && Mergulhador.Estado != EstadoMergulhador.Morto
+                && NaAlturaDoMergulhador();
             if (!persegue)
             {
                 return base.Nadar();
@@ -34,6 +39,29 @@ namespace DeepDiver.Peixes
                 Virar(lado);
             }
             return TemParede(lado) ? 0f : lado * Config.VelocidadePerseguicao;
+        }
+
+        /// <summary>Quanto o centro do mergulhador pode estar acima ou abaixo do centro do peixe, em unidades.</summary>
+        private float ToleranciaDeAltura => Config.FatorDaAlturaNaPerseguicao * Mergulhador.Limites.size.y;
+
+        // Compara os centros: o do peixe é o do corpo, e o do mergulhador, o do colisor.
+        private bool NaAlturaDoMergulhador()
+        {
+            return Mathf.Abs(Mergulhador.Limites.center.y - Corpo.position.y) < ToleranciaDeAltura;
+        }
+
+        // A faixa só existe com o jogo rodando: a altura vem do mergulhador da fase. Amarela, ele persegue
+        // quando o centro do mergulhador está dentro; cinza, está fora.
+        private void OnDrawGizmosSelected()
+        {
+            if (!Application.isPlaying || Mergulhador == null)
+            {
+                return;
+            }
+            float tolerancia = ToleranciaDeAltura;
+            Gizmos.color = NaAlturaDoMergulhador() ? Color.yellow : Color.gray;
+            Gizmos.DrawWireCube(Corpo.position, new Vector3(LarguraDoGizmo, 2f * tolerancia, 0f));
+            Gizmos.DrawWireSphere(Mergulhador.Limites.center, 0.1f);
         }
     }
 }

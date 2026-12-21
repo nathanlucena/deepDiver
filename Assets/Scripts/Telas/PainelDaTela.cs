@@ -51,6 +51,9 @@ namespace DeepDiver.Telas
         /// <summary>Aberta e parada: só agora os botões valem.</summary>
         public bool Aberta => etapa == Etapa.Aberta;
 
+        /// <summary>Sumindo depois do Fechar, ainda sem o AoFechar.</summary>
+        public bool Saindo => etapa == Etapa.Saindo;
+
         private void Awake()
         {
             lugar = (RectTransform)painel.transform;
@@ -78,6 +81,22 @@ namespace DeepDiver.Telas
             {
                 MudarEtapa(Etapa.Saindo);
             }
+        }
+
+        /// <summary>
+        /// Desiste do Fechar no meio da saída: a tela volta inteira e aberta, e o AoFechar não dispara.
+        /// Só vale com ela saindo.
+        /// </summary>
+        public void CancelarSaida()
+        {
+            if (etapa != Etapa.Saindo)
+            {
+                return;
+            }
+            PintarVeu(1f);
+            painel.alpha = 1f;
+            lugar.anchoredPosition = partida;
+            MudarEtapa(Etapa.Aberta);
         }
 
         /// <summary>

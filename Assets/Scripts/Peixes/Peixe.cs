@@ -116,6 +116,28 @@ namespace DeepDiver.Peixes
         }
 
         /// <summary>
+        /// O cenário subiu um andar e o peixe foi junto: o andar dele agora é a posição de cima. Ele fica onde
+        /// está no mundo, e a câmera é que desce.
+        /// </summary>
+        public void SubirUmAndar() => Andar--;
+
+        /// <summary>
+        /// Tira o peixe do jogo sem ele morrer: não solta pérola, não conta para a cota e não leva nem dá golpe.
+        /// Quem chamou o apaga depois, na hora que quiser.
+        /// </summary>
+        public void Retirar()
+        {
+            // O surgimento acerta a opacidade a cada quadro e brigaria com quem o faz sumir.
+            StopAllCoroutines();
+            colisor.enabled = false;
+            enabled = false;
+            if (TryGetComponent(out DanoAoEncostar dano))
+            {
+                dano.enabled = false;
+            }
+        }
+
+        /// <summary>
         /// Faz o desenho aparecer aos poucos. É só visual: ele já nada, causa dano e leva golpe.
         /// </summary>
         public void Surgir(float duracao)

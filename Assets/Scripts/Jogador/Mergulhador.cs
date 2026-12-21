@@ -103,6 +103,16 @@ namespace DeepDiver.Jogador
 
         private float Pes => colisor.bounds.min.y;
 
+        /// <summary>
+        /// Verdadeiro com ele vivo, de pé num chão e fora de qualquer piso: o cenário pode subir sem pegar ele
+        /// no meio de uma braçada ou de um mergulho.
+        /// </summary>
+        public bool PodeDescer => estado != EstadoMergulhador.Morto && Apoiado && travessia == null;
+
+        // Interpolação do corpo, guardada enquanto a descida o leva.
+        private RigidbodyInterpolation2D interpolacaoGuardada;
+        private bool levado;
+
         private void Awake()
         {
             corpo = GetComponent<Rigidbody2D>();
@@ -123,6 +133,52 @@ namespace DeepDiver.Jogador
             gestos.AoDeslizar -= AoDeslizar;
             vida.AoMorrer -= Morrer;
         }
+
+        /// <summary>
+        /// O cenário subiu um andar, com o jogo parado. Fora do andar 1 ele vai junto com o chão dele: fica onde
+        /// está no mundo e o andar dele passa a ser a posição de cima. No andar 1, que sai da tela, devolve falso:
+        /// quem chamou o leva com o Levar até o novo andar do topo, e o solta com o Soltar.
+        /// </summary>
+        public bool SubirComOAndar()
+        {
+            if (andarNoAr > 1)
+            {
+                andarNoAr--;
+                AndarAtual = andarNoAr;
+                return true;
+            }
+            // Com o tempo parado, a interpolação seguraria o desenho no lugar antigo.
+            levado = true;
+            interpolacaoGuardada = corpo.interpolation;
+            corpo.interpolation = RigidbodyInterpolation2D.None;
+            return false;
+        }
+
+        /// <summary>Desloca o corpo na vertical, sem física. Só entre o SubirComOAndar e o Soltar.</summary>
+        public void Levar(float deslocamento)
+        {
+            if (!levado)
+            {
+                return;
+            }
+            var delta = new Vector3(0f, deslocamento, 0f);
+            transform.position += delta;
+            corpo.position = transform.position;
+        }
+
+        /// <summary>A descida terminou: a física volta a cuidar do corpo.</summary>
+        public void Soltar()
+        {
+            if (!levado)
+            {
+                return;
+            }
+            levado = false;
+            corpo.interpolation = interpolacaoGuardada;
+        }
+
+        /// <summary>Fica sem levar dano, piscando, pelos segundos dados do tempo do jogo.</summary>
+        public void Proteger(float segundos) => vida.Proteger(segundos);
 
         private void Start()
         {

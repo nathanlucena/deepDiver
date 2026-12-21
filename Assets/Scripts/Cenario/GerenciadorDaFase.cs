@@ -10,51 +10,61 @@ namespace DeepDiver.Cenario
     {
         Esperando,
         Jogando,
+
+        /// <summary>O cenário está subindo um andar, com o jogo parado.</summary>
+        Descendo,
+
         RumoAoBau,
         Vencida,
         Perdida
     }
 
     /// <summary>
-    /// Decide quando a fase começa, anda e termina. Cada fase termina uma vez só.
+    /// Decide quando a fase começa, anda e termina. Cada fase termina uma vez só, e a partida só termina pela
+    /// morte do mergulhador: a descida é infinita. A cada cota de uma profundidade de baú, a fase vai RumoAoBau
+    /// até o mergulhador abrir o baú, que guarda as pérolas, e depois volta ao Jogando. O estado Vencida e a
+    /// tela de vitória ficam no projeto, mas nada chama a vitória.
     /// </summary>
     public class GerenciadorDaFase : MonoBehaviour
     {
         [SerializeField] private Fase fase;
-        [SerializeField] private PosicionadorDePeixes peixes;
+        [SerializeField] private ProfundidadeDaPartida profundidade;
         [SerializeField] private Vida vidaDoMergulhador;
 
         [Tooltip("Só na fase sem tela de derrota: segundos entre a derrota e o recomeço. Com 0, a fase fica no fim.")]
         [SerializeField, Min(0f)] private float tempoParaRecomecar = 2f;
 
         /// <summary>
-        /// Dispara quando o último peixe da fase morre, sem nenhum em aviso nem por nascer. O jogo continua: a
-        /// fase só é vencida no ChegarAoBau. Fase sem ninguém ouvindo este evento vence aqui mesmo.
+        /// Dispara quando a cota de uma profundidade de baú é cumprida, já no RumoAoBau. O jogo continua: quem
+        /// ouve põe o baú na tela e chama o ChegarAoBau e o SairDoBau. Sem ninguém ouvindo, não há baú.
         /// </summary>
-        public event Action AoUltimoPeixe;
+        public event Action AoPedirBau;
 
         /// <summary>
-        /// Dispara quando o mergulhador chega ao baú, com o jogo já pausado e as pérolas guardadas.
+        /// Dispara na vitória, com o jogo já pausado e as pérolas guardadas. Na descida infinita, nada vence.
         /// </summary>
         public event Action AoVencer;
 
         /// <summary>
-        /// Dispara quando o mergulhador morre, com as pérolas guardadas. O jogo continua: o mergulhador afunda e os
-        /// peixes nadam. Quem decide o que vem depois é a tela de derrota.
+        /// Dispara quando o mergulhador morre, com as pérolas em risco já perdidas. O jogo continua: o mergulhador
+        /// afunda e os peixes nadam. Quem decide o que vem depois é a tela de derrota.
         /// </summary>
         public event Action AoPerder;
 
         public EstadoDaFase Estado { get; private set; } = EstadoDaFase.Jogando;
 
         /// <summary>
-        /// Pausa do jogador, por cima do estado: ela congela o Jogando ou o RumoAoBau e devolve o mesmo
-        /// estado no Continuar. Com o tempo parado, nada na fase muda o estado enquanto ela dura.
+        /// Pausa do jogador, por cima do estado: ela congela o Jogando, o Descendo ou o RumoAoBau e devolve o
+        /// mesmo estado no Continuar. Com o tempo parado, nada na fase muda o estado enquanto ela dura.
         /// </summary>
         public bool Pausada { get; private set; }
 
         /// <summary>Só o jogo andando pausa: não na abertura, nem depois do fim, nem já pausado.</summary>
-        public bool PodePausar =>
-            !Pausada && (Estado == EstadoDaFase.Jogando || Estado == EstadoDaFase.RumoAoBau);
+        public bool PodePausar => !Pausada && (Estado == EstadoDaFase.Jogando || Estado == EstadoDaFase.Descendo
+                                               || Estado == EstadoDaFase.RumoAoBau);
+
+        // Cotas de baú cumpridas fora do Jogando, à espera da volta a ele.
+        private int bausPendentes;
 
         // A fase começa na hora, a menos que alguém chame o Esperar antes do Start.
         private void Awake() => MudarEstado(EstadoDaFase.Jogando);
@@ -64,14 +74,14 @@ namespace DeepDiver.Cenario
 
         private void OnEnable()
         {
-            peixes.AoMudarContagem += ConferirVitoria;
             vidaDoMergulhador.AoMorrer += Perder;
+            profundidade.AoCumprirCota += ConferirBau;
         }
 
         private void OnDisable()
         {
-            peixes.AoMudarContagem -= ConferirVitoria;
             vidaDoMergulhador.AoMorrer -= Perder;
+            profundidade.AoCumprirCota -= ConferirBau;
         }
 
         /// <summary>
@@ -84,7 +94,7 @@ namespace DeepDiver.Cenario
         {
             if (Estado == EstadoDaFase.Esperando)
             {
-                MudarEstado(EstadoDaFase.Jogando);
+                VoltarAJogar();
             }
         }
 
@@ -107,6 +117,27 @@ namespace DeepDiver.Cenario
             {
                 Pausada = false;
                 AcertarTempo();
+                PedirBauGuardado();
+            }
+        }
+
+        /// <summary>Para o jogo enquanto o cenário sobe um andar. Devolve falso fora do Jogando.</summary>
+        public bool ComecarDescida()
+        {
+            if (Estado != EstadoDaFase.Jogando)
+            {
+                return false;
+            }
+            MudarEstado(EstadoDaFase.Descendo);
+            return true;
+        }
+
+        /// <summary>O cenário terminou de subir: o jogo volta a andar.</summary>
+        public void TerminarDescida()
+        {
+            if (Estado == EstadoDaFase.Descendo)
+            {
+                VoltarAJogar();
             }
         }
 
@@ -117,39 +148,74 @@ namespace DeepDiver.Cenario
         }
 
         // Só aqui se decide se o tempo do jogo anda. Com ele parado, nada nada, nasce, ataca ou conta, e os
-        // gestos não valem. No RumoAoBau o tempo anda: o mergulhador ainda nada até o baú.
+        // gestos não valem. No RumoAoBau o tempo anda: o mergulhador ainda nada até o baú. No Descendo, não: o
+        // cenário sobe no relógio de verdade, com todos parados.
         private void AcertarTempo()
         {
-            bool parada = Pausada || Estado == EstadoDaFase.Esperando || Estado == EstadoDaFase.Vencida;
+            bool parada = Pausada || Estado == EstadoDaFase.Esperando || Estado == EstadoDaFase.Descendo
+                          || Estado == EstadoDaFase.Vencida;
             Time.timeScale = parada ? 0f : 1f;
         }
 
-        /// <summary>O mergulhador chegou ao baú. Só vale depois do último peixe, e uma vez só.</summary>
+        // A cota de uma profundidade de baú vira o baú, e não a vitória. A descida espera o baú ser aberto.
+        // Cumprida fora do Jogando (no caminho de outro baú, por exemplo), ela fica guardada até a volta.
+        private void ConferirBau(int cumprida)
+        {
+            if (!profundidade.TemBau(cumprida) || AoPedirBau == null)
+            {
+                return;
+            }
+            if (Estado == EstadoDaFase.Perdida || Estado == EstadoDaFase.Vencida)
+            {
+                return;
+            }
+            bausPendentes++;
+            Debug.Log($"[Fase] Profundidade {cumprida} cumprida: o baú vai aparecer.");
+            PedirBauGuardado();
+        }
+
+        // Só no Jogando o baú aparece. Chamado na cota e a cada volta ao Jogando.
+        private void PedirBauGuardado()
+        {
+            if (Estado != EstadoDaFase.Jogando || Pausada || bausPendentes == 0 || AoPedirBau == null)
+            {
+                return;
+            }
+            bausPendentes--;
+            MudarEstado(EstadoDaFase.RumoAoBau);
+            AoPedirBau.Invoke();
+        }
+
+        // Toda volta ao Jogando passa por aqui, para o baú guardado aparecer antes de a descida começar.
+        private void VoltarAJogar()
+        {
+            MudarEstado(EstadoDaFase.Jogando);
+            PedirBauGuardado();
+        }
+
+        /// <summary>
+        /// O mergulhador abriu o baú: as pérolas em risco vão para o total salvo. A fase continua RumoAoBau até o
+        /// SairDoBau. Chamar de novo não guarda nada a mais.
+        /// </summary>
         public void ChegarAoBau()
         {
             if (Estado == EstadoDaFase.RumoAoBau)
             {
-                Vencer();
+                fase.Perolas.Guardar();
+                Debug.Log($"[Fase] Baú aberto. Pérolas guardadas na partida: {fase.Perolas.GuardadasNaPartida}.");
             }
         }
 
-        // Peixe em aviso ou por nascer também conta: sem nenhum vivo, a fase pode não ter acabado.
-        private void ConferirVitoria()
+        /// <summary>O navio já saiu: a partida volta ao Jogando, e a descida pedida pela cota acontece.</summary>
+        public void SairDoBau()
         {
-            if (peixes.Restantes != 0 || Estado != EstadoDaFase.Jogando)
+            if (Estado == EstadoDaFase.RumoAoBau)
             {
-                return;
+                VoltarAJogar();
             }
-            MudarEstado(EstadoDaFase.RumoAoBau);
-            Debug.Log("[Fase] Último peixe derrotado: falta chegar ao baú.");
-            if (AoUltimoPeixe == null)
-            {
-                Vencer();
-                return;
-            }
-            AoUltimoPeixe.Invoke();
         }
 
+        // Ninguém chama a vitória na descida infinita: ela fica para um modo com fim.
         private void Vencer()
         {
             Terminar(EstadoDaFase.Vencida);
@@ -159,13 +225,18 @@ namespace DeepDiver.Cenario
 
         private void Perder()
         {
-            // Morrer a caminho do baú é derrota como outra qualquer. Depois da vitória, não conta mais.
-            if (Estado != EstadoDaFase.Jogando && Estado != EstadoDaFase.RumoAoBau)
+            // Morrer a caminho do baú é derrota como outra qualquer, e na descida também: o TerminarDescida não
+            // desfaz o Perdida. Depois da vitória, não conta mais.
+            if (Estado != EstadoDaFase.Jogando && Estado != EstadoDaFase.RumoAoBau
+                && Estado != EstadoDaFase.Descendo)
             {
                 return;
             }
-            Terminar(EstadoDaFase.Perdida);
-            Debug.Log("[Fase] Derrota: o mergulhador morreu.");
+            bausPendentes = 0;
+            // As em risco ficam de fora: só o que um baú guardou vai para o total.
+            MudarEstado(EstadoDaFase.Perdida);
+            fase.Perolas.Encerrar();
+            Debug.Log($"[Fase] Derrota: o mergulhador morreu na profundidade {profundidade.Profundidade}.");
             AoPerder?.Invoke();
             if (tempoParaRecomecar > 0f)
             {
@@ -178,6 +249,7 @@ namespace DeepDiver.Cenario
         {
             MudarEstado(fim);
             fase.Perolas.Guardar();
+            fase.Perolas.Encerrar();
         }
 
         private IEnumerator Recomecar()

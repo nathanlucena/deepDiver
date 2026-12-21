@@ -42,13 +42,34 @@ namespace DeepDiver.Coletaveis
 
         private void OnTriggerEnter2D(Collider2D outro)
         {
-            if (coletada || !outro.TryGetComponent(out Mergulhador _) || !perolas.Coletar(config.Valor))
+            if (!coletada && outro.TryGetComponent(out Mergulhador _))
             {
-                return;
+                Coletar();
+            }
+        }
+
+        /// <summary>
+        /// Conta a pérola para o jogador sem ele encostar nela e a apaga. Serve para a que fica no andar que sai
+        /// da tela na descida: ela é do jogador, que derrotou o peixe.
+        /// </summary>
+        public void Recolher()
+        {
+            if (!coletada && !Coletar())
+            {
+                Destroy(gameObject);
+            }
+        }
+
+        private bool Coletar()
+        {
+            if (perolas == null || !perolas.Coletar(config.Valor))
+            {
+                return false;
             }
             coletada = true;
             Debug.Log($"[Fase] Pérola coletada. Nesta fase: {perolas.Quantidade}");
             Destroy(gameObject);
+            return true;
         }
     }
 }

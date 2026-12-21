@@ -7,8 +7,9 @@ using UnityEngine;
 namespace DeepDiver.Telas
 {
     /// <summary>
-    /// Tela do fim da fase, de vitória ou de derrota. Mostra as pérolas da fase e o total guardado, que já as
-    /// inclui, e oferece jogar de novo (do andar 1, sem a abertura) ou voltar ao menu, os dois pela cortina.
+    /// Tela do fim da fase, de vitória ou de derrota. Mostra as pérolas que a partida guardou nos baús e o total
+    /// guardado, que já as inclui (as em risco, na derrota, se perderam), e oferece jogar de novo (do andar 1,
+    /// sem a abertura) ou voltar ao menu, os dois pela cortina.
     /// </summary>
     public class TelaDoFim : MonoBehaviour
     {
@@ -21,7 +22,8 @@ namespace DeepDiver.Telas
         [Tooltip("Vitória abre quando o mergulhador chega ao baú; derrota, quando ele morre.")]
         [SerializeField] private Fim fim;
 
-        [Tooltip("Segundos entre o fim e a tela, no tempo do jogo. Na derrota, a Topete termina de morrer antes.")]
+        [Tooltip("Segundos entre o fim e a tela, no relógio de verdade: na vitória o jogo já está parado. " +
+                 "Na derrota, a Topete termina de morrer antes.")]
         [SerializeField, Min(0f)] private float espera;
 
         [SerializeField] private GerenciadorDaFase gerenciador;
@@ -34,7 +36,7 @@ namespace DeepDiver.Telas
         [SerializeField] private Botao menu;
 
         [Header("Pérolas")]
-        [Tooltip("As da fase, com o + na frente quando passam de zero.")]
+        [Tooltip("As guardadas nos baús da partida, com o + na frente quando passam de zero.")]
         [SerializeField] private LinhaDePerolas daFase;
         [SerializeField] private LinhaDePerolas guardadas;
 
@@ -62,14 +64,15 @@ namespace DeepDiver.Telas
 
         private void Terminar() => StartCoroutine(Mostrar());
 
-        // O fim da fase já guardou as pérolas dela: o total inclui as desta fase.
+        // Os baús já guardaram as pérolas da partida: o total inclui as que eles guardaram.
         private IEnumerator Mostrar()
         {
             if (espera > 0f)
             {
-                yield return new WaitForSeconds(espera);
+                // Na vitória o timeScale é 0: o WaitForSeconds nunca terminaria.
+                yield return new WaitForSecondsRealtime(espera);
             }
-            MostrarPerolas(fase.Perolas.Quantidade, CarteiraDePerolas.Total);
+            MostrarPerolas(fase.Perolas.GuardadasNaPartida, CarteiraDePerolas.Total);
             tela.Abrir();
         }
 
