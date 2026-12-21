@@ -22,7 +22,7 @@ MonoBehaviour:
   peixesNoInicio: 5
   maximoDeVivos: 10
   aumentoDeVivosPorCiclo: 1
-  tetoDeVivos: 14
+  tetoDeVivos: 12
   maximoPorAndar: 3
   intervaloEntreNascimentos: 1.2
   tempoDeAviso: 0.7

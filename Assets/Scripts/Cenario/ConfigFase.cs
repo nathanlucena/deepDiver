@@ -43,7 +43,7 @@ namespace DeepDiver.Cenario
 
         [Tooltip("O máximo de peixes ao mesmo tempo nunca passa disto. Na prática, o Maximo Por Andar vezes os " +
                  "andares também limita.")]
-        [SerializeField, Min(1)] private int tetoDeVivos = 14;
+        [SerializeField, Min(1)] private int tetoDeVivos = 12;
 
         [Tooltip("Máximo de peixes ao mesmo tempo num andar, contando o que está em aviso. " +
                  "Com mais de 2, as alturas ficam mais próximas.")]
