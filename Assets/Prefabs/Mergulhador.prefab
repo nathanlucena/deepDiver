@@ -498,7 +498,7 @@ MonoBehaviour:
   corpo: {fileID: 7107971077020609473}
   bolhinhas: {fileID: 8757056534985216945}
   cor: {r: 0.18431373, g: 0.627451, b: 1, a: 1}
-  forcaMinima: 0.45
+  forcaMinima: 0.6
   forcaMaxima: 0.75
   tempoDoPulso: 1.2
 --- !u!1 &2637996787045157349

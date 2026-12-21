@@ -30,7 +30,7 @@ namespace DeepDiver.Jogador
         [SerializeField] private Color cor = new Color32(0x2F, 0xA0, 0xFF, 255);
 
         [Tooltip("Quanto da cor entra no desenho no momento mais fraco do pulso.")]
-        [SerializeField, Range(0f, 1f)] private float forcaMinima = 0.45f;
+        [SerializeField, Range(0f, 1f)] private float forcaMinima = 0.6f;
 
         [Tooltip("Quanto da cor entra no desenho no momento mais forte do pulso.")]
         [SerializeField, Range(0f, 1f)] private float forcaMaxima = 0.75f;
