@@ -22,6 +22,11 @@ namespace DeepDiver.Cenario
         /// <summary>Raio do colisor. Funciona também no prefab.</summary>
         public float Raio => GetComponent<CircleCollider2D>().radius;
 
+        /// <summary>
+        /// Já venceu ou foi pega. O objeto ainda existe até o fim do quadro: quem procura bolhas deve pular esta.
+        /// </summary>
+        public bool Acabou { get; private set; }
+
         private void Awake()
         {
             corpo = GetComponent<Rigidbody2D>();
@@ -45,7 +50,7 @@ namespace DeepDiver.Cenario
         {
             if (Time.time >= someEm)
             {
-                Destroy(gameObject);
+                Acabar();
                 return;
             }
             corpo.MovePosition(corpo.position + Vector2.up * (config.VelocidadeDaBolha * Time.fixedDeltaTime));
@@ -55,10 +60,16 @@ namespace DeepDiver.Cenario
         {
             if (enabled && outro.TryGetComponent(out Mergulhador _) && respiracao.Repor(config.ValorDaBolha))
             {
-                // O Destroy só vale no fim do quadro: desligada, ela não repõe duas vezes.
-                Retirar();
-                Destroy(gameObject);
+                Acabar();
             }
+        }
+
+        // O Destroy só vale no fim do quadro: desligada, ela não repõe duas vezes.
+        private void Acabar()
+        {
+            Acabou = true;
+            Retirar();
+            Destroy(gameObject);
         }
 
         /// <summary>

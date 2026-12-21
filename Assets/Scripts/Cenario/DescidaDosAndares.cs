@@ -331,12 +331,13 @@ namespace DeepDiver.Cenario
         }
 
         // A bolha do andar que sai some com ele, sem repor oxigênio: como o peixe, ela não foi pega. As outras
-        // ficam onde estão no mundo e continuam subindo no andar delas.
+        // ficam onde estão no mundo e continuam subindo no andar delas. A que venceu ou foi pega neste quadro ainda
+        // aparece na busca, mas já vai ser apagada: ela não entra na lista.
         private void RetirarBolhasDoTopo()
         {
             foreach (BolhaDeOxigenio bolha in FindObjectsByType<BolhaDeOxigenio>())
             {
-                if (fase.AndarDoEspaco(bolha.transform.position.y) == 1)
+                if (!bolha.Acabou && fase.AndarDoEspaco(bolha.transform.position.y) == 1)
                 {
                     bolha.Retirar();
                     bolhasRetiradas.Add(bolha);
@@ -357,10 +358,15 @@ namespace DeepDiver.Cenario
             }
         }
 
+        // Pula quem já não existe: um erro aqui pararia a descida no meio, com o jogo parado para sempre.
         private void Sumir(float opacidade)
         {
             for (int i = 0; i < sumindo.Count; i++)
             {
+                if (sumindo[i] == null)
+                {
+                    continue;
+                }
                 Color cor = coresDeQuemSome[i];
                 cor.a *= opacidade;
                 sumindo[i].color = cor;
@@ -384,12 +390,18 @@ namespace DeepDiver.Cenario
             Destroy(saindo.fundo.gameObject);
             foreach (Peixe peixe in retirados)
             {
-                Destroy(peixe.gameObject);
+                if (peixe != null)
+                {
+                    Destroy(peixe.gameObject);
+                }
             }
             retirados.Clear();
             foreach (BolhaDeOxigenio bolha in bolhasRetiradas)
             {
-                Destroy(bolha.gameObject);
+                if (bolha != null)
+                {
+                    Destroy(bolha.gameObject);
+                }
             }
             bolhasRetiradas.Clear();
             foreach (Enfeite enfeite in enfeitesQueSomem)
