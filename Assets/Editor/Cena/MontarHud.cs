@@ -12,10 +12,10 @@ using static DeepDiver.EditorTools.PecasDaInterface;
 namespace DeepDiver.EditorTools
 {
     /// <summary>
-    /// Monta o HUD (DIVE-58, 35, 36 e 71): o Canvas, o painel da área segura, o combo, a vida, o oxigênio, os
-    /// peixes e as pérolas, nas medidas de design/hud/base.py e do design/guia-de-design.md. Rode depois do Ligar
-    /// profundidade e descida e do Ligar respiração. Reaproveita os objetos que já existem e não mexe no que
-    /// não é dele.
+    /// Monta o HUD (DIVE-58, 35, 36 e 92): o Canvas, o painel da área segura, o combo, a vida, os peixes e as
+    /// pérolas, nas medidas da opção A de design/hud/base.py. O oxigênio não aparece aqui: quem avisa é o
+    /// mergulhador. Rode depois do Ligar profundidade e descida. Reaproveita os objetos que já existem e não mexe
+    /// no que não é dele.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste
     /// </summary>
@@ -28,10 +28,8 @@ namespace DeepDiver.EditorTools
         // de 180 pixels de largura. A barra conta do canto da placa, e a parte cheia, do canto do trilho.
         private const float LarguraDoHud = 180f;
         private static readonly Vector2 PlacaDaVida = new Vector2(2f, 2f);
-        private static readonly Rect PlacaDoOxigenio = new Rect(2f, 21f, 50f, 18f);
-        // O x destas duas conta da borda direita. A dos peixes fica à esquerda da pausa, e a largura da das
-        // pérolas é a do número com um algarismo.
-        private static readonly Rect PlacaDosPeixes = new Rect(23f, 2f, 34f, 18f);
+        private static readonly Rect PlacaDosPeixes = new Rect(2f, 21f, 34f, 18f);
+        // O x desta conta da borda direita. A largura é a do número com um algarismo.
         private static readonly Rect PlacaDasPerolas = new Rect(2f, 21f, 28f, 18f);
         private static readonly Rect Placa = new Rect(60f, 2f, 61f, 37f);
         private static readonly Rect Trilho = new Rect(4f, 26f, 53f, 8f);
@@ -52,23 +50,31 @@ namespace DeepDiver.EditorTools
             var mergulhador = Object.FindAnyObjectByType<Mergulhador>();
             var fase = Object.FindAnyObjectByType<Fase>();
             var profundidade = Object.FindAnyObjectByType<ProfundidadeDaPartida>();
-            var respiracao = Object.FindAnyObjectByType<Respiracao>();
-            if (combo == null || mergulhador == null || fase == null || profundidade == null || respiracao == null)
+            if (combo == null || mergulhador == null || fase == null || profundidade == null)
             {
-                Debug.LogError("[DeepDiver] Faltou na cena o Combo, o Mergulhador, a Fase, o ProfundidadeDaPartida ou a " +
-                               "Respiracao (os dois últimos vêm dos menus DeepDiver > Cena > Ligar profundidade e " +
-                               "descida e Ligar respiração). Nada foi alterado.");
+                Debug.LogError("[DeepDiver] Faltou na cena o Combo, o Mergulhador, a Fase ou o ProfundidadeDaPartida " +
+                               "(este vem do menu DeepDiver > Cena > Ligar profundidade e descida). Nada foi alterado.");
                 return;
             }
             RectTransform area = MontarArea();
             MontarCombo(area, combo);
+            TirarOxigenio(area);
             MontarVida(area, mergulhador.GetComponent<Vida>());
-            MontarOxigenio(area, respiracao);
             MontarPeixes(area, profundidade);
             MontarPerolas(area, fase);
             EditorSceneManager.MarkSceneDirty(cena);
             EditorSceneManager.SaveScene(cena);
             Debug.Log("[DeepDiver] HUD montado.");
+        }
+
+        // A barra de oxigênio saiu no DIVE-92. Tira a de uma cena montada antes disso.
+        private static void TirarOxigenio(RectTransform area)
+        {
+            Transform barra = area.Find("Oxigenio");
+            if (barra != null)
+            {
+                Object.DestroyImmediate(barra.gameObject);
+            }
         }
 
         private static RectTransform MontarArea()
@@ -99,45 +105,6 @@ namespace DeepDiver.EditorTools
             vidaNaTela.Mostrar(vida.Maxima, vida.Maxima);
         }
 
-        // Num Canvas só dela, como o combo: a barra muda muito mais que o resto do HUD.
-        private static void MontarOxigenio(RectTransform area, Respiracao respiracao)
-        {
-            RectTransform lugar = Filho(area, "Oxigenio");
-            PorNoCanto(lugar, PlacaDoOxigenio);
-            Obter<Canvas>(lugar.gameObject);
-
-            Image placa = Peca(lugar, "Placa", "placa", Image.Type.Sliced);
-            Esticar(placa.rectTransform, 0f);
-            Image aro = Peca(lugar, "Aro", "combo-aro", Image.Type.Sliced);
-            Esticar(aro.rectTransform, Pixel);
-            aro.enabled = false;
-            Image bolha = Peca(lugar, "Bolha", "oxigenio-bolha-cheia", Image.Type.Simple);
-            PorNoCanto(bolha.rectTransform, new Rect(0f, 1f, 16f, 16f));
-            Image trilho = Peca(lugar, "Trilho", "oxigenio-trilho", Image.Type.Sliced);
-            PorNoCanto(trilho.rectTransform, new Rect(16f, 4f, 33f, 10f));
-            Image cheia = BarraCheia(lugar, "Cheia", "oxigenio-cheia", new Rect(16f, 4f, 33f, 10f));
-            Image cheiaDoAlerta = BarraCheia(lugar, "CheiaDoAlerta", "oxigenio-cheia-alerta-1", new Rect(17f, 5f, 31f, 8f));
-            cheiaDoAlerta.enabled = false;
-            Image risco = Peca(lugar, "Risco", "oxigenio-risco", Image.Type.Simple);
-            PorNoCanto(risco.rectTransform, new Rect(24f, 4f, 1f, 10f));
-
-            var ajustes = new SerializedObject(Obter<OxigenioNaTela>(lugar.gameObject));
-            ajustes.FindProperty("respiracao").objectReferenceValue = respiracao;
-            ajustes.FindProperty("aro").objectReferenceValue = aro;
-            ajustes.FindProperty("bolha").objectReferenceValue = bolha;
-            ajustes.FindProperty("trilho").objectReferenceValue = trilho;
-            ajustes.FindProperty("cheiaNormal").objectReferenceValue = cheia;
-            ajustes.FindProperty("cheiaDoAlerta").objectReferenceValue = cheiaDoAlerta;
-            ajustes.FindProperty("risco").objectReferenceValue = risco;
-            ajustes.FindProperty("bolhaCheia").objectReferenceValue = Desenho("oxigenio-bolha-cheia");
-            ajustes.FindProperty("bolhaVazia").objectReferenceValue = Desenho("oxigenio-bolha-vazia");
-            ajustes.FindProperty("trilhoNormal").objectReferenceValue = Desenho("oxigenio-trilho");
-            ajustes.FindProperty("trilhoDoAlerta").objectReferenceValue = Desenho("oxigenio-trilho-alerta");
-            ajustes.FindProperty("alerta1").objectReferenceValue = Desenho("oxigenio-cheia-alerta-1");
-            ajustes.FindProperty("alerta2").objectReferenceValue = Desenho("oxigenio-cheia-alerta-2");
-            ajustes.ApplyModifiedPropertiesWithoutUndo();
-        }
-
         private static Image BarraCheia(RectTransform pai, string nome, string sprite, Rect lugar)
         {
             Image cheia = Peca(pai, nome, sprite, Image.Type.Filled);
@@ -146,8 +113,6 @@ namespace DeepDiver.EditorTools
             cheia.fillOrigin = (int)Image.OriginHorizontal.Left;
             return cheia;
         }
-
-        private static Sprite Desenho(string nome) => ImportarArte.Imagem($"{Pasta}/{nome}");
 
         // O x da placa conta da borda direita da área segura.
         private static void PorNaDireita(RectTransform lugar, Rect pixels)
@@ -160,7 +125,7 @@ namespace DeepDiver.EditorTools
         private static void MontarPeixes(RectTransform area, ProfundidadeDaPartida profundidade)
         {
             Image placa = Peca(area, "Peixes", "placa", Image.Type.Sliced);
-            PorNaDireita(placa.rectTransform, PlacaDosPeixes);
+            PorNoCanto(placa.rectTransform, PlacaDosPeixes);
             Image icone = Peca(placa.rectTransform, "Icone", "peixe", Image.Type.Simple);
             PorNoCanto(icone.rectTransform, new Rect(1f, 1f, 16f, 16f));
 

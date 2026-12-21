@@ -32,6 +32,7 @@ png(f"{CENARIO}/coral.png", cores(*spr("coral")))
 png(f"{COLETAVEIS}/perola.png", cores(*spr("perola")))
 # Desenhados em drops/ (drops.py). Aqui eles só são copiados.
 for nome in ("bolha-grande-folha", "bolha-estouro-folha", "coracao-drop"): shutil.copyfile(f"{R}/drops/{nome}.png", f"{COLETAVEIS}/{nome}.png")
+shutil.copyfile(f"{R}/drops/falta-de-ar-folha.png", f"{EFEITOS}/falta-de-ar-folha.png")
 # Alga em 2 quadros, balançando: o segundo é o primeiro espelhado.
 pal, g = spr("alga"); png(f"{CENARIO}/alga-balanco.png", folha([cores(pal, g), cores(pal, [l[::-1] for l in g])]))
 

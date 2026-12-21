@@ -47,7 +47,7 @@ namespace DeepDiver.Cenario
 
         public bool Vazia => oxigenio.Vazia;
 
-        /// <summary>Verdadeiro com a barra abaixo do limite do socorro: a barra avisa e a bolha vem mais cedo.</summary>
+        /// <summary>Verdadeiro com a barra abaixo do limite do socorro: o mergulhador avisa e a bolha vem mais cedo.</summary>
         public bool EmAlerta => oxigenio.Fracao < config.LimiteDoSocorro;
 
         /// <summary>Gasto por segundo na profundidade atual, com o teto e o multiplicador.</summary>

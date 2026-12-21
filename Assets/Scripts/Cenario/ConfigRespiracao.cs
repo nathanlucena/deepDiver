@@ -38,8 +38,8 @@ namespace DeepDiver.Cenario
         [Tooltip("Máximo de bolhas ao mesmo tempo na tela. Com todas na água, a próxima espera uma ser pega ou estourar.")]
         [SerializeField, Min(1)] private int maximoNaTela = 2;
 
-        [Tooltip("Com a barra abaixo desta parte da máxima, a próxima bolha vem de socorro e a barra do HUD fica " +
-                 "vermelha. O risco da barra é um desenho fixo em 25%.")]
+        [Tooltip("Com a barra abaixo desta parte da máxima, a próxima bolha vem de socorro e o " +
+                 "mergulhador fica azul.")]
         [SerializeField, Range(0f, 1f)] private float limiteDoSocorro = 0.25f;
 
         [Tooltip("Segundos, no máximo, até a bolha de socorro aparecer.")]
