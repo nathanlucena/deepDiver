@@ -23,7 +23,7 @@ Hoje o jogo tem cinco inimigos: quatro peixes (o passivo, o agressivo, o peixe-e
 | Quadro da arte | 32x24 px (`Assets/Sprites/Personagens/peixe-passivo.png`) |
 | Colisor | 1,125 x 0,8125 unidade (18x13 px) |
 | Andares em que nasce | 1, 2, 3 e 4 |
-| Peso no sorteio | 14 (70% dos nascimentos antes do andar 3; 56% com o peixe-espada no sorteio) |
+| Peso no sorteio | 14 (42% dos nascimentos, com todos os tipos no sorteio) |
 
 Comportamento: só patrulha, a 1,5 unidade por segundo. Não persegue.
 
@@ -38,7 +38,7 @@ Comportamento: só patrulha, a 1,5 unidade por segundo. Não persegue.
 | Quadro da arte | 40x32 px (`Assets/Sprites/Personagens/peixe-agressivo.png`) |
 | Colisor | 1,3125 x 1 unidade (21x16 px) |
 | Andares em que nasce | 3 e 4 |
-| Peso no sorteio | 6 (30% dos nascimentos antes do andar 3; 24% com o peixe-espada no sorteio) |
+| Peso no sorteio | 6 (18% dos nascimentos, com todos os tipos no sorteio) |
 
 Comportamento:
 
@@ -59,8 +59,8 @@ Comportamento:
 | Quadro da arte | 68x24 px (`Assets/Sprites/Personagens/peixe-espada.png`) |
 | Colisor do corpo | 1,625 x 0,5625 unidade (26x9 px), na raiz, com a `Vida` |
 | Bico | filho `Visual/Bico`, 1,125 x 0,25 unidade, centro a 1,375 à frente do corpo |
-| Andares em que nasce | 1, 2, 3 e 4 da tela, só a partir do andar 3 da partida (`Andar Minimo` 3) |
-| Peso no sorteio | 5 (20% dos nascimentos a partir do andar 3) |
+| Andares em que nasce | 1, 2, 3 e 4 da tela, desde o andar 1 (`Andar Minimo` 1, para os testes; o plano é 3) |
+| Peso no sorteio | 5 (15% dos nascimentos) |
 | Vivos ao mesmo tempo | Sem limite próprio (`Limite De Vivos` 0), só o máximo da fase |
 
 Comportamento:
@@ -82,7 +82,7 @@ Comportamento:
 | Quadro da arte | 32x40 px, com a base no meio de baixo (`Assets/Sprites/Personagens/alga-que-puxa.png`) |
 | Colisor do corpo | 0,875 x 0,75 unidade (14x12 px), do piso para cima. A raiz fica no piso |
 | Área do puxão | 1,25 de largura, centrada nela, e 2 de altura, do piso para cima |
-| Andares em que nasce | 1, 2, 3 e 4 da tela, só a partir do andar 5 da partida (`Andar Minimo` 5) |
+| Andares em que nasce | 1, 2, 3 e 4 da tela, desde o andar 1 (`Andar Minimo` 1, para os testes; o plano é 5) |
 | Peso no sorteio | 4 |
 | Vivos ao mesmo tempo | Sem limite próprio (`Limite De Vivos` 0), só o máximo da fase |
 
@@ -109,7 +109,7 @@ Comportamento:
 | Quadro da arte | 80x80 px, com o centro no meio (`Assets/Sprites/Personagens/baiacu.png`) |
 | Colisor do corpo | 0,875 x 0,6875 unidade (14x11 px): é o corpo pequeno, que leva golpe e dá dano |
 | Área do grande | Círculo de raio 2,2 em volta do centro (4,4 de diâmetro). O corpo grande tem 3,75 e os espinhos chegam a 4,75 |
-| Andares em que nasce | 2 e 3 da tela, só a partir do andar 7 da partida (`Andar Minimo` 7) |
+| Andares em que nasce | 2 e 3 da tela, desde o andar 1 (`Andar Minimo` 1, para os testes; o plano é 7) |
 | Peso no sorteio | 4 |
 | Vivos ao mesmo tempo | Sem limite próprio (`Limite De Vivos` 0), só o máximo da fase |
 

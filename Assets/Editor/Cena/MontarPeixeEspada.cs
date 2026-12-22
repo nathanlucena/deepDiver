@@ -33,7 +33,7 @@ namespace DeepDiver.EditorTools
         private static readonly Vector2 Bico = new Vector2(18f, 4f) / PixelsPorUnidade;
 
         private const int QuadroDaDerrota = 6;
-        private const int AndarMinimo = 3;
+        private const int AndarMinimo = 1;
         private const int Peso = 5;
         private const int LimiteDeVivos = 0;
 

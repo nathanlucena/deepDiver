@@ -7,7 +7,7 @@ namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Cria o baiacu (DIVE-101) a partir do peixe passivo: o prefab, o efeito de derrota, as configs, a vida e a
-    /// linha dele na ConfigFaseTeste, só nas posições 2 e 3 da tela e a partir do andar 7. O colisor da raiz é o
+    /// linha dele na ConfigFaseTeste, só nas posições 2 e 3 da tela. O colisor da raiz é o
     /// do corpo pequeno, que dá dano e leva golpe; a área do grande é do próprio Baiacu. O que já existe não muda:
     /// depois de criado, ajuste no Inspector.
     /// Rodar pelo menu ou em batchmode:
@@ -29,7 +29,7 @@ namespace DeepDiver.EditorTools
         private static readonly Vector2 Corpo = new Vector2(14f, 11f) / PixelsPorUnidade;
 
         private const int QuadroDaDerrota = 17;
-        private const int AndarMinimo = 7;
+        private const int AndarMinimo = 1;
         private const int Peso = 4;
         private const int LimiteDeVivos = 0;
         private static readonly int[] Andares = { 2, 3 };

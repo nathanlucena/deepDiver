@@ -26,17 +26,17 @@ MonoBehaviour:
   - tipo: {fileID: 546100100731441830, guid: 4d76c7b8ec6183b489b74df4d7372655, type: 3}
     peso: 5
     andares: 01000000020000000300000004000000i
-    andarMinimo: 3
+    andarMinimo: 1
     limiteDeVivos: 0
   - tipo: {fileID: 3414767271733968781, guid: df04089d15d19a242817b19820522fa7, type: 3}
     peso: 4
     andares: 01000000020000000300000004000000i
-    andarMinimo: 5
+    andarMinimo: 1
     limiteDeVivos: 0
   - tipo: {fileID: 7484831600630941749, guid: 0713662d942a48345b59865b3b9d7626, type: 3}
     peso: 4
     andares: 0200000003000000i
-    andarMinimo: 7
+    andarMinimo: 1
     limiteDeVivos: 0
   peixesNoInicio: 5
   maximoDeVivos: 10

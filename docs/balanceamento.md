@@ -14,11 +14,13 @@ Arquivo: `Assets/Settings/ConfigFaseTeste.asset` (classe `ConfigFase`).
 
 | Tipo | `peso` | `andares` | `andarMinimo` | `limiteDeVivos` | O que muda |
 |---|---|---|---|---|---|
-| `PeixePassivo` | 14 | 1, 2, 3 e 4 | 0 | 0 | Chance do tipo em cada nascimento, contra a soma dos pesos dos tipos liberados (20 antes do andar 3, 25 depois), e onde ele pode nascer |
+| `PeixePassivo` | 14 | 1, 2, 3 e 4 | 0 | 0 | Chance do tipo em cada nascimento, contra a soma dos pesos dos tipos liberados (33, com todos liberados desde o andar 1), e onde ele pode nascer |
 | `PeixeAgressivo` | 6 | 3 e 4 | 0 | 0 | Idem |
-| `PeixeEspada` | 5 | 1, 2, 3 e 4 | 3 | 0 | Idem. Só a partir do andar 3 da partida. `andarMinimo` 0 é sem andar mínimo; `limiteDeVivos` 0 é sem limite próprio |
-| `AlgaQuePuxa` | 4 | 1, 2, 3 e 4 | 5 | 0 | Idem. Só a partir do andar 5 (soma dos pesos 29) |
-| `Baiacu` | 4 | 2 e 3 | 7 | 0 | Idem. Só a partir do andar 7 e só nos dois andares do meio (soma dos pesos 33) |
+| `PeixeEspada` | 5 | 1, 2, 3 e 4 | 1 | 0 | Idem. `andarMinimo` 0 ou 1 é desde o começo; `limiteDeVivos` 0 é sem limite próprio |
+| `AlgaQuePuxa` | 4 | 1, 2, 3 e 4 | 1 | 0 | Idem |
+| `Baiacu` | 4 | 2 e 3 | 1 | 0 | Idem. Só nos dois andares do meio |
+
+Desde 22/12/2026, o peixe-espada, a alga e o baiacu nascem desde o andar 1, para testar os inimigos novos. O plano é voltar a 3, 5 e 7 depois dos testes.
 
 ### Ritmo e lugar
 
