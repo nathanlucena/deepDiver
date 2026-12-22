@@ -59,7 +59,7 @@ Comportamento:
 | Quadro da arte | 68x24 px (`Assets/Sprites/Personagens/peixe-espada.png`) |
 | Colisor do corpo | 1,625 x 0,5625 unidade (26x9 px), na raiz, com a `Vida` |
 | Bico | filho `Visual/Bico`, 1,125 x 0,25 unidade, centro a 1,375 à frente do corpo |
-| Andares em que nasce | 1, 2, 3 e 4 da tela, desde o andar 1 (`Andar Minimo` 1, para os testes; o plano é 3) |
+| Andares em que nasce | 1, 2, 3 e 4 da tela, a partir do andar 3 da partida (`Andar Minimo` 3) |
 | Peso no sorteio | 5 (15% dos nascimentos) |
 | Vivos ao mesmo tempo | Sem limite próprio (`Limite De Vivos` 0), só o máximo da fase |
 
@@ -82,7 +82,7 @@ Comportamento:
 | Quadro da arte | 32x40 px, com a base no meio de baixo (`Assets/Sprites/Personagens/alga-que-puxa.png`) |
 | Colisor do corpo | 0,875 x 0,75 unidade (14x12 px), do piso para cima. A raiz fica no piso |
 | Área do puxão | 1,25 de largura, centrada nela, e 2 de altura, do piso para cima |
-| Andares em que nasce | 1, 2, 3 e 4 da tela, desde o andar 1 (`Andar Minimo` 1, para os testes; o plano é 5) |
+| Andares em que nasce | 1, 2, 3 e 4 da tela, a partir do andar 5 da partida (`Andar Minimo` 5) |
 | Peso no sorteio | 4 |
 | Vivos ao mesmo tempo | Sem limite próprio (`Limite De Vivos` 0), só o máximo da fase |
 
@@ -109,7 +109,7 @@ Comportamento:
 | Quadro da arte | 80x80 px, com o centro no meio (`Assets/Sprites/Personagens/baiacu.png`) |
 | Colisor do corpo | 0,75 x 0,625 unidade (12x10 px): é o corpo pequeno, que leva golpe e dá dano |
 | Área do grande | Círculo de raio 2,2 em volta do centro (4,4 de diâmetro). O corpo grande tem 3,75 e os espinhos chegam a 4,75 |
-| Andares em que nasce | 2 e 3 da tela, desde o andar 1 (`Andar Minimo` 1, para os testes; o plano é 7) |
+| Andares em que nasce | 2 e 3 da tela, a partir do andar 7 da partida (`Andar Minimo` 7) |
 | Peso no sorteio | 4 |
 | Vivos ao mesmo tempo | Sem limite próprio (`Limite De Vivos` 0), só o máximo da fase |
 
@@ -134,7 +134,7 @@ Comportamento:
 | Quadro da arte | 64x32 px, com o centro no meio (`Assets/Sprites/Personagens/enguia.png`) |
 | Raios do choque | Quadros de 32x56 px (`choque-da-enguia.png`), da altura livre do andar, que se emendam lado a lado, num filho `Choque` em modo Tiled |
 | Colisor do corpo | 2,75 x 0,5625 unidade (44x9 px) |
-| Andares em que nasce | 1, 2, 3 e 4 da tela, desde o andar 1 (`Andar Minimo` 1, para os testes; o plano é 9) |
+| Andares em que nasce | 1, 2, 3 e 4 da tela, a partir do andar 9 da partida (`Andar Minimo` 9) |
 | Peso no sorteio | 4 |
 | Vivos ao mesmo tempo | 1 (`Limite De Vivos`) |
 
@@ -280,7 +280,7 @@ O `PosicionadorDePeixes` avisa no Console se a linha estiver incompleta.
 | Quadro da arte | 96x40 px, com o centro no meio (`Assets/Sprites/Personagens/tubarao.png`) |
 | Rosto de aviso | Quadros de 32x40 px, só a cabeça (`rosto-do-tubarao.png`), com a âncora no meio da borda esquerda, num filho `Rosto` |
 | Colisor do corpo | 5 x 1 unidade (80x16 px) |
-| Andares em que nasce | 1, 2, 3 e 4 da tela, desde o andar 1 (`Andar Minimo` 1, para os testes; o plano é 11) |
+| Andares em que nasce | 1, 2, 3 e 4 da tela, a partir do andar 11 da partida (`Andar Minimo` 11) |
 | Peso no sorteio | 3 |
 | Vivos ao mesmo tempo | 1 (`Limite De Vivos`) |
 

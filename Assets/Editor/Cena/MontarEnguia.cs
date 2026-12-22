@@ -34,7 +34,7 @@ namespace DeepDiver.EditorTools
         private const int OrdemDoChoque = 14;
 
         private const int QuadroDaDerrota = 12;
-        private const int AndarMinimo = 1;
+        private const int AndarMinimo = 9;
         private const int Peso = 4;
         private const int LimiteDeVivos = 1;
 

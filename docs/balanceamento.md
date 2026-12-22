@@ -14,15 +14,15 @@ Arquivo: `Assets/Settings/ConfigFaseTeste.asset` (classe `ConfigFase`).
 
 | Tipo | `peso` | `andares` | `andarMinimo` | `limiteDeVivos` | O que muda |
 |---|---|---|---|---|---|
-| `PeixePassivo` | 14 | 1, 2, 3 e 4 | 0 | 0 | Chance do tipo em cada nascimento, contra a soma dos pesos dos tipos liberados (40, com todos liberados desde o andar 1), e onde ele pode nascer |
+| `PeixePassivo` | 14 | 1, 2, 3 e 4 | 0 | 0 | Chance do tipo em cada nascimento, contra a soma dos pesos dos tipos liberados (40, com todos liberados a partir do andar 11), e onde ele pode nascer |
 | `PeixeAgressivo` | 6 | 3 e 4 | 0 | 0 | Idem |
-| `PeixeEspada` | 5 | 1, 2, 3 e 4 | 1 | 0 | Idem. `andarMinimo` 0 ou 1 é desde o começo; `limiteDeVivos` 0 é sem limite próprio |
-| `AlgaQuePuxa` | 4 | 1, 2, 3 e 4 | 1 | 0 | Idem |
-| `Baiacu` | 4 | 2 e 3 | 1 | 0 | Idem. Só nos dois andares do meio |
-| `Enguia` | 4 | 1, 2, 3 e 4 | 1 | 1 | Idem. No máximo uma viva |
-| `Tubarao` | 3 | 1, 2, 3 e 4 | 1 | 1 | Idem. Um por vez. Nasce sem as bolhas: o rosto dele é o aviso |
+| `PeixeEspada` | 5 | 1, 2, 3 e 4 | 3 | 0 | Idem. `andarMinimo` 0 ou 1 é desde o começo; `limiteDeVivos` 0 é sem limite próprio |
+| `AlgaQuePuxa` | 4 | 1, 2, 3 e 4 | 5 | 0 | Idem |
+| `Baiacu` | 4 | 2 e 3 | 7 | 0 | Idem. Só nos dois andares do meio |
+| `Enguia` | 4 | 1, 2, 3 e 4 | 9 | 1 | Idem. No máximo uma viva |
+| `Tubarao` | 3 | 1, 2, 3 e 4 | 11 | 1 | Idem. Um por vez. Nasce sem as bolhas: o rosto dele é o aviso |
 
-Desde 22/12/2026, o peixe-espada, a alga, o baiacu, a enguia e o tubarão nascem desde o andar 1, para testar os inimigos novos. O plano é voltar a 3, 5, 7, 9 e 11 depois dos testes.
+Entre 22/12/2026 e o fim da Sprint 15, os inimigos novos nasceram desde o andar 1 para os testes. Os valores acima são os do plano.
 
 ### Ritmo e lugar
 

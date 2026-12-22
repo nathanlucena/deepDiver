@@ -29,7 +29,7 @@ namespace DeepDiver.EditorTools
         private static readonly Vector2 Corpo = new Vector2(12f, 10f) / PixelsPorUnidade;
 
         private const int QuadroDaDerrota = 17;
-        private const int AndarMinimo = 1;
+        private const int AndarMinimo = 7;
         private const int Peso = 4;
         private const int LimiteDeVivos = 0;
         private static readonly int[] Andares = { 2, 3 };
