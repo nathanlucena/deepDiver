@@ -11,6 +11,7 @@ namespace DeepDiver.Cenario
     /// Cria os peixes da ConfigFase: alguns já na água no começo e os outros sem fim, um de cada vez, no
     /// ritmo da config. Bolhas avisam o lugar antes. Se ele deixar de ser seguro durante o aviso, sorteia
     /// outro e avisa de novo. Quantos derrotar em cada profundidade fica com o ProfundidadeDaPartida.
+    /// Cada tipo pode ter um andar mínimo e um limite de vivos próprios, na linha dele da config.
     /// </summary>
     public class PosicionadorDePeixes : MonoBehaviour
     {
@@ -23,6 +24,8 @@ namespace DeepDiver.Cenario
             public Peixe tipo;
             public int peso;
             public int[] andares;
+            public int andarMinimo;
+            public int limiteDeVivos;
         }
 
         [SerializeField] private ConfigFase config;
@@ -39,6 +42,13 @@ namespace DeepDiver.Cenario
 
         private readonly List<Grupo> grupos = new List<Grupo>();
         private readonly List<Peixe> vivos = new List<Peixe>();
+
+        // Linha da config de cada peixe criado aqui, para contar os vivos de cada tipo.
+        private readonly Dictionary<Peixe, Grupo> grupoDoPeixe = new Dictionary<Peixe, Grupo>();
+
+        // Andares do grupo que servem agora, pelo andar mínimo. O sorteio embaralha esta lista.
+        private readonly List<int> andaresLiberados = new List<int>();
+        private int[] andaresDaVez = Array.Empty<int>();
         private SorteioDeLugar sorteio;
         private AvisoDePeixe aviso;
         private LugarDeNascimento lugar;
@@ -58,6 +68,12 @@ namespace DeepDiver.Cenario
         public int EmAviso => grupoEmAviso != null ? 1 : 0;
 
         private int MaximoDeVivos => config.MaximoDeVivosNaProfundidade(profundidade.Profundidade);
+
+        /// <summary>
+        /// O andar mais fundo a que o mergulhador já chegou na partida: a posição na tela mais as descidas. O andar
+        /// do topo no começo é o 1.
+        /// </summary>
+        public int AndarMaisFundo { get; private set; } = 1;
 
         /// <summary>
         /// Com verdadeiro, não nasce peixe novo e o aviso em andamento é cancelado. Os que estão na água seguem.
@@ -84,7 +100,7 @@ namespace DeepDiver.Cenario
             int noInicio = Mathf.Min(config.PeixesNoInicio, MaximoDeVivos);
             for (int i = 0; i < noInicio && SortearPeixe(0f, false); i++)
             {
-                Criar();
+                Criar(grupoSorteado);
             }
             MarcarProximoAviso();
         }
@@ -92,6 +108,7 @@ namespace DeepDiver.Cenario
         // Com o jogo pausado o FixedUpdate não roda: o aviso espera junto.
         private void FixedUpdate()
         {
+            AndarMaisFundo = Mathf.Max(AndarMaisFundo, mergulhador.AndarAtual + fase.Descidas);
             if (mergulhador.Estado == EstadoMergulhador.Morto || Suspenso)
             {
                 CancelarAviso();
@@ -121,7 +138,11 @@ namespace DeepDiver.Cenario
                 {
                     continue;
                 }
-                grupos.Add(new Grupo { tipo = linha.tipo, peso = linha.peso, andares = andares });
+                grupos.Add(new Grupo
+                {
+                    tipo = linha.tipo, peso = linha.peso, andares = andares, andarMinimo = linha.andarMinimo,
+                    limiteDeVivos = linha.limiteDeVivos
+                });
                 somaDosPesos += linha.peso;
             }
         }
@@ -149,8 +170,9 @@ namespace DeepDiver.Cenario
             else if (Time.time >= fimDoAviso)
             {
                 aviso.Parar();
+                Grupo nascendo = grupoEmAviso;
                 grupoEmAviso = null;
-                Criar().Surgir(config.TempoParaSurgir);
+                Criar(nascendo).Surgir(config.TempoParaSurgir);
                 MarcarProximoAviso();
             }
         }
@@ -185,7 +207,11 @@ namespace DeepDiver.Cenario
             for (int i = 0; i < grupos.Count; i++)
             {
                 Grupo grupo = grupos[(primeiro + i) % grupos.Count];
-                if (sorteio.Sortear(grupo.tipo, grupo.andares, espera, longe, out lugar))
+                if (!PodeNascer(grupo))
+                {
+                    continue;
+                }
+                if (sorteio.Sortear(grupo.tipo, andaresDaVez, espera, longe, out lugar))
                 {
                     grupoSorteado = grupo;
                     return true;
@@ -195,9 +221,56 @@ namespace DeepDiver.Cenario
             return false;
         }
 
-        private Peixe Criar()
+        // Liberado pelo andar mínimo e abaixo do limite do tipo. Deixa no andaresDaVez as posições que servem.
+        private bool PodeNascer(Grupo grupo)
+        {
+            if (AndarMaisFundo < grupo.andarMinimo)
+            {
+                return false;
+            }
+            if (grupo.limiteDeVivos > 0 && ContarDoGrupo(grupo) >= grupo.limiteDeVivos)
+            {
+                return false;
+            }
+            andaresLiberados.Clear();
+            foreach (int posicao in grupo.andares)
+            {
+                // A posição na tela vira o andar da partida somando as descidas.
+                if (posicao + fase.Descidas >= grupo.andarMinimo)
+                {
+                    andaresLiberados.Add(posicao);
+                }
+            }
+            if (andaresLiberados.Count == 0)
+            {
+                return false;
+            }
+            if (andaresDaVez.Length != andaresLiberados.Count)
+            {
+                andaresDaVez = new int[andaresLiberados.Count];
+            }
+            andaresLiberados.CopyTo(andaresDaVez);
+            return true;
+        }
+
+        // Vivos do tipo, mais o que está em aviso.
+        private int ContarDoGrupo(Grupo grupo)
+        {
+            int total = grupoEmAviso == grupo ? 1 : 0;
+            foreach (Peixe peixe in vivos)
+            {
+                if (grupoDoPeixe.TryGetValue(peixe, out Grupo dele) && dele == grupo)
+                {
+                    total++;
+                }
+            }
+            return total;
+        }
+
+        private Peixe Criar(Grupo grupo)
         {
             Peixe peixe = Instantiate(lugar.Tipo, transform);
+            grupoDoPeixe[peixe] = grupo;
             peixe.Nascer(fase, mergulhador, lugar.Andar, lugar.Posicao.x, lugar.Altura, Random.value < 0.5f ? -1 : 1);
             return peixe;
         }
@@ -215,6 +288,7 @@ namespace DeepDiver.Cenario
                 if (peixe.Andar <= 1)
                 {
                     vivos.RemoveAt(i);
+                    grupoDoPeixe.Remove(peixe);
                     peixe.Retirar();
                     retirados.Add(peixe);
                 }
@@ -237,6 +311,7 @@ namespace DeepDiver.Cenario
         private void DescontarPeixe(Peixe peixe)
         {
             vivos.Remove(peixe);
+            grupoDoPeixe.Remove(peixe);
             AoMudarContagem?.Invoke();
         }
     }

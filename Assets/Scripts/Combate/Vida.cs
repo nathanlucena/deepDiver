@@ -42,6 +42,12 @@ namespace DeepDiver.Combate
         public bool EstaCheia => Atual >= Maxima;
         public bool EstaInvulneravel => Time.time < invulneravelAte;
 
+        /// <summary>
+        /// Com verdadeiro, nenhum golpe tira vida, sem piscar e sem limite de tempo: é o estado de um inimigo que
+        /// não pode morrer agora, como o baiacu inflado. A falta de ar continua valendo. Quem liga desliga.
+        /// </summary>
+        public bool Imune { get; set; }
+
         private void Awake()
         {
             Atual = config.VidaMaxima;
@@ -67,7 +73,7 @@ namespace DeepDiver.Combate
         public bool ReceberDano(OrigemDoDano origem, int quantidade = 1)
         {
             bool golpe = origem != OrigemDoDano.FaltaDeAr;
-            if (EstaMorto || (golpe && EstaInvulneravel) || quantidade <= 0)
+            if (EstaMorto || (golpe && (EstaInvulneravel || Imune)) || quantidade <= 0)
             {
                 return false;
             }

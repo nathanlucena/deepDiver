@@ -141,6 +141,8 @@ Conta os peixes derrotados na profundidade atual. Ao chegar na cota, soma 1 à `
 
 Cria `PeixesNoInicio` peixes ao começar e depois um de cada vez, sem fim, até `MaximoDeVivosNaProfundidade`. O tipo sai por peso entre as linhas da `ConfigFase`. O `SorteioDeLugar` acha um lugar seguro (longe do mergulhador e dos outros peixes) e o prefab `AvisoDePeixe` solta bolhas no lugar antes do peixe aparecer. A propriedade `Suspenso` para os nascimentos: a `DescidaDosAndares` liga ela com descida pendente, durante a descida e no `RumoAoBau`. `SubirUmAndar` retira os peixes do andar 1 e sobe o andar dos outros. Evento: `AoMudarContagem`.
 
+Cada linha da `ConfigFase` pode ter `Andar Minimo` e `Limite De Vivos`. O andar mínimo é contado na partida: a posição na tela mais as `Descidas` da `Fase`. O tipo só nasce depois que o mergulhador chega a esse andar (`AndarMaisFundo`) e só nas posições cujo andar já é esse ou mais fundo. O limite conta os vivos do tipo mais o que está em aviso. O lugar seguro usa o `Alcance` do inimigo, que cobre também as partes que só dão dano.
+
 ### Descida dos andares (`DescidaDosAndares`)
 
 A cada cota cumprida, com o mergulhador de pé num chão (`Mergulhador.PodeDescer`), a fase vai para `Descendo` e a câmera (`CameraVerticalFixa.Descida`) desce um andar em `DuracaoDaDescida` segundos de relógio real. O andar do topo some e um andar novo entra pelo fundo, copiado do andar 4 como estava no começo. Peixes e bolhas do andar 1 saem sem contar; pérolas e corações do andar 1 são entregues ao jogador (`Coletavel.Recolher`). O mergulhador do andar 1 é levado (`SubirComOAndar`, `Levar`, `Soltar`) e ganha `ProtecaoDepoisDaDescida` segundos sem dano. A `Fase` guarda quantas descidas houve (`Descidas`) e recalcula `AlturaDoAndar`.
@@ -168,6 +170,9 @@ Soma 1 a cada peixe derrotado e marca o fim da barra em `TempoDaBarra` segundos.
 ### Vida e combate (`Vida`, `Arma`, `DanoAoEncostar`)
 
 `Vida` serve para o mergulhador e para os peixes. `ReceberDano(OrigemDoDano, int)` respeita a invulnerabilidade, menos para `FaltaDeAr`. `Curar(int)` e `Proteger(float)` completam. Eventos: `AoReceberDano`, `AoCurar` e `AoMorrer`. A `Arma` (filho `Faca` do mergulhador, camada `Ataque`) acerta tudo que entra na área a cada passo de física e depois recarrega. O `DanoAoEncostar` dos peixes tira 1 de vida de quem está na camada alvo.
+
+- **Partes que só dão dano:** um filho do inimigo com `BoxCollider2D` Trigger e `DanoAoEncostar`, mas sem `Vida`. A faca o encontra e não fere, porque só fere quem tem `Vida`. O `DanoAoEncostar` usa os limites do próprio colisor, então pode ficar dentro do `Visual` e virar junto. O `Peixe.Retirar` desliga essas partes também.
+- **Estado em que não morre:** `Vida.Imune`, que quem usa liga e desliga. Ligado, nenhum golpe tira vida, sem piscar. A falta de ar continua valendo.
 
 ### Drops (`DropsDaFase` e `SorteioDeDrops`)
 

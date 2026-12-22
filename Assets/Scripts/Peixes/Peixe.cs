@@ -9,9 +9,11 @@ using UnityEngine;
 namespace DeepDiver.Peixes
 {
     /// <summary>
-    /// Peixe que nada de parede a parede no andar em que nasceu, ondulando em volta da altura
-    /// sorteada ao nascer. O corpo é Kinematic e o colisor é Trigger: ele não sente gravidade e
-    /// não empurra o mergulhador.
+    /// Base de todos os inimigos que nascem pelo PosicionadorDePeixes. Sozinho, é o peixe que nada de parede a
+    /// parede no andar em que nasceu, ondulando em volta da altura sorteada ao nascer. O corpo é Kinematic e o
+    /// colisor é Trigger: ele não sente gravidade e não empurra o mergulhador. O colisor da raiz é o que leva
+    /// golpe; filhos com DanoAoEncostar e sem Vida só dão dano. Quem nada de outro jeito sobrescreve o Nadar, e
+    /// quem não nada solto, como a alga do piso, também o SortearAltura e o LimitarAltura.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D), typeof(Vida))]
     public class Peixe : MonoBehaviour
@@ -50,6 +52,36 @@ namespace DeepDiver.Peixes
 
         /// <summary>Largura e altura do colisor, em unidades.</summary>
         public Vector2 Tamanho => (colisor != null ? colisor : GetComponent<BoxCollider2D>()).size;
+
+        /// <summary>
+        /// Largura e altura que cobrem todos os colisores dele, contando as partes que só dão dano, como o bico do
+        /// peixe-espada. É simétrico em volta do centro, para valer virado para qualquer lado. O sorteio de lugar
+        /// seguro usa este, e não o Tamanho.
+        /// </summary>
+        public Vector2 Alcance
+        {
+            get
+            {
+                // As partes não mudam de tamanho: mede uma vez só, também no prefab.
+                if (alcanceMedido.HasValue)
+                {
+                    return alcanceMedido.Value;
+                }
+                Vector2 meio = Vector2.zero;
+                foreach (BoxCollider2D parte in GetComponentsInChildren<BoxCollider2D>(true))
+                {
+                    // Posição da parte em relação à raiz, sem a escala do Visual, que só espelha.
+                    Vector2 centro = (Vector2)transform.InverseTransformPoint(parte.transform.TransformPoint(parte.offset));
+                    Vector2 escala = parte.transform.lossyScale;
+                    Vector2 metade = Vector2.Scale(parte.size, new Vector2(Mathf.Abs(escala.x), Mathf.Abs(escala.y))) * 0.5f;
+                    meio = Vector2.Max(meio, new Vector2(Mathf.Abs(centro.x) + metade.x, Mathf.Abs(centro.y) + metade.y));
+                }
+                alcanceMedido = meio * 2f;
+                return alcanceMedido.Value;
+            }
+        }
+
+        private Vector2? alcanceMedido;
 
         /// <summary>Distância entre o colisor e a parede em que ele vira.</summary>
         public float FolgaDaParede => config.FolgaDaParede;
@@ -93,7 +125,7 @@ namespace DeepDiver.Peixes
         /// Sorteia uma altura para um peixe deste tipo, longe das alturas já ocupadas no andar.
         /// Funciona também no prefab. Passe o resultado para o Nascer.
         /// </summary>
-        public float SortearAltura(Fase fase, int andar, IReadOnlyList<float> ocupadas, float distancia)
+        public virtual float SortearAltura(Fase fase, int andar, IReadOnlyList<float> ocupadas, float distancia)
         {
             return ListarAlturas(fase, andar).Sortear(ocupadas, distancia);
         }
@@ -129,9 +161,13 @@ namespace DeepDiver.Peixes
         {
             // O surgimento acerta a opacidade a cada quadro e brigaria com quem o faz sumir.
             StopAllCoroutines();
-            colisor.enabled = false;
             enabled = false;
-            if (TryGetComponent(out DanoAoEncostar dano))
+            // As partes que só dão dano também saem: elas não leem o enabled do peixe.
+            foreach (Collider2D parte in GetComponentsInChildren<Collider2D>())
+            {
+                parte.enabled = false;
+            }
+            foreach (DanoAoEncostar dano in GetComponentsInChildren<DanoAoEncostar>())
             {
                 dano.enabled = false;
             }
@@ -166,7 +202,7 @@ namespace DeepDiver.Peixes
             }
         }
 
-        private void FixedUpdate()
+        protected virtual void FixedUpdate()
         {
             onda = Mathf.Repeat(onda + VoltaCompleta * Time.fixedDeltaTime / config.TempoDaOndulacao, VoltaCompleta);
             float subida = (AlturaNaOnda() - Corpo.position.y) / Time.fixedDeltaTime;
@@ -176,6 +212,15 @@ namespace DeepDiver.Peixes
         private float AlturaNaOnda()
         {
             return Fase.AlturaDoAndar(Andar) + AlturaDeNado + Mathf.Sin(onda) * config.Ondulacao;
+        }
+
+        /// <summary>
+        /// A altura sorteada que vale de fato no andar, depois de os limites mudarem. Aqui, a permitida mais perto
+        /// entre as alturas de nado. Quem não nada solto, como a alga presa ao piso, devolve a própria altura.
+        /// </summary>
+        protected virtual float LimitarAltura(Fase fase, int andar, float altura)
+        {
+            return ListarAlturas(fase, andar).Limitar(altura);
         }
 
         private AlturasDeNado ListarAlturas(Fase fase, int andar)
@@ -190,7 +235,7 @@ namespace DeepDiver.Peixes
             // A config também avisa antes de o peixe ser posto num andar.
             if (Fase != null)
             {
-                AlturaDeNado = ListarAlturas(Fase, Andar).Limitar(alturaSorteada);
+                AlturaDeNado = LimitarAltura(Fase, Andar, alturaSorteada);
             }
         }
 

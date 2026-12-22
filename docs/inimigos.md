@@ -92,7 +92,7 @@ Com os valores atuais, a distância segura de centro a centro fica em cerca de 3
 
 ## Como criar um inimigo novo
 
-O exemplo é um peixe com outro jeito de nadar. Um inimigo que não seja peixe (sem andar, sem patrulha) precisa de um sistema próprio de nascimento, que hoje não existe.
+O exemplo é um peixe com outro jeito de nadar. Todo inimigo herda de `Peixe` e nasce pelo `PosicionadorDePeixes`, mesmo que não nade: quem fica parado no piso devolve 0 no `Nadar` e sobrescreve o `SortearAltura` e o `LimitarAltura` com a altura do piso.
 
 ### 1. Arte
 
@@ -126,6 +126,9 @@ namespace DeepDiver.Peixes
 
 - `Nadar` só decide a velocidade horizontal. A altura e a ondulação continuam com o `Peixe`.
 - Use `Mergulhador`, `Fase`, `Corpo`, `Config`, `Sentido`, `Andar`, `TemParede(lado)` e `Virar(lado)`, que a base expõe.
+- Para comportamento além do nado, sobrescreva o `FixedUpdate` chamando o `base.FixedUpdate()`.
+- **Parte que só dá dano** (um bico, um espinho): crie um filho do `Visual` com `BoxCollider2D` Trigger e `DanoAoEncostar`, sem `Vida`. A faca não a fere, e ela vira junto com o desenho. Só o colisor da raiz leva golpe.
+- **Momento em que não pode morrer:** ligue e desligue `Vida.Imune`. Ligado, a faca não tira vida.
 - Se o novo comportamento precisa de números, crie um ScriptableObject próprio em `Assets/Scripts/Peixes` com `[CreateAssetMenu(menuName = "DeepDiver/...")]`. Não ponha número fixo no código.
 - O dano por contato é do `DanoAoEncostar`. Um dano diferente pede outro componente na pasta `Combate`.
 
@@ -156,6 +159,8 @@ Abra `Assets/Settings/ConfigFaseTeste.asset` e acrescente uma linha na lista **P
 | Tipo | O prefab novo |
 | Peso | Chance contra a soma dos pesos. Com 0, ele não nasce |
 | Andares | Posições na tela, de 1 (topo) a 4 (fundo) |
+| Andar Minimo | Andar da partida a partir do qual ele aparece (a posição na tela mais as descidas). Só nasce depois que o mergulhador chega lá, e nunca num andar acima. Com 0 ou 1, desde o começo |
+| Limite De Vivos | Máximo do tipo ao mesmo tempo, contando o que está em aviso. Com 0, sem limite próprio |
 
 O `PosicionadorDePeixes` avisa no Console se a linha estiver incompleta.
 
