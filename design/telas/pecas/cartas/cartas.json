@@ -1,0 +1,72 @@
+{
+ "unidade": "px de arte; 1 px = 2 dp = 2 unidades do Canvas de 360x640, Match 0",
+ "painel": "o das outras telas (9 fatias, borda 2), 148 px de largura, centrado na tela inteira, com o véu a 72%",
+ "titulo": {
+  "peca": "titulo-tesouro (já no jogo)",
+  "y": 6,
+  "centrado": true
+ },
+ "frase": {
+  "peca": "cartas/frase-escolha",
+  "y": 28,
+  "centrado": true
+ },
+ "cartas": {
+  "x": 8,
+  "y_da_primeira": 44,
+  "largura": 132,
+  "altura": 42,
+  "entre": 6,
+  "quantas": "1 a 3, uma embaixo da outra",
+  "peca": "botao-azul-normal e botao-azul-pressionado (9 fatias, borda 3)",
+  "pressionada_desce": 1,
+  "quadro_do_icone": {
+   "xywh": [
+    6,
+    11,
+    20,
+    20
+   ],
+   "cor": "#e8f4f2",
+   "contorno": "#1b1a33",
+   "icone_xy": [
+    8,
+    13
+   ],
+   "icones": "cartas/icone-<carta>, 16x16, os de Sprites/Telas/icones-das-cartas.png"
+  },
+  "nome": {
+   "xy": [
+    32,
+    4
+   ],
+   "peca": "cartas/nome-<carta>",
+   "cor": "#f9e6a6"
+  },
+  "nivel": {
+   "xy": [
+    32,
+    16
+   ],
+   "pecas": "cartas/palavra-nivel e o numeral novo (cartas/nivel-1 a 5); carta repetida: palavra, atual, cartas/seta e o próximo; 3 px entre as partes",
+   "cor": "#a5ecec"
+  },
+  "efeito": {
+   "xy": [
+    32,
+    28
+   ],
+   "peca": "cartas/efeito-<carta>-<nível que a carta dá>",
+   "cor": "#e8f4f2"
+  },
+  "toque": "a carta inteira, 264x84 dp"
+ },
+ "altura_do_painel": {
+  "1": 94,
+  "2": 142,
+  "3": 190
+ },
+ "entrar": "igual às outras telas; os toques só valem depois da entrada",
+ "sem_pular": true,
+ "pausa_e_voltar": "não abrem por cima; o voltar do Android não faz nada"
+}
