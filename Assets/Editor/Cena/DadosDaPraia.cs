@@ -8,12 +8,12 @@ namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Lê o praia.json (camadas do cenário, gravado pelo praia.py) e o entrada.json (a personagem na
-    /// praia, gravado pelo montar_folhas.py). Medidas em pixels, do canto de cima à esquerda.
+    /// praia, com o mergulhador de 32 pixels por unidade). Medidas em pixels do jogo, do canto de cima à esquerda.
     /// </summary>
     public class DadosDaPraia
     {
         private const string CaminhoDoCenario = "pixel-art/praia/pecas/praia.json";
-        private const string CaminhoDaEntrada = "pixel-art/protagonista/animacoes/entrada.json";
+        private const string CaminhoDaEntrada = "pixel-art/mergulhador/base/jogo/entrada.json";
 
         // Os nomes dos campos são os do JSON.
         [Serializable]

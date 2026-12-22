@@ -8,8 +8,8 @@ using UnityEngine.U2D;
 namespace DeepDiver.EditorTools
 {
     /// <summary>
-    /// Configura a importação da pixel art: 16 pixels por unidade, Point, sem compressão, corta as
-    /// folhas em quadros e junta as peças do fundo, as da praia, as do HUD, as do menu e as das telas em atlas.
+    /// Configura a importação da pixel art: 16 pixels por unidade (32 no mergulhador, desenhado em escala 2),
+    /// Point, sem compressão, corta as folhas em quadros e junta as peças do fundo, as da praia, as do HUD, as do menu e as das telas em atlas.
     /// Rode depois de acrescentar uma imagem ou de mudar o número de quadros.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.ImportarArte.Importar
@@ -19,6 +19,10 @@ namespace DeepDiver.EditorTools
         public const string PastaSprites = "Assets/Sprites";
         private const int PixelsPorUnidade = 16;
 
+        // O mergulhador e a faca são desenhados com 2 pixels da imagem para cada pixel do jogo: com 32 por
+        // unidade, ocupam no mundo o mesmo lugar que ocupariam a 16.
+        private const int PixelsPorUnidadeDoMergulhador = PixelsPorUnidade * 2;
+
         // As peças de cada uma destas pastas vão para uma textura só, para a Unity desenhá-las juntas.
         private static readonly string[] PastasComAtlas = { "Fundo", "Praia", "Hud", "Menu", "Telas" };
 
@@ -26,19 +30,28 @@ namespace DeepDiver.EditorTools
         {
             public readonly string Caminho;
             public readonly int Largura;
+            public readonly int Altura;
+            public readonly int Total;
+            public readonly int PixelsPorUnidade;
             public readonly SpriteAlignment Pivo;
             public readonly int Borda;
             public readonly bool Justo;
 
             /// <summary>
-            /// Largura é a de cada quadro, em pixels. Com 0, a imagem inteira é um sprite só. Borda é a do
-            /// 9-slice, igual nos quatro lados. Justo tira de cada quadro as colunas vazias da direita.
+            /// Largura e altura são as de cada quadro, em pixels. Com largura 0, a imagem inteira é um sprite só;
+            /// com altura 0, a folha tem uma linha só. Em várias linhas, os quadros são numerados da esquerda para
+            /// a direita e de cima para baixo, e total diz quantos existem (0 = todas as casas da grade). Borda é
+            /// a do 9-slice, igual nos quatro lados. Justo tira de cada quadro as colunas vazias da direita.
             /// </summary>
             public Folha(string caminho, int largura = 0, SpriteAlignment pivo = SpriteAlignment.Center,
-                int borda = 0, bool justo = false)
+                int borda = 0, bool justo = false, int altura = 0, int total = 0,
+                int pixelsPorUnidade = ImportarArte.PixelsPorUnidade)
             {
                 Caminho = $"{PastaSprites}/{caminho}.png";
                 Largura = largura;
+                Altura = altura;
+                Total = total;
+                PixelsPorUnidade = pixelsPorUnidade;
                 Pivo = pivo;
                 Borda = borda;
                 Justo = justo;
@@ -85,9 +98,11 @@ namespace DeepDiver.EditorTools
             new Folha("Navio/navio-surgindo-folha", 96),
             new Folha("Navio/bau"),
             new Folha("Navio/bau-brilho-folha", 26),
-            new Folha("Personagens/mergulhador", 48),
-            new Folha("Personagens/mergulhador-praia", 48),
-            new Folha("Personagens/faca"),
+            new Folha("Personagens/mergulhador", 120, altura: 88, total: 23,
+                pixelsPorUnidade: PixelsPorUnidadeDoMergulhador),
+            new Folha("Personagens/mergulhador-praia", 120, altura: 88, total: 9,
+                pixelsPorUnidade: PixelsPorUnidadeDoMergulhador),
+            new Folha("Personagens/faca", pixelsPorUnidade: PixelsPorUnidadeDoMergulhador),
             new Folha("Personagens/peixe-passivo", 32),
             new Folha("Personagens/peixe-agressivo", 40),
             new Folha("Coletaveis/perola"),
@@ -207,10 +222,13 @@ namespace DeepDiver.EditorTools
 
             importador.textureType = TextureImporterType.Sprite;
             importador.spriteImportMode = folha.Largura > 0 ? SpriteImportMode.Multiple : SpriteImportMode.Single;
-            importador.spritePixelsPerUnit = PixelsPorUnidade;
+            importador.spritePixelsPerUnit = folha.PixelsPorUnidade;
             importador.filterMode = FilterMode.Point;
             importador.textureCompression = TextureImporterCompression.Uncompressed;
             importador.mipmapEnabled = false;
+            // Folha maior que o limite padrão (2048) seria reduzida e perderia os pixels.
+            importador.GetSourceTextureWidthAndHeight(out int larguraDaImagem, out int alturaDaImagem);
+            importador.maxTextureSize = Mathf.Max(2048, Mathf.NextPowerOfTwo(Mathf.Max(larguraDaImagem, alturaDaImagem)));
             var ajustes = new TextureImporterSettings();
             importador.ReadTextureSettings(ajustes);
             ajustes.spriteMeshType = SpriteMeshType.FullRect;
@@ -264,20 +282,27 @@ namespace DeepDiver.EditorTools
             Color32[] pixels = folha.Justo ? LerPixels(folha.Caminho) : null;
 
             SpriteRect[] atuais = dados.GetSpriteRects();
-            var quadros = new SpriteRect[larguraDaFolha / folha.Largura];
+            int alturaDoQuadro = folha.Altura > 0 ? folha.Altura : altura;
+            int colunasDaGrade = larguraDaFolha / folha.Largura;
+            int casas = colunasDaGrade * (altura / alturaDoQuadro);
+            var quadros = new SpriteRect[folha.Total > 0 ? Mathf.Min(folha.Total, casas) : casas];
             for (int i = 0; i < quadros.Length; i++)
             {
                 string nome = $"{Path.GetFileNameWithoutExtension(folha.Caminho)}_{i}";
                 // Reaproveita o quadro que já existe: um ID novo quebraria quem usa o sprite.
                 SpriteRect quadro = System.Array.Find(atuais, atual => atual.name == nome)
                                     ?? new SpriteRect { name = nome, spriteID = GUID.Generate() };
+                int coluna = i % colunasDaGrade;
+                int linha = i / colunasDaGrade;
                 int largura = folha.Largura;
                 while (folha.Justo && largura > 1
-                       && ColunaVazia(pixels, larguraDaFolha, i * folha.Largura + largura - 1))
+                       && ColunaVazia(pixels, larguraDaFolha, coluna * folha.Largura + largura - 1))
                 {
                     largura--;
                 }
-                quadro.rect = new Rect(i * folha.Largura, 0f, largura, altura);
+                // A linha 0 é a de cima da imagem; no SpriteRect, o y conta de baixo para cima.
+                quadro.rect = new Rect(coluna * folha.Largura, altura - (linha + 1) * alturaDoQuadro,
+                    largura, alturaDoQuadro);
                 quadro.alignment = folha.Pivo;
                 quadros[i] = quadro;
             }

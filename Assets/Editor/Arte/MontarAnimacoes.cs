@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 using DeepDiver.Jogador;
@@ -30,7 +31,7 @@ namespace DeepDiver.EditorTools
             public bool Repete;
             public int[] Quadros;
 
-            /// <summary>Centro da faca em cada quadro, em pixels. Vazio para quem não tem faca, e nulo no quadro sem ela.</summary>
+            /// <summary>Centro da faca em cada quadro, em pixels do jogo (16 por unidade), com decimais quando o desenho é mais fino. Vazio para quem não tem faca, e nulo no quadro sem ela.</summary>
             public Vector2?[] Faca;
         }
 
@@ -226,13 +227,19 @@ namespace DeepDiver.EditorTools
         private static Vector2?[] LerFaca(string lista)
         {
             var posicoes = new List<Vector2?>();
-            foreach (Match item in Regex.Matches(lista, @"null|\[(-?\d+),(-?\d+)\]"))
+            foreach (Match item in Regex.Matches(lista, @"null|\[(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)\]"))
             {
                 posicoes.Add(item.Value == "null"
                     ? null
-                    : new Vector2(int.Parse(item.Groups[1].Value), int.Parse(item.Groups[2].Value)));
+                    : new Vector2(Numero(item.Groups[1].Value), Numero(item.Groups[2].Value)));
             }
             return posicoes.ToArray();
+        }
+
+        // Com ponto decimal, seja qual for o idioma do Windows.
+        private static float Numero(string texto)
+        {
+            return float.Parse(texto, NumberStyles.Float, CultureInfo.InvariantCulture);
         }
     }
 }

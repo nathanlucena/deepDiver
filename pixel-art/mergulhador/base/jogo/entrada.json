@@ -1,0 +1,79 @@
+{
+ "quadro": [
+  120,
+  88
+ ],
+ "colisor_px": [
+  42,
+  24,
+  36,
+  40
+ ],
+ "linha_da_agua_no_quadro": 64,
+ "pe": {
+  "fps": 2,
+  "repete": true,
+  "quadros": [
+   0,
+   1
+  ]
+ },
+ "parado_xy": [
+  25,
+  282
+ ],
+ "entrada": {
+  "fps": 10,
+  "repete": false,
+  "quadros": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ]
+ },
+ "caminho_xy": [
+  [
+   26,
+   282
+  ],
+  [
+   50,
+   261
+  ],
+  [
+   74,
+   270
+  ],
+  [
+   92,
+   286
+  ],
+  [
+   96,
+   286
+  ],
+  [
+   96,
+   286
+  ],
+  [
+   96,
+   286
+  ]
+ ],
+ "nomes": [
+  "agacha",
+  "salta",
+  "vira",
+  "cabeca na agua",
+  "pernas",
+  "respingo",
+  "anel"
+ ],
+ "colunas": 6,
+ "escala": 2
+}

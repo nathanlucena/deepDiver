@@ -1,0 +1,11 @@
+# anel, extraído da arte do usuário, 39x4
+paleta:
+. = transparente
+W = #f2fdfd espuma
+t = #a4eaec água clara
+T = #62cdd8 água
+grade:
+.......WWWtWW................WWW.......
+.......WWWttWWWWWW....WWWW...WWWW....W.
+WWWWWW...WW..ttttttttttttttWWWW...WWWWW
+..WWW........WWttttttTttttttW.......WWW
