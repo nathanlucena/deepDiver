@@ -10,7 +10,7 @@ Mantenha exatamente este personagem em pixel art: mesmo traço, mesmos pixels, m
 
 ## Texto comum (cole antes de cada pedido abaixo)
 
-Use exatamente o personagem da imagem anexada: mesmo traço de pixel art, mesmo tamanho de pixel, mesmas cores, mesmas proporções, mesmo rosto, óculos sobre os olhos, short laranja estampado, descalço. Sem snorkel, sem pés de pato, sem arma. Crie uma folha de sprites com uma linha de quadros, todos do mesmo tamanho, virados para a direita, bem separados e sem encostar um no outro. Fundo liso magenta #FF00FF, sem sombra, sem texto, sem grade, sem bolhas. O personagem tem exatamente dois braços e duas pernas em todos os quadros. A cabeça, o tronco e o tamanho são idênticos entre os quadros: só muda o que está descrito.
+Use exatamente o personagem da imagem anexada: mesmo traço de pixel art, mesmo tamanho de pixel, mesmas cores, mesmas proporções, mesmo rosto, óculos sobre os olhos, short estampado vermelho (vermelho no lugar do laranja, com a estampa mantida), descalço. Sem snorkel, sem pés de pato, sem arma. Crie uma folha de sprites com uma linha de quadros, todos do mesmo tamanho, virados para a direita, bem separados e sem encostar um no outro. Fundo liso magenta #FF00FF, sem sombra, sem texto, sem grade, sem bolhas. O personagem tem exatamente dois braços e duas pernas em todos os quadros. A cabeça, o tronco e o tamanho são idênticos entre os quadros: só muda o que está descrito.
 
 ## 2. Nadando, 6 quadros
 

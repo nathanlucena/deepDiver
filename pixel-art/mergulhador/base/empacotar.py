@@ -68,9 +68,26 @@ ANIM = {
     "morto": (1, False, [vira(N6[0])], [None], None),
 }
 PROVISORIO = {"mergulho": "quadros do nado", "ataque": "nado parado, só a faca avança", "dano": "quadros do nado (a Vida já pisca)", "morto": "nado de cabeça para baixo"}
+# Calção vermelho, pedido do usuário de 21/12/2026. O laranja do calção também aparece no cabelo, então a troca é por
+# região: parte da estampa amarela, que só existe no calção, e se espalha pelos tons do calção até a pele e o contorno.
+hx = lambda s: tuple(int(s[i:i + 2], 16) for i in (1, 3, 5))
+VERMELHO = {hx(a): hx(b) for a, b in (("#f4db5a", "#f2645a"), ("#f4923d", "#ef4a3f"), ("#fa8022", "#d8282e"), ("#c33a39", "#8e1a2a"))}
+def calcao_vermelho(q):
+    W, H = len(q[0]), len(q); vis = {(x, y) for y in range(H) for x in range(W) if q[y][x] and q[y][x][:3] == hx("#f4db5a")}
+    pilha = list(vis)
+    while pilha:
+        x, y = pilha.pop()
+        for a, b in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= a < W and 0 <= b < H and (a, b) not in vis and q[b][a] and q[b][a][:3] in VERMELHO: vis.add((a, b)); pilha.append((a, b))
+    r = [l[:] for l in q]
+    for x, y in vis: r[y][x] = VERMELHO[q[y][x][:3]] + tuple(q[y][x][3:])
+    return r, len(vis)
 def grade(qs):
-    """Folha final: cada quadro reduzido para a escala do jogo e posto na grade."""
-    qs = [reduzir(q) for q in qs]; w, h = QW // REDUZ, QH // REDUZ
+    """Folha final: cada quadro reduzido para a escala do jogo, com o calção vermelho, e posto na grade."""
+    qs = [reduzir(q) for q in qs]; feitos = [calcao_vermelho(q) for q in qs]; qs = [q for q, _ in feitos]
+    sem = [i for i, (q, n) in enumerate(feitos) if n == 0 and any(c for l in q for c in l)]
+    if sem: print("quadros com mergulhador e sem calção achado:", sem)
+    w, h = QW // REDUZ, QH // REDUZ
     linhas = (len(qs) + COLUNAS - 1) // COLUNAS; T = [[None] * (w * COLUNAS) for _ in range(h * linhas)]
     for i, q in enumerate(qs):
         x0, y0 = i % COLUNAS * w, i // COLUNAS * h
