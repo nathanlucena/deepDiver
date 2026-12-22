@@ -23,12 +23,14 @@ namespace DeepDiver.Hud
         {
             vida.AoReceberDano += Atualizar;
             vida.AoCurar += Atualizar;
+            vida.AoMudarMaxima += Atualizar;
         }
 
         private void OnDisable()
         {
             vida.AoReceberDano -= Atualizar;
             vida.AoCurar -= Atualizar;
+            vida.AoMudarMaxima -= Atualizar;
         }
 
         // No Start a Vida já passou pelo Awake, e ainda não houve quadro desenhado.

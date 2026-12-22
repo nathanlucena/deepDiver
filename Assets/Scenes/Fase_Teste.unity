@@ -1769,6 +1769,7 @@ GameObject:
   - component: {fileID: 180051612}
   - component: {fileID: 180051613}
   - component: {fileID: 180051614}
+  - component: {fileID: 180051615}
   m_Layer: 0
   m_Name: GerenciadorDaFase
   m_TagString: Untagged
@@ -1969,6 +1970,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cartas.CartasDaPartida
   config: {fileID: 11400000, guid: 0c472836b382f7a4daa0ed2d0f0a92a1, type: 2}
+--- !u!114 &180051615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180051604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5121d000fd505094797d1919cf2fe9c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cartas.EfeitosDasCartas
+  cartas: {fileID: 180051614}
+  vidaDoMergulhador: {fileID: 952552297}
+  arma: {fileID: 952552298}
+  respiracao: {fileID: 180051611}
+  drops: {fileID: 180051613}
 --- !u!1 &214823036
 GameObject:
   m_ObjectHideFlags: 0

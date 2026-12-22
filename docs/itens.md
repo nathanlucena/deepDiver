@@ -109,7 +109,12 @@ Cada baú oferece até 3 cartas do mar, e o jogador escolhe uma. Uma carta repet
 - Cada carta oferecida mostra o próximo nível do jogador: carta nova é I, repetida é o nível atual + 1. Só entra a carta cujo próximo nível cabe no teto, e a carta em V sai do sorteio.
 - As cartas oferecidas são sempre diferentes. Com menos de 3 possíveis, vêm as que houver.
 - Ao abrir o baú: as pérolas são guardadas, o oxigênio enche, o tempo para (`GerenciadorDaFase.ComecarEscolha`) e a `TelaDasCartas` mostra as sorteadas. Tocar numa carta sobe o nível dela e fecha a tela; o tempo volta no `TerminarEscolha`, e só então o navio sai. A pausa e o voltar do Android não abrem por cima. Sem carta possível, o baú só guarda as pérolas.
-- Quem aplica cada carta ouve `CartasDaPartida.AoEscolher` ou lê `Nivel(tipo)`. Os valores de cada nível estão em [balanceamento.md](balanceamento.md#cartas-do-baú).
+- Quem aplica cada carta ouve `CartasDaPartida.AoEscolher` ou lê `Nivel(tipo)`. Cada nível vale o total, e não soma ao anterior.
+- `EfeitosDasCartas` aplica as que só mudam números:
+  - Coração de Coral: `Vida.DefinirMaximaAMais` (até o teto de 10 somando a roupa) e depois cura 1. No teto, só cura. O HUD ouve o `AoMudarMaxima`.
+  - Maré Rápida: `Arma.MultiplicadorDaRecarga` = 1 − a parte que sai.
+  - Guelras: `Respiracao.MultiplicarGasto(1 / (1 + bônus))`. No ciclo 0, a barra cheia passa de 33 s para 38 s no nível I.
+  - Ostra da Sorte: `DropsDaFase.BonusDaDupla`, com o teto de 75% da `ConfigDrops`. Os valores de cada nível estão em [balanceamento.md](balanceamento.md#cartas-do-baú).
 
 ## Como criar um item novo
 
