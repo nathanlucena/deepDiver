@@ -15,4 +15,4 @@ MonoBehaviour:
   tempoNadando: 5
   tempoDeAviso: 1.5
   tempoDeChoque: 1
-  alturaDoChoque: 3
+  alturaDoChoque: 3.5

@@ -132,7 +132,7 @@ Comportamento:
 | Classe | `Enguia` (herda de `Peixe`) |
 | Configs | `ConfigEnguia.asset` (o ciclo e os raios), `ConfigPeixeEnguia.asset` (a base de peixe) e `VidaEnguia.asset` |
 | Quadro da arte | 64x32 px, com o centro no meio (`Assets/Sprites/Personagens/enguia.png`) |
-| Raios do choque | Quadros de 32x48 px (`choque-da-enguia.png`) que se emendam lado a lado, num filho `Choque` em modo Tiled |
+| Raios do choque | Quadros de 32x56 px (`choque-da-enguia.png`), da altura livre do andar, que se emendam lado a lado, num filho `Choque` em modo Tiled |
 | Colisor do corpo | 2,75 x 0,5625 unidade (44x9 px) |
 | Andares em que nasce | 1, 2, 3 e 4 da tela, desde o andar 1 (`Andar Minimo` 1, para os testes; o plano é 9) |
 | Peso no sorteio | 4 |
@@ -141,7 +141,7 @@ Comportamento:
 Comportamento:
 
 - Ciclo sem fim: nada por 5 s, para e solta faíscas amarelas por 1,5 s, e dá o choque por 1 s. Nasce nadando, com os 5 s inteiros.
-- No choque, raios azuis e brancos tomam o andar dela de parede a parede, na altura do meio do andar. O fundo não é preenchido, para não virar clarão.
+- No choque, raios azuis e brancos tomam o andar dela inteiro, de parede a parede e do chão ao piso de cima. No andar 1, que é mais alto, cobrem os 3,5 de baixo. O fundo não é preenchido, para não virar clarão.
 - O choque tira 1 coração uma vez só de quem estiver no andar dela, contado pelo centro do corpo do mergulhador. Não passa para os andares vizinhos. Se ele estava invulnerável no começo, leva quando a proteção acabar, ainda dentro do choque.
 - Para fugir: trocar de andar no aviso, ou matá-la. Um golpe a mata a qualquer momento, e o aviso e o choque acabam junto, porque os raios são filhos dela.
 - Encostar nela tira coração, como em qualquer peixe.

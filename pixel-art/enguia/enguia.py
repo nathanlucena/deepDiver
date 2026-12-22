@@ -5,7 +5,8 @@ Uso: python -X utf8 -B enguia.py
 Grava nesta pasta duas folhas, cada uma com o .png, o .svg e a prévia ampliada -x4, mais as grades em texto
 (quadros/), o animacoes.json e a prancha de conferência (prancha.png):
 - enguia-folha: quadros de 64x32 com a âncora no centro. A enguia nada com o corpo em onda, a cabeça à direita.
-- choque-folha: quadros de 32x48 com a âncora no centro, que se repetem lado a lado na largura do andar.
+- choque-folha: quadros de 32x56 com a âncora no centro, da altura livre do andar, que se repetem lado a lado
+  na largura dele.
 
 O aviso e o choque usam cores diferentes de propósito: o aviso é amarelo e fica só em volta da enguia (as pintas
 acendem e soltam faíscas); o choque é azul-claro e branco e atravessa o andar todo em raios finos, sem preencher
@@ -20,7 +21,7 @@ from pixels import png, folha, hx
 
 W, H = 64, 32
 CX, CY = 32, 16
-CW, CH = 32, 48            # quadro do choque
+CW, CH = 32, 56            # quadro do choque: a altura livre de um andar (3,5 unidades)
 
 COR = {
     "k": "#1b1a33 contorno",
@@ -159,9 +160,11 @@ def raio(g, y0, semente, amp, forte=True):
 
 def choque(n):
     g = nova(CW, CH)
-    raio(g, 13, 100 + n, 4)
-    raio(g, 33, 200 + n, 4)
-    raio(g, 23, 300 + n, 2, forte=False)            # um fio mais fraco no meio
+    # três raios fortes do chão ao teto, com fios fracos entre eles: o andar todo carregado
+    for i, y in enumerate((9, 28, 47)):
+        raio(g, y, 100 * (i + 1) + n, 4)
+    for i, y in enumerate((18, 38)):
+        raio(g, y, 500 + 100 * i + n, 2, forte=False)
     return ["".join(l) for l in g]
 
 ANIMACOES = {
@@ -196,7 +199,7 @@ def prancha(enguias, raios):
     # andar 2: aviso
     cola(enguias[5], 50, 64 + 26)
     # andar 3: choque, com os raios na largura toda
-    for x in range(0, larg, CW): cola(raios[0], x, 128 + 8)
+    for x in range(0, larg, CW): cola(raios[0], x, 128 + 63 - CH)
     cola(enguias[8], 50, 128 + 26)
     png(f"{AQUI}/prancha.png", img, 3, fundo)
 

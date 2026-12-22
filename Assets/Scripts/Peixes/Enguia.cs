@@ -81,12 +81,9 @@ namespace DeepDiver.Peixes
             return Fase.AndarDoEspaco(Mergulhador.Limites.center.y) == Andar;
         }
 
-        /// <summary>Estica os raios de parede a parede, no meio do espaço do andar.</summary>
+        /// <summary>Estica os raios de parede a parede, do chão do andar para cima.</summary>
         private void CobrirOAndar()
         {
-            float chao = Fase.AlturaDoAndar(Andar);
-            // O andar 1 não tem piso em cima: usa a distância entre os andares.
-            float espaco = Mathf.Min(Fase.EspacoLivre(Andar), Fase.DistanciaEntreAndares);
             float esquerda, direita;
             if (SorteioDeLugar.MedirParedes(Fase, Andar, CamadaParede, out Vector2 faces))
             {
@@ -97,7 +94,7 @@ namespace DeepDiver.Peixes
             {
                 esquerda = direita = Corpo.position.x;
             }
-            raios.transform.position = new Vector3((esquerda + direita) * 0.5f, chao + espaco * 0.5f, 0f);
+            raios.transform.position = new Vector3((esquerda + direita) * 0.5f, AlturaDosRaios(), 0f);
             raios.size = new Vector2(direita - esquerda, configDaEnguia.AlturaDoChoque);
             raios.gameObject.SetActive(true);
         }
@@ -107,12 +104,14 @@ namespace DeepDiver.Peixes
             // Os raios são filhos dela, que ondula: ficam presos ao andar enquanto o choque dura.
             if (raios.gameObject.activeSelf)
             {
-                float chao = Fase.AlturaDoAndar(Andar);
-                float espaco = Mathf.Min(Fase.EspacoLivre(Andar), Fase.DistanciaEntreAndares);
                 Vector3 lugar = raios.transform.position;
-                raios.transform.position = new Vector3(lugar.x, chao + espaco * 0.5f, 0f);
+                raios.transform.position = new Vector3(lugar.x, AlturaDosRaios(), 0f);
             }
         }
+
+        // Centro dos raios: do chão para cima, na altura da config. No andar 1, que é mais alto, cobre a parte de
+        // baixo, onde o mergulhador nada.
+        private float AlturaDosRaios() => Fase.AlturaDoAndar(Andar) + configDaEnguia.AlturaDoChoque * 0.5f;
 
         private void Mudar(Momento novo, float duracao)
         {

@@ -52,11 +52,11 @@
  "choque-da-enguia": {
   "quadro": [
    32,
-   48
+   56
   ],
   "ancora_px": [
    16,
-   24
+   28
   ],
   "animacoes": {
    "choque": {
