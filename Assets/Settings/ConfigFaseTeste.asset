@@ -27,12 +27,12 @@ MonoBehaviour:
     peso: 5
     andares: 01000000020000000300000004000000i
     andarMinimo: 3
-    limiteDeVivos: 2
+    limiteDeVivos: 0
   - tipo: {fileID: 3414767271733968781, guid: df04089d15d19a242817b19820522fa7, type: 3}
     peso: 4
     andares: 01000000020000000300000004000000i
     andarMinimo: 5
-    limiteDeVivos: 2
+    limiteDeVivos: 0
   peixesNoInicio: 5
   maximoDeVivos: 10
   aumentoDeVivosPorCiclo: 1

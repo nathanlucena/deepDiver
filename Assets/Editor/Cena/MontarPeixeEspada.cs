@@ -35,7 +35,7 @@ namespace DeepDiver.EditorTools
         private const int QuadroDaDerrota = 6;
         private const int AndarMinimo = 3;
         private const int Peso = 5;
-        private const int LimiteDeVivos = 2;
+        private const int LimiteDeVivos = 0;
 
         [MenuItem("DeepDiver/Inimigos/Montar peixe-espada")]
         public static void Montar()

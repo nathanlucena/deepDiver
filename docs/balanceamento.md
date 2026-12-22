@@ -16,8 +16,8 @@ Arquivo: `Assets/Settings/ConfigFaseTeste.asset` (classe `ConfigFase`).
 |---|---|---|---|---|---|
 | `PeixePassivo` | 14 | 1, 2, 3 e 4 | 0 | 0 | Chance do tipo em cada nascimento, contra a soma dos pesos dos tipos liberados (20 antes do andar 3, 25 depois), e onde ele pode nascer |
 | `PeixeAgressivo` | 6 | 3 e 4 | 0 | 0 | Idem |
-| `PeixeEspada` | 5 | 1, 2, 3 e 4 | 3 | 2 | Idem. Só a partir do andar 3 da partida e com no máximo 2 vivos. Com 0, sem andar mínimo e sem limite |
-| `AlgaQuePuxa` | 4 | 1, 2, 3 e 4 | 5 | 2 | Idem. Só a partir do andar 5 (soma dos pesos 29) |
+| `PeixeEspada` | 5 | 1, 2, 3 e 4 | 3 | 0 | Idem. Só a partir do andar 3 da partida. `andarMinimo` 0 é sem andar mínimo; `limiteDeVivos` 0 é sem limite próprio |
+| `AlgaQuePuxa` | 4 | 1, 2, 3 e 4 | 5 | 0 | Idem. Só a partir do andar 5 (soma dos pesos 29) |
 
 ### Ritmo e lugar
 

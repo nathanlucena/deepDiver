@@ -33,7 +33,7 @@ namespace DeepDiver.EditorTools
         private const int QuadroDaDerrota = 9;
         private const int AndarMinimo = 5;
         private const int Peso = 4;
-        private const int LimiteDeVivos = 2;
+        private const int LimiteDeVivos = 0;
 
         [MenuItem("DeepDiver/Inimigos/Montar alga que puxa")]
         public static void Montar()

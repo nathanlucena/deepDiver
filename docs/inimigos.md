@@ -61,7 +61,7 @@ Comportamento:
 | Bico | filho `Visual/Bico`, 1,125 x 0,25 unidade, centro a 1,375 à frente do corpo |
 | Andares em que nasce | 1, 2, 3 e 4 da tela, só a partir do andar 3 da partida (`Andar Minimo` 3) |
 | Peso no sorteio | 5 (20% dos nascimentos a partir do andar 3) |
-| Vivos ao mesmo tempo | 2 no máximo (`Limite De Vivos`) |
+| Vivos ao mesmo tempo | Sem limite próprio (`Limite De Vivos` 0), só o máximo da fase |
 
 Comportamento:
 
@@ -84,7 +84,7 @@ Comportamento:
 | Área do puxão | 1,25 de largura, centrada nela, e 2 de altura, do piso para cima |
 | Andares em que nasce | 1, 2, 3 e 4 da tela, só a partir do andar 5 da partida (`Andar Minimo` 5) |
 | Peso no sorteio | 4 |
-| Vivos ao mesmo tempo | 2 no máximo (`Limite De Vivos`) |
+| Vivos ao mesmo tempo | Sem limite próprio (`Limite De Vivos` 0), só o máximo da fase |
 
 Comportamento:
 
