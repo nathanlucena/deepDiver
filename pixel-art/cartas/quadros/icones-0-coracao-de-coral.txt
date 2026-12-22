@@ -1,0 +1,25 @@
+# icones, coracao-de-coral, 16x16, luz de cima à esquerda
+paleta:
+. = transparente
+6 = #a03a78 coral sombra
+7 = #ee6a9a coral
+8 = #ffb3b8 coral luz
+k = #1b1a33 contorno contorno
+w = #e8f4f2 espuma
+grade:
+................
+..kkkk....kkkk..
+.k8877k..k7776k.
+k8w8777kk777766k
+k88777777777766k
+k87777767777766k
+k77767777777666k
+.k777777767766k.
+.k776777777666k.
+..k7777767666k..
+...k77777666k...
+....k776766k....
+.....k7766k.....
+......k66k......
+.......kk.......
+................

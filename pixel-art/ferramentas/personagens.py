@@ -2,8 +2,8 @@
 
 O mergulhador vem de mergulhador/base/jogo/ (empacotar.py, a partir das imagens do usuário), os peixes
 de peixes/ (montar_peixes.py), a alga que puxa de alga/ (alga.py) o baiacu de baiacu/ (baiacu.py) e a enguia
-e o choque dela de enguia/ (enguia.py) e o tubarão e o rosto dele de tubarao/ (tubarao.py).
-Aqui eles só são copiados.
+e o choque dela de enguia/ (enguia.py), o tubarão e o rosto dele de tubarao/ (tubarao.py) e a bolha do escudo de
+cartas/ (cartas.py). Os ícones das cartas, também de cartas/, vão para Sprites/Telas. Aqui eles só são copiados.
 
 Uso: python personagens.py
 """
@@ -13,6 +13,7 @@ from pixels import pasta, ARTE as R
 SAIDA = pasta("Sprites", "Personagens")
 PROTAGONISTA, PEIXES, ALGA, BAIACU, ENGUIA, TUBARAO = (f"{R}/mergulhador/base/jogo", f"{R}/peixes", f"{R}/alga",
                                                       f"{R}/baiacu", f"{R}/enguia", f"{R}/tubarao")
+CARTAS = f"{R}/cartas"
 
 for origem, destino in ((f"{PROTAGONISTA}/mergulhador.png", "mergulhador"), (f"{PROTAGONISTA}/mergulhador-praia.png", "mergulhador-praia"), (f"{PROTAGONISTA}/faca.png", "faca"),
                         (f"{PEIXES}/peixe-passivo-folha.png", "peixe-passivo"), (f"{PEIXES}/peixe-agressivo-folha.png", "peixe-agressivo"),
@@ -20,13 +21,16 @@ for origem, destino in ((f"{PROTAGONISTA}/mergulhador.png", "mergulhador"), (f"{
                         (f"{ALGA}/alga-que-puxa-folha.png", "alga-que-puxa"),
                         (f"{BAIACU}/baiacu-folha.png", "baiacu"),
                         (f"{ENGUIA}/enguia-folha.png", "enguia"), (f"{ENGUIA}/choque-folha.png", "choque-da-enguia"),
-                        (f"{TUBARAO}/tubarao-folha.png", "tubarao"), (f"{TUBARAO}/rosto-folha.png", "rosto-do-tubarao")):
+                        (f"{TUBARAO}/tubarao-folha.png", "tubarao"), (f"{TUBARAO}/rosto-folha.png", "rosto-do-tubarao"),
+                        (f"{CARTAS}/escudo-folha.png", "escudo-da-bolha")):
     shutil.copyfile(origem, f"{SAIDA}/{destino}.png")
+shutil.copyfile(f"{CARTAS}/icones-folha.png", f"{pasta('Sprites', 'Telas')}/icones-das-cartas.png")
 
 dados = lambda p: json.load(open(f"{p}/animacoes.json", encoding="utf-8"))
 peixes = dados(PEIXES)
 info = {"mergulhador": dados(PROTAGONISTA)["mergulhador"], "peixe-passivo": peixes["peixe-passivo"], "peixe-agressivo": peixes["peixe-agressivo"], "peixe-espada": peixes["peixe-espada"],
         "alga-que-puxa": dados(ALGA)["alga-que-puxa"], "baiacu": dados(BAIACU)["baiacu"],
         "enguia": dados(ENGUIA)["enguia"], "choque-da-enguia": dados(ENGUIA)["choque-da-enguia"],
-        "tubarao": dados(TUBARAO)["tubarao"], "rosto-do-tubarao": dados(TUBARAO)["rosto-do-tubarao"]}
+        "tubarao": dados(TUBARAO)["tubarao"], "rosto-do-tubarao": dados(TUBARAO)["rosto-do-tubarao"],
+        "escudo-da-bolha": dados(CARTAS)["escudo-da-bolha"]}
 json.dump(info, open(f"{R}/animacoes.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
