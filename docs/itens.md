@@ -94,6 +94,22 @@ A chance da pérola dupla nunca passa de 75% (`Teto Da Dupla`), mesmo com bônus
 
 O tempo da saída do navio (0,5 s) vem da `ConfigFase` (`Tempo Da Saida Do Navio`).
 
+## Cartas do baú
+
+Cada baú oferece até 3 cartas do mar, e o jogador escolhe uma. Uma carta repetida sobe um nível, do I ao V. As cartas valem até o fim da partida: recomeçar recarrega a cena, e a partida nova começa sem nenhuma.
+
+| Item | Valor |
+|---|---|
+| Config | `Assets/Settings/ConfigCartas.asset` |
+| Quem guarda | `CartasDaPartida`, no objeto `GerenciadorDaFase` |
+| Sorteio | `SorteioDeCartas`, que recebe o sorteador de fora (nos testes, pode ser fixo) |
+| Ícones | `Assets/Sprites/Telas/icones-das-cartas.png`, na ordem do `TipoDeCarta` |
+
+- O teto do baú é a profundidade cumprida ÷ 4: o baú da 4 oferece até o nível I, o da 8 até o II, e o da 20 em diante até o V.
+- Cada carta oferecida mostra o próximo nível do jogador: carta nova é I, repetida é o nível atual + 1. Só entra a carta cujo próximo nível cabe no teto, e a carta em V sai do sorteio.
+- As cartas oferecidas são sempre diferentes. Com menos de 3 possíveis, vêm as que houver.
+- Quem aplica cada carta ouve `CartasDaPartida.AoEscolher` ou lê `Nivel(tipo)`. Os valores de cada nível estão em [balanceamento.md](balanceamento.md#cartas-do-baú).
+
 ## Como criar um item novo
 
 O caminho mais curto é um item que o peixe solta e que é pego ao encostar, como a pérola e o coração.

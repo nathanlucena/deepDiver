@@ -1691,6 +1691,7 @@ GameObject:
   - component: {fileID: 180051611}
   - component: {fileID: 180051612}
   - component: {fileID: 180051613}
+  - component: {fileID: 180051614}
   m_Layer: 0
   m_Name: GerenciadorDaFase
   m_TagString: Untagged
@@ -1878,6 +1879,19 @@ MonoBehaviour:
   vidaDoMergulhador: {fileID: 952552297}
   perola: {fileID: 8399973939702241781, guid: 13e26fa85a4e57a4ea64bf2f4dc5ae82, type: 3}
   coracao: {fileID: 8152188004041277801, guid: d9837a3e1ec07de45bc6bb868163e9bb, type: 3}
+--- !u!114 &180051614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180051604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4b09468a042d5a479870a3dbb7b14c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cartas.CartasDaPartida
+  config: {fileID: 11400000, guid: 0c472836b382f7a4daa0ed2d0f0a92a1, type: 2}
 --- !u!1 &214823036
 GameObject:
   m_ObjectHideFlags: 0
