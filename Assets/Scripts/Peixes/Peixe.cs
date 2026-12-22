@@ -95,10 +95,17 @@ namespace DeepDiver.Peixes
         /// <summary>1 = virado para a direita, -1 = virado para a esquerda.</summary>
         public int Sentido => sentido;
 
+        /// <summary>
+        /// Verdadeiro para quem entra pela borda da tela, como o tubarão: nasce sem as bolhas de aviso, sem a
+        /// conta de lugar seguro e sem o máximo por andar, porque o lugar sorteado só dá o andar e a altura.
+        /// </summary>
+        public virtual bool VemDeFora => false;
+
         protected Rigidbody2D Corpo { get; private set; }
         protected Fase Fase { get; private set; }
         protected Mergulhador Mergulhador { get; private set; }
         protected ConfigPeixe Config => config;
+        protected LayerMask CamadaParede => camadaParede;
 
         protected virtual void Awake()
         {
@@ -151,7 +158,7 @@ namespace DeepDiver.Peixes
         /// O cenário subiu um andar e o peixe foi junto: o andar dele agora é a posição de cima. Ele fica onde
         /// está no mundo, e a câmera é que desce.
         /// </summary>
-        public void SubirUmAndar() => Andar--;
+        public virtual void SubirUmAndar() => Andar--;
 
         /// <summary>
         /// Tira o peixe do jogo sem ele morrer: não solta pérola, não conta para a cota e não leva nem dá golpe.
@@ -171,6 +178,34 @@ namespace DeepDiver.Peixes
             {
                 dano.enabled = false;
             }
+            AoRetirar();
+        }
+
+        /// <summary>
+        /// Tira o peixe do jogo e o apaga, sem ele morrer: não solta pérola e não conta para a cota, o combo nem os
+        /// drops. A Fase avisa quem conta os vivos. É como o tubarão some ao terminar de passar.
+        /// </summary>
+        public void Sair()
+        {
+            Retirar();
+            gameObject.SetActive(false);
+            Destroy(gameObject);
+            Fase.AvisarSaida(this);
+        }
+
+        /// <summary>
+        /// Como o Sair, mas com a animação de derrota de quando morre: é como some quem o tubarão pega. Não solta
+        /// pérola e não conta para a cota, o combo nem os drops.
+        /// </summary>
+        public void SerLevado()
+        {
+            MostrarDerrota();
+            Sair();
+        }
+
+        /// <summary>Para quem herda desligar o que é só dele ao ser retirado, como o choque da enguia.</summary>
+        protected virtual void AoRetirar()
+        {
         }
 
         /// <summary>
@@ -254,11 +289,16 @@ namespace DeepDiver.Peixes
             // O Destroy só vale no fim do quadro: desativar já tira o peixe da física.
             gameObject.SetActive(false);
             Destroy(gameObject);
+            MostrarDerrota();
+            Instantiate(perola, Corpo.position, Quaternion.identity).Soltar(Fase.AlturaDoAndar(Andar), Fase.Perolas);
+            Fase.AvisarMorte(this);
+        }
+
+        private void MostrarDerrota()
+        {
             float chao = Fase.AlturaDoAndar(Andar);
             float espacoAcima = chao + Fase.EspacoLivre(Andar) - config.MeiaAlturaDoDesenho - Corpo.position.y;
             Instantiate(efeitoDeDerrota, Corpo.position, Quaternion.identity).Iniciar(sentido, espacoAcima);
-            Instantiate(perola, Corpo.position, Quaternion.identity).Soltar(chao, Fase.Perolas);
-            Fase.AvisarMorte(this);
         }
 
         protected bool TemParede(int lado)

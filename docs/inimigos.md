@@ -1,15 +1,15 @@
 # Inimigos
 
-Hoje o jogo tem quatro inimigos: três peixes (o passivo, o agressivo e o peixe-espada) e a alga que puxa. Outros inimigos estão só no plano (veja [Planejado](#planejado-não-implementado)).
+Hoje o jogo tem sete inimigos: cinco peixes (o passivo, o agressivo, o peixe-espada, o baiacu e a enguia elétrica), a alga que puxa e o tubarão, que atravessa a tela e não morre.
 
 ## Regras comuns
 
 - O peixe nada de parede a parede no andar em que nasceu, numa altura sorteada ao nascer, com uma ondulação leve. Vira ao chegar perto da parede.
 - O corpo é `Kinematic` e o colisor é `Trigger`: ele não sente gravidade e não empurra o mergulhador.
 - Encostar tira 1 coração do mergulhador (componente `DanoAoEncostar`, alvo na camada `Mergulhador`). Encostado, ele tira outro quando a invulnerabilidade do mergulhador acaba.
-- A faca tira 1 de vida. Todos têm 1 de vida, então morrem no primeiro golpe. Com mais de 1, um peixe só leva outro golpe depois de 0,3 s de invulnerabilidade (`Tempo Invulneravel` da `ConfigVida`).
+- A faca tira 1 de vida. Todos têm 1 de vida, então morrem no primeiro golpe. A exceção é o baiacu, que fica imune enquanto avisa e está grande. Com mais de 1, um peixe só leva outro golpe depois de 0,3 s de invulnerabilidade (`Tempo Invulneravel` da `ConfigVida`).
 - Ao morrer: solta uma pérola, dá lugar ao efeito de derrota e avisa a `Fase` (`AvisarMorte`), que conta para a cota, o combo e os drops.
-- O efeito de derrota (`PeixePassivoDerrotado`, `PeixeAgressivoDerrotado`, `PeixeEspadaDerrotado` e `AlgaQuePuxaDerrotada`, componente `EfeitoDeDerrota`) toca a animação de dano, sobe até 0,5 unidade (menos perto do piso de cima) e some em 0,5 s, no relógio real. É só desenho.
+- O efeito de derrota (`PeixePassivoDerrotado`, `PeixeAgressivoDerrotado`, `PeixeEspadaDerrotado`, `AlgaQuePuxaDerrotada`, `BaiacuDerrotado` e `EnguiaDerrotada`, componente `EfeitoDeDerrota`) toca a animação de dano, sobe até 0,5 unidade (menos perto do piso de cima) e some em 0,5 s, no relógio real. É só desenho.
 - Na descida, o peixe do andar que sai da tela é retirado (`Peixe.Retirar`): não solta pérola e não conta para a cota.
 
 ## Peixe passivo
@@ -23,7 +23,7 @@ Hoje o jogo tem quatro inimigos: três peixes (o passivo, o agressivo e o peixe-
 | Quadro da arte | 32x24 px (`Assets/Sprites/Personagens/peixe-passivo.png`) |
 | Colisor | 1,125 x 0,8125 unidade (18x13 px) |
 | Andares em que nasce | 1, 2, 3 e 4 |
-| Peso no sorteio | 14 (70% dos nascimentos antes do andar 3; 56% com o peixe-espada no sorteio) |
+| Peso no sorteio | 14 (42% dos nascimentos, com todos os tipos no sorteio) |
 
 Comportamento: só patrulha, a 1,5 unidade por segundo. Não persegue.
 
@@ -38,7 +38,7 @@ Comportamento: só patrulha, a 1,5 unidade por segundo. Não persegue.
 | Quadro da arte | 40x32 px (`Assets/Sprites/Personagens/peixe-agressivo.png`) |
 | Colisor | 1,3125 x 1 unidade (21x16 px) |
 | Andares em que nasce | 3 e 4 |
-| Peso no sorteio | 6 (30% dos nascimentos antes do andar 3; 24% com o peixe-espada no sorteio) |
+| Peso no sorteio | 6 (18% dos nascimentos, com todos os tipos no sorteio) |
 
 Comportamento:
 
@@ -59,8 +59,8 @@ Comportamento:
 | Quadro da arte | 68x24 px (`Assets/Sprites/Personagens/peixe-espada.png`) |
 | Colisor do corpo | 1,625 x 0,5625 unidade (26x9 px), na raiz, com a `Vida` |
 | Bico | filho `Visual/Bico`, 1,125 x 0,25 unidade, centro a 1,375 à frente do corpo |
-| Andares em que nasce | 1, 2, 3 e 4 da tela, só a partir do andar 3 da partida (`Andar Minimo` 3) |
-| Peso no sorteio | 5 (20% dos nascimentos a partir do andar 3) |
+| Andares em que nasce | 1, 2, 3 e 4 da tela, a partir do andar 3 da partida (`Andar Minimo` 3) |
+| Peso no sorteio | 5 (15% dos nascimentos) |
 | Vivos ao mesmo tempo | Sem limite próprio (`Limite De Vivos` 0), só o máximo da fase |
 
 Comportamento:
@@ -82,7 +82,7 @@ Comportamento:
 | Quadro da arte | 32x40 px, com a base no meio de baixo (`Assets/Sprites/Personagens/alga-que-puxa.png`) |
 | Colisor do corpo | 0,875 x 0,75 unidade (14x12 px), do piso para cima. A raiz fica no piso |
 | Área do puxão | 1,25 de largura, centrada nela, e 2 de altura, do piso para cima |
-| Andares em que nasce | 1, 2, 3 e 4 da tela, só a partir do andar 5 da partida (`Andar Minimo` 5) |
+| Andares em que nasce | 1, 2, 3 e 4 da tela, a partir do andar 5 da partida (`Andar Minimo` 5) |
 | Peso no sorteio | 4 |
 | Vivos ao mesmo tempo | Sem limite próprio (`Limite De Vivos` 0), só o máximo da fase |
 
@@ -98,6 +98,54 @@ Comportamento:
 - Nasce pelo sorteio de lugar seguro, como os peixes: nunca perto do mergulhador.
 - Na descida, a do andar 1 sai como os peixes. Se ela segurava o mergulhador, ele se solta sozinho quando o tempo acaba.
 - Com o jogo rodando, selecione a alga para ver a área do puxão no Scene: magenta solta, vermelha segurando.
+
+## Baiacu
+
+| Item | Valor |
+|---|---|
+| Prefab | `Assets/Prefabs/Baiacu.prefab`, criado por `DeepDiver > Inimigos > Montar baiacu` (`MontarBaiacu`) |
+| Classe | `Baiacu` (herda de `Peixe`) |
+| Configs | `ConfigBaiacu.asset` (o ciclo e a área do grande), `ConfigPeixeBaiacu.asset` (a base de peixe) e `VidaBaiacu.asset` |
+| Quadro da arte | 80x80 px, com o centro no meio (`Assets/Sprites/Personagens/baiacu.png`) |
+| Colisor do corpo | 0,75 x 0,625 unidade (12x10 px): é o corpo pequeno, que leva golpe e dá dano |
+| Área do grande | Círculo de raio 2,2 em volta do centro (4,4 de diâmetro). O corpo grande tem 3,75 e os espinhos chegam a 4,75 |
+| Andares em que nasce | 2 e 3 da tela, a partir do andar 7 da partida (`Andar Minimo` 7) |
+| Peso no sorteio | 4 |
+| Vivos ao mesmo tempo | Sem limite próprio (`Limite De Vivos` 0), só o máximo da fase |
+
+Comportamento:
+
+- Ciclo sem fim: pequeno por 4 s, aviso por 1 s e grande por 2,5 s. Nasce pequeno, com os 4 s inteiros.
+- Pequeno, nada de parede a parede como o passivo, mais devagar (1 por segundo). É menor que os outros peixes, um alvo difícil.
+- No aviso ele para e pulsa, com os espinhos começando a sair. No grande, fica parado: infla em 0,25 s e a área de dano cresce junto.
+- Só morre pequeno. No aviso, no grande e nos 0,3 s do murchar, a `Vida` fica `Imune`: o golpe não tira vida e ele não pisca.
+- Grande, tira 1 coração de quem estiver dentro do círculo, também pelo andar de cima ou de baixo. Andares têm 4 de distância, então o grande invade um pouco os vizinhos.
+- Só infla nas posições 2 e 3 da tela (`Andares Que Inflam`). Se uma descida o leva para a posição 1, ele murcha na hora, para não cobrir o HUD nem fechar a passagem do mergulhador.
+- A área do grande não é um colisor: o sorteio de lugar seguro conhece só o corpo pequeno.
+- Com o jogo rodando, selecione o baiacu grande para ver o círculo de dano no Scene.
+
+## Enguia elétrica
+
+| Item | Valor |
+|---|---|
+| Prefab | `Assets/Prefabs/Enguia.prefab`, criado por `DeepDiver > Inimigos > Montar enguia` (`MontarEnguia`) |
+| Classe | `Enguia` (herda de `Peixe`) |
+| Configs | `ConfigEnguia.asset` (o ciclo e os raios), `ConfigPeixeEnguia.asset` (a base de peixe) e `VidaEnguia.asset` |
+| Quadro da arte | 64x32 px, com o centro no meio (`Assets/Sprites/Personagens/enguia.png`) |
+| Raios do choque | Quadros de 32x56 px (`choque-da-enguia.png`), da altura livre do andar, que se emendam lado a lado, num filho `Choque` em modo Tiled |
+| Colisor do corpo | 2,75 x 0,5625 unidade (44x9 px) |
+| Andares em que nasce | 1, 2, 3 e 4 da tela, a partir do andar 9 da partida (`Andar Minimo` 9) |
+| Peso no sorteio | 4 |
+| Vivos ao mesmo tempo | 1 (`Limite De Vivos`) |
+
+Comportamento:
+
+- Ciclo sem fim: nada por 5 s, para e solta faíscas amarelas por 1,5 s, e dá o choque por 1,5 s. Nasce nadando, com os 5 s inteiros.
+- No choque, raios azuis e brancos tomam o andar dela inteiro, de parede a parede e do chão ao piso de cima. No andar 1, que é mais alto, cobrem os 3,5 de baixo. O fundo não é preenchido, para não virar clarão.
+- O choque tira 1 coração uma vez só de quem estiver no andar dela, contado pelo centro do corpo do mergulhador. Não passa para os andares vizinhos. Se ele estava invulnerável no começo, leva quando a proteção acabar, ainda dentro do choque.
+- Para fugir: trocar de andar no aviso, ou matá-la. Um golpe a mata a qualquer momento, e o aviso e o choque acabam junto, porque os raios são filhos dela.
+- Encostar nela tira coração, como em qualquer peixe.
+- Na descida, a do andar 1 sai como os peixes e os raios somem com ela (`Peixe.AoRetirar`).
 
 ## Valores de movimento (`ConfigPeixe`)
 
@@ -222,6 +270,26 @@ O `PosicionadorDePeixes` avisa no Console se a linha estiver incompleta.
 3. Confira que o peixe vira antes da parede, que a faca o acerta e que ele solta a pérola.
 4. Atualize este documento e o [balanceamento.md](balanceamento.md) no mesmo commit (veja [contribuindo.md](contribuindo.md)).
 
-## Planejado (não implementado)
+## Tubarão
 
-Inimigos previstos para sprints futuras, sem nenhum código hoje: baiacu, enguia e tubarão.
+| Item | Valor |
+|---|---|
+| Prefab | `Assets/Prefabs/Tubarao.prefab`, criado por `DeepDiver > Inimigos > Montar tubarão` (`MontarTubarao`) |
+| Classe | `Tubarao` (herda de `Peixe`, com `VemDeFora` verdadeiro) |
+| Configs | `ConfigTubarao.asset` (aviso e passagem), `ConfigPeixeTubarao.asset` (a base de peixe) e `VidaTubarao.asset` |
+| Quadro da arte | 96x40 px, com o centro no meio (`Assets/Sprites/Personagens/tubarao.png`) |
+| Rosto de aviso | Quadros de 32x40 px, só a cabeça (`rosto-do-tubarao.png`), com a âncora no meio da borda esquerda, num filho `Rosto` |
+| Colisor do corpo | 5 x 1 unidade (80x16 px) |
+| Andares em que nasce | 1, 2, 3 e 4 da tela, a partir do andar 11 da partida (`Andar Minimo` 11) |
+| Peso no sorteio | 3 |
+| Vivos ao mesmo tempo | 1 (`Limite De Vivos`) |
+
+Comportamento:
+
+- Nasce sem as bolhas de aviso e sem a conta de lugar seguro: o sorteio só escolhe o andar e a metade dele, de cima ou de baixo. O lado, esquerdo ou direito, é sorteado ao nascer.
+- O rosto aparece na parede daquele lado, na altura da passagem, por 1 s, abrindo a boca. É o tempo de sair da faixa.
+- Depois, ele atravessa o andar de fora a fora em 1 s, naquela altura, e some do outro lado.
+- Tira 1 coração se encostar no mergulhador, uma vez por passagem. Se ele estava invulnerável, leva quando a proteção acabar, se ainda encostar.
+- Os peixes do mesmo andar em que ele encosta saem do jogo com a animação de derrota (`Peixe.SerLevado`), mas não soltam pérola e não contam para a cota, o combo nem os drops.
+- Não morre: a vida fica imune o tempo todo.
+- Na descida, sobe junto como os peixes, e o do andar 1 sai.

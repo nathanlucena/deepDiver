@@ -33,6 +33,21 @@ MonoBehaviour:
     andares: 01000000020000000300000004000000i
     andarMinimo: 5
     limiteDeVivos: 0
+  - tipo: {fileID: 7484831600630941749, guid: 0713662d942a48345b59865b3b9d7626, type: 3}
+    peso: 4
+    andares: 0200000003000000i
+    andarMinimo: 7
+    limiteDeVivos: 0
+  - tipo: {fileID: 1130630189671402726, guid: 3d1c27ae15333574f89f53be5879831c, type: 3}
+    peso: 4
+    andares: 01000000020000000300000004000000i
+    andarMinimo: 9
+    limiteDeVivos: 1
+  - tipo: {fileID: 8209965380448524650, guid: fa54a50d6e9af2e4f8ade0750a480edc, type: 3}
+    peso: 3
+    andares: 01000000020000000300000004000000i
+    andarMinimo: 11
+    limiteDeVivos: 1
   peixesNoInicio: 5
   maximoDeVivos: 10
   aumentoDeVivosPorCiclo: 1

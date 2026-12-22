@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 920d27623eca28d428198c23454b48e4, type: 3}
+  m_Name: ConfigBaiacu
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Peixes.ConfigBaiacu
+  tempoPequeno: 4
+  tempoDeAviso: 1
+  tempoGrande: 2.5
+  tempoDeInflar: 0.25
+  tempoDeMurchar: 0.3
+  raioGrande: 2.2
+  andaresQueInflam: 0200000003000000i
