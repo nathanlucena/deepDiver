@@ -107,7 +107,7 @@ Comportamento:
 | Classe | `Baiacu` (herda de `Peixe`) |
 | Configs | `ConfigBaiacu.asset` (o ciclo e a área do grande), `ConfigPeixeBaiacu.asset` (a base de peixe) e `VidaBaiacu.asset` |
 | Quadro da arte | 80x80 px, com o centro no meio (`Assets/Sprites/Personagens/baiacu.png`) |
-| Colisor do corpo | 0,875 x 0,6875 unidade (14x11 px): é o corpo pequeno, que leva golpe e dá dano |
+| Colisor do corpo | 0,75 x 0,625 unidade (12x10 px): é o corpo pequeno, que leva golpe e dá dano |
 | Área do grande | Círculo de raio 2,2 em volta do centro (4,4 de diâmetro). O corpo grande tem 3,75 e os espinhos chegam a 4,75 |
 | Andares em que nasce | 2 e 3 da tela, desde o andar 1 (`Andar Minimo` 1, para os testes; o plano é 7) |
 | Peso no sorteio | 4 |

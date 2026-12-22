@@ -25,8 +25,8 @@ namespace DeepDiver.EditorTools
         private const string ConfigFase = "Assets/Settings/ConfigFaseTeste.asset";
         private const float PixelsPorUnidade = 16f;
 
-        // Do baiacu.py: o corpo pequeno tem 14x11 px, no centro do quadro de 80x80.
-        private static readonly Vector2 Corpo = new Vector2(14f, 11f) / PixelsPorUnidade;
+        // Do baiacu.py: o corpo pequeno tem 12x10 px, no centro do quadro de 80x80.
+        private static readonly Vector2 Corpo = new Vector2(12f, 10f) / PixelsPorUnidade;
 
         private const int QuadroDaDerrota = 17;
         private const int AndarMinimo = 1;

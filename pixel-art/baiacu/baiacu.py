@@ -6,7 +6,7 @@ Grava nesta pasta a folha (baiacu-folha.png e .svg, e a prévia ampliada -x4), a
 o animacoes.json e a prancha de conferência (prancha.png), com o baiacu ao lado do peixe passivo e dos andares.
 
 Três momentos:
-- pequeno: corpo de 12x9 px, menor que o peixe passivo (colisor 18x13), espinhos deitados;
+- pequeno: corpo de 12x10 px, menor que o peixe passivo (colisor 18x13), espinhos deitados;
 - aviso: o corpo pulsa e os espinhos começam a sair, durante 1 s;
 - grande: bola de 60 px com espinhos, cerca de 5 unidades de ponta a ponta, sobrancelha brava.
 O corpo é ocre com pintas na cor da sombra funda e barriga creme; os espinhos são da cor da barriga, com contorno escuro.
@@ -164,15 +164,15 @@ def baiacu(rx, ry, fase=0, espinho=0, modo="vivo", dy=0, giro=0.0):
 
 def branco(q): return ["".join(c if c in ".k" else "W" for c in l) for l in q]
 
-PEQUENO = (7, 5.5)
+PEQUENO = (6, 5)
 ANIMACOES = {
     # pequeno nadando: rabo e nadadeira batem, sobe e desce 1 px
     "pequeno": {"fps": 6, "repete": True,
                 "quadros": [baiacu(*PEQUENO, fase=i, dy=(0, 0, 1, 1)[i]) for i in range(4)]},
     # aviso: pulsa e os espinhos começam a sair, olho arregalado
     "aviso": {"fps": 4, "repete": True,
-              "quadros": [baiacu(7, 5.5, 0, 0, "arregalado"), baiacu(9, 7.5, 1, 2, "arregalado"),
-                          baiacu(7.5, 6, 2, 1, "arregalado"), baiacu(10, 8.5, 3, 3, "arregalado")]},
+              "quadros": [baiacu(6, 5, 0, 0, "arregalado"), baiacu(8.5, 7, 1, 2, "arregalado"),
+                          baiacu(7, 5.5, 2, 1, "arregalado"), baiacu(9.5, 8, 3, 3, "arregalado")]},
     # inflar: cresce depressa até a bola
     "inflar": {"fps": 12, "repete": False,
                "quadros": [baiacu(14, 12, 0, 4, "bravo"), baiacu(21, 19, 1, 6, "bravo"), baiacu(27, 25, 2, 8, "bravo")]},
@@ -181,10 +181,10 @@ ANIMACOES = {
                "quadros": [baiacu(30, 28, 0, 8, "bravo"), baiacu(30, 29, 2, 9, "bravo", giro=0.06)]},
     # murchar: volta ao tamanho pequeno
     "murchar": {"fps": 10, "repete": False,
-                "quadros": [baiacu(20, 18, 0, 5, "vivo"), baiacu(12, 10, 1, 2, "vivo"), baiacu(8, 6.5, 2, 0, "vivo")]},
+                "quadros": [baiacu(20, 18, 0, 5, "vivo"), baiacu(12, 10, 1, 2, "vivo"), baiacu(7, 5.5, 2, 0, "vivo")]},
     # dano: só morre pequeno; clarão e depois tonto
     "dano": {"fps": 10, "repete": False,
-             "quadros": [branco(baiacu(*PEQUENO)), baiacu(*PEQUENO, modo="tonto", dy=1), baiacu(6.5, 5, modo="tonto", dy=2)]},
+             "quadros": [branco(baiacu(*PEQUENO)), baiacu(*PEQUENO, modo="tonto", dy=1), baiacu(5.5, 4.5, modo="tonto", dy=2)]},
 }
 
 def prancha(todos, pal):
