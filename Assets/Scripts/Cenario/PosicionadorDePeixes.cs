@@ -193,16 +193,31 @@ namespace DeepDiver.Cenario
             proximoAviso = Time.time + config.IntervaloEntreNascimentos - config.TempoDeAviso;
         }
 
-        // Quem tem mais peso tem mais chance. Se o tipo sorteado não tem lugar, tenta os outros. O tipo e o
-        // lugar achados ficam no grupoSorteado e no lugar.
+        // Quem tem mais peso tem mais chance, contando só os tipos que o andar já liberou: um tipo de andar mais
+        // fundo não muda a chance dos outros antes de aparecer. Se o tipo sorteado não tem lugar, tenta os
+        // outros. O tipo e o lugar achados ficam no grupoSorteado e no lugar.
         private bool SortearPeixe(float espera, bool longe)
         {
-            int primeiro = 0;
-            int sorteado = Random.Range(0, somaDosPesos);
-            while (primeiro < grupos.Count - 1 && sorteado >= grupos[primeiro].peso)
+            int soma = 0;
+            foreach (Grupo grupo in grupos)
             {
-                sorteado -= grupos[primeiro].peso;
-                primeiro++;
+                soma += LiberadoPeloAndar(grupo) ? grupo.peso : 0;
+            }
+            if (soma == 0)
+            {
+                grupoSorteado = null;
+                return false;
+            }
+            int primeiro = 0;
+            int sorteado = Random.Range(0, soma);
+            for (; primeiro < grupos.Count - 1; primeiro++)
+            {
+                int peso = LiberadoPeloAndar(grupos[primeiro]) ? grupos[primeiro].peso : 0;
+                if (sorteado < peso)
+                {
+                    break;
+                }
+                sorteado -= peso;
             }
             for (int i = 0; i < grupos.Count; i++)
             {
@@ -222,9 +237,11 @@ namespace DeepDiver.Cenario
         }
 
         // Liberado pelo andar mínimo e abaixo do limite do tipo. Deixa no andaresDaVez as posições que servem.
+        private bool LiberadoPeloAndar(Grupo grupo) => AndarMaisFundo >= grupo.andarMinimo;
+
         private bool PodeNascer(Grupo grupo)
         {
-            if (AndarMaisFundo < grupo.andarMinimo)
+            if (!LiberadoPeloAndar(grupo))
             {
                 return false;
             }

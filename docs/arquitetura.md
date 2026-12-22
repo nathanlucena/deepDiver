@@ -139,7 +139,7 @@ Conta os peixes derrotados na profundidade atual. Ao chegar na cota, soma 1 à `
 
 ### Nascimento dos peixes (`PosicionadorDePeixes` e `SorteioDeLugar`)
 
-Cria `PeixesNoInicio` peixes ao começar e depois um de cada vez, sem fim, até `MaximoDeVivosNaProfundidade`. O tipo sai por peso entre as linhas da `ConfigFase`. O `SorteioDeLugar` acha um lugar seguro (longe do mergulhador e dos outros peixes) e o prefab `AvisoDePeixe` solta bolhas no lugar antes do peixe aparecer. A propriedade `Suspenso` para os nascimentos: a `DescidaDosAndares` liga ela com descida pendente, durante a descida e no `RumoAoBau`. `SubirUmAndar` retira os peixes do andar 1 e sobe o andar dos outros. Evento: `AoMudarContagem`.
+Cria `PeixesNoInicio` peixes ao começar e depois um de cada vez, sem fim, até `MaximoDeVivosNaProfundidade`. O tipo sai por peso entre as linhas da `ConfigFase` que o andar mais fundo já liberou. O `SorteioDeLugar` acha um lugar seguro (longe do mergulhador e dos outros peixes) e o prefab `AvisoDePeixe` solta bolhas no lugar antes do peixe aparecer. A propriedade `Suspenso` para os nascimentos: a `DescidaDosAndares` liga ela com descida pendente, durante a descida e no `RumoAoBau`. `SubirUmAndar` retira os peixes do andar 1 e sobe o andar dos outros. Evento: `AoMudarContagem`.
 
 Cada linha da `ConfigFase` pode ter `Andar Minimo` e `Limite De Vivos`. O andar mínimo é contado na partida: a posição na tela mais as `Descidas` da `Fase`. O tipo só nasce depois que o mergulhador chega a esse andar (`AndarMaisFundo`) e só nas posições cujo andar já é esse ou mais fundo. O limite conta os vivos do tipo mais o que está em aviso. O lugar seguro usa o `Alcance` do inimigo, que cobre também as partes que só dão dano.
 
