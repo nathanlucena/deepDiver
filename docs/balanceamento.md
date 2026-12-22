@@ -151,7 +151,7 @@ Arquivo: `Assets/Settings/ConfigFaca.asset` (classe `ConfigArma`).
 | Campo | Valor | O que muda no jogo |
 |---|---|---|
 | `tamanhoDoGolpe` | x 1,3, y 0,9 | Largura e altura da área do golpe, em unidades |
-| `centroDoGolpe` | x 0,65, y -0,1 | Centro da área em relação ao mergulhador virado para a direita |
+| `centroDoGolpe` | x 0,65, y 0,125 | Centro da área em relação ao mergulhador virado para a direita. A altura acompanha a faca na mão do mergulhador novo |
 | `dano` | 1 | Vida que cada golpe tira de cada alvo |
 | `tempoDeRecarga` | 0,5 | Segundos sem atingir ninguém depois de um golpe que tira vida |
 | `corDescarregada` | r 0,3, g 0,3, b 0,4, a 1 | Cor da parte ainda não carregada do desenho da faca |
