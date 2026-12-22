@@ -135,7 +135,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 48
+        width: 32
         height: 40
       alignment: 4
       pivot: {x: 0, y: 0.5}
@@ -155,9 +155,9 @@ TextureImporter:
       name: rosto-do-tubarao_1
       rect:
         serializedVersion: 2
-        x: 48
+        x: 32
         y: 0
-        width: 48
+        width: 32
         height: 40
       alignment: 4
       pivot: {x: 0, y: 0.5}
@@ -177,9 +177,9 @@ TextureImporter:
       name: rosto-do-tubarao_2
       rect:
         serializedVersion: 2
-        x: 96
+        x: 64
         y: 0
-        width: 48
+        width: 32
         height: 40
       alignment: 4
       pivot: {x: 0, y: 0.5}
@@ -199,9 +199,9 @@ TextureImporter:
       name: rosto-do-tubarao_3
       rect:
         serializedVersion: 2
-        x: 144
+        x: 96
         y: 0
-        width: 48
+        width: 32
         height: 40
       alignment: 4
       pivot: {x: 0, y: 0.5}
@@ -221,9 +221,9 @@ TextureImporter:
       name: rosto-do-tubarao_4
       rect:
         serializedVersion: 2
-        x: 192
+        x: 128
         y: 0
-        width: 48
+        width: 32
         height: 40
       alignment: 4
       pivot: {x: 0, y: 0.5}
@@ -243,12 +243,12 @@ TextureImporter:
       name: rosto-do-tubarao_5
       rect:
         serializedVersion: 2
-        x: 240
+        x: 160
         y: 0
-        width: 48
+        width: 32
         height: 40
       alignment: 4
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []

@@ -6,7 +6,7 @@ Grava nesta pasta duas folhas, cada uma com o .png, o .svg e a prévia ampliada 
 (quadros/), o animacoes.json e a prancha de conferência (prancha.png):
 - tubarao-folha: quadros de 96x40 com a âncora no centro. O tubarão nada para a direita, de boca aberta, com o
   rabo batendo rápido. Tem cerca de 28 px de altura, meio andar, e 84 px de comprimento.
-- rosto-folha: quadros de 48x40 com a âncora no meio da borda esquerda. É a frente do tubarão espiando da borda
+- rosto-folha: quadros de 32x40 com a âncora no meio da borda esquerda. É a cabeça do tubarão espiando da borda
   da tela, com a boca abrindo, durante o aviso. Para o lado direito, o jogo espelha.
 
 Luz de cima. Dorso cinza-azulado, barriga clara, dentes brancos e a boca vermelho-escura.
@@ -20,7 +20,7 @@ from pixels import png, folha, hx
 
 W, H = 96, 40
 CX, CY = 48, 20
-RW = 48                      # largura do quadro do rosto
+RW = 32                      # largura do quadro do rosto
 
 COR = {
     "k": "#1b1a33 contorno",

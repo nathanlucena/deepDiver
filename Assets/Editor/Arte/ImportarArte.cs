@@ -111,7 +111,7 @@ namespace DeepDiver.EditorTools
             new Folha("Personagens/enguia", 64),
             new Folha("Personagens/choque-da-enguia", 32),
             new Folha("Personagens/tubarao", 96),
-            new Folha("Personagens/rosto-do-tubarao", 48, SpriteAlignment.LeftCenter),
+            new Folha("Personagens/rosto-do-tubarao", 32, SpriteAlignment.LeftCenter),
             new Folha("Coletaveis/perola"),
             new Folha("Coletaveis/bolha-grande-folha", 20),
             new Folha("Coletaveis/bolha-estouro-folha", 32),
