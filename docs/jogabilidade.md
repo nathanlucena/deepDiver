@@ -69,6 +69,7 @@ Se mudar a velocidade ou a distância entre andares, teste a braçada e o pulo d
 - O coração que o peixe solta cura 1 (veja [itens.md](itens.md)).
 - A alga que puxa não tira coração: ela puxa o mergulhador para o piso e o prende por 1 s, sem faca e sem gestos (veja [inimigos.md](inimigos.md#alga-que-puxa)).
 - O baiacu grande tira coração de quem encosta, também pelo andar vizinho, e não leva golpe: só morre pequeno (veja [inimigos.md](inimigos.md#baiacu)).
+- O choque da enguia tira 1 coração de quem estiver no andar dela, uma vez por choque. Dá para fugir trocando de andar ou matando a enguia antes (veja [inimigos.md](inimigos.md#enguia-elétrica)).
 - O HUD mostra um coração por ponto de vida máxima, cheio ou vazio.
 
 ## Peixes, cota e profundidade
@@ -190,6 +191,6 @@ Itens de sprints futuras. Nenhum existe no código hoje.
 
 - Cartas de melhoria e loja.
 - Pés de pato.
-- Inimigos novos: enguia e tubarão.
+- Inimigos novos: tubarão.
 
 O código já tem ganchos sem uso para essas melhorias: `Respiracao.MultiplicarMaxima`, `Respiracao.MultiplicarGasto`, `Arma.MultiplicadorDaRecarga` e `DropsDaFase.BonusDaDupla`.

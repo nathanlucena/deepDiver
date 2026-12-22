@@ -99,6 +99,7 @@ namespace DeepDiver.Peixes
         protected Fase Fase { get; private set; }
         protected Mergulhador Mergulhador { get; private set; }
         protected ConfigPeixe Config => config;
+        protected LayerMask CamadaParede => camadaParede;
 
         protected virtual void Awake()
         {
@@ -171,6 +172,12 @@ namespace DeepDiver.Peixes
             {
                 dano.enabled = false;
             }
+            AoRetirar();
+        }
+
+        /// <summary>Para quem herda desligar o que é só dele ao ser retirado, como o choque da enguia.</summary>
+        protected virtual void AoRetirar()
+        {
         }
 
         /// <summary>

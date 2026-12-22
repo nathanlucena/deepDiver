@@ -1,6 +1,6 @@
 # Inimigos
 
-Hoje o jogo tem cinco inimigos: quatro peixes (o passivo, o agressivo, o peixe-espada e o baiacu) e a alga que puxa. Outros inimigos estão só no plano (veja [Planejado](#planejado-não-implementado)).
+Hoje o jogo tem seis inimigos: cinco peixes (o passivo, o agressivo, o peixe-espada, o baiacu e a enguia elétrica) e a alga que puxa. Outros inimigos estão só no plano (veja [Planejado](#planejado-não-implementado)).
 
 ## Regras comuns
 
@@ -9,7 +9,7 @@ Hoje o jogo tem cinco inimigos: quatro peixes (o passivo, o agressivo, o peixe-e
 - Encostar tira 1 coração do mergulhador (componente `DanoAoEncostar`, alvo na camada `Mergulhador`). Encostado, ele tira outro quando a invulnerabilidade do mergulhador acaba.
 - A faca tira 1 de vida. Todos têm 1 de vida, então morrem no primeiro golpe. A exceção é o baiacu, que fica imune enquanto avisa e está grande. Com mais de 1, um peixe só leva outro golpe depois de 0,3 s de invulnerabilidade (`Tempo Invulneravel` da `ConfigVida`).
 - Ao morrer: solta uma pérola, dá lugar ao efeito de derrota e avisa a `Fase` (`AvisarMorte`), que conta para a cota, o combo e os drops.
-- O efeito de derrota (`PeixePassivoDerrotado`, `PeixeAgressivoDerrotado`, `PeixeEspadaDerrotado`, `AlgaQuePuxaDerrotada` e `BaiacuDerrotado`, componente `EfeitoDeDerrota`) toca a animação de dano, sobe até 0,5 unidade (menos perto do piso de cima) e some em 0,5 s, no relógio real. É só desenho.
+- O efeito de derrota (`PeixePassivoDerrotado`, `PeixeAgressivoDerrotado`, `PeixeEspadaDerrotado`, `AlgaQuePuxaDerrotada`, `BaiacuDerrotado` e `EnguiaDerrotada`, componente `EfeitoDeDerrota`) toca a animação de dano, sobe até 0,5 unidade (menos perto do piso de cima) e some em 0,5 s, no relógio real. É só desenho.
 - Na descida, o peixe do andar que sai da tela é retirado (`Peixe.Retirar`): não solta pérola e não conta para a cota.
 
 ## Peixe passivo
@@ -123,6 +123,29 @@ Comportamento:
 - Só infla nas posições 2 e 3 da tela (`Andares Que Inflam`). Se uma descida o leva para a posição 1, ele murcha na hora, para não cobrir o HUD nem fechar a passagem do mergulhador.
 - A área do grande não é um colisor: o sorteio de lugar seguro conhece só o corpo pequeno.
 - Com o jogo rodando, selecione o baiacu grande para ver o círculo de dano no Scene.
+
+## Enguia elétrica
+
+| Item | Valor |
+|---|---|
+| Prefab | `Assets/Prefabs/Enguia.prefab`, criado por `DeepDiver > Inimigos > Montar enguia` (`MontarEnguia`) |
+| Classe | `Enguia` (herda de `Peixe`) |
+| Configs | `ConfigEnguia.asset` (o ciclo e os raios), `ConfigPeixeEnguia.asset` (a base de peixe) e `VidaEnguia.asset` |
+| Quadro da arte | 64x32 px, com o centro no meio (`Assets/Sprites/Personagens/enguia.png`) |
+| Raios do choque | Quadros de 32x48 px (`choque-da-enguia.png`) que se emendam lado a lado, num filho `Choque` em modo Tiled |
+| Colisor do corpo | 2,75 x 0,5625 unidade (44x9 px) |
+| Andares em que nasce | 1, 2, 3 e 4 da tela, desde o andar 1 (`Andar Minimo` 1, para os testes; o plano é 9) |
+| Peso no sorteio | 4 |
+| Vivos ao mesmo tempo | 1 (`Limite De Vivos`) |
+
+Comportamento:
+
+- Ciclo sem fim: nada por 5 s, para e solta faíscas amarelas por 1,5 s, e dá o choque por 1 s. Nasce nadando, com os 5 s inteiros.
+- No choque, raios azuis e brancos tomam o andar dela de parede a parede, na altura do meio do andar. O fundo não é preenchido, para não virar clarão.
+- O choque tira 1 coração uma vez só de quem estiver no andar dela, contado pelo centro do corpo do mergulhador. Não passa para os andares vizinhos. Se ele estava invulnerável no começo, leva quando a proteção acabar, ainda dentro do choque.
+- Para fugir: trocar de andar no aviso, ou matá-la. Um golpe a mata a qualquer momento, e o aviso e o choque acabam junto, porque os raios são filhos dela.
+- Encostar nela tira coração, como em qualquer peixe.
+- Na descida, a do andar 1 sai como os peixes e os raios somem com ela (`Peixe.AoRetirar`).
 
 ## Valores de movimento (`ConfigPeixe`)
 
@@ -249,4 +272,4 @@ O `PosicionadorDePeixes` avisa no Console se a linha estiver incompleta.
 
 ## Planejado (não implementado)
 
-Inimigos previstos para sprints futuras, sem nenhum código hoje: enguia e tubarão.
+Inimigos previstos para sprints futuras, sem nenhum código hoje: tubarão.

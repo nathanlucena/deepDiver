@@ -14,13 +14,14 @@ Arquivo: `Assets/Settings/ConfigFaseTeste.asset` (classe `ConfigFase`).
 
 | Tipo | `peso` | `andares` | `andarMinimo` | `limiteDeVivos` | O que muda |
 |---|---|---|---|---|---|
-| `PeixePassivo` | 14 | 1, 2, 3 e 4 | 0 | 0 | Chance do tipo em cada nascimento, contra a soma dos pesos dos tipos liberados (33, com todos liberados desde o andar 1), e onde ele pode nascer |
+| `PeixePassivo` | 14 | 1, 2, 3 e 4 | 0 | 0 | Chance do tipo em cada nascimento, contra a soma dos pesos dos tipos liberados (37, com todos liberados desde o andar 1), e onde ele pode nascer |
 | `PeixeAgressivo` | 6 | 3 e 4 | 0 | 0 | Idem |
 | `PeixeEspada` | 5 | 1, 2, 3 e 4 | 1 | 0 | Idem. `andarMinimo` 0 ou 1 é desde o começo; `limiteDeVivos` 0 é sem limite próprio |
 | `AlgaQuePuxa` | 4 | 1, 2, 3 e 4 | 1 | 0 | Idem |
 | `Baiacu` | 4 | 2 e 3 | 1 | 0 | Idem. Só nos dois andares do meio |
+| `Enguia` | 4 | 1, 2, 3 e 4 | 1 | 1 | Idem. No máximo uma viva |
 
-Desde 22/12/2026, o peixe-espada, a alga e o baiacu nascem desde o andar 1, para testar os inimigos novos. O plano é voltar a 3, 5 e 7 depois dos testes.
+Desde 22/12/2026, o peixe-espada, a alga, o baiacu e a enguia nascem desde o andar 1, para testar os inimigos novos. O plano é voltar a 3, 5, 7 e 9 depois dos testes.
 
 ### Ritmo e lugar
 
@@ -139,7 +140,7 @@ Mudou a velocidade vertical ou a folga? Teste a braçada e o pulo de novo.
 
 ## Vida
 
-Arquivos: `Assets/Settings/VidaMergulhador.asset`, `VidaPeixePassivo.asset`, `VidaPeixeAgressivo.asset`, `VidaPeixeEspada.asset`, `VidaAlgaQuePuxa.asset` e `VidaBaiacu.asset` (classe `ConfigVida`). A alga e o baiacu têm os mesmos valores do peixe-espada.
+Arquivos: `Assets/Settings/VidaMergulhador.asset`, `VidaPeixePassivo.asset`, `VidaPeixeAgressivo.asset`, `VidaPeixeEspada.asset`, `VidaAlgaQuePuxa.asset`, `VidaBaiacu.asset` e `VidaEnguia.asset` (classe `ConfigVida`). A alga, o baiacu e a enguia têm os mesmos valores do peixe-espada.
 
 | Campo | Mergulhador | Peixe passivo | Peixe agressivo | Peixe-espada | O que muda no jogo |
 |---|---|---|---|---|---|
@@ -201,6 +202,17 @@ Arquivo: `Assets/Settings/ConfigBaiacu.asset` (classe `ConfigBaiacu`). A base de
 | `tempoDeMurchar` | 0,3 | Segundos no começo do pequeno em que ele ainda é imune |
 | `raioGrande` | 2,2 | Raio da área de dano do grande, em unidades |
 | `andaresQueInflam` | 2 e 3 | Posições da tela em que ele infla. Fora delas fica pequeno |
+
+## Enguia elétrica
+
+Arquivo: `Assets/Settings/ConfigEnguia.asset` (classe `ConfigEnguia`). A base de peixe dela fica em `ConfigPeixeEnguia.asset`: `velocidade` 1,2, `meiaAlturaDoDesenho` 0,625 e `folgaDaParede` 0,35; o resto é igual ao passivo.
+
+| Campo | Valor | O que muda no jogo |
+|---|---|---|
+| `tempoNadando` | 5 | Segundos nadando entre um choque e o aviso seguinte |
+| `tempoDeAviso` | 1,5 | Segundos de faíscas, parada, antes do choque. É o tempo de fugir |
+| `tempoDeChoque` | 1 | Segundos dos raios no andar. Tira 1 coração uma vez só |
+| `alturaDoChoque` | 3 | Altura dos raios, em unidades, no meio do andar |
 
 ## Gestos
 

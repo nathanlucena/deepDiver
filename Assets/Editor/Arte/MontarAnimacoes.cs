@@ -44,6 +44,8 @@ namespace DeepDiver.EditorTools
             MontarPeixe("PeixeEspada", CriarClips("peixe-espada", "PeixeEspada"));
             MontarAlga(CriarClips("alga-que-puxa", "AlgaQuePuxa"));
             MontarBaiacu(CriarClips("baiacu", "Baiacu"));
+            MontarEnguia(CriarClips("enguia", "Enguia"));
+            MontarLaco("ChoqueDaEnguia", CriarClips("choque-da-enguia", "ChoqueDaEnguia")["choque"]);
             AssetDatabase.SaveAssets();
             Debug.Log("[DeepDiver] Animações montadas.");
         }
@@ -186,6 +188,56 @@ namespace DeepDiver.EditorTools
             Quando(inflar, murchar, 0);
             Quando(grande, murchar, 0);
             Configurar(murchar.AddTransition(pequeno), true);
+        }
+
+        // O Estado vem da Enguia: 0 nadando, 1 aviso, 2 choque. O EfeitoDeDerrota começa direto no Dano.
+        private static void MontarEnguia(Dictionary<string, AnimationClip> clips)
+        {
+            const string nome = "Enguia";
+            string caminho = $"{Pasta}/{nome}/{nome}.controller";
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(caminho) != null)
+            {
+                return;
+            }
+            AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(caminho);
+            controller.AddParameter("Estado", AnimatorControllerParameterType.Int);
+            AnimatorStateMachine maquina = controller.layers[0].stateMachine;
+            var estados = new[] { "Nadando", "Aviso", "Choque" };
+            var clipes = new[] { "nadando", "aviso", "choque" };
+            var lista = new AnimatorState[estados.Length];
+            for (int i = 0; i < estados.Length; i++)
+            {
+                lista[i] = maquina.AddState(estados[i]);
+                lista[i].motion = clips[clipes[i]];
+            }
+            maquina.AddState("Dano").motion = clips["dano"];
+            maquina.defaultState = lista[0];
+            for (int de = 0; de < lista.Length; de++)
+            {
+                for (int para = 0; para < lista.Length; para++)
+                {
+                    if (de != para)
+                    {
+                        Configurar(lista[de].AddTransition(lista[para]), false)
+                            .AddCondition(AnimatorConditionMode.Equals, para, "Estado");
+                    }
+                }
+            }
+        }
+
+        // Um estado só, que repete: um efeito ligado e desligado por quem o usa.
+        private static void MontarLaco(string nome, AnimationClip clip)
+        {
+            string caminho = $"{Pasta}/{nome}/{nome}.controller";
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(caminho) != null)
+            {
+                return;
+            }
+            AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(caminho);
+            AnimatorStateMachine maquina = controller.layers[0].stateMachine;
+            AnimatorState estado = maquina.AddState("Laco");
+            estado.motion = clip;
+            maquina.defaultState = estado;
         }
 
         // Pixel art troca de quadro na hora, sem misturar duas animações.
