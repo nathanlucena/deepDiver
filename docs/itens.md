@@ -114,7 +114,9 @@ Cada baú oferece até 3 cartas do mar, e o jogador escolhe uma. Uma carta repet
   - Coração de Coral: `Vida.DefinirMaximaAMais` (até o teto de 10 somando a roupa) e depois cura 1. No teto, só cura. O HUD ouve o `AoMudarMaxima`.
   - Maré Rápida: `Arma.MultiplicadorDaRecarga` = 1 − a parte que sai.
   - Guelras: `Respiracao.MultiplicarGasto(1 / (1 + bônus))`. No ciclo 0, a barra cheia passa de 33 s para 38 s no nível I.
-  - Ostra da Sorte: `DropsDaFase.BonusDaDupla`, com o teto de 75% da `ConfigDrops`. Os valores de cada nível estão em [balanceamento.md](balanceamento.md#cartas-do-baú).
+  - Ostra da Sorte: `DropsDaFase.BonusDaDupla`, com o teto de 75% da `ConfigDrops`.
+  - Concha Ímã: `ConchaIma`, na raiz do prefab do mergulhador. A cada passo, as pérolas a até o raio (em alturas do corpo, da borda do corpo até o meio da pérola) vão até ele a 10 unidades por segundo (`Velocidade Do Ima`). No V, o raio é metade da largura da tela. Os corações não vêm.
+  - Bolha Escudo: `BolhaEscudo`, no filho `BolhaEscudo` do prefab, 4 px acima do meio do corpo. Pronta, ela barra o próximo golpe de qualquer inimigo (peixe, choque da enguia, baiacu, tubarão; decidido em 22/12/2026) pela porta `Vida.Bloqueio`, estoura e volta depois da recarga do nível. A falta de ar passa. Depois de barrar, o mergulhador fica invulnerável pelo tempo de um golpe, sem piscar. Os valores de cada nível estão em [balanceamento.md](balanceamento.md#cartas-do-baú).
 
 ## Como criar um item novo
 

@@ -53,6 +53,13 @@ namespace DeepDiver.Combate
         /// </summary>
         public bool Imune { get; set; }
 
+        /// <summary>
+        /// Chamado a cada golpe que ia tirar vida. Devolvendo verdadeiro, o golpe é barrado: nada de vida a menos, e
+        /// a invulnerabilidade de um golpe vale sem piscar, para o mesmo peixe não acertar no passo seguinte. A falta
+        /// de ar não passa por aqui. É a porta da Bolha Escudo.
+        /// </summary>
+        public Func<bool> Bloqueio { get; set; }
+
         private void Awake()
         {
             Atual = config.VidaMaxima;
@@ -80,6 +87,11 @@ namespace DeepDiver.Combate
             bool golpe = origem != OrigemDoDano.FaltaDeAr;
             if (EstaMorto || (golpe && (EstaInvulneravel || Imune)) || quantidade <= 0)
             {
+                return false;
+            }
+            if (golpe && Bloqueio != null && Bloqueio())
+            {
+                invulneravelAte = Time.time + config.TempoInvulneravel;
                 return false;
             }
 

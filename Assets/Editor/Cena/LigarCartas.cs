@@ -12,8 +12,9 @@ using UnityEngine.SceneManagement;
 namespace DeepDiver.EditorTools
 {
     /// <summary>
-    /// Cria a ConfigCartas se ela não existir e põe as CartasDaPartida (DIVE-76) e os EfeitosDasCartas (DIVE-78) na
-    /// Fase_Teste, no objeto do GerenciadorDaFase. Pode rodar de novo: só acerta as referências, e os valores da config ficam como estão. O Conferir
+    /// Cria a ConfigCartas se ela não existir, põe no prefab do mergulhador a Concha Ímã e a Bolha Escudo (DIVE-79)
+    /// e põe as CartasDaPartida (DIVE-76) e os EfeitosDasCartas (DIVE-78) na Fase_Teste, no objeto do
+    /// GerenciadorDaFase. Pode rodar de novo: só acerta as referências, e os valores da config ficam como estão. O Conferir
     /// testa as regras do sorteio sem abrir a cena.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.LigarCartas.LigarNaFaseTeste
@@ -22,10 +23,22 @@ namespace DeepDiver.EditorTools
     public static class LigarCartas
     {
         private const string CaminhoConfig = "Assets/Settings/ConfigCartas.asset";
+        private const string CaminhoMergulhador = "Assets/Prefabs/Mergulhador.prefab";
+        private const string FolhaDoEscudo = "Personagens/escudo-da-bolha";
+
+        // Por cima das bolhinhas da falta de ar (12) e do corpo (11).
+        private const int OrdemDoEscudo = 14;
+
+        // O meio da bolha fica 4 pixels do jogo acima do meio do corpo, para a cabeça caber nela.
+        private const float AcimaDoCorpo = 4f / 16f;
 
         [MenuItem("DeepDiver/Cena/Ligar cartas do baú")]
         public static void LigarNaFaseTeste()
         {
+            if (!AjustarMergulhador())
+            {
+                return;
+            }
             if (!MontarAndares.AbrirFaseTeste(out Scene cena, out _, out _))
             {
                 return;
@@ -52,11 +65,64 @@ namespace DeepDiver.EditorTools
             efeitos.FindProperty("arma").objectReferenceValue = arma;
             efeitos.FindProperty("respiracao").objectReferenceValue = respiracao;
             efeitos.FindProperty("drops").objectReferenceValue = drops;
+            efeitos.FindProperty("ima").objectReferenceValue = mergulhador.GetComponent<ConchaIma>();
+            efeitos.FindProperty("escudo").objectReferenceValue = mergulhador.GetComponentInChildren<BolhaEscudo>(true);
             efeitos.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(cena);
             EditorSceneManager.SaveScene(cena);
             Debug.Log("[DeepDiver] Cartas do baú ligadas na Fase_Teste.");
+        }
+
+        // A Concha Ímã na raiz do prefab e a Bolha Escudo num filho, no meio do corpo, um pouco acima.
+        private static bool AjustarMergulhador()
+        {
+            Sprite[] quadros = new Sprite[5];
+            for (int i = 0; i < quadros.Length; i++)
+            {
+                quadros[i] = ImportarArte.Quadro(FolhaDoEscudo, i);
+                if (quadros[i] == null)
+                {
+                    Debug.LogError($"[DeepDiver] Faltou o quadro {i} de {FolhaDoEscudo}. Rode o Configurar importação. " +
+                                   "Nada foi alterado.");
+                    return false;
+                }
+            }
+            GameObject raiz = PrefabUtility.LoadPrefabContents(CaminhoMergulhador);
+            var ima = new SerializedObject(PecasDaInterface.Obter<ConchaIma>(raiz));
+            ima.FindProperty("mergulhador").objectReferenceValue = raiz.GetComponent<Mergulhador>();
+            ima.FindProperty("coletaveis").intValue = LayerMask.GetMask("Coletavel");
+            ima.ApplyModifiedPropertiesWithoutUndo();
+
+            Transform filho = raiz.transform.Find("BolhaEscudo");
+            if (filho == null)
+            {
+                filho = new GameObject("BolhaEscudo").transform;
+                filho.SetParent(raiz.transform, false);
+            }
+            Vector2 meio = raiz.GetComponent<Collider2D>().offset;
+            filho.localPosition = new Vector3(meio.x, meio.y + AcimaDoCorpo, 0f);
+            var desenho = PecasDaInterface.Obter<SpriteRenderer>(filho.gameObject);
+            desenho.sprite = quadros[0];
+            desenho.sortingOrder = OrdemDoEscudo;
+            desenho.enabled = false;
+            var escudo = new SerializedObject(PecasDaInterface.Obter<BolhaEscudo>(filho.gameObject));
+            escudo.FindProperty("vida").objectReferenceValue = raiz.GetComponent<Vida>();
+            escudo.FindProperty("desenho").objectReferenceValue = desenho;
+            SerializedProperty parada = escudo.FindProperty("parada");
+            parada.arraySize = 2;
+            SerializedProperty estouro = escudo.FindProperty("estouro");
+            estouro.arraySize = 3;
+            for (int i = 0; i < 5; i++)
+            {
+                (i < 2 ? parada.GetArrayElementAtIndex(i) : estouro.GetArrayElementAtIndex(i - 2)).objectReferenceValue =
+                    quadros[i];
+            }
+            escudo.ApplyModifiedPropertiesWithoutUndo();
+
+            PrefabUtility.SaveAsPrefabAsset(raiz, CaminhoMergulhador);
+            PrefabUtility.UnloadPrefabContents(raiz);
+            return true;
         }
 
         private static ConfigCartas CriarConfig()
@@ -137,6 +203,11 @@ namespace DeepDiver.EditorTools
             Ok("Coração de Coral V no teto: máxima não passa de 10",
                 vida != null && vida.VidaMaxima + Mathf.Min(config.VidaAMais(5) + 5, config.TetoDeVida - vida.VidaMaxima) == 10);
             Ok("Guelras I: o oxigênio dura 15% a mais", Mathf.Approximately(1f / (1f / (1f + config.OxigenioAMais(1))), 1.15f));
+            // DIVE-79.
+            Ok("Concha Ímã I: pérola a 0,4 corpo vem, a 2 corpos não", 0.4f <= config.RaioDoIma(1) && 2f > config.RaioDoIma(1));
+            Ok("Concha Ímã V: metade da largura do andar", config.RaioDoIma(5) == 0f);
+            Ok("Bolha Escudo I volta em 30 s e a V em 10 s",
+                Mathf.Approximately(config.RecargaDoEscudo(1), 30f) && Mathf.Approximately(config.RecargaDoEscudo(5), 10f));
             Debug.Log(falhas == 0 ? "[Cartas] Sorteio conferido." : $"[Cartas] {falhas} conferência(s) falharam.");
         }
     }

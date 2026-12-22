@@ -13,6 +13,9 @@ namespace DeepDiver.Coletaveis
         private Rigidbody2D corpo;
         private float alturaFinal;
         private bool coletado;
+        private bool atraido;
+        private Vector2 alvo;
+        private float velocidadeDeAtracao;
 
         protected abstract float VelocidadeDeQueda { get; }
 
@@ -27,9 +30,25 @@ namespace DeepDiver.Coletaveis
 
         protected void CairAte(float alturaDoChao) => alturaFinal = alturaDoChao + AlturaDeRepouso;
 
+        /// <summary>
+        /// Puxa até o ponto dado, sem cair mais. Quem puxa chama a cada passo, com o ponto novo; ele segue até
+        /// encostar no mergulhador e ser pego.
+        /// </summary>
+        public void Atrair(Vector2 ponto, float velocidade)
+        {
+            atraido = true;
+            alvo = ponto;
+            velocidadeDeAtracao = velocidade;
+        }
+
         private void FixedUpdate()
         {
             Vector2 posicao = corpo.position;
+            if (atraido)
+            {
+                corpo.MovePosition(Vector2.MoveTowards(posicao, alvo, velocidadeDeAtracao * Time.fixedDeltaTime));
+                return;
+            }
             if (posicao.y > alturaFinal)
             {
                 posicao.y = Mathf.Max(alturaFinal, posicao.y - VelocidadeDeQueda * Time.fixedDeltaTime);

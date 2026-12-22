@@ -5,9 +5,9 @@ using UnityEngine;
 namespace DeepDiver.Cartas
 {
     /// <summary>
-    /// Aplica as cartas que só mudam números do jogo (DIVE-78), a cada carta escolhida, pelo nível novo dela:
-    /// Coração de Coral (vida máxima e cura), Maré Rápida (recarga do arpão), Guelras (gasto de oxigênio) e Ostra
-    /// da Sorte (chance da pérola dupla). Cada nível vale o total, e não soma ao anterior.
+    /// Aplica cada carta escolhida, pelo nível novo dela: Coração de Coral (vida máxima e cura), Maré Rápida
+    /// (recarga da faca), Guelras (gasto de oxigênio) e Ostra da Sorte (chance da pérola dupla), do DIVE-78, e
+    /// Concha Ímã e Bolha Escudo, do DIVE-79. Cada nível vale o total, e não soma ao anterior.
     /// </summary>
     public class EfeitosDasCartas : MonoBehaviour
     {
@@ -16,6 +16,8 @@ namespace DeepDiver.Cartas
         [SerializeField] private Arma arma;
         [SerializeField] private Respiracao respiracao;
         [SerializeField] private DropsDaFase drops;
+        [SerializeField] private ConchaIma ima;
+        [SerializeField] private BolhaEscudo escudo;
 
         private ConfigCartas Config => cartas.Config;
 
@@ -41,6 +43,12 @@ namespace DeepDiver.Cartas
                 case TipoDeCarta.OstraDaSorte:
                     // O teto de 75% fica na ConfigDrops, no sorteio da dupla.
                     drops.BonusDaDupla = Config.DuplaAMais(nivel);
+                    break;
+                case TipoDeCarta.ConchaIma:
+                    ima.Ligar(Config.RaioDoIma(nivel), Config.VelocidadeDoIma);
+                    break;
+                case TipoDeCarta.BolhaEscudo:
+                    escudo.Ligar(Config.RecargaDoEscudo(nivel));
                     break;
                 default:
                     return;

@@ -241,6 +241,7 @@ O intervalo entre os ataques é o mesmo dos outros nascimentos e depende do peso
 | Teto De Vida | 10 | Vida máxima somando a roupa e a carta. Acima disso, a carta só cura |
 | Recarga A Menos | 0,1 a 0,5 | Maré Rápida: parte da recarga do arpão que sai |
 | Raio Do Ima | 0,5; 1; 1,5; 2,5; 0 | Concha Ímã: raio em corpos do mergulhador. 0 = metade da largura do andar |
+| Velocidade Do Ima | 10 | Concha Ímã: unidades por segundo da pérola puxada |
 | Recarga Do Escudo | 30, 25, 20, 15, 10 | Bolha Escudo: segundos para voltar depois de bloquear um golpe |
 | Oxigenio A Mais | 0,15 a 0,75 | Guelras: o gasto de oxigênio é dividido por (1 + bônus) |
 | Dupla A Mais | 0,1 a 0,5 | Ostra da Sorte: somado à chance da pérola dupla do combo |

@@ -36,6 +36,9 @@ namespace DeepDiver.Cartas
         [Tooltip("Raio do ímã em corpos do mergulhador (a altura dele), do nível I ao V. 0 = metade da largura do andar.")]
         [SerializeField] private float[] raioDoIma = { 0.5f, 1f, 1.5f, 2.5f, 0f };
 
+        [Tooltip("Unidades por segundo da pérola puxada pelo ímã.")]
+        [SerializeField, Min(0.1f)] private float velocidadeDoIma = 10f;
+
         [Header("Bolha Escudo")]
         [Tooltip("Segundos para o escudo voltar depois de bloquear um golpe, do nível I ao V.")]
         [SerializeField] private float[] recargaDoEscudo = { 30f, 25f, 20f, 15f, 10f };
@@ -51,6 +54,7 @@ namespace DeepDiver.Cartas
         public int CartasPorBau => cartasPorBau;
         public int CuraAoEscolher => curaAoEscolher;
         public int TetoDeVida => tetoDeVida;
+        public float VelocidadeDoIma => velocidadeDoIma;
 
         /// <summary>O maior nível que o baú da profundidade cumprida oferece, de 1 a 5.</summary>
         public int TetoDoBau(int profundidadeCumprida) =>

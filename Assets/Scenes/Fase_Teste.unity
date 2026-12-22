@@ -1987,6 +1987,8 @@ MonoBehaviour:
   arma: {fileID: 952552298}
   respiracao: {fileID: 180051611}
   drops: {fileID: 180051613}
+  ima: {fileID: 952552300}
+  escudo: {fileID: 952552299}
 --- !u!1 &214823036
 GameObject:
   m_ObjectHideFlags: 0
@@ -9719,6 +9721,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a46abc2893c0b45a660346d49397b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Combate.Arma
+--- !u!114 &952552299 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3950637555715265890, guid: a78c541eccfdb134790fab6b305488c5, type: 3}
+  m_PrefabInstance: {fileID: 952552295}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a476a26c4c9a65419cb62274d56b34d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cartas.BolhaEscudo
+--- !u!114 &952552300 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6222021205049925961, guid: a78c541eccfdb134790fab6b305488c5, type: 3}
+  m_PrefabInstance: {fileID: 952552295}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 679d8c7e8fd883c4785c7e92816a9648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cartas.ConchaIma
 --- !u!1 &967194144
 GameObject:
   m_ObjectHideFlags: 0
