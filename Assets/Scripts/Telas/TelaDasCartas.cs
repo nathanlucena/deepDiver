@@ -14,6 +14,8 @@ namespace DeepDiver.Telas
     /// cheio, o tempo para e a tela mostra as cartas sorteadas, uma embaixo da outra. Tocar numa carta sobe o nível
     /// dela e fecha a tela; o tempo só volta com a tela fora do caminho, e aí o navio sai. Não há como pular: a pausa
     /// e o voltar do Android não abrem por cima. Sem carta possível, o baú só guarda as pérolas.
+    /// O tempo só para com a tela pronta para abrir, e a tela fecha antes de a carta fazer efeito: um erro no
+    /// desenho ou no efeito não deixa o jogo parado para sempre.
     /// </summary>
     public class TelaDasCartas : MonoBehaviour
     {
@@ -96,7 +98,7 @@ namespace DeepDiver.Telas
         private void Mostrar()
         {
             IReadOnlyList<CartaOferecida> sorteadas = cartas.Sortear(gerenciador.ProfundidadeDoBau);
-            if (sorteadas.Count == 0 || !gerenciador.ComecarEscolha())
+            if (sorteadas.Count == 0 || !tela.Fechada)
             {
                 return;
             }
@@ -113,6 +115,11 @@ namespace DeepDiver.Telas
             }
             int altura = yDaPrimeira + quantas * alturaDaCarta + (quantas - 1) * entreCartas + embaixo;
             painel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, altura * PixelDaArte.Unidades);
+            // Só agora, com tudo desenhado: se algo acima falhar, o tempo nem chega a parar.
+            if (!gerenciador.ComecarEscolha())
+            {
+                return;
+            }
             tela.Abrir();
         }
 
@@ -155,8 +162,10 @@ namespace DeepDiver.Telas
             {
                 return;
             }
-            cartas.Escolher(oferta[indice].Tipo);
+            // Fecha primeiro: o tempo volta no AoFechar mesmo se o efeito da carta falhar.
+            TipoDeCarta tipo = oferta[indice].Tipo;
             tela.Fechar();
+            cartas.Escolher(tipo);
         }
 
         // O jogo só volta com a tela já fora do caminho.

@@ -51,6 +51,9 @@ namespace DeepDiver.Telas
         /// <summary>Aberta e parada: só agora os botões valem.</summary>
         public bool Aberta => etapa == Etapa.Aberta;
 
+        /// <summary>Fechada de todo: só assim o Abrir vale.</summary>
+        public bool Fechada => etapa == Etapa.Fechada;
+
         /// <summary>Sumindo depois do Fechar, ainda sem o AoFechar.</summary>
         public bool Saindo => etapa == Etapa.Saindo;
 
