@@ -105,6 +105,8 @@ namespace DeepDiver.EditorTools
             new Folha("Personagens/faca", pixelsPorUnidade: PixelsPorUnidadeDoMergulhador),
             new Folha("Personagens/peixe-passivo", 32),
             new Folha("Personagens/peixe-agressivo", 40),
+            new Folha("Personagens/peixe-espada", 68),
+            new Folha("Personagens/alga-que-puxa", 32, SpriteAlignment.BottomCenter),
             new Folha("Coletaveis/perola"),
             new Folha("Coletaveis/bolha-grande-folha", 20),
             new Folha("Coletaveis/bolha-estouro-folha", 32),

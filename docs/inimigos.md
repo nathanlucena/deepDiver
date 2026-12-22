@@ -1,15 +1,15 @@
 # Inimigos
 
-Hoje o jogo tem dois inimigos, os dois peixes: o passivo e o agressivo. Outros inimigos estão só no plano (veja [Planejado](#planejado-não-implementado)).
+Hoje o jogo tem quatro inimigos: três peixes (o passivo, o agressivo e o peixe-espada) e a alga que puxa. Outros inimigos estão só no plano (veja [Planejado](#planejado-não-implementado)).
 
 ## Regras comuns
 
 - O peixe nada de parede a parede no andar em que nasceu, numa altura sorteada ao nascer, com uma ondulação leve. Vira ao chegar perto da parede.
 - O corpo é `Kinematic` e o colisor é `Trigger`: ele não sente gravidade e não empurra o mergulhador.
 - Encostar tira 1 coração do mergulhador (componente `DanoAoEncostar`, alvo na camada `Mergulhador`). Encostado, ele tira outro quando a invulnerabilidade do mergulhador acaba.
-- A faca tira 1 de vida. Os dois têm 1 de vida, então morrem no primeiro golpe. Com mais de 1, um peixe só leva outro golpe depois de 0,3 s de invulnerabilidade (`Tempo Invulneravel` da `ConfigVida`).
+- A faca tira 1 de vida. Todos têm 1 de vida, então morrem no primeiro golpe. Com mais de 1, um peixe só leva outro golpe depois de 0,3 s de invulnerabilidade (`Tempo Invulneravel` da `ConfigVida`).
 - Ao morrer: solta uma pérola, dá lugar ao efeito de derrota e avisa a `Fase` (`AvisarMorte`), que conta para a cota, o combo e os drops.
-- O efeito de derrota (`PeixePassivoDerrotado` e `PeixeAgressivoDerrotado`, componente `EfeitoDeDerrota`) toca a animação de dano, sobe até 0,5 unidade (menos perto do piso de cima) e some em 0,5 s, no relógio real. É só desenho.
+- O efeito de derrota (`PeixePassivoDerrotado`, `PeixeAgressivoDerrotado`, `PeixeEspadaDerrotado` e `AlgaQuePuxaDerrotada`, componente `EfeitoDeDerrota`) toca a animação de dano, sobe até 0,5 unidade (menos perto do piso de cima) e some em 0,5 s, no relógio real. É só desenho.
 - Na descida, o peixe do andar que sai da tela é retirado (`Peixe.Retirar`): não solta pérola e não conta para a cota.
 
 ## Peixe passivo
@@ -23,7 +23,7 @@ Hoje o jogo tem dois inimigos, os dois peixes: o passivo e o agressivo. Outros i
 | Quadro da arte | 32x24 px (`Assets/Sprites/Personagens/peixe-passivo.png`) |
 | Colisor | 1,125 x 0,8125 unidade (18x13 px) |
 | Andares em que nasce | 1, 2, 3 e 4 |
-| Peso no sorteio | 14 (70% dos nascimentos) |
+| Peso no sorteio | 14 (70% dos nascimentos antes do andar 3; 56% com o peixe-espada no sorteio) |
 
 Comportamento: só patrulha, a 1,5 unidade por segundo. Não persegue.
 
@@ -38,7 +38,7 @@ Comportamento: só patrulha, a 1,5 unidade por segundo. Não persegue.
 | Quadro da arte | 40x32 px (`Assets/Sprites/Personagens/peixe-agressivo.png`) |
 | Colisor | 1,3125 x 1 unidade (21x16 px) |
 | Andares em que nasce | 3 e 4 |
-| Peso no sorteio | 6 (30% dos nascimentos) |
+| Peso no sorteio | 6 (30% dos nascimentos antes do andar 3; 24% com o peixe-espada no sorteio) |
 
 Comportamento:
 
@@ -47,6 +47,57 @@ Comportamento:
 - Perseguindo, nada a 2 unidades por segundo, só para os lados: a altura não muda. Abaixo dos 2,5 do nado do mergulhador, dá para fugir nadando.
 - Se o mergulhador sai dessa faixa, volta à patrulha.
 - Com o jogo rodando, selecione o peixe para ver a faixa no Scene: amarela quando persegue, cinza quando não.
+
+## Peixe-espada
+
+| Item | Valor |
+|---|---|
+| Prefab | `Assets/Prefabs/PeixeEspada.prefab`, criado por `DeepDiver > Inimigos > Montar peixe-espada` (`MontarPeixeEspada`) |
+| Classe | `Peixe` |
+| Config de movimento | `Assets/Settings/ConfigPeixeEspada.asset` |
+| Config de vida | `Assets/Settings/VidaPeixeEspada.asset` |
+| Quadro da arte | 68x24 px (`Assets/Sprites/Personagens/peixe-espada.png`) |
+| Colisor do corpo | 1,625 x 0,5625 unidade (26x9 px), na raiz, com a `Vida` |
+| Bico | filho `Visual/Bico`, 1,125 x 0,25 unidade, centro a 1,375 à frente do corpo |
+| Andares em que nasce | 1, 2, 3 e 4 da tela, só a partir do andar 3 da partida (`Andar Minimo` 3) |
+| Peso no sorteio | 5 (20% dos nascimentos a partir do andar 3) |
+| Vivos ao mesmo tempo | Sem limite próprio (`Limite De Vivos` 0), só o máximo da fase |
+
+Comportamento:
+
+- Só patrulha, como o passivo, a 1,8 unidade por segundo.
+- O bico só dá dano: encostar tira 1 coração, e o golpe da faca nele não faz nada, porque o bico não tem `Vida`.
+- O corpo leva golpe e, como nos outros peixes, também tira 1 coração ao encostar.
+- O bico passa 1,125 unidade da frente do corpo, e a faca alcança uns 0,74 à frente do mergulhador. De frente, o bico encosta antes de a faca chegar ao corpo: o jeito é atacar por trás, por cima ou por baixo.
+- O bico é filho do `Visual`, então vira junto com o desenho e fica sempre à frente.
+- `Folga Da Parede` 1,25 cobre o bico: ele vira antes de o bico entrar na parede.
+
+## Alga que puxa
+
+| Item | Valor |
+|---|---|
+| Prefab | `Assets/Prefabs/AlgaQuePuxa.prefab`, criado por `DeepDiver > Inimigos > Montar alga que puxa` (`MontarAlgaQuePuxa`) |
+| Classe | `AlgaQuePuxa` (herda de `Peixe`) |
+| Configs | `ConfigAlgaQuePuxa.asset` (o puxão), `ConfigPeixeAlgaQuePuxa.asset` (a base de peixe, parada) e `VidaAlgaQuePuxa.asset` |
+| Quadro da arte | 32x40 px, com a base no meio de baixo (`Assets/Sprites/Personagens/alga-que-puxa.png`) |
+| Colisor do corpo | 0,875 x 0,75 unidade (14x12 px), do piso para cima. A raiz fica no piso |
+| Área do puxão | 1,25 de largura, centrada nela, e 2 de altura, do piso para cima |
+| Andares em que nasce | 1, 2, 3 e 4 da tela, só a partir do andar 5 da partida (`Andar Minimo` 5) |
+| Peso no sorteio | 4 |
+| Vivos ao mesmo tempo | Sem limite próprio (`Limite De Vivos` 0), só o máximo da fase |
+
+Comportamento:
+
+- Fica parada no piso, balançando. Não nada e não ondula.
+- Um golpe no corpo a mata, como num peixe. Encostar nela não tira coração.
+- Quando o corpo do mergulhador entra na área do puxão, ela dá o bote: ele é puxado para o piso e até o x dela, e fica preso por 1 s depois de pôr os pés no chão (`Mergulhador.Prender`).
+- Preso, ele não nada, não atende gestos e a faca fica desligada: senão ele mataria a alga ao pousar. Os peixes continuam vindo, e esse é o perigo.
+- Ela segura com os tentáculos fechados por cima dele, desenhada na frente do mergulhador.
+- Depois de soltar, ela passa 1,5 s sem pegar ninguém (`Tempo De Recarga`), para dar tempo de sair.
+- Não pega quem está no meio de um piso. Quem acabou de dar a braçada, ainda todo no andar dela, é pego: a travessia é cancelada e ele fica no andar.
+- Nasce pelo sorteio de lugar seguro, como os peixes: nunca perto do mergulhador.
+- Na descida, a do andar 1 sai como os peixes. Se ela segurava o mergulhador, ele se solta sozinho quando o tempo acaba.
+- Com o jogo rodando, selecione a alga para ver a área do puxão no Scene: magenta solta, vermelha segurando.
 
 ## Valores de movimento (`ConfigPeixe`)
 
@@ -81,7 +132,7 @@ Cada peixe sorteia ao nascer uma altura do centro, medida do chão do andar, em 
 
 Quem cuida é o `PosicionadorDePeixes`, no objeto `Fase`, com a `ConfigFaseTeste`.
 
-1. O tipo é sorteado pelo peso das linhas da lista **Peixes**. Se o tipo sorteado não tem lugar, tenta os outros.
+1. O tipo é sorteado pelo peso das linhas da lista **Peixes**, contando só os tipos que o andar já liberou (`Andar Minimo`). Se o tipo sorteado não tem lugar, tenta os outros.
 2. O andar é sorteado entre os da linha, sem passar de 3 peixes por andar. Depois vêm a altura e a posição.
 3. O lugar precisa ser seguro: longe do mergulhador (pelo **Tempo Para Reagir**, 0,5 s), longe dos outros peixes (**Folga Entre Peixes**, 0,2) e com a cauda fora da parede. Sem lugar, tenta de novo a cada 0,2 s.
 4. As bolhas do prefab `Assets/Prefabs/AvisoDePeixe.prefab` sobem do lugar por 0,7 s.
@@ -92,7 +143,7 @@ Com os valores atuais, a distância segura de centro a centro fica em cerca de 3
 
 ## Como criar um inimigo novo
 
-O exemplo é um peixe com outro jeito de nadar. Um inimigo que não seja peixe (sem andar, sem patrulha) precisa de um sistema próprio de nascimento, que hoje não existe.
+O exemplo é um peixe com outro jeito de nadar. Todo inimigo herda de `Peixe` e nasce pelo `PosicionadorDePeixes`, mesmo que não nade: quem fica parado no piso devolve 0 no `Nadar` e sobrescreve o `SortearAltura` e o `LimitarAltura` com a altura do piso.
 
 ### 1. Arte
 
@@ -126,6 +177,9 @@ namespace DeepDiver.Peixes
 
 - `Nadar` só decide a velocidade horizontal. A altura e a ondulação continuam com o `Peixe`.
 - Use `Mergulhador`, `Fase`, `Corpo`, `Config`, `Sentido`, `Andar`, `TemParede(lado)` e `Virar(lado)`, que a base expõe.
+- Para comportamento além do nado, sobrescreva o `FixedUpdate` chamando o `base.FixedUpdate()`.
+- **Parte que só dá dano** (um bico, um espinho): crie um filho do `Visual` com `BoxCollider2D` Trigger e `DanoAoEncostar`, sem `Vida`. A faca não a fere, e ela vira junto com o desenho. Só o colisor da raiz leva golpe.
+- **Momento em que não pode morrer:** ligue e desligue `Vida.Imune`. Ligado, a faca não tira vida.
 - Se o novo comportamento precisa de números, crie um ScriptableObject próprio em `Assets/Scripts/Peixes` com `[CreateAssetMenu(menuName = "DeepDiver/...")]`. Não ponha número fixo no código.
 - O dano por contato é do `DanoAoEncostar`. Um dano diferente pede outro componente na pasta `Combate`.
 
@@ -154,8 +208,10 @@ Abra `Assets/Settings/ConfigFaseTeste.asset` e acrescente uma linha na lista **P
 | Campo | O que pôr |
 |---|---|
 | Tipo | O prefab novo |
-| Peso | Chance contra a soma dos pesos. Com 0, ele não nasce |
+| Peso | Chance contra a soma dos pesos dos tipos já liberados pelo andar. Com 0, ele não nasce |
 | Andares | Posições na tela, de 1 (topo) a 4 (fundo) |
+| Andar Minimo | Andar da partida a partir do qual ele aparece (a posição na tela mais as descidas). Só nasce depois que o mergulhador chega lá, e nunca num andar acima. Com 0 ou 1, desde o começo |
+| Limite De Vivos | Máximo do tipo ao mesmo tempo, contando o que está em aviso. Com 0, sem limite próprio |
 
 O `PosicionadorDePeixes` avisa no Console se a linha estiver incompleta.
 
@@ -168,4 +224,4 @@ O `PosicionadorDePeixes` avisa no Console se a linha estiver incompleta.
 
 ## Planejado (não implementado)
 
-Inimigos previstos para sprints futuras, sem nenhum código hoje: alga, espada, baiacu, enguia e tubarão.
+Inimigos previstos para sprints futuras, sem nenhum código hoje: baiacu, enguia e tubarão.

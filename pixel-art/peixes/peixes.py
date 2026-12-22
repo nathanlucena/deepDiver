@@ -99,6 +99,45 @@ def agressivo(fase, rosto="vivo", abre=None, dorsal=None, ventre=None, peito=Non
         r.append((px, k))
     return mover(r, 0, BALANCO[fase])
 
+# ---------------------------------------------------------------- peixe-espada (DIVE-96)
+# Costas azul-escuras, barriga prateada e um bico cor de osso de 18 px: o bico é a parte que só dá dano, e
+# o comprimento dele passa do alcance da faca (0,74 unidade, 12 px, à frente do mergulhador).
+COR_ESPADA = {"k": "#1b1a33 contorno", "D": "#24507e costas", "m": "#3f7fb8 costas luz", "s": "#c4d8e6 barriga",
+              "S": "#eef6fa barriga luz", "g": "#7f9cb4 barriga sombra", "v": "#2a2f63 nadadeira",
+              "V": "#4b56a8 nadadeira luz", "b": "#e6dfc2 bico", "B": "#a59a78 bico sombra", "w": "#e8f4f2 olho"}
+ESPADA = [
+ (14, -1, "..vv.....\n.vVv.....\n.vVVv....\nvVVVvv...\nvvvvvvvvv"),                        # 0 vela
+ (0, 3, "vv......\n.vV.....\n..vVv...\n...vvvvv\n....vvvv\n...vvvvv\n..vvv...\n.vv.....\nvv......"),  # 1 cauda
+ (8, 4, """
+.....DDDDDDDDDDDDD........
+...DDmmmDDDDDDDDDDDD......
+.DDmmmmmmDDDDDDDDDDDDD....
+DDDDDDDDDDDDDDDDDDDDDDDDD.
+ssssssssssssssssssssssssss
+sSSSSSSSSSSSssssssssssssss
+ssssssssssssssssssssssss..
+..gggssssssssssssssssg....
+.....ggggggggggggggg......"""),                                                             # 2 corpo
+ (34, 7, "bbbbbbbbbbbbbbbbbb\nBBBBBBBBBBBBBB...."),                                          # 3 bico
+ (22, 10, "vv.\n.vV\n..v"),                                                                   # 4 nadadeira do peito
+ (27, 5, "www\nwkk\nwkk", False),                                                              # 5 olho
+ (30, 9, "kkk", False),                                                                        # 6 boca
+]
+VELA_E = [ESPADA[0][2], "...vv....\n..vVv....\n.vVVv....\nvVVVvv...\nvvvvvvvvv", ".vv......\n.vVv.....\n.vVVv....\nvVVVvv...\nvvvvvvvvv"]
+PEITO_E = ["vv.\n.vV\n..v", "vvv\n.vV\n...", "vv.\nvV.\n.v."]
+def espada(fase, rosto="vivo", vela=None, peito=None):
+    a = [0, 1, 1, 0, 2, 2][fase] if vela is None else vela
+    q = [0, 1, 1, 0, 2, 2][fase] if peito is None else peito
+    r = []
+    for n, (x, y, t, *s) in enumerate(ESPADA):
+        if n == 0: t = VELA_E[a]
+        if n == 4: t = PEITO_E[q]
+        if n == 5 and rosto == "x": t = "kwk\nwkw\nkwk"
+        p = P(x, y, t, not s)
+        if n == 1: p = abanar(p, fase, 8, 2.4, [0, 0, 1, 0, 0, 1][fase])
+        r.append(p)
+    return mover(r, 0, BALANCO[fase])
+
 # ---------------------------------------------------------------- quadros
 # colisor: (x, y, largura, altura) no quadro. O centro dele é o centro do quadro, que é o pivô da Unity.
 PEIXES = {
@@ -110,6 +149,12 @@ PEIXES = {
     "quadro": (40, 32), "origem": (3, 5), "colisor": (9.5, 8, 21, 16), "fps": 8, "cor": COR_AGRESSIVO, "aprovado": "peixe-agressivo-b",
     "nadando": [agressivo(i) for i in range(6)],
     "dano": [agressivo(0, abre=2), inclinar_tudo(agressivo(1, "x", 3, 2, 0, 1), 14, 8), virar(agressivo(4, "x", 2, 1, 0, 2), 21, {"L": "R", "R": "L"}, {"L": "R", "R": "r"})]},
+# bico: x 34 a 51 das peças, 18 px à frente do corpo. O colisor é só o corpo; o do bico fica no prefab.
+"peixe-espada": {
+    "quadro": (68, 24), "origem": (13, 4), "colisor": (21, 7.5, 26, 9), "fps": 8, "cor": COR_ESPADA, "aprovado": None,
+    "bico_px": (47, 11, 18, 2),
+    "nadando": [espada(i) for i in range(6)],
+    "dano": [espada(0), inclinar_tudo(espada(1, "x", 2, 0), 21, 8), virar(espada(4, "x", 2, 1), 14, {"D": "g", "m": "s", "s": "D", "S": "m", "g": "D"}, {})]},
 }
 def grades(nome):
     """Os quadros em texto: 6 de nado e 3 de derrota. O primeiro da derrota é o clarão."""

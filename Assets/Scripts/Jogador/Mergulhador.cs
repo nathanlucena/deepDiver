@@ -109,6 +109,21 @@ namespace DeepDiver.Jogador
         /// </summary>
         public bool PodeDescer => estado != EstadoMergulhador.Morto && Apoiado && travessia == null;
 
+        // Preso por uma alga: puxado para o chão e parado até o tempo acabar, contado com os pés no chão.
+        private bool preso;
+        private float tempoPreso;
+        private float xDoPuxao;
+
+        /// <summary>Verdadeiro enquanto uma alga o segura, do puxão até soltar.</summary>
+        public bool Preso => preso;
+
+        /// <summary>
+        /// Verdadeiro se uma alga pode prender ele agora: vivo, solto e fora de qualquer piso. Atravessando um chão,
+        /// ainda todo do lado de onde saiu, também pode: o puxão cancela a travessia.
+        /// </summary>
+        public bool PodeSerPreso => estado != EstadoMergulhador.Morto && !preso && !levado
+                                    && (travessia == null || travessia.LadoDe(colisor) == -sentidoDaTravessia);
+
         // Interpolação do corpo, guardada enquanto a descida o leva.
         private RigidbodyInterpolation2D interpolacaoGuardada;
         private bool levado;
@@ -177,6 +192,60 @@ namespace DeepDiver.Jogador
             corpo.interpolation = interpolacaoGuardada;
         }
 
+        /// <summary>
+        /// Uma alga o pegou: ele é puxado para o chão do andar em que está, indo para o x dado, e fica parado, sem
+        /// atacar e sem atender gestos, pelos segundos dados depois de apoiar os pés. Não tira vida.
+        /// Devolve falso se ele não pode ser preso agora (veja PodeSerPreso).
+        /// </summary>
+        public bool Prender(float segundos, float x)
+        {
+            if (!PodeSerPreso)
+            {
+                return false;
+            }
+            if (travessia != null)
+            {
+                // Ele ainda está todo do lado de onde saiu: o chão fecha e ele fica no andar de antes.
+                travessia.FecharPara(colisor);
+                travessia = null;
+            }
+            preso = true;
+            tempoPreso = segundos;
+            xDoPuxao = x;
+            pedido = Pedido.Nenhum;
+            arma.enabled = false;
+            if (!Apoiado)
+            {
+                Descer();
+            }
+            return true;
+        }
+
+        private void SeguirPreso(bool apoiado)
+        {
+            if (apoiado)
+            {
+                tempoPreso -= Time.fixedDeltaTime;
+            }
+            if (tempoPreso <= 0f)
+            {
+                Libertar();
+            }
+        }
+
+        private void Libertar()
+        {
+            preso = false;
+            arma.enabled = estado != EstadoMergulhador.Morto;
+        }
+
+        // Preso, ele anda até o x do puxão, no máximo na velocidade do nado, e para lá.
+        private float VelocidadePresa()
+        {
+            float falta = xDoPuxao - corpo.position.x;
+            return Mathf.Clamp(falta / Time.fixedDeltaTime, -config.VelocidadeNado, config.VelocidadeNado);
+        }
+
         /// <summary>Fica sem levar dano, piscando, pelos segundos dados do tempo do jogo.</summary>
         public void Proteger(float segundos) => vida.Proteger(segundos);
 
@@ -189,7 +258,8 @@ namespace DeepDiver.Jogador
 
         private void FixedUpdate()
         {
-            corpo.linearVelocityX = estado == EstadoMergulhador.Nadando ? sentido * config.VelocidadeNado : 0f;
+            corpo.linearVelocityX = preso ? VelocidadePresa()
+                : estado == EstadoMergulhador.Nadando ? sentido * config.VelocidadeNado : 0f;
             SeguirTravessia();
             bool apoiado = EstaApoiado(out RaycastHit2D chao);
             if (apoiado)
@@ -209,6 +279,10 @@ namespace DeepDiver.Jogador
                 sentidoVertical = -1;
             }
             Apoiado = apoiado;
+            if (preso)
+            {
+                SeguirPreso(apoiado);
+            }
             AtenderPedido(apoiado);
             corpo.linearVelocityY = CalcularVelocidadeVertical();
         }
@@ -382,6 +456,7 @@ namespace DeepDiver.Jogador
         private void Morrer()
         {
             MudarEstado(EstadoMergulhador.Morto);
+            preso = false;
             pedido = Pedido.Nenhum;
             arma.enabled = false;
             if (sentidoVertical > 0)
@@ -396,7 +471,7 @@ namespace DeepDiver.Jogador
 
         private void AoDeslizar(Direcao direcao)
         {
-            if (estado == EstadoMergulhador.Morto)
+            if (estado == EstadoMergulhador.Morto || preso)
             {
                 return;
             }

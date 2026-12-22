@@ -26,6 +26,14 @@ namespace DeepDiver.Cenario
             [Tooltip("Posições na tela em que ele pode nascer, de 1 (o andar do topo) a 4 (o do fundo). " +
                      "Depois de uma descida, a posição vale para o andar que estiver nela.")]
             public int[] andares;
+
+            [Tooltip("Andar da partida a partir do qual ele aparece: o andar 1 é o do topo no começo, e cada descida " +
+                     "soma 1. Só nasce depois que o mergulhador chega a esse andar, e nunca num andar acima dele. " +
+                     "Com 0 ou 1, nasce desde o começo.")]
+            [Min(0)] public int andarMinimo;
+
+            [Tooltip("Máximo deste tipo ao mesmo tempo, contando o que está em aviso. Com 0, sem limite próprio.")]
+            [Min(0)] public int limiteDeVivos;
         }
 
         [Tooltip("Uma linha por tipo. O peso de cada linha é a chance dela em cada nascimento.")]

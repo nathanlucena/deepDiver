@@ -151,18 +151,19 @@ namespace DeepDiver.Cenario
             {
                 alcance = Mathf.Max(alcance, maiorSubida);
             }
-            return alcance + mergulhador.Limites.extents.y + tipo.Tamanho.y * 0.5f + tipo.Ondulacao + Margem;
+            return alcance + mergulhador.Limites.extents.y + tipo.Alcance.y * 0.5f + tipo.Ondulacao + Margem;
         }
 
         private float AlcanceHorizontal(Peixe tipo)
         {
             return (mergulhador.VelocidadeNado + tipo.VelocidadeMaxima) * config.TempoParaReagir
-                   + mergulhador.Limites.extents.x + tipo.Tamanho.x * 0.5f + Margem;
+                   + mergulhador.Limites.extents.x + tipo.Alcance.x * 0.5f + Margem;
         }
 
         private bool LongeDosPeixes(in LugarDeNascimento lugar, float espera)
         {
-            Vector2 tamanho = lugar.Tipo.Tamanho;
+            // Com as partes que só dão dano: um bico não pode nascer dentro de outro peixe.
+            Vector2 tamanho = lugar.Tipo.Alcance;
             for (int i = 0; i < vivos.Count; i++)
             {
                 Peixe outro = vivos[i];
@@ -170,7 +171,7 @@ namespace DeepDiver.Cenario
                 {
                     continue;
                 }
-                Vector2 soma = (tamanho + outro.Tamanho) * 0.5f;
+                Vector2 soma = (tamanho + outro.Alcance) * 0.5f;
                 float vertical = soma.y + lugar.Tipo.Ondulacao + outro.Ondulacao + config.FolgaEntrePeixes;
                 float horizontal = soma.x + outro.VelocidadeMaxima * espera + config.FolgaEntrePeixes;
                 if (Mathf.Abs(outro.AlturaDeNado - lugar.Altura) < vertical
