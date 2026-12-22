@@ -1,0 +1,50 @@
+{
+ "alga-que-puxa": {
+  "quadro": [
+   32,
+   40
+  ],
+  "ancora_px": [
+   16,
+   40
+  ],
+  "animacoes": {
+   "repouso": {
+    "fps": 4,
+    "repete": true,
+    "quadros": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "bote": {
+    "fps": 12,
+    "repete": false,
+    "quadros": [
+     4,
+     5,
+     6
+    ]
+   },
+   "segurando": {
+    "fps": 6,
+    "repete": true,
+    "quadros": [
+     7,
+     8
+    ]
+   },
+   "dano": {
+    "fps": 10,
+    "repete": false,
+    "quadros": [
+     9,
+     10,
+     11
+    ]
+   }
+  }
+ }
+}
