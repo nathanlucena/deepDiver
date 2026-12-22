@@ -151,7 +151,7 @@ namespace DeepDiver.Peixes
         /// O cenário subiu um andar e o peixe foi junto: o andar dele agora é a posição de cima. Ele fica onde
         /// está no mundo, e a câmera é que desce.
         /// </summary>
-        public void SubirUmAndar() => Andar--;
+        public virtual void SubirUmAndar() => Andar--;
 
         /// <summary>
         /// Tira o peixe do jogo sem ele morrer: não solta pérola, não conta para a cota e não leva nem dá golpe.

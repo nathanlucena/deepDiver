@@ -18,7 +18,7 @@ Como o código do DeepDiver está organizado e como as peças da fase se ligam. 
 | `Assets/Scripts` | Código do jogo, uma pasta por namespace |
 | `Assets/Editor` | Menus do Editor (`DeepDiver.EditorTools`): `Arte`, `Cena` e `Configuracao` |
 | `Assets/Settings` | ScriptableObjects de configuração e os assets do URP |
-| `Assets/Prefabs` | Mergulhador, peixes, alga que puxa, efeitos de derrota, pérola, coração, bolha de oxigênio, aviso de peixe e navio com baú |
+| `Assets/Prefabs` | Mergulhador, peixes, alga que puxa, baiacu, efeitos de derrota, pérola, coração, bolha de oxigênio, aviso de peixe e navio com baú |
 | `Assets/Scenes` | `Praia`, `Fase_Teste` e a `SampleScene` do modelo, fora do build |
 | `Assets/Sprites` | Pixel art importada, uma pasta por grupo (`Cenario`, `Coletaveis`, `Efeitos`, `Fundo`, `Hud`, `Menu`, `Navio`, `Personagens`, `Praia`, `Telas`) |
 | `Assets/Animacoes` | Clips e Animator Controllers do mergulhador e dos peixes |
@@ -60,10 +60,11 @@ Todos ficam em `Assets/Settings`. Para criar outro, use **Create > DeepDiver > .
 | `ConfigDrops` | `ConfigDrops` | Config dos drops | `DropsDaFase`, `Coracao` |
 | `ConfigPerola` | `ConfigPerola` | Config da pérola | `Perola`, `Coracao` |
 | `ConfigMergulhador` | `ConfigMergulhador` | Config do mergulhador | `Mergulhador` |
-| `ConfigVida` | `VidaMergulhador`, `VidaPeixePassivo`, `VidaPeixeAgressivo`, `VidaPeixeEspada`, `VidaAlgaQuePuxa` | Config de vida | `Vida` |
+| `ConfigVida` | `VidaMergulhador`, `VidaPeixePassivo`, `VidaPeixeAgressivo`, `VidaPeixeEspada`, `VidaAlgaQuePuxa`, `VidaBaiacu` | Config de vida | `Vida` |
 | `ConfigArma` | `ConfigFaca` | Config da arma | `Arma` |
-| `ConfigPeixe` | `ConfigPeixePassivo`, `ConfigPeixeAgressivo`, `ConfigPeixeEspada`, `ConfigPeixeAlgaQuePuxa` | Config de peixe | `Peixe` e quem herda dele |
+| `ConfigPeixe` | `ConfigPeixePassivo`, `ConfigPeixeAgressivo`, `ConfigPeixeEspada`, `ConfigPeixeAlgaQuePuxa`, `ConfigPeixeBaiacu` | Config de peixe | `Peixe` e quem herda dele |
 | `ConfigAlgaQuePuxa` | `ConfigAlgaQuePuxa` | Config da alga que puxa | `AlgaQuePuxa` |
+| `ConfigBaiacu` | `ConfigBaiacu` | Config do baiacu | `Baiacu` |
 | `ConfigGestos` | `ConfigGestos` | Config dos gestos | `InputGestos` |
 | `ConfigAudio` | `ConfigAudio` | Config do áudio | `SaidaDeSom`, `GerenciadorDeAudio` |
 | `ConfiguracaoFase` | `ConfiguracaoFaseTeste`, `ConfiguracaoPraia` | Configuração da fase | `CameraVerticalFixa` |

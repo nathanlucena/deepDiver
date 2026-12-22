@@ -43,6 +43,7 @@ namespace DeepDiver.EditorTools
             MontarPeixe("PeixeAgressivo", CriarClips("peixe-agressivo", "PeixeAgressivo"));
             MontarPeixe("PeixeEspada", CriarClips("peixe-espada", "PeixeEspada"));
             MontarAlga(CriarClips("alga-que-puxa", "AlgaQuePuxa"));
+            MontarBaiacu(CriarClips("baiacu", "Baiacu"));
             AssetDatabase.SaveAssets();
             Debug.Log("[DeepDiver] Animações montadas.");
         }
@@ -148,6 +149,43 @@ namespace DeepDiver.EditorTools
             Configurar(bote.AddTransition(segurando), true).AddCondition(AnimatorConditionMode.If, 0f, "Puxando");
             Configurar(bote.AddTransition(repouso), false).AddCondition(AnimatorConditionMode.IfNot, 0f, "Puxando");
             Configurar(segurando.AddTransition(repouso), false).AddCondition(AnimatorConditionMode.IfNot, 0f, "Puxando");
+        }
+
+        // O Estado vem do Baiacu: 0 pequeno, 1 aviso, 2 grande. O inflar e o murchar tocam uma vez entre eles. O
+        // EfeitoDeDerrota começa direto no Dano.
+        private static void MontarBaiacu(Dictionary<string, AnimationClip> clips)
+        {
+            const string nome = "Baiacu";
+            string caminho = $"{Pasta}/{nome}/{nome}.controller";
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(caminho) != null)
+            {
+                return;
+            }
+            AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(caminho);
+            controller.AddParameter("Estado", AnimatorControllerParameterType.Int);
+            AnimatorStateMachine maquina = controller.layers[0].stateMachine;
+            AnimatorState Estado(string estado, string clip)
+            {
+                AnimatorState novo = maquina.AddState(estado);
+                novo.motion = clips[clip];
+                return novo;
+            }
+            AnimatorState pequeno = Estado("Pequeno", "pequeno");
+            AnimatorState aviso = Estado("Aviso", "aviso");
+            AnimatorState inflar = Estado("Inflar", "inflar");
+            AnimatorState grande = Estado("Grande", "grande");
+            AnimatorState murchar = Estado("Murchar", "murchar");
+            Estado("Dano", "dano");
+            maquina.defaultState = pequeno;
+            void Quando(AnimatorState de, AnimatorState para, int estado) =>
+                Configurar(de.AddTransition(para), false).AddCondition(AnimatorConditionMode.Equals, estado, "Estado");
+            Quando(pequeno, aviso, 1);
+            Quando(aviso, inflar, 2);
+            Quando(aviso, pequeno, 0);
+            Configurar(inflar.AddTransition(grande), true);
+            Quando(inflar, murchar, 0);
+            Quando(grande, murchar, 0);
+            Configurar(murchar.AddTransition(pequeno), true);
         }
 
         // Pixel art troca de quadro na hora, sem misturar duas animações.

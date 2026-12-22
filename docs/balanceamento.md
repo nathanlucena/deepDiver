@@ -18,6 +18,7 @@ Arquivo: `Assets/Settings/ConfigFaseTeste.asset` (classe `ConfigFase`).
 | `PeixeAgressivo` | 6 | 3 e 4 | 0 | 0 | Idem |
 | `PeixeEspada` | 5 | 1, 2, 3 e 4 | 3 | 0 | Idem. Só a partir do andar 3 da partida. `andarMinimo` 0 é sem andar mínimo; `limiteDeVivos` 0 é sem limite próprio |
 | `AlgaQuePuxa` | 4 | 1, 2, 3 e 4 | 5 | 0 | Idem. Só a partir do andar 5 (soma dos pesos 29) |
+| `Baiacu` | 4 | 2 e 3 | 7 | 0 | Idem. Só a partir do andar 7 e só nos dois andares do meio (soma dos pesos 33) |
 
 ### Ritmo e lugar
 
@@ -136,7 +137,7 @@ Mudou a velocidade vertical ou a folga? Teste a braçada e o pulo de novo.
 
 ## Vida
 
-Arquivos: `Assets/Settings/VidaMergulhador.asset`, `VidaPeixePassivo.asset`, `VidaPeixeAgressivo.asset`, `VidaPeixeEspada.asset` e `VidaAlgaQuePuxa.asset` (classe `ConfigVida`). A alga tem os mesmos valores do peixe-espada.
+Arquivos: `Assets/Settings/VidaMergulhador.asset`, `VidaPeixePassivo.asset`, `VidaPeixeAgressivo.asset`, `VidaPeixeEspada.asset`, `VidaAlgaQuePuxa.asset` e `VidaBaiacu.asset` (classe `ConfigVida`). A alga e o baiacu têm os mesmos valores do peixe-espada.
 
 | Campo | Mergulhador | Peixe passivo | Peixe agressivo | Peixe-espada | O que muda no jogo |
 |---|---|---|---|---|---|
@@ -184,6 +185,20 @@ Arquivo: `Assets/Settings/ConfigAlgaQuePuxa.asset` (classe `ConfigAlgaQuePuxa`).
 | `alturaDoAlcance` | 2 | Altura da área do puxão, do piso para cima |
 | `tempoPreso` | 1 | Segundos que o mergulhador fica preso, contados com os pés no piso |
 | `tempoDeRecarga` | 1,5 | Segundos depois de soltar em que ela não pega ninguém. A ajustar no teste |
+
+## Baiacu
+
+Arquivo: `Assets/Settings/ConfigBaiacu.asset` (classe `ConfigBaiacu`). A base de peixe dele fica em `ConfigPeixeBaiacu.asset`: `velocidade` 1, `meiaAlturaDoDesenho` 0,5 e `folgaDaParede` 0,35; o resto é igual ao passivo.
+
+| Campo | Valor | O que muda no jogo |
+|---|---|---|
+| `tempoPequeno` | 4 | Segundos pequeno, contando o murchar. Só aí ele morre |
+| `tempoDeAviso` | 1 | Segundos pulsando antes de inflar |
+| `tempoGrande` | 2,5 | Segundos grande, contando o inflar |
+| `tempoDeInflar` | 0,25 | Segundos em que a área de dano cresce, no começo do grande |
+| `tempoDeMurchar` | 0,3 | Segundos no começo do pequeno em que ele ainda é imune |
+| `raioGrande` | 2,2 | Raio da área de dano do grande, em unidades |
+| `andaresQueInflam` | 2 e 3 | Posições da tela em que ele infla. Fora delas fica pequeno |
 
 ## Gestos
 

@@ -1,15 +1,15 @@
 # Inimigos
 
-Hoje o jogo tem quatro inimigos: três peixes (o passivo, o agressivo e o peixe-espada) e a alga que puxa. Outros inimigos estão só no plano (veja [Planejado](#planejado-não-implementado)).
+Hoje o jogo tem cinco inimigos: quatro peixes (o passivo, o agressivo, o peixe-espada e o baiacu) e a alga que puxa. Outros inimigos estão só no plano (veja [Planejado](#planejado-não-implementado)).
 
 ## Regras comuns
 
 - O peixe nada de parede a parede no andar em que nasceu, numa altura sorteada ao nascer, com uma ondulação leve. Vira ao chegar perto da parede.
 - O corpo é `Kinematic` e o colisor é `Trigger`: ele não sente gravidade e não empurra o mergulhador.
 - Encostar tira 1 coração do mergulhador (componente `DanoAoEncostar`, alvo na camada `Mergulhador`). Encostado, ele tira outro quando a invulnerabilidade do mergulhador acaba.
-- A faca tira 1 de vida. Todos têm 1 de vida, então morrem no primeiro golpe. Com mais de 1, um peixe só leva outro golpe depois de 0,3 s de invulnerabilidade (`Tempo Invulneravel` da `ConfigVida`).
+- A faca tira 1 de vida. Todos têm 1 de vida, então morrem no primeiro golpe. A exceção é o baiacu, que fica imune enquanto avisa e está grande. Com mais de 1, um peixe só leva outro golpe depois de 0,3 s de invulnerabilidade (`Tempo Invulneravel` da `ConfigVida`).
 - Ao morrer: solta uma pérola, dá lugar ao efeito de derrota e avisa a `Fase` (`AvisarMorte`), que conta para a cota, o combo e os drops.
-- O efeito de derrota (`PeixePassivoDerrotado`, `PeixeAgressivoDerrotado`, `PeixeEspadaDerrotado` e `AlgaQuePuxaDerrotada`, componente `EfeitoDeDerrota`) toca a animação de dano, sobe até 0,5 unidade (menos perto do piso de cima) e some em 0,5 s, no relógio real. É só desenho.
+- O efeito de derrota (`PeixePassivoDerrotado`, `PeixeAgressivoDerrotado`, `PeixeEspadaDerrotado`, `AlgaQuePuxaDerrotada` e `BaiacuDerrotado`, componente `EfeitoDeDerrota`) toca a animação de dano, sobe até 0,5 unidade (menos perto do piso de cima) e some em 0,5 s, no relógio real. É só desenho.
 - Na descida, o peixe do andar que sai da tela é retirado (`Peixe.Retirar`): não solta pérola e não conta para a cota.
 
 ## Peixe passivo
@@ -98,6 +98,31 @@ Comportamento:
 - Nasce pelo sorteio de lugar seguro, como os peixes: nunca perto do mergulhador.
 - Na descida, a do andar 1 sai como os peixes. Se ela segurava o mergulhador, ele se solta sozinho quando o tempo acaba.
 - Com o jogo rodando, selecione a alga para ver a área do puxão no Scene: magenta solta, vermelha segurando.
+
+## Baiacu
+
+| Item | Valor |
+|---|---|
+| Prefab | `Assets/Prefabs/Baiacu.prefab`, criado por `DeepDiver > Inimigos > Montar baiacu` (`MontarBaiacu`) |
+| Classe | `Baiacu` (herda de `Peixe`) |
+| Configs | `ConfigBaiacu.asset` (o ciclo e a área do grande), `ConfigPeixeBaiacu.asset` (a base de peixe) e `VidaBaiacu.asset` |
+| Quadro da arte | 80x80 px, com o centro no meio (`Assets/Sprites/Personagens/baiacu.png`) |
+| Colisor do corpo | 0,875 x 0,6875 unidade (14x11 px): é o corpo pequeno, que leva golpe e dá dano |
+| Área do grande | Círculo de raio 2,2 em volta do centro (4,4 de diâmetro). O corpo grande tem 3,75 e os espinhos chegam a 4,75 |
+| Andares em que nasce | 2 e 3 da tela, só a partir do andar 7 da partida (`Andar Minimo` 7) |
+| Peso no sorteio | 4 |
+| Vivos ao mesmo tempo | Sem limite próprio (`Limite De Vivos` 0), só o máximo da fase |
+
+Comportamento:
+
+- Ciclo sem fim: pequeno por 4 s, aviso por 1 s e grande por 2,5 s. Nasce pequeno, com os 4 s inteiros.
+- Pequeno, nada de parede a parede como o passivo, mais devagar (1 por segundo). É menor que os outros peixes, um alvo difícil.
+- No aviso ele para e pulsa, com os espinhos começando a sair. No grande, fica parado: infla em 0,25 s e a área de dano cresce junto.
+- Só morre pequeno. No aviso, no grande e nos 0,3 s do murchar, a `Vida` fica `Imune`: o golpe não tira vida e ele não pisca.
+- Grande, tira 1 coração de quem estiver dentro do círculo, também pelo andar de cima ou de baixo. Andares têm 4 de distância, então o grande invade um pouco os vizinhos.
+- Só infla nas posições 2 e 3 da tela (`Andares Que Inflam`). Se uma descida o leva para a posição 1, ele murcha na hora, para não cobrir o HUD nem fechar a passagem do mergulhador.
+- A área do grande não é um colisor: o sorteio de lugar seguro conhece só o corpo pequeno.
+- Com o jogo rodando, selecione o baiacu grande para ver o círculo de dano no Scene.
 
 ## Valores de movimento (`ConfigPeixe`)
 
@@ -224,4 +249,4 @@ O `PosicionadorDePeixes` avisa no Console se a linha estiver incompleta.
 
 ## Planejado (não implementado)
 
-Inimigos previstos para sprints futuras, sem nenhum código hoje: baiacu, enguia e tubarão.
+Inimigos previstos para sprints futuras, sem nenhum código hoje: enguia e tubarão.
