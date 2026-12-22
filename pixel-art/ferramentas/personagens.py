@@ -1,6 +1,7 @@
 """Leva o mergulhador, a faca e os peixes para Assets/Sprites e junta os dados deles no animacoes.json.
 
-Os desenhos são feitos em protagonista/animacoes/ (montar_folhas.py) e em peixes/ (montar_peixes.py).
+O mergulhador vem de mergulhador/base/jogo/ (empacotar.py, a partir das imagens do usuário) e os peixes
+de peixes/ (montar_peixes.py).
 Aqui eles só são copiados.
 
 Uso: python personagens.py
@@ -9,9 +10,9 @@ import json, os, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pixels import pasta, ARTE as R
 SAIDA = pasta("Sprites", "Personagens")
-PROTAGONISTA, PEIXES = f"{R}/protagonista/animacoes", f"{R}/peixes"
+PROTAGONISTA, PEIXES = f"{R}/mergulhador/base/jogo", f"{R}/peixes"
 
-for origem, destino in ((f"{PROTAGONISTA}/topete-folha.png", "mergulhador"), (f"{PROTAGONISTA}/topete-praia-folha.png", "mergulhador-praia"), (f"{PROTAGONISTA}/faca.png", "faca"),
+for origem, destino in ((f"{PROTAGONISTA}/mergulhador.png", "mergulhador"), (f"{PROTAGONISTA}/mergulhador-praia.png", "mergulhador-praia"), (f"{PROTAGONISTA}/faca.png", "faca"),
                         (f"{PEIXES}/peixe-passivo-folha.png", "peixe-passivo"), (f"{PEIXES}/peixe-agressivo-folha.png", "peixe-agressivo")):
     shutil.copyfile(origem, f"{SAIDA}/{destino}.png")
 

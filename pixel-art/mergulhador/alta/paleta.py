@@ -1,0 +1,36 @@
+"""Paleta única do mergulhador em 48 px por unidade. As cores vêm da referencia.png, juntando as quase iguais."""
+COR = {
+"k": "#000005 contorno",
+"s": "#f6c289 pele",
+"m": "#ec9f76 pele meio tom",
+"S": "#e3856f pele sombra",
+"R": "#994155 pele escura",
+"L": "#fa856b bochecha",
+"H": "#f4923d cabelo luz",
+"h": "#d47630 cabelo",
+"d": "#954636 cabelo sombra",
+"D": "#5e1c2f cabelo escuro e sobrancelha",
+"n": "#3c3e64 tira e lado da armação",
+"g": "#4a6172 fivela",
+"G": "#6195a8 armação",
+"B": "#224075 aro de dentro",
+"c": "#55add0 lente",
+"i": "#93dae6 lente luz",
+"w": "#bfedf6 branco do olho e reflexo",
+"v": "#85b3da branco do olho na sombra",
+"o": "#fa8022 short",
+"y": "#fbc452 short luz",
+"f": "#f4db5a estampa do short",
+"q": "#c33a39 short sombra",
+"W": "#f2fdfd espuma",
+"t": "#a4eaec água clara",
+"T": "#62cdd8 água",
+"u": "#36a4b8 água sombra",
+"U": "#1f7f98 água escura",
+}
+JUNTAR = {      # cores da referencia.png -> cor da paleta
+"k": "000005 000000 060103 040509 17030b 35101f", "s": "f6c289", "m": "ec9f76 e9a97c", "S": "e3856f e68f72 db8972 d77568",
+"R": "994155 a64555 8f3949 ad5054 bd605b", "L": "fa856b", "h": "d47630 ca6c35 dc622f", "H": "f4923d", "d": "954636 9b3d30 a94430 853730",
+"D": "5e1c2f 6b2338 6a232b 743343 7d2c3b", "n": "3c3e64", "g": "415366 4a6172", "G": "6195a8 7691b3 4b7087", "B": "224075",
+"c": "55add0 4a9cc7", "i": "93dae6", "w": "bfedf6", "v": "85b3da", "o": "fa8022", "f": "f4db5a", "y": "fbc452", "q": "c33a39 aa313b"}
+def rgb(c): h = COR[c]; return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
