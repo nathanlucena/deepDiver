@@ -1,15 +1,15 @@
 # Inimigos
 
-Hoje o jogo tem três inimigos, todos peixes: o passivo, o agressivo e o peixe-espada. Outros inimigos estão só no plano (veja [Planejado](#planejado-não-implementado)).
+Hoje o jogo tem quatro inimigos: três peixes (o passivo, o agressivo e o peixe-espada) e a alga que puxa. Outros inimigos estão só no plano (veja [Planejado](#planejado-não-implementado)).
 
 ## Regras comuns
 
 - O peixe nada de parede a parede no andar em que nasceu, numa altura sorteada ao nascer, com uma ondulação leve. Vira ao chegar perto da parede.
 - O corpo é `Kinematic` e o colisor é `Trigger`: ele não sente gravidade e não empurra o mergulhador.
 - Encostar tira 1 coração do mergulhador (componente `DanoAoEncostar`, alvo na camada `Mergulhador`). Encostado, ele tira outro quando a invulnerabilidade do mergulhador acaba.
-- A faca tira 1 de vida. Os três têm 1 de vida, então morrem no primeiro golpe. Com mais de 1, um peixe só leva outro golpe depois de 0,3 s de invulnerabilidade (`Tempo Invulneravel` da `ConfigVida`).
+- A faca tira 1 de vida. Todos têm 1 de vida, então morrem no primeiro golpe. Com mais de 1, um peixe só leva outro golpe depois de 0,3 s de invulnerabilidade (`Tempo Invulneravel` da `ConfigVida`).
 - Ao morrer: solta uma pérola, dá lugar ao efeito de derrota e avisa a `Fase` (`AvisarMorte`), que conta para a cota, o combo e os drops.
-- O efeito de derrota (`PeixePassivoDerrotado`, `PeixeAgressivoDerrotado` e `PeixeEspadaDerrotado`, componente `EfeitoDeDerrota`) toca a animação de dano, sobe até 0,5 unidade (menos perto do piso de cima) e some em 0,5 s, no relógio real. É só desenho.
+- O efeito de derrota (`PeixePassivoDerrotado`, `PeixeAgressivoDerrotado`, `PeixeEspadaDerrotado` e `AlgaQuePuxaDerrotada`, componente `EfeitoDeDerrota`) toca a animação de dano, sobe até 0,5 unidade (menos perto do piso de cima) e some em 0,5 s, no relógio real. É só desenho.
 - Na descida, o peixe do andar que sai da tela é retirado (`Peixe.Retirar`): não solta pérola e não conta para a cota.
 
 ## Peixe passivo
@@ -71,6 +71,33 @@ Comportamento:
 - O bico passa 1,125 unidade da frente do corpo, e a faca alcança uns 0,74 à frente do mergulhador. De frente, o bico encosta antes de a faca chegar ao corpo: o jeito é atacar por trás, por cima ou por baixo.
 - O bico é filho do `Visual`, então vira junto com o desenho e fica sempre à frente.
 - `Folga Da Parede` 1,25 cobre o bico: ele vira antes de o bico entrar na parede.
+
+## Alga que puxa
+
+| Item | Valor |
+|---|---|
+| Prefab | `Assets/Prefabs/AlgaQuePuxa.prefab`, criado por `DeepDiver > Inimigos > Montar alga que puxa` (`MontarAlgaQuePuxa`) |
+| Classe | `AlgaQuePuxa` (herda de `Peixe`) |
+| Configs | `ConfigAlgaQuePuxa.asset` (o puxão), `ConfigPeixeAlgaQuePuxa.asset` (a base de peixe, parada) e `VidaAlgaQuePuxa.asset` |
+| Quadro da arte | 32x40 px, com a base no meio de baixo (`Assets/Sprites/Personagens/alga-que-puxa.png`) |
+| Colisor do corpo | 0,875 x 0,75 unidade (14x12 px), do piso para cima. A raiz fica no piso |
+| Área do puxão | 1,25 de largura, centrada nela, e 2 de altura, do piso para cima |
+| Andares em que nasce | 1, 2, 3 e 4 da tela, só a partir do andar 5 da partida (`Andar Minimo` 5) |
+| Peso no sorteio | 4 |
+| Vivos ao mesmo tempo | 2 no máximo (`Limite De Vivos`) |
+
+Comportamento:
+
+- Fica parada no piso, balançando. Não nada e não ondula.
+- Um golpe no corpo a mata, como num peixe. Encostar nela não tira coração.
+- Quando o corpo do mergulhador entra na área do puxão, ela dá o bote: ele é puxado para o piso e até o x dela, e fica preso por 1 s depois de pôr os pés no chão (`Mergulhador.Prender`).
+- Preso, ele não nada, não atende gestos e a faca fica desligada: senão ele mataria a alga ao pousar. Os peixes continuam vindo, e esse é o perigo.
+- Ela segura com os tentáculos fechados por cima dele, desenhada na frente do mergulhador.
+- Depois de soltar, ela passa 1,5 s sem pegar ninguém (`Tempo De Recarga`), para dar tempo de sair.
+- Não pega quem está no meio de um piso. Quem acabou de dar a braçada, ainda todo no andar dela, é pego: a travessia é cancelada e ele fica no andar.
+- Nasce pelo sorteio de lugar seguro, como os peixes: nunca perto do mergulhador.
+- Na descida, a do andar 1 sai como os peixes. Se ela segurava o mergulhador, ele se solta sozinho quando o tempo acaba.
+- Com o jogo rodando, selecione a alga para ver a área do puxão no Scene: magenta solta, vermelha segurando.
 
 ## Valores de movimento (`ConfigPeixe`)
 
@@ -197,4 +224,4 @@ O `PosicionadorDePeixes` avisa no Console se a linha estiver incompleta.
 
 ## Planejado (não implementado)
 
-Inimigos previstos para sprints futuras, sem nenhum código hoje: alga, baiacu, enguia e tubarão.
+Inimigos previstos para sprints futuras, sem nenhum código hoje: baiacu, enguia e tubarão.

@@ -17,6 +17,7 @@ Arquivo: `Assets/Settings/ConfigFaseTeste.asset` (classe `ConfigFase`).
 | `PeixePassivo` | 14 | 1, 2, 3 e 4 | 0 | 0 | Chance do tipo em cada nascimento, contra a soma dos pesos dos tipos liberados (20 antes do andar 3, 25 depois), e onde ele pode nascer |
 | `PeixeAgressivo` | 6 | 3 e 4 | 0 | 0 | Idem |
 | `PeixeEspada` | 5 | 1, 2, 3 e 4 | 3 | 2 | Idem. Só a partir do andar 3 da partida e com no máximo 2 vivos. Com 0, sem andar mínimo e sem limite |
+| `AlgaQuePuxa` | 4 | 1, 2, 3 e 4 | 5 | 2 | Idem. Só a partir do andar 5 (soma dos pesos 29) |
 
 ### Ritmo e lugar
 
@@ -135,7 +136,7 @@ Mudou a velocidade vertical ou a folga? Teste a braçada e o pulo de novo.
 
 ## Vida
 
-Arquivos: `Assets/Settings/VidaMergulhador.asset`, `VidaPeixePassivo.asset`, `VidaPeixeAgressivo.asset` e `VidaPeixeEspada.asset` (classe `ConfigVida`).
+Arquivos: `Assets/Settings/VidaMergulhador.asset`, `VidaPeixePassivo.asset`, `VidaPeixeAgressivo.asset`, `VidaPeixeEspada.asset` e `VidaAlgaQuePuxa.asset` (classe `ConfigVida`). A alga tem os mesmos valores do peixe-espada.
 
 | Campo | Mergulhador | Peixe passivo | Peixe agressivo | Peixe-espada | O que muda no jogo |
 |---|---|---|---|---|---|
@@ -172,6 +173,17 @@ Arquivos: `Assets/Settings/ConfigPeixePassivo.asset`, `ConfigPeixeAgressivo.asse
 | `espacoNoAndarDoTopo` | 3,9 | 3,9 | 3,9 | Altura do andar 1 que ele usa, do chão para cima |
 | `faixaEvitada` | x 1,3, y 1,73 | x 1,39, y 1,82 | x 1,3, y 1,73 | Alturas do centro que ele nunca usa |
 | `folgaDaParede` | 0,45 | 0,55 | 1,25 | Distância entre o colisor e a parede em que ele vira. No espada, cobre o bico |
+
+## Alga que puxa
+
+Arquivo: `Assets/Settings/ConfigAlgaQuePuxa.asset` (classe `ConfigAlgaQuePuxa`). A base de peixe dela fica em `ConfigPeixeAlgaQuePuxa.asset`: `velocidade` 0, `ondulacao` 0, `meiaAlturaDoDesenho` 2,5 e `folgaDaParede` 0,5, que a mantém longe da parede ao nascer; o resto é igual ao passivo.
+
+| Campo | Valor | O que muda no jogo |
+|---|---|---|
+| `larguraDoAlcance` | 1,25 | Largura da área do puxão, centrada nela |
+| `alturaDoAlcance` | 2 | Altura da área do puxão, do piso para cima |
+| `tempoPreso` | 1 | Segundos que o mergulhador fica preso, contados com os pés no piso |
+| `tempoDeRecarga` | 1,5 | Segundos depois de soltar em que ela não pega ninguém. A ajustar no teste |
 
 ## Gestos
 

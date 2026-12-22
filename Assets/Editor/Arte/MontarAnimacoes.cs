@@ -42,6 +42,7 @@ namespace DeepDiver.EditorTools
             MontarPeixe("PeixePassivo", CriarClips("peixe-passivo", "PeixePassivo"));
             MontarPeixe("PeixeAgressivo", CriarClips("peixe-agressivo", "PeixeAgressivo"));
             MontarPeixe("PeixeEspada", CriarClips("peixe-espada", "PeixeEspada"));
+            MontarAlga(CriarClips("alga-que-puxa", "AlgaQuePuxa"));
             AssetDatabase.SaveAssets();
             Debug.Log("[DeepDiver] Animações montadas.");
         }
@@ -117,6 +118,36 @@ namespace DeepDiver.EditorTools
             nadando.motion = clips["nadando"];
             maquina.AddState("Dano").motion = clips["dano"];
             maquina.defaultState = nadando;
+        }
+
+        // Repouso até o Puxando ligar: o bote toca uma vez e fica segurando até ele desligar. O EfeitoDeDerrota
+        // começa direto no Dano.
+        private static void MontarAlga(Dictionary<string, AnimationClip> clips)
+        {
+            const string nome = "AlgaQuePuxa";
+            string caminho = $"{Pasta}/{nome}/{nome}.controller";
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(caminho) != null)
+            {
+                return;
+            }
+            AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(caminho);
+            controller.AddParameter("Puxando", AnimatorControllerParameterType.Bool);
+            AnimatorStateMachine maquina = controller.layers[0].stateMachine;
+            AnimatorState Estado(string estado, string clip)
+            {
+                AnimatorState novo = maquina.AddState(estado);
+                novo.motion = clips[clip];
+                return novo;
+            }
+            AnimatorState repouso = Estado("Repouso", "repouso");
+            AnimatorState bote = Estado("Bote", "bote");
+            AnimatorState segurando = Estado("Segurando", "segurando");
+            Estado("Dano", "dano");
+            maquina.defaultState = repouso;
+            Configurar(repouso.AddTransition(bote), false).AddCondition(AnimatorConditionMode.If, 0f, "Puxando");
+            Configurar(bote.AddTransition(segurando), true).AddCondition(AnimatorConditionMode.If, 0f, "Puxando");
+            Configurar(bote.AddTransition(repouso), false).AddCondition(AnimatorConditionMode.IfNot, 0f, "Puxando");
+            Configurar(segurando.AddTransition(repouso), false).AddCondition(AnimatorConditionMode.IfNot, 0f, "Puxando");
         }
 
         // Pixel art troca de quadro na hora, sem misturar duas animações.
