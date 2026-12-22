@@ -5,7 +5,7 @@ De onde vem a arte e o som do jogo, como gerar de novo e como levar para a Unity
 ## Unidade e medidas
 
 - 16 pixels da arte por unidade da Unity. As medidas desta página são nessa escala, que chamamos de pixels do jogo.
-- Exceção: o mergulhador e a faca têm 2 pixels da imagem para cada pixel do jogo e são importados com Pixels Per Unit 32. Ocupam no mundo o mesmo lugar que ocupariam a 16. As poses são montadas a 6 (96 por unidade) e reduzidas no fim pelo `empacotar.py`: a 96 o mergulhador destoava do resto. A Sprint 16 leva o resto da arte para 32.
+- Exceção: o mergulhador e a faca têm 2 pixels da imagem para cada pixel do jogo e são importados com Pixels Per Unit 32. Ocupam no mundo o mesmo lugar que ocupariam a 16. As poses são montadas a 6 (96 por unidade) e reduzidas no fim pelo `empacotar.py`: a 96 o mergulhador destoava do resto. O resto da arte continua a 16; levar tudo para 32 foi pausado (Melhorias futuras, DIVE-107 a 111).
 - Sprites com Pixels Per Unit 16 (32 no mergulhador e na faca), Filter Mode Point, sem compressão, sem mipmap e malha Full Rect. Quem aplica é o **DeepDiver > Arte > Configurar importação**.
 - A área da fase tem 176x320 pixels da arte (11 x 20 unidades). Os 40 pixels de cima são a faixa do HUD.
 - O andar 1 tem 80 pixels livres (5 unidades). Os andares 2 a 4 têm 56 (3,5 unidades). Cada piso tem 8 pixels. De um chão ao outro são 64 pixels (4 unidades).
