@@ -60,8 +60,10 @@ def centro(T, q, x, y, lado=1): por(T, q if lado > 0 else espelho(q), x - len(q[
 
 # ---- pranchas
 def prancha():
-    E, W, H = 6, 42, 34; larg = 6 * W * E + 24; bloco = 2 * H * E + 50
-    T = tela(larg, 4 * bloco + 12, PAINEL); verde = hx("#a6dc6a"); r = 0
+    # cada casa cabe o maior quadro com folga; duas linhas (nado e derrota) por peixe
+    E = 6; W = max(f["quadro"][0] for f in PEIXES.values()) + 2; H = max(f["quadro"][1] for f in PEIXES.values()) + 10
+    larg = 6 * W * E + 24; bloco = 2 * H * E + 50
+    T = tela(larg, 2 * len(PEIXES) * bloco + 12, PAINEL); verde = hx("#a6dc6a"); r = 0
     for nome in PEIXES:
         for rot, qs, fps in (("NADANDO", NADO[nome], PEIXES[nome]["fps"]), ("DERROTA", QUEDA[nome], 10)):
             y = 12 + r * bloco; r += 1
@@ -116,8 +118,9 @@ def conferir():
     compacto = re.sub(r"\s", "", open(f"{AQUI}/animacoes.json", encoding="utf-8").read())
     for nome, f in PEIXES.items():
         g = TEXTO_NADO[nome][0]; x0, y0, x1, y1 = caixa_de(g)
-        alvo = open(f"{ARTE}/proporcao/{f['aprovado']}.txt", encoding="utf-8").read().split("grade:\n")[1].split()
-        ok(f"{nome}: nado 0 é a pose aprovada", [l[x0:x1 + 1] for l in g[y0:y1 + 1]] == alvo)
+        if f["aprovado"]:                                    # o peixe-espada nasceu aqui, sem amostra em proporcao/
+            alvo = open(f"{ARTE}/proporcao/{f['aprovado']}.txt", encoding="utf-8").read().split("grade:\n")[1].split()
+            ok(f"{nome}: nado 0 é a pose aprovada", [l[x0:x1 + 1] for l in g[y0:y1 + 1]] == alvo)
         w, h = f["quadro"]; cx, cy, cw, ch = f["colisor"]
         ok(f"{nome}: colisor no centro", cx + cw / 2 == w / 2 and cy + ch / 2 == h / 2, f"{cw}x{ch} em {cx},{cy}, quadro {w}x{h}")
         ok(f"{nome}: até 16 cores", len(lista_cores(FOLHA[nome])) <= 16, str(len(lista_cores(FOLHA[nome]))))
