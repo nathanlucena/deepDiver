@@ -1,0 +1,48 @@
+{
+ "tubarao": {
+  "quadro": [
+   96,
+   40
+  ],
+  "ancora_px": [
+   48,
+   20
+  ],
+  "animacoes": {
+   "nadando": {
+    "fps": 12,
+    "repete": true,
+    "quadros": [
+     0,
+     1,
+     2,
+     3
+    ]
+   }
+  }
+ },
+ "rosto-do-tubarao": {
+  "quadro": [
+   48,
+   40
+  ],
+  "ancora_px": [
+   0,
+   20
+  ],
+  "animacoes": {
+   "aviso": {
+    "fps": 6,
+    "repete": true,
+    "quadros": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  }
+ }
+}
