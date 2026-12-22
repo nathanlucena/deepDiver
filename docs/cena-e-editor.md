@@ -35,6 +35,8 @@ Todos ficam em `Assets/Editor`, no namespace `DeepDiver.EditorTools`. Cada um po
 | DeepDiver > Cena > Ligar bolhas de oxigênio | `DeepDiver.EditorTools.LigarBolhas.LigarNaFaseTeste` | Monta o prefab `BolhaDeOxigenio` e põe o `SoltadorDeBolhas` no `GerenciadorDaFase` |
 | DeepDiver > Cena > Ligar coração e pérola dupla | `DeepDiver.EditorTools.LigarDrops.LigarNaFaseTeste` | Monta o prefab `Coracao`, cria a `ConfigDrops` se ela não existir e põe o `DropsDaFase` no objeto do `Combo` |
 | DeepDiver > Cena > Ligar cartas do baú | `DeepDiver.EditorTools.LigarCartas.LigarNaFaseTeste` | Cria a `ConfigCartas` se ela não existir, põe a `ConchaIma` e a `BolhaEscudo` no prefab do mergulhador e põe as `CartasDaPartida` e os `EfeitosDasCartas` no objeto do `GerenciadorDaFase`, ligados à vida do mergulhador, à `Arma`, à `Respiracao` e ao `DropsDaFase` |
+| DeepDiver > Cena > Ligar escuridão por ciclo | `DeepDiver.EditorTools.LigarVisao.LigarNaFaseTeste` | Cria a `ConfigVisao` se ela não existir, põe o `VeuDaVisao` na câmera (filho `VeuDaVisao`, com os véus `Escuro` e `Turvo`) e o `AcimaDoVeu` nos prefabs do mergulhador, da alga que puxa, do tubarão e do aviso de peixe (sempre) e do baiacu e da enguia (no aviso e no ataque) |
+| DeepDiver > Cena > Conferir escuridão por ciclo | `DeepDiver.EditorTools.LigarVisao.Conferir` | Confere os degraus, os tetos e os redutores e escreve `ok` ou `FALHA` no Console, com o prefixo `[Visao]`. Não mexe na cena |
 | DeepDiver > Cartas > Conferir sorteio | `DeepDiver.EditorTools.LigarCartas.Conferir` | Testa as regras do sorteio com mil sorteios por caso e os números das seis cartas e escreve `ok` ou `FALHA` no Console, com o prefixo `[Cartas]`. Não mexe na cena |
 | DeepDiver > Cena > Ligar aviso de falta de ar | `DeepDiver.EditorTools.LigarFaltaDeAr.LigarNaFaseTeste` | Põe no prefab do mergulhador o `Mergulhador.mat`, as bolhinhas da cabeça e o `AvisoDeFaltaDeAr`, e liga o aviso na cena. A cor, as forças e o ritmo ficam como estão no Inspector |
 | DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas `Hud`, a área segura, o combo, a vida, o oxigênio, os peixes e as pérolas. Reaproveita os objetos que já existem |
@@ -53,7 +55,7 @@ Quando precisar rodar vários, siga esta ordem:
 3. **Cenário**: Montar andares e paredes, depois Montar fundo.
 4. **Baú**: Montar navio e baú.
 5. **Regras**: Ligar profundidade e descida (depois dos passos 3 e 4), Ligar respiração.
-6. **Itens e aviso**: Ligar bolhas de oxigênio, Ligar coração e pérola dupla, Ligar cartas do baú, Ligar aviso de falta de ar (depois de Configurar importação e de Ligar respiração).
+6. **Itens e aviso**: Ligar bolhas de oxigênio, Ligar coração e pérola dupla, Ligar cartas do baú, Ligar aviso de falta de ar, Ligar escuridão por ciclo (depois de Configurar importação e de Ligar respiração).
 7. **Interface da fase**: Montar HUD (depois de Ligar profundidade e descida e Ligar respiração), depois Montar telas (depois de Ligar cartas do baú).
 8. **Praia**: Montar praia, depois Montar menu.
 

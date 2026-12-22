@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 9027069544051846641}
   - component: {fileID: 3244131581507379475}
   - component: {fileID: 8209965380448524650}
+  - component: {fileID: 4485432678051815165}
   m_Layer: 7
   m_Name: Tubarao
   m_TagString: Untagged
@@ -151,6 +152,22 @@ MonoBehaviour:
   presas:
     serializedVersion: 2
     m_Bits: 128
+--- !u!114 &4485432678051815165
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 389793549862982990}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 419a0058db45c6b4cad2fb3258c521be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.AcimaDoVeu
+  desenhos:
+  - {fileID: 3226547355332725012}
+  - {fileID: 3720682394764087110}
+  sempre: 1
 --- !u!1 &6999679529152260476
 GameObject:
   m_ObjectHideFlags: 0

@@ -282,6 +282,22 @@ Arquivos: `Assets/Settings/ConfiguracaoFaseTeste.asset` e `ConfiguracaoPraia.ass
 | `sobraEmbaixoEmPixels` | 80 (padrão do C#) | 40 | Desenho que existe embaixo da área. Em telas mais altas, a sobra além disto vai para cima |
 | `centro` | x 0, y 0 | x 0, y 0 | Centro da área no mundo |
 
+## Visão por ciclo
+
+Arquivo: `Assets/Settings/ConfigVisao.asset` (classe `ConfigVisao`). O degrau é o ciclo da profundidade: 0 nas profundidades 1 a 4, 1 nas 5 a 8, 2 nas 9 a 12. O desfoque do plano virou água turva: um véu claro que tira contraste sem borrar o pixel e sem custo no celular.
+
+| Campo | Valor | O que muda no jogo |
+|---|---|---|
+| `escuridaoPorDegrau` | 0,06 | Opacidade do véu escuro somada a cada degrau |
+| `tetoDaEscuridao` | 0,6 | A escuridão para aqui, no degrau 10 (profundidade 41) |
+| `corDaEscuridao` | #050814 | Cor do véu escuro |
+| `turvoPorDegrau` | 0,025 | Opacidade do véu claro somada a cada degrau |
+| `tetoDoTurvo` | 0,15 | O turvo para aqui, no degrau 6 |
+| `corDoTurvo` | #739EAD | Cor do véu claro |
+| `tempoDaTroca` | 0,6 | Segundos da passagem de um degrau ao outro, no tempo do jogo |
+
+Redutores da loja (DIVE-83, ainda sem uso): `VeuDaVisao.RedutorDaEscuridao` (lanterna) e `RedutorDoTurvo` (máscara) tiram 0,25, 0,5 ou 0,75 do véu.
+
 ## Valores fora de `Assets/Settings`
 
 Alguns números ficam em componentes da cena ou dos prefabs. Mudam no Inspector.

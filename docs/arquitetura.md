@@ -34,7 +34,7 @@ Como o código do DeepDiver está organizado e como as peças da fase se ligam. 
 
 | Namespace | Pasta | O que tem |
 |---|---|---|
-| `DeepDiver.Cenario` | `Cenario` | Estado da fase, profundidade e cota, descida, peixes nascendo, combo, respiração, bolhas de oxigênio, baú, drops e animações do fundo |
+| `DeepDiver.Cenario` | `Cenario` | Estado da fase, profundidade e cota, descida, peixes nascendo, combo, respiração, bolhas de oxigênio, baú, drops, animações do fundo e a visão por ciclo (`VeuDaVisao`, `AcimaDoVeu`) |
 | `DeepDiver.Jogador` | `Jogador` | `Mergulhador`, `ConfigMergulhador`, `AnimacaoMergulhador`, `BolhasMergulhador`, `AvisoDeFaltaDeAr` |
 | `DeepDiver.Peixes` | `Peixes` | `Peixe`, `PeixeAgressivo`, `ConfigPeixe`, `AlturasDeNado`, `EfeitoDeDerrota` |
 | `DeepDiver.Combate` | `Combate` | `Vida`, `ConfigVida`, `Arma`, `ConfigArma`, `Recarga`, `PreenchimentoDaArma`, `DanoAoEncostar` |
@@ -57,6 +57,7 @@ Todos ficam em `Assets/Settings`. Para criar outro, use **Create > DeepDiver > .
 |---|---|---|---|
 | `ConfigFase` | `ConfigFaseTeste` | Config dos peixes da fase | `PosicionadorDePeixes`, `ProfundidadeDaPartida`, `DescidaDosAndares`, `ChegadaAoBau` |
 | `ConfigRespiracao` | `ConfigRespiracao` | Config da respiração | `Respiracao`, `SoltadorDeBolhas`, `BolhaDeOxigenio` |
+| `ConfigVisao` | `ConfigVisao` | Escuridão e água turva por ciclo | `VeuDaVisao` |
 | `ConfigCombo` | `ConfigCombo` | Config do combo | `Combo`, `ComboNaTela`, `DropsDaFase` |
 | `ConfigDrops` | `ConfigDrops` | Config dos drops | `DropsDaFase`, `Coracao` |
 | `ConfigPerola` | `ConfigPerola` | Config da pérola | `Perola`, `Coracao` |
@@ -204,6 +205,10 @@ Cada peça só desenha: `VidaNaTela` ouve a `Vida`, `OxigenioNaTela` lê a `Resp
 ### Entrada (`InputGestos`)
 
 Lê o mapa `Jogo` de `Controles` e transforma o dedo ou o mouse em `AoTocar` e `AoDeslizar(Direcao)`. As setas imitam os deslizes e o espaço imita o toque. Com `Time.timeScale` em 0, nenhum gesto vale. O `Mergulhador` ouve só o `AoDeslizar`.
+
+### Visão por ciclo
+
+O `VeuDaVisao`, filho da câmera, ouve a `ProfundidadeDaPartida.AoMudar` e, quando o ciclo muda, passa em `TempoDaTroca` (no tempo do jogo) para o degrau novo. São dois quadrados brancos do tamanho da tela, com o material Sprite-Unlit (a luz 2D não os tinge): `Escuro` na ordem 16 e `Turvo` na 17. Todo o jogo fica de 15 para baixo; o HUD e as telas são Canvas em overlay e não escurecem. O `AcimaDoVeu` soma 20 à ordem dos desenhos de um prefab para ficar acima dos véus: sempre no mergulhador (a falta de ar avisa no próprio corpo), na alga que puxa (desenhada por cima dele), no tubarão e no aviso de peixe; o `Baiacu` e a `Enguia` ligam no aviso e no ataque e desligam ao voltar a nadar.
 
 ## Camadas e colisão 2D
 

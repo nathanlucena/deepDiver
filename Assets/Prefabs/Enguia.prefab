@@ -244,6 +244,7 @@ GameObject:
   - component: {fileID: 182612924113468799}
   - component: {fileID: 7905793332903100697}
   - component: {fileID: 1130630189671402726}
+  - component: {fileID: 772570682047329303}
   m_Layer: 7
   m_Name: Enguia
   m_TagString: Untagged
@@ -392,3 +393,19 @@ MonoBehaviour:
   configDaEnguia: {fileID: 11400000, guid: 289c5e1439aacff4a9b488e5ff19206a, type: 2}
   animador: {fileID: 2728692001385658255}
   raios: {fileID: 2074101832491658031}
+--- !u!114 &772570682047329303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6389758325407921990}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 419a0058db45c6b4cad2fb3258c521be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.AcimaDoVeu
+  desenhos:
+  - {fileID: 7984776982289215362}
+  - {fileID: 2074101832491658031}
+  sempre: 0
