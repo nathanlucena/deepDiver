@@ -1,0 +1,27 @@
+# lanterna-de-mao, lanterna nível 2, 16x16, luz de cima à esquerda
+paleta:
+. = transparente
+1 = #d98a3a ouro sombra
+2 = #f5c945 ouro
+3 = #fff0a0 ouro luz
+B = #c8f0f5 cristal
+W = #ffffff brilho
+d = #34345c borracha
+k = #1b1a33 contorno contorno
+grade:
+................
+................
+................
+.........kkk...3
+........k322k.3.
+.kkkkkkkk322Wk..
+k33d3d33k322Wk..
+k22d2d22k322Wk33
+k22d2d22k221Bk..
+k11d1d11k221Bk..
+.kkkkkkkk211Bk..
+........k111k.3.
+.........kkk...3
+................
+................
+................

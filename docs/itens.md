@@ -118,6 +118,21 @@ Cada baú oferece até 3 cartas do mar, e o jogador escolhe uma. Uma carta repet
   - Concha Ímã: `ConchaIma`, na raiz do prefab do mergulhador. A cada passo, as pérolas a até o raio (em alturas do corpo, da borda do corpo até o meio da pérola) vão até ele a 10 unidades por segundo (`Velocidade Do Ima`). No V, o raio é metade da largura da tela. Os corações não vêm.
   - Bolha Escudo: `BolhaEscudo`, no filho `BolhaEscudo` do prefab, 4 px acima do meio do corpo. Pronta, ela barra o próximo golpe de qualquer inimigo (peixe, choque da enguia, baiacu, tubarão; decidido em 22/12/2026) pela porta `Vida.Bloqueio`, estoura e volta depois da recarga do nível. A falta de ar passa. Depois de barrar, o mergulhador fica invulnerável pelo tempo de um golpe, sem piscar. Os valores de cada nível estão em [balanceamento.md](balanceamento.md#cartas-do-baú).
 
+## Itens da loja
+
+A loja permanente vende 6 itens em 3 níveis, comprados com pérolas (DIVE-83 e 84). Ícones em `Assets/Sprites/Telas/itens-da-loja.png` (DIVE-81, aprovados em 22/12/2026):
+
+| Item | Nível 1 | Nível 2 | Nível 3 |
+|---|---|---|---|
+| Roupa | Roupa de Lona | Neoprene | Traje Abissal |
+| Respirador | Snorkel | Cilindro de Ar | Pulmão de Coral |
+| Máscara | Máscara Embaçada | Máscara de Vidro | Máscara de Cristal |
+| Lanterna | Vela no Pote | Lanterna de Mão | Farol Abissal |
+| Arpão | Arpão de Madeira | Arpão de Ferro | Tridente de Netuno |
+| Pés de pato | Pé de Pato Remendado | Nadadeira de Competição | Nadadeira de Arraia |
+
+A máscara e a lanterna reduzem a água turva e a escuridão em 25%, 50% e 75% (`VeuDaVisao.RedutorDoTurvo` e `RedutorDaEscuridao`). Os efeitos dos outros itens chegam com o DIVE-83.
+
 ## Como criar um item novo
 
 O caminho mais curto é um item que o peixe solta e que é pego ao encostar, como a pérola e o coração.

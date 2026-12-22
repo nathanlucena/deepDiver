@@ -56,6 +56,8 @@ No Windows, se o `python` abrir a Microsoft Store, use o caminho completo do int
 | `pixel-art/praia/praia.py` | Camadas da praia e o `pecas/praia.json`, lido pelo **Montar praia** | `pixel-art/praia/pecas` |
 | `pixel-art/navio/navio.py` | Navio, baú e o `pecas/navio.json`, lido pelo **Montar navio e baú** | `pixel-art/navio/pecas` |
 | `pixel-art/drops/drops.py` | Bolha grande, estouro da bolha, coração de drop e bolhinhas da falta de ar | A própria pasta |
+| `pixel-art/cartas/cartas.py` | Ícones das seis cartas do baú e a bolha do escudo | A própria pasta |
+| `pixel-art/loja/loja.py` | Os 18 ícones da loja, 16x16: 6 itens em linhas (roupa, respirador, máscara, lanterna, arpão, pés de pato) e 3 níveis em colunas, com a prancha de conferência. O `personagens.py` copia a folha para `Assets/Sprites/Telas/itens-da-loja.png`; o quadro do item i no nível n é i × 3 + n − 1 | A própria pasta |
 
 Os scripts que gravam na própria pasta não tocam em `Assets`. Depois deles, rode o `cenario.py` ou o `personagens.py`, que levam as peças para `Assets/Sprites`.
 

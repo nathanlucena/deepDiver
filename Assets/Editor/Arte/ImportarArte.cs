@@ -114,6 +114,8 @@ namespace DeepDiver.EditorTools
             new Folha("Personagens/rosto-do-tubarao", 32, SpriteAlignment.LeftCenter),
             new Folha("Personagens/escudo-da-bolha", 40),
             new Folha("Telas/icones-das-cartas", 16),
+            // 6 itens em linhas, 3 níveis em colunas: o quadro do item i no nível n é i * 3 + n - 1 (DIVE-81).
+            new Folha("Telas/itens-da-loja", 16, altura: 16),
             new Folha("Coletaveis/perola"),
             new Folha("Coletaveis/bolha-grande-folha", 20),
             new Folha("Coletaveis/bolha-estouro-folha", 32),

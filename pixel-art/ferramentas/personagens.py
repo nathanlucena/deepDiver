@@ -14,6 +14,7 @@ SAIDA = pasta("Sprites", "Personagens")
 PROTAGONISTA, PEIXES, ALGA, BAIACU, ENGUIA, TUBARAO = (f"{R}/mergulhador/base/jogo", f"{R}/peixes", f"{R}/alga",
                                                       f"{R}/baiacu", f"{R}/enguia", f"{R}/tubarao")
 CARTAS = f"{R}/cartas"
+LOJA = f"{R}/loja"
 
 for origem, destino in ((f"{PROTAGONISTA}/mergulhador.png", "mergulhador"), (f"{PROTAGONISTA}/mergulhador-praia.png", "mergulhador-praia"), (f"{PROTAGONISTA}/faca.png", "faca"),
                         (f"{PEIXES}/peixe-passivo-folha.png", "peixe-passivo"), (f"{PEIXES}/peixe-agressivo-folha.png", "peixe-agressivo"),
@@ -25,6 +26,8 @@ for origem, destino in ((f"{PROTAGONISTA}/mergulhador.png", "mergulhador"), (f"{
                         (f"{CARTAS}/escudo-folha.png", "escudo-da-bolha")):
     shutil.copyfile(origem, f"{SAIDA}/{destino}.png")
 shutil.copyfile(f"{CARTAS}/icones-folha.png", f"{pasta('Sprites', 'Telas')}/icones-das-cartas.png")
+# Os itens da loja (DIVE-81): 6 linhas (roupa, respirador, máscara, lanterna, arpão, pés de pato) x 3 níveis.
+shutil.copyfile(f"{LOJA}/itens-folha.png", f"{pasta('Sprites', 'Telas')}/itens-da-loja.png")
 
 dados = lambda p: json.load(open(f"{p}/animacoes.json", encoding="utf-8"))
 peixes = dados(PEIXES)

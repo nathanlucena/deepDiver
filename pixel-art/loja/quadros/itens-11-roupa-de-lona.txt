@@ -1,0 +1,26 @@
+# roupa-de-lona, roupa nível 1, 16x16, luz de cima à esquerda
+paleta:
+. = transparente
+A = #6e2130 madeira escura
+M = #8a4a30 madeira
+Y = #f9e6a6 lona luz
+k = #1b1a33 contorno contorno
+u = #b87f4c lona sombra, madeira luz
+y = #e3b96c lona
+grade:
+................
+...kkkk..kkkk...
+..kYYYykkyyyyk..
+.kYYyyyyyyyyyuk.
+kYykYyyyyyyukyuk
+kYykYyyyAMAukyuk
+kYykYyyyMMMukyuk
+kyukyyyyAMAukyuk
+kyukyyyyyyyukuuk
+kuukyyyyyyuukuuk
+.kkkyyukkyuukkk.
+...kMMukkyuuk...
+...kMMukkyuuk...
+...kuuukkuuuk...
+....kkk..kkk....
+................
