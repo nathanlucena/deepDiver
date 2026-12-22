@@ -14,14 +14,15 @@ Arquivo: `Assets/Settings/ConfigFaseTeste.asset` (classe `ConfigFase`).
 
 | Tipo | `peso` | `andares` | `andarMinimo` | `limiteDeVivos` | O que muda |
 |---|---|---|---|---|---|
-| `PeixePassivo` | 14 | 1, 2, 3 e 4 | 0 | 0 | Chance do tipo em cada nascimento, contra a soma dos pesos dos tipos liberados (37, com todos liberados desde o andar 1), e onde ele pode nascer |
+| `PeixePassivo` | 14 | 1, 2, 3 e 4 | 0 | 0 | Chance do tipo em cada nascimento, contra a soma dos pesos dos tipos liberados (40, com todos liberados desde o andar 1), e onde ele pode nascer |
 | `PeixeAgressivo` | 6 | 3 e 4 | 0 | 0 | Idem |
 | `PeixeEspada` | 5 | 1, 2, 3 e 4 | 1 | 0 | Idem. `andarMinimo` 0 ou 1 é desde o começo; `limiteDeVivos` 0 é sem limite próprio |
 | `AlgaQuePuxa` | 4 | 1, 2, 3 e 4 | 1 | 0 | Idem |
 | `Baiacu` | 4 | 2 e 3 | 1 | 0 | Idem. Só nos dois andares do meio |
 | `Enguia` | 4 | 1, 2, 3 e 4 | 1 | 1 | Idem. No máximo uma viva |
+| `Tubarao` | 3 | 1, 2, 3 e 4 | 1 | 1 | Idem. Um por vez. Nasce sem as bolhas: o rosto dele é o aviso |
 
-Desde 22/12/2026, o peixe-espada, a alga, o baiacu e a enguia nascem desde o andar 1, para testar os inimigos novos. O plano é voltar a 3, 5, 7 e 9 depois dos testes.
+Desde 22/12/2026, o peixe-espada, a alga, o baiacu, a enguia e o tubarão nascem desde o andar 1, para testar os inimigos novos. O plano é voltar a 3, 5, 7, 9 e 11 depois dos testes.
 
 ### Ritmo e lugar
 
@@ -140,7 +141,7 @@ Mudou a velocidade vertical ou a folga? Teste a braçada e o pulo de novo.
 
 ## Vida
 
-Arquivos: `Assets/Settings/VidaMergulhador.asset`, `VidaPeixePassivo.asset`, `VidaPeixeAgressivo.asset`, `VidaPeixeEspada.asset`, `VidaAlgaQuePuxa.asset`, `VidaBaiacu.asset` e `VidaEnguia.asset` (classe `ConfigVida`). A alga, o baiacu e a enguia têm os mesmos valores do peixe-espada.
+Arquivos: `Assets/Settings/VidaMergulhador.asset`, `VidaPeixePassivo.asset`, `VidaPeixeAgressivo.asset`, `VidaPeixeEspada.asset`, `VidaAlgaQuePuxa.asset`, `VidaBaiacu.asset`, `VidaEnguia.asset` e `VidaTubarao.asset` (classe `ConfigVida`). A alga, o baiacu e a enguia têm os mesmos valores do peixe-espada. O tubarão tem os do passivo, mas fica imune o tempo todo.
 
 | Campo | Mergulhador | Peixe passivo | Peixe agressivo | Peixe-espada | O que muda no jogo |
 |---|---|---|---|---|---|
@@ -213,6 +214,19 @@ Arquivo: `Assets/Settings/ConfigEnguia.asset` (classe `ConfigEnguia`). A base de
 | `tempoDeAviso` | 1,5 | Segundos de faíscas, parada, antes do choque. É o tempo de fugir |
 | `tempoDeChoque` | 1,5 | Segundos dos raios no andar. Tira 1 coração uma vez só |
 | `alturaDoChoque` | 3,5 | Altura dos raios, em unidades, do chão do andar para cima. 3,5 é o espaço livre dos andares 2 a 4 |
+
+## Tubarão
+
+Arquivo: `Assets/Settings/ConfigTubarao.asset` (classe `ConfigTubarao`). A base de peixe dele fica em `ConfigPeixeTubarao.asset`: `meiaAlturaDoDesenho` 0,875 e `ondulacao` 0; a velocidade de lá não é usada.
+
+| Campo | Valor | O que muda no jogo |
+|---|---|---|
+| `tempoDeAviso` | 1 | Segundos do rosto na parede antes da passagem. É o tempo de sair da faixa |
+| `tempoDaPassagem` | 1 | Segundos para ir de fora a fora. A velocidade sai daqui |
+| `folgaForaDaTela` | 1 | Unidades além da parede, depois do próprio comprimento, onde ele começa e termina |
+| `alturaDoAndar` | 3,5 | Espaço dividido em metade de cima e de baixo. A passagem fica a 0,875 ou a 2,625 do chão |
+
+O intervalo entre os ataques é o mesmo dos outros nascimentos e depende do peso 3 no sorteio. Ajuste o peso ou o `limiteDeVivos` na `ConfigFaseTeste` se ele vier demais ou de menos.
 
 ## Gestos
 

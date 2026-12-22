@@ -84,12 +84,14 @@ namespace DeepDiver.Cenario
         {
             fase.AoPeixeNascer += ContarPeixe;
             fase.AoPeixeMorrer += DescontarPeixe;
+            fase.AoPeixeSair += DescontarPeixe;
         }
 
         private void OnDisable()
         {
             fase.AoPeixeNascer -= ContarPeixe;
             fase.AoPeixeMorrer -= DescontarPeixe;
+            fase.AoPeixeSair -= DescontarPeixe;
         }
 
         private void Start()
@@ -152,6 +154,13 @@ namespace DeepDiver.Cenario
             if (!SortearPeixe(config.TempoDeAviso, longe))
             {
                 proximoAviso = Time.time + TempoEntreTentativas;
+                return;
+            }
+            if (lugar.Tipo.VemDeFora)
+            {
+                // Quem entra pela borda tem o próprio aviso: nasce já, sem as bolhas.
+                Criar(grupoSorteado);
+                MarcarProximoAviso();
                 return;
             }
             grupoEmAviso = grupoSorteado;

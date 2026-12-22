@@ -30,6 +30,12 @@ namespace DeepDiver.Cenario
         /// <summary>Dispara quando um peixe desta fase morre.</summary>
         public event Action<Peixe> AoPeixeMorrer;
 
+        /// <summary>
+        /// Dispara quando um peixe sai do jogo sem morrer, como o tubarão que terminou de passar e quem ele pegou. Não
+        /// conta para a cota, o combo nem os drops: só quem conta os vivos ouve.
+        /// </summary>
+        public event Action<Peixe> AoPeixeSair;
+
         /// <summary>Pérolas pegas desde que a fase começou.</summary>
         public PerolasDaFase Perolas { get; } = new PerolasDaFase();
 
@@ -97,6 +103,12 @@ namespace DeepDiver.Cenario
         public void AvisarNascimento(Peixe peixe)
         {
             AoPeixeNascer?.Invoke(peixe);
+        }
+
+        /// <summary>O peixe chama ao sair do jogo sem morrer (Peixe.Sair).</summary>
+        public void AvisarSaida(Peixe peixe)
+        {
+            AoPeixeSair?.Invoke(peixe);
         }
 
         /// <summary>O peixe chama ao morrer.</summary>

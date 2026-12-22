@@ -95,6 +95,12 @@ namespace DeepDiver.Peixes
         /// <summary>1 = virado para a direita, -1 = virado para a esquerda.</summary>
         public int Sentido => sentido;
 
+        /// <summary>
+        /// Verdadeiro para quem entra pela borda da tela, como o tubarão: nasce sem as bolhas de aviso, sem a
+        /// conta de lugar seguro e sem o máximo por andar, porque o lugar sorteado só dá o andar e a altura.
+        /// </summary>
+        public virtual bool VemDeFora => false;
+
         protected Rigidbody2D Corpo { get; private set; }
         protected Fase Fase { get; private set; }
         protected Mergulhador Mergulhador { get; private set; }
@@ -173,6 +179,18 @@ namespace DeepDiver.Peixes
                 dano.enabled = false;
             }
             AoRetirar();
+        }
+
+        /// <summary>
+        /// Tira o peixe do jogo e o apaga, sem ele morrer: não solta pérola e não conta para a cota, o combo nem os
+        /// drops. A Fase avisa quem conta os vivos. É como o tubarão some e como some quem ele pega.
+        /// </summary>
+        public void Sair()
+        {
+            Retirar();
+            gameObject.SetActive(false);
+            Destroy(gameObject);
+            Fase.AvisarSaida(this);
         }
 
         /// <summary>Para quem herda desligar o que é só dele ao ser retirado, como o choque da enguia.</summary>

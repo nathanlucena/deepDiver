@@ -46,6 +46,8 @@ namespace DeepDiver.EditorTools
             MontarBaiacu(CriarClips("baiacu", "Baiacu"));
             MontarEnguia(CriarClips("enguia", "Enguia"));
             MontarLaco("ChoqueDaEnguia", CriarClips("choque-da-enguia", "ChoqueDaEnguia")["choque"]);
+            MontarLaco("Tubarao", CriarClips("tubarao", "Tubarao")["nadando"]);
+            MontarLaco("RostoDoTubarao", CriarClips("rosto-do-tubarao", "RostoDoTubarao")["aviso"]);
             AssetDatabase.SaveAssets();
             Debug.Log("[DeepDiver] Animações montadas.");
         }

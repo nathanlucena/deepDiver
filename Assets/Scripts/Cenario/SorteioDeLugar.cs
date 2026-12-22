@@ -73,13 +73,19 @@ namespace DeepDiver.Cenario
                 int outro = Random.Range(i, andares.Length);
                 (andares[i], andares[outro]) = (andares[outro], andares[i]);
                 int andar = andares[i];
-                if (ListarAlturas(andar) >= config.MaximoPorAndar)
+                if (ListarAlturas(andar) >= config.MaximoPorAndar && !tipo.VemDeFora)
                 {
                     continue;
                 }
 
                 float altura = tipo.SortearAltura(fase, andar, alturasOcupadas, config.DiferencaDeAltura);
                 float y = fase.AlturaDoAndar(andar) + altura;
+                if (tipo.VemDeFora)
+                {
+                    // Ele mesmo vai para a borda: daqui só valem o andar e a altura.
+                    lugar = new LugarDeNascimento(tipo, andar, altura, new Vector2(0f, y));
+                    return true;
+                }
                 float folga = tipo.Tamanho.x * 0.5f + tipo.FolgaDaParede;
                 for (int j = 0; j < TentativasPorAndar; j++)
                 {
