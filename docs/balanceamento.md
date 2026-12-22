@@ -211,7 +211,7 @@ Arquivo: `Assets/Settings/ConfigEnguia.asset` (classe `ConfigEnguia`). A base de
 |---|---|---|
 | `tempoNadando` | 5 | Segundos nadando entre um choque e o aviso seguinte |
 | `tempoDeAviso` | 1,5 | Segundos de faíscas, parada, antes do choque. É o tempo de fugir |
-| `tempoDeChoque` | 1 | Segundos dos raios no andar. Tira 1 coração uma vez só |
+| `tempoDeChoque` | 1,5 | Segundos dos raios no andar. Tira 1 coração uma vez só |
 | `alturaDoChoque` | 3,5 | Altura dos raios, em unidades, do chão do andar para cima. 3,5 é o espaço livre dos andares 2 a 4 |
 
 ## Gestos

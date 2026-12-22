@@ -140,7 +140,7 @@ Comportamento:
 
 Comportamento:
 
-- Ciclo sem fim: nada por 5 s, para e solta faíscas amarelas por 1,5 s, e dá o choque por 1 s. Nasce nadando, com os 5 s inteiros.
+- Ciclo sem fim: nada por 5 s, para e solta faíscas amarelas por 1,5 s, e dá o choque por 1,5 s. Nasce nadando, com os 5 s inteiros.
 - No choque, raios azuis e brancos tomam o andar dela inteiro, de parede a parede e do chão ao piso de cima. No andar 1, que é mais alto, cobrem os 3,5 de baixo. O fundo não é preenchido, para não virar clarão.
 - O choque tira 1 coração uma vez só de quem estiver no andar dela, contado pelo centro do corpo do mergulhador. Não passa para os andares vizinhos. Se ele estava invulnerável no começo, leva quando a proteção acabar, ainda dentro do choque.
 - Para fugir: trocar de andar no aviso, ou matá-la. Um golpe a mata a qualquer momento, e o aviso e o choque acabam junto, porque os raios são filhos dela.

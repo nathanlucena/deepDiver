@@ -12,7 +12,7 @@ namespace DeepDiver.Peixes
         [SerializeField, Min(0f)] private float tempoDeAviso = 1.5f;
 
         [Tooltip("Segundos do choque no andar. Tira 1 coração uma vez só, de quem estiver no andar.")]
-        [SerializeField, Min(0.1f)] private float tempoDeChoque = 1f;
+        [SerializeField, Min(0.1f)] private float tempoDeChoque = 1.5f;
 
         [Tooltip("Altura dos raios do choque, em unidades, do chão do andar para cima. O desenho tem 3,5, o espaço " +
                  "livre dos andares 2 a 4: assim os raios vão do chão ao piso de cima.")]

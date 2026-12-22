@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Peixes.ConfigEnguia
   tempoNadando: 5
   tempoDeAviso: 1.5
-  tempoDeChoque: 1
+  tempoDeChoque: 1.5
   alturaDoChoque: 3.5
