@@ -183,6 +183,7 @@ namespace DeepDiver.EditorTools
             new Folha("Telas/titulo-que-pena"),
             new Folha("Telas/frase-derrota-a"),
             new Folha("Telas/texto-recomecar-escuro"),
+            new Folha("Telas/titulo-tesouro"),
         };
 
         [MenuItem("DeepDiver/Arte/Configurar importação")]
@@ -191,6 +192,11 @@ namespace DeepDiver.EditorTools
             foreach (Folha folha in Folhas)
             {
                 ImportarSprite(folha);
+            }
+            // As peças da escolha das cartas do baú (DIVE-77), uma imagem cada: nomes, efeitos e níveis.
+            foreach (string caminho in Directory.GetFiles($"{PastaSprites}/Telas", "carta-*.png"))
+            {
+                ImportarSprite(new Folha($"Telas/{Path.GetFileNameWithoutExtension(caminho)}"));
             }
             foreach (string pasta in PastasComAtlas)
             {

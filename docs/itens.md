@@ -108,6 +108,7 @@ Cada baú oferece até 3 cartas do mar, e o jogador escolhe uma. Uma carta repet
 - O teto do baú é a profundidade cumprida ÷ 4: o baú da 4 oferece até o nível I, o da 8 até o II, e o da 20 em diante até o V.
 - Cada carta oferecida mostra o próximo nível do jogador: carta nova é I, repetida é o nível atual + 1. Só entra a carta cujo próximo nível cabe no teto, e a carta em V sai do sorteio.
 - As cartas oferecidas são sempre diferentes. Com menos de 3 possíveis, vêm as que houver.
+- Ao abrir o baú: as pérolas são guardadas, o oxigênio enche, o tempo para (`GerenciadorDaFase.ComecarEscolha`) e a `TelaDasCartas` mostra as sorteadas. Tocar numa carta sobe o nível dela e fecha a tela; o tempo volta no `TerminarEscolha`, e só então o navio sai. A pausa e o voltar do Android não abrem por cima. Sem carta possível, o baú só guarda as pérolas.
 - Quem aplica cada carta ouve `CartasDaPartida.AoEscolher` ou lê `Nivel(tipo)`. Os valores de cada nível estão em [balanceamento.md](balanceamento.md#cartas-do-baú).
 
 ## Como criar um item novo

@@ -1,4 +1,6 @@
+using System.IO;
 using DeepDiver.Audio;
+using DeepDiver.Cartas;
 using DeepDiver.Cenario;
 using DeepDiver.Hud;
 using DeepDiver.Interface;
@@ -14,7 +16,8 @@ namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Monta na fase de teste as telas por cima do jogo, pelas medidas do telas.json: a pausa e o botão dela no
-    /// HUD (DIVE-40), a vitória (DIVE-37), a derrota (DIVE-38) e a cortina que leva para fora da fase. Reaproveita os objetos que já existem e não mexe no
+    /// HUD (DIVE-40), a vitória (DIVE-37), a derrota (DIVE-38), a escolha das cartas do baú (DIVE-77, pelo
+    /// cartas.json) e a cortina que leva para fora da fase. Reaproveita os objetos que já existem e não mexe no
     /// que não é dele.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.MontarTelas.MontarNaFaseTeste
@@ -48,12 +51,13 @@ namespace DeepDiver.EditorTools
             var gerenciador = Object.FindAnyObjectByType<GerenciadorDaFase>();
             var fase = Object.FindAnyObjectByType<Fase>();
             var som = Object.FindAnyObjectByType<SaidaDeSom>();
+            var cartas = Object.FindAnyObjectByType<CartasDaPartida>();
             GameObject hud = GameObject.Find("Hud");
             RectTransform area = hud != null ? hud.transform.Find("AreaSegura") as RectTransform : null;
-            if (gerenciador == null || fase == null || som == null || area == null)
+            if (gerenciador == null || fase == null || som == null || area == null || cartas == null)
             {
-                Debug.LogError("[DeepDiver] Faltou o GerenciadorDaFase, a Fase, a SaidaDeSom ou o HUD na cena. " +
-                               "Monte o HUD antes. Nada foi alterado.");
+                Debug.LogError("[DeepDiver] Faltou o GerenciadorDaFase, a Fase, a SaidaDeSom, as CartasDaPartida ou " +
+                               "o HUD na cena. Monte o HUD e ligue as cartas antes. Nada foi alterado.");
                 return;
             }
             DadosDasTelas dados = DadosDasTelas.Ler();
@@ -69,6 +73,7 @@ namespace DeepDiver.EditorTools
             MontarFim(canvas.transform, "Vitoria", dados.telas.vitoria_A, dados, gerenciador, fase, saida, 0, 0f);
             MontarFim(canvas.transform, "Derrota", dados.telas.derrota_A, dados, gerenciador, fase, saida, 1,
                 EsperaDaDerrota);
+            MontarCartas(canvas.transform, dados, gerenciador, cartas);
             // Com a tela de derrota, a fase não recomeça sozinha: quem decide é o jogador.
             var ajustesDaFase = new SerializedObject(gerenciador);
             ajustesDaFase.FindProperty("tempoParaRecomecar").floatValue = 0f;
@@ -270,6 +275,154 @@ namespace DeepDiver.EditorTools
             linha.FindPropertyRelative("yDaPerola").intValue = desenho.perola_y;
             linha.FindPropertyRelative("espaco").intValue = numeros.espaco;
             linha.FindPropertyRelative("perolaAteONumero").intValue = desenho.perola_ate_o_numero;
+        }
+
+        // As medidas da tela das cartas, gravadas pelo design/telas/cartas.py.
+        [System.Serializable]
+        private class MedidasDasCartas
+        {
+            public int titulo_y;
+            public int frase_y;
+            public int[] carta_xywh;
+            public int entre;
+            public int embaixo;
+            public int[] quadro_xy;
+            public int[] icone_xy;
+            public int[] nome_xy;
+            public int[] nivel_xy;
+            public int[] efeito_xy;
+            public int entre_partes_do_nivel;
+            public int pressionada_desce;
+        }
+
+        [System.Serializable]
+        private class ArquivoDasCartas
+        {
+            public MedidasDasCartas unity;
+        }
+
+        // Na ordem do TipoDeCarta, como nas peças carta-nome-<carta> e carta-efeito-<carta>-<nível>.
+        private static readonly string[] NomesDasCartas =
+            { "coracao-de-coral", "mare-rapida", "concha-ima", "bolha-escudo", "guelras", "ostra-da-sorte" };
+
+        private static void MontarCartas(Transform canvas, DadosDasTelas dados, GerenciadorDaFase gerenciador,
+            CartasDaPartida cartas)
+        {
+            MedidasDasCartas m = JsonUtility.FromJson<ArquivoDasCartas>(
+                File.ReadAllText("design/telas/pecas/cartas/cartas.json")).unity;
+            int[] c = m.carta_xywh;
+            int quantas = 3;
+            int altura = c[1] + quantas * c[3] + (quantas - 1) * m.entre + m.embaixo;
+            RectTransform raiz = MontarTela(canvas, "Cartas", dados, altura, out RectTransform painel);
+            Centrar(Peca(painel, "Titulo", "titulo-tesouro", Image.Type.Simple), dados, m.titulo_y);
+            Centrar(Peca(painel, "Frase", "carta-frase-escolha", Image.Type.Simple), dados, m.frase_y);
+
+            var tela = Obter<TelaDasCartas>(raiz.gameObject);
+            var ajustes = new SerializedObject(tela);
+            SerializedProperty lugares = ajustes.FindProperty("lugares");
+            lugares.arraySize = quantas;
+            for (int i = 0; i < quantas; i++)
+            {
+                MontarCarta(lugares.GetArrayElementAtIndex(i), painel, i,
+                    new Rect(c[0], c[1] + i * (c[3] + m.entre), c[2], c[3]), m);
+            }
+            ajustes.FindProperty("gerenciador").objectReferenceValue = gerenciador;
+            ajustes.FindProperty("cartas").objectReferenceValue = cartas;
+            ajustes.FindProperty("tela").objectReferenceValue = raiz.GetComponent<PainelDaTela>();
+            ajustes.FindProperty("painel").objectReferenceValue = painel;
+            Lista(ajustes.FindProperty("icones"), NomesDasCartas.Length,
+                i => ImportarArte.Quadro($"{Pasta}/icones-das-cartas", i));
+            Lista(ajustes.FindProperty("nomes"), NomesDasCartas.Length, i => Imagem($"carta-nome-{NomesDasCartas[i]}"));
+            Lista(ajustes.FindProperty("efeitos"), NomesDasCartas.Length * ConfigCartas.NivelMaximo,
+                i => Imagem($"carta-efeito-{NomesDasCartas[i / ConfigCartas.NivelMaximo]}-{i % ConfigCartas.NivelMaximo + 1}"));
+            Lista(ajustes.FindProperty("numerais"), ConfigCartas.NivelMaximo, i => Imagem($"carta-nivel-{i + 1}"));
+            ajustes.FindProperty("yDaPrimeira").intValue = c[1];
+            ajustes.FindProperty("alturaDaCarta").intValue = c[3];
+            ajustes.FindProperty("entreCartas").intValue = m.entre;
+            ajustes.FindProperty("embaixo").intValue = m.embaixo;
+            ajustes.FindProperty("lugarDoNivel").vector2IntValue = new Vector2Int(m.nivel_xy[0], m.nivel_xy[1]);
+            ajustes.FindProperty("entrePartes").intValue = m.entre_partes_do_nivel;
+            ajustes.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // Uma carta é o botão azul inteiro; o conteúdo desce com ele. Na cena, a carta i mostra a carta i, nível I.
+        private static void MontarCarta(SerializedProperty lugar, RectTransform painel, int i, Rect area,
+            MedidasDasCartas m)
+        {
+            Image fundo = Peca(painel, $"Carta{i + 1}", "botao-azul-normal", Image.Type.Sliced);
+            PorNoCanto(fundo.rectTransform, area);
+            AceitarToqueEm(fundo, area, area);
+            RectTransform conteudo = Filho(fundo.rectTransform, "Conteudo");
+            PorNoCanto(conteudo, new Rect(Vector2.zero, area.size));
+
+            Image quadro = Peca(conteudo, "Quadro", "carta-quadro-do-icone", Image.Type.Simple);
+            Posicionar(quadro, m.quadro_xy);
+            Image icone = PecasDaInterface.Peca(conteudo, "Icone", ImportarArte.Quadro($"{Pasta}/icones-das-cartas", i),
+                Image.Type.Simple);
+            Posicionar(icone, m.icone_xy);
+            Image nome = Peca(conteudo, "Nome", $"carta-nome-{NomesDasCartas[i]}", Image.Type.Simple);
+            Posicionar(nome, m.nome_xy);
+            Image palavra = Peca(conteudo, "Palavra", "carta-palavra-nivel", Image.Type.Simple);
+            Posicionar(palavra, m.nivel_xy);
+            int x = m.nivel_xy[0] + Mathf.RoundToInt(palavra.sprite.rect.width) + m.entre_partes_do_nivel;
+            Image atual = Peca(conteudo, "Atual", "carta-nivel-1", Image.Type.Simple);
+            Posicionar(atual, new[] { x, m.nivel_xy[1] });
+            Image seta = Peca(conteudo, "Seta", "carta-seta", Image.Type.Simple);
+            Posicionar(seta, new[] { x, m.nivel_xy[1] });
+            Image novo = Peca(conteudo, "Novo", "carta-nivel-1", Image.Type.Simple);
+            Posicionar(novo, new[] { x, m.nivel_xy[1] });
+            atual.gameObject.SetActive(false);
+            seta.gameObject.SetActive(false);
+            Image efeito = Peca(conteudo, "Efeito", $"carta-efeito-{NomesDasCartas[i]}-1", Image.Type.Simple);
+            Posicionar(efeito, m.efeito_xy);
+            // Só o fundo da carta recebe o dedo.
+            foreach (Image peca in conteudo.GetComponentsInChildren<Image>(true))
+            {
+                peca.raycastTarget = false;
+            }
+
+            var botao = Obter<Botao>(fundo.gameObject);
+            var ajustes = new SerializedObject(botao);
+            ajustes.FindProperty("normal").objectReferenceValue = fundo.sprite;
+            ajustes.FindProperty("pressionado").objectReferenceValue = Imagem("botao-azul-pressionado");
+            ajustes.FindProperty("conteudo").objectReferenceValue = conteudo;
+            ajustes.FindProperty("descida").floatValue = m.pressionada_desce * Pixel;
+            ajustes.ApplyModifiedPropertiesWithoutUndo();
+
+            lugar.FindPropertyRelative("botao").objectReferenceValue = botao;
+            lugar.FindPropertyRelative("icone").objectReferenceValue = icone;
+            lugar.FindPropertyRelative("nome").objectReferenceValue = nome;
+            lugar.FindPropertyRelative("palavra").objectReferenceValue = palavra;
+            lugar.FindPropertyRelative("atual").objectReferenceValue = atual;
+            lugar.FindPropertyRelative("seta").objectReferenceValue = seta;
+            lugar.FindPropertyRelative("novo").objectReferenceValue = novo;
+            lugar.FindPropertyRelative("efeito").objectReferenceValue = efeito;
+        }
+
+        private static void Posicionar(Image peca, int[] xy)
+        {
+            PorNoCanto(peca.rectTransform, new Rect(xy[0], xy[1], peca.sprite.rect.width, peca.sprite.rect.height));
+        }
+
+        private static void Centrar(Image peca, DadosDasTelas dados, int y)
+        {
+            Rect r = peca.sprite.rect;
+            PorNoCanto(peca.rectTransform, new Rect(Mathf.Floor((dados.largura_do_painel - r.width) / 2f), y, r.width,
+                r.height));
+        }
+
+        private static void Lista(SerializedProperty lista, int tamanho, System.Func<int, Sprite> sprite)
+        {
+            lista.arraySize = tamanho;
+            for (int i = 0; i < tamanho; i++)
+            {
+                Sprite s = sprite(i);
+                if (s == null)
+                {
+                    Debug.LogError($"[DeepDiver] Faltou o desenho {i} de {lista.name}. Rode o Configurar importação.");
+                }
+                lista.GetArrayElementAtIndex(i).objectReferenceValue = s;
+            }
         }
 
         private static int Algarismos(int limite) => limite.ToString().Length;

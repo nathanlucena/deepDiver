@@ -46,6 +46,7 @@ def pecas():
     for i, r in enumerate(ROMANO): guardar(f"cartas/nivel-{i + 1}", escrever("pequena", r, "ciano"))
     guardar("cartas/seta", escrever("pequena", "›", "ciano")); guardar("cartas/palavra-nivel", escrever("pequena", "nível", "ciano"))
     for c, *_ in CARTAS: guardar(f"cartas/icone-{c}", ICONE_DA[c])
+    Q = tela(SLOT[2], SLOT[3]); placa(Q, 0, 0, SLOT[2], SLOT[3], "branco"); guardar("cartas/quadro-do-icone", Q)
 
 def nivel(atual, novo):
     """Linha do nível: a palavra e o novo numeral, ou o atual, a seta e o novo, em uma imagem."""
@@ -57,7 +58,7 @@ def nivel(atual, novo):
 def carta(c, atual, apertada=False):
     """Uma carta: a placa do botão azul, o ícone num quadro claro, o nome, o nível e o efeito do nível que ela dá."""
     T = tela(CW, CH); fatias(T, f"botao-azul-{'pressionado' if apertada else 'normal'}", 0, 0, CW, CH); d = 1 if apertada else 0
-    x, y, w, h = SLOT; placa(T, x, y + d, w, h, "branco"); por(T, ICONE_DA[c], x + 2, y + 2 + d)
+    x, y, w, h = SLOT; por(T, PECA["cartas/quadro-do-icone"], x, y + d); por(T, ICONE_DA[c], x + 2, y + 2 + d)
     por(T, PECA[f"cartas/nome-{c}"], NOME[0], NOME[1] + d); por(T, PECA[f"cartas/efeito-{c}-{atual + 1}"], EFEITO[0], EFEITO[1] + d)
     por(T, nivel(atual, atual + 1), NIVEL[0], NIVEL[1] + d)
     return T
@@ -85,6 +86,9 @@ def camada_cartas(oferta, H, apertada=None, vidas=2, perolas=7):
 
 def medidas():
     return {"unidade": "px de arte; 1 px = 2 dp = 2 unidades do Canvas de 360x640, Match 0",
+            "unity": {"titulo_y": 6, "frase_y": 28, "carta_xywh": [PAD, Y_CARTAS, CW, CH], "entre": CGAP, "embaixo": PAD,
+                      "quadro_xy": SLOT[:2], "icone_xy": [SLOT[0] + 2, SLOT[1] + 2], "nome_xy": NOME, "nivel_xy": NIVEL,
+                      "efeito_xy": EFEITO, "entre_partes_do_nivel": 3, "pressionada_desce": 1},
             "painel": "o das outras telas (9 fatias, borda 2), 148 px de largura, centrado na tela inteira, com o véu a 72%",
             "titulo": {"peca": "titulo-tesouro (já no jogo)", "y": 6, "centrado": True},
             "frase": {"peca": "cartas/frase-escolha", "y": 28, "centrado": True},

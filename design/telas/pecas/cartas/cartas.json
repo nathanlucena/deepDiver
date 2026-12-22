@@ -1,5 +1,39 @@
 {
  "unidade": "px de arte; 1 px = 2 dp = 2 unidades do Canvas de 360x640, Match 0",
+ "unity": {
+  "titulo_y": 6,
+  "frase_y": 28,
+  "carta_xywh": [
+   8,
+   44,
+   132,
+   42
+  ],
+  "entre": 6,
+  "embaixo": 8,
+  "quadro_xy": [
+   6,
+   11
+  ],
+  "icone_xy": [
+   8,
+   13
+  ],
+  "nome_xy": [
+   32,
+   4
+  ],
+  "nivel_xy": [
+   32,
+   16
+  ],
+  "efeito_xy": [
+   32,
+   28
+  ],
+  "entre_partes_do_nivel": 3,
+  "pressionada_desce": 1
+ },
  "painel": "o das outras telas (9 fatias, borda 2), 148 px de largura, centrado na tela inteira, com o véu a 72%",
  "titulo": {
   "peca": "titulo-tesouro (já no jogo)",

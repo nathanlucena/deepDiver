@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using DeepDiver.Combate;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -65,11 +66,20 @@ namespace DeepDiver.Cenario
         public bool Pausada { get; private set; }
 
         /// <summary>Só o jogo andando pausa: não na abertura, nem depois do fim, nem já pausado.</summary>
-        public bool PodePausar => !Pausada && (Estado == EstadoDaFase.Jogando || Estado == EstadoDaFase.Descendo
-                                               || Estado == EstadoDaFase.RumoAoBau);
+        public bool PodePausar => !Pausada && !Escolhendo && (Estado == EstadoDaFase.Jogando
+                                                              || Estado == EstadoDaFase.Descendo
+                                                              || Estado == EstadoDaFase.RumoAoBau);
 
-        // Cotas de baú cumpridas fora do Jogando, à espera da volta a ele.
-        private int bausPendentes;
+        /// <summary>
+        /// A escolha das cartas do baú, por cima do RumoAoBau: o tempo para e a pausa não abre até o TerminarEscolha.
+        /// </summary>
+        public bool Escolhendo { get; private set; }
+
+        /// <summary>A profundidade cumprida que trouxe o baú da vez. 0 antes do primeiro.</summary>
+        public int ProfundidadeDoBau { get; private set; }
+
+        // Cotas de baú cumpridas fora do Jogando, à espera da volta a ele, com a profundidade de cada uma.
+        private readonly Queue<int> bausPendentes = new Queue<int>();
 
         // A fase começa na hora, a menos que alguém chame o Esperar antes do Start.
         private void Awake() => MudarEstado(EstadoDaFase.Jogando);
@@ -157,7 +167,7 @@ namespace DeepDiver.Cenario
         // cenário sobe no relógio de verdade, com todos parados.
         private void AcertarTempo()
         {
-            bool parada = Pausada || Estado == EstadoDaFase.Esperando || Estado == EstadoDaFase.Descendo
+            bool parada = Pausada || Escolhendo || Estado == EstadoDaFase.Esperando || Estado == EstadoDaFase.Descendo
                           || Estado == EstadoDaFase.Vencida;
             Time.timeScale = parada ? 0f : 1f;
         }
@@ -174,7 +184,7 @@ namespace DeepDiver.Cenario
             {
                 return;
             }
-            bausPendentes++;
+            bausPendentes.Enqueue(cumprida);
             Debug.Log($"[Fase] Profundidade {cumprida} cumprida: o baú vai aparecer.");
             PedirBauGuardado();
         }
@@ -182,11 +192,11 @@ namespace DeepDiver.Cenario
         // Só no Jogando o baú aparece. Chamado na cota e a cada volta ao Jogando.
         private void PedirBauGuardado()
         {
-            if (Estado != EstadoDaFase.Jogando || Pausada || bausPendentes == 0 || AoPedirBau == null)
+            if (Estado != EstadoDaFase.Jogando || Pausada || bausPendentes.Count == 0 || AoPedirBau == null)
             {
                 return;
             }
-            bausPendentes--;
+            ProfundidadeDoBau = bausPendentes.Dequeue();
             MudarEstado(EstadoDaFase.RumoAoBau);
             AoPedirBau.Invoke();
         }
@@ -209,6 +219,31 @@ namespace DeepDiver.Cenario
                 fase.Perolas.Guardar();
                 Debug.Log($"[Fase] Baú aberto. Pérolas guardadas na partida: {fase.Perolas.GuardadasNaPartida}.");
                 AoAbrirBau?.Invoke();
+            }
+        }
+
+        /// <summary>
+        /// Para o tempo para a escolha das cartas, com o baú já aberto. Devolve falso fora do RumoAoBau, na pausa ou
+        /// com outra escolha aberta.
+        /// </summary>
+        public bool ComecarEscolha()
+        {
+            if (Estado != EstadoDaFase.RumoAoBau || Pausada || Escolhendo)
+            {
+                return false;
+            }
+            Escolhendo = true;
+            AcertarTempo();
+            return true;
+        }
+
+        /// <summary>A carta foi escolhida e a tela fechou: o tempo volta a andar, e o navio sai.</summary>
+        public void TerminarEscolha()
+        {
+            if (Escolhendo)
+            {
+                Escolhendo = false;
+                AcertarTempo();
             }
         }
 
@@ -238,7 +273,8 @@ namespace DeepDiver.Cenario
             {
                 return;
             }
-            bausPendentes = 0;
+            bausPendentes.Clear();
+            Escolhendo = false;
             // As em risco ficam de fora: só o que um baú guardou vai para o total.
             MudarEstado(EstadoDaFase.Perdida);
             fase.Perolas.Encerrar();
