@@ -10,7 +10,7 @@ namespace DeepDiver.Peixes
     /// de baixo. Ao nascer, escolhe um lado, mostra o rosto na borda por TempoDeAviso e atravessa o andar de parede a
     /// parede em TempoDaPassagem, naquela altura. Na passagem, tira 1 coração do mergulhador se encostar, uma vez só,
     /// e tira do jogo os peixes do mesmo andar que encostam nele, sem contar para a cota, as pérolas ou o combo
-    /// (Peixe.Sair). A Vida fica sempre Imune: o golpe não faz nada. Do outro lado, sai do jogo do mesmo jeito.
+    /// (Peixe.SerLevado: com a animação de derrota, sem pérola). A Vida fica sempre Imune: o golpe não faz nada. Do outro lado, sai do jogo do mesmo jeito.
     /// </summary>
     public class Tubarao : Peixe
     {
@@ -151,7 +151,7 @@ namespace DeepDiver.Peixes
             }
             foreach (Peixe peixe in pegos)
             {
-                peixe.Sair();
+                peixe.SerLevado();
             }
         }
     }

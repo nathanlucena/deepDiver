@@ -183,7 +183,7 @@ namespace DeepDiver.Peixes
 
         /// <summary>
         /// Tira o peixe do jogo e o apaga, sem ele morrer: não solta pérola e não conta para a cota, o combo nem os
-        /// drops. A Fase avisa quem conta os vivos. É como o tubarão some e como some quem ele pega.
+        /// drops. A Fase avisa quem conta os vivos. É como o tubarão some ao terminar de passar.
         /// </summary>
         public void Sair()
         {
@@ -191,6 +191,16 @@ namespace DeepDiver.Peixes
             gameObject.SetActive(false);
             Destroy(gameObject);
             Fase.AvisarSaida(this);
+        }
+
+        /// <summary>
+        /// Como o Sair, mas com a animação de derrota de quando morre: é como some quem o tubarão pega. Não solta
+        /// pérola e não conta para a cota, o combo nem os drops.
+        /// </summary>
+        public void SerLevado()
+        {
+            MostrarDerrota();
+            Sair();
         }
 
         /// <summary>Para quem herda desligar o que é só dele ao ser retirado, como o choque da enguia.</summary>
@@ -279,11 +289,16 @@ namespace DeepDiver.Peixes
             // O Destroy só vale no fim do quadro: desativar já tira o peixe da física.
             gameObject.SetActive(false);
             Destroy(gameObject);
+            MostrarDerrota();
+            Instantiate(perola, Corpo.position, Quaternion.identity).Soltar(Fase.AlturaDoAndar(Andar), Fase.Perolas);
+            Fase.AvisarMorte(this);
+        }
+
+        private void MostrarDerrota()
+        {
             float chao = Fase.AlturaDoAndar(Andar);
             float espacoAcima = chao + Fase.EspacoLivre(Andar) - config.MeiaAlturaDoDesenho - Corpo.position.y;
             Instantiate(efeitoDeDerrota, Corpo.position, Quaternion.identity).Iniciar(sentido, espacoAcima);
-            Instantiate(perola, Corpo.position, Quaternion.identity).Soltar(chao, Fase.Perolas);
-            Fase.AvisarMorte(this);
         }
 
         protected bool TemParede(int lado)

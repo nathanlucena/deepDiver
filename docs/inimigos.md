@@ -278,7 +278,7 @@ O `PosicionadorDePeixes` avisa no Console se a linha estiver incompleta.
 | Classe | `Tubarao` (herda de `Peixe`, com `VemDeFora` verdadeiro) |
 | Configs | `ConfigTubarao.asset` (aviso e passagem), `ConfigPeixeTubarao.asset` (a base de peixe) e `VidaTubarao.asset` |
 | Quadro da arte | 96x40 px, com o centro no meio (`Assets/Sprites/Personagens/tubarao.png`) |
-| Rosto de aviso | Quadros de 48x40 px (`rosto-do-tubarao.png`), com a âncora no meio da borda esquerda, num filho `Rosto` |
+| Rosto de aviso | Quadros de 32x40 px, só a cabeça (`rosto-do-tubarao.png`), com a âncora no meio da borda esquerda, num filho `Rosto` |
 | Colisor do corpo | 5 x 1 unidade (80x16 px) |
 | Andares em que nasce | 1, 2, 3 e 4 da tela, desde o andar 1 (`Andar Minimo` 1, para os testes; o plano é 11) |
 | Peso no sorteio | 3 |
@@ -290,6 +290,6 @@ Comportamento:
 - O rosto aparece na parede daquele lado, na altura da passagem, por 1 s, abrindo a boca. É o tempo de sair da faixa.
 - Depois, ele atravessa o andar de fora a fora em 1 s, naquela altura, e some do outro lado.
 - Tira 1 coração se encostar no mergulhador, uma vez por passagem. Se ele estava invulnerável, leva quando a proteção acabar, se ainda encostar.
-- Os peixes do mesmo andar em que ele encosta saem do jogo (`Peixe.Sair`): não soltam pérola e não contam para a cota, o combo nem os drops.
+- Os peixes do mesmo andar em que ele encosta saem do jogo com a animação de derrota (`Peixe.SerLevado`), mas não soltam pérola e não contam para a cota, o combo nem os drops.
 - Não morre: a vida fica imune o tempo todo.
 - Na descida, sobe junto como os peixes, e o do andar 1 sai.

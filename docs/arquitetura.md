@@ -116,7 +116,7 @@ Peixe morre
        ProfundidadeDaPartida.Contar
        PosicionadorDePeixes.DescontarPeixe
 
-Peixe sai sem morrer (Peixe.Sair: o tubarão que passou e quem ele pegou)
+Peixe sai sem morrer (Peixe.Sair: o tubarão que passou; Peixe.SerLevado: quem ele pegou, com a animação de derrota)
   -> Fase.AvisarSaida -> Fase.AoPeixeSair
        PosicionadorDePeixes.DescontarPeixe   (só a contagem dos vivos)
 
