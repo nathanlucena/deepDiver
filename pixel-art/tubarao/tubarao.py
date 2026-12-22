@@ -157,7 +157,7 @@ def cara(boca, avanco):
     """O rosto espiando da borda esquerda: a frente do tubarão, cortada na borda, avançando alguns px."""
     g = tubarao(0, boca)
     corte = NARIZ + 2 - RW + avanco        # coluna do tubarão que fica na borda do quadro
-    return [l[corte:corte + RW] for l in g]
+    return [(l[corte:corte + RW] + ["."] * RW)[:RW] for l in g]     # o quadro que passa do desenho completa com transparente
 
 def texto(g): return ["".join(l) for l in g]
 
