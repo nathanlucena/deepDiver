@@ -41,6 +41,7 @@ namespace DeepDiver.EditorTools
             MontarMergulhador(CriarClips("mergulhador", "Mergulhador"));
             MontarPeixe("PeixePassivo", CriarClips("peixe-passivo", "PeixePassivo"));
             MontarPeixe("PeixeAgressivo", CriarClips("peixe-agressivo", "PeixeAgressivo"));
+            MontarPeixe("PeixeEspada", CriarClips("peixe-espada", "PeixeEspada"));
             AssetDatabase.SaveAssets();
             Debug.Log("[DeepDiver] Animações montadas.");
         }

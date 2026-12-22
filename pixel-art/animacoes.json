@@ -269,5 +269,44 @@
     ]
    }
   }
+ },
+ "peixe-espada": {
+  "quadro": [
+   68,
+   24
+  ],
+  "colisor_px": [
+   21,
+   7.5,
+   26,
+   9
+  ],
+  "ancora_px": [
+   34,
+   12
+  ],
+  "animacoes": {
+   "nadando": {
+    "fps": 8,
+    "repete": true,
+    "quadros": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "dano": {
+    "fps": 10,
+    "repete": false,
+    "quadros": [
+     6,
+     7,
+     8
+    ]
+   }
+  }
  }
 }

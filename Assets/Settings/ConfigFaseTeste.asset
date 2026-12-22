@@ -16,9 +16,18 @@ MonoBehaviour:
   - tipo: {fileID: 4038671948053934234, guid: a80ad273780c034449d6d83709208229, type: 3}
     peso: 14
     andares: 01000000020000000300000004000000i
+    andarMinimo: 0
+    limiteDeVivos: 0
   - tipo: {fileID: 2717783350768363543, guid: 18182f1cab89bed4a9d771eb9a19f2df, type: 3}
     peso: 6
     andares: 0300000004000000i
+    andarMinimo: 0
+    limiteDeVivos: 0
+  - tipo: {fileID: 546100100731441830, guid: 4d76c7b8ec6183b489b74df4d7372655, type: 3}
+    peso: 5
+    andares: 01000000020000000300000004000000i
+    andarMinimo: 3
+    limiteDeVivos: 2
   peixesNoInicio: 5
   maximoDeVivos: 10
   aumentoDeVivosPorCiclo: 1
@@ -35,5 +44,6 @@ MonoBehaviour:
   profundidadesPorCiclo: 4
   tetoDaCota: 20
   duracaoDaDescida: 0.6
+  protecaoDepoisDaDescida: 1
   profundidadesEntreBaus: 4
   tempoDaSaidaDoNavio: 0.5

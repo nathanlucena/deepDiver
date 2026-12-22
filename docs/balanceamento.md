@@ -12,10 +12,11 @@ Arquivo: `Assets/Settings/ConfigFaseTeste.asset` (classe `ConfigFase`).
 
 ### Lista de peixes (`peixes`)
 
-| Tipo | `peso` | `andares` | O que muda |
-|---|---|---|---|
-| `PeixePassivo` | 14 | 1, 2, 3 e 4 | Chance do tipo em cada nascimento, contra a soma dos pesos (20), e onde ele pode nascer |
-| `PeixeAgressivo` | 6 | 3 e 4 | Idem |
+| Tipo | `peso` | `andares` | `andarMinimo` | `limiteDeVivos` | O que muda |
+|---|---|---|---|---|---|
+| `PeixePassivo` | 14 | 1, 2, 3 e 4 | 0 | 0 | Chance do tipo em cada nascimento, contra a soma dos pesos dos tipos liberados (20 antes do andar 3, 25 depois), e onde ele pode nascer |
+| `PeixeAgressivo` | 6 | 3 e 4 | 0 | 0 | Idem |
+| `PeixeEspada` | 5 | 1, 2, 3 e 4 | 3 | 2 | Idem. Só a partir do andar 3 da partida e com no máximo 2 vivos. Com 0, sem andar mínimo e sem limite |
 
 ### Ritmo e lugar
 
@@ -134,13 +135,13 @@ Mudou a velocidade vertical ou a folga? Teste a braçada e o pulo de novo.
 
 ## Vida
 
-Arquivos: `Assets/Settings/VidaMergulhador.asset`, `VidaPeixePassivo.asset` e `VidaPeixeAgressivo.asset` (classe `ConfigVida`).
+Arquivos: `Assets/Settings/VidaMergulhador.asset`, `VidaPeixePassivo.asset`, `VidaPeixeAgressivo.asset` e `VidaPeixeEspada.asset` (classe `ConfigVida`).
 
-| Campo | Mergulhador | Peixe passivo | Peixe agressivo | O que muda no jogo |
-|---|---|---|---|---|
-| `vidaMaxima` | 3 | 1 | 1 | Golpes que aguenta. No mergulhador, também os corações do HUD |
-| `tempoInvulneravel` | 1 | 0,3 | 0,3 | Segundos sem levar golpe depois de um dano |
-| `intervaloPiscar` | 0,1 | 0,1 | 0,1 | Segundos entre aparecer e sumir enquanto pisca |
+| Campo | Mergulhador | Peixe passivo | Peixe agressivo | Peixe-espada | O que muda no jogo |
+|---|---|---|---|---|---|
+| `vidaMaxima` | 3 | 1 | 1 | 1 | Golpes que aguenta. No mergulhador, também os corações do HUD |
+| `tempoInvulneravel` | 1 | 0,3 | 0,3 | 0,3 | Segundos sem levar golpe depois de um dano |
+| `intervaloPiscar` | 0,1 | 0,1 | 0,1 | 0,1 | Segundos entre aparecer e sumir enquanto pisca |
 
 O HUD cabe 3 corações antes da placa do combo.
 
@@ -158,19 +159,19 @@ Arquivo: `Assets/Settings/ConfigFaca.asset` (classe `ConfigArma`).
 
 ## Peixes
 
-Arquivos: `Assets/Settings/ConfigPeixePassivo.asset` e `ConfigPeixeAgressivo.asset` (classe `ConfigPeixe`).
+Arquivos: `Assets/Settings/ConfigPeixePassivo.asset`, `ConfigPeixeAgressivo.asset` e `ConfigPeixeEspada.asset` (classe `ConfigPeixe`).
 
-| Campo | Passivo | Agressivo | O que muda no jogo |
-|---|---|---|---|
-| `velocidade` | 1,5 | 1,5 | Unidades por segundo na patrulha |
-| `velocidadePerseguicao` | 2 | 2 | Unidades por segundo perseguindo. Só o agressivo usa. Abaixo de 2,5 o mergulhador foge nadando |
-| `fatorDaAlturaNaPerseguicao` | 0,5 | 0,5 | Parte da altura do mergulhador aceita acima ou abaixo do centro do peixe para perseguir. Só o agressivo usa |
-| `meiaAlturaDoDesenho` | 0,6875 | 0,8125 | Do centro à ponta do maior quadro. Muda as alturas permitidas |
-| `ondulacao` | 0,125 | 0,125 | Quanto ele sobe e desce em volta da altura sorteada |
-| `tempoDaOndulacao` | 2,5 | 2,5 | Segundos de uma ondulação completa |
-| `espacoNoAndarDoTopo` | 3,9 | 3,9 | Altura do andar 1 que ele usa, do chão para cima |
-| `faixaEvitada` | x 1,3, y 1,73 | x 1,39, y 1,82 | Alturas do centro que ele nunca usa |
-| `folgaDaParede` | 0,45 | 0,55 | Distância entre o colisor e a parede em que ele vira |
+| Campo | Passivo | Agressivo | Espada | O que muda no jogo |
+|---|---|---|---|---|
+| `velocidade` | 1,5 | 1,5 | 1,8 | Unidades por segundo na patrulha |
+| `velocidadePerseguicao` | 2 | 2 | 2 | Unidades por segundo perseguindo. Só o agressivo usa. Abaixo de 2,5 o mergulhador foge nadando |
+| `fatorDaAlturaNaPerseguicao` | 0,5 | 0,5 | 0,5 | Parte da altura do mergulhador aceita acima ou abaixo do centro do peixe para perseguir. Só o agressivo usa |
+| `meiaAlturaDoDesenho` | 0,6875 | 0,8125 | 0,6875 | Do centro à ponta do maior quadro. Muda as alturas permitidas |
+| `ondulacao` | 0,125 | 0,125 | 0,125 | Quanto ele sobe e desce em volta da altura sorteada |
+| `tempoDaOndulacao` | 2,5 | 2,5 | 2,5 | Segundos de uma ondulação completa |
+| `espacoNoAndarDoTopo` | 3,9 | 3,9 | 3,9 | Altura do andar 1 que ele usa, do chão para cima |
+| `faixaEvitada` | x 1,3, y 1,73 | x 1,39, y 1,82 | x 1,3, y 1,73 | Alturas do centro que ele nunca usa |
+| `folgaDaParede` | 0,45 | 0,55 | 1,25 | Distância entre o colisor e a parede em que ele vira. No espada, cobre o bico |
 
 ## Gestos
 
@@ -222,4 +223,4 @@ Alguns números ficam em componentes da cena ou dos prefabs. Mudam no Inspector.
 | `Mergulhador.prefab`, `AvisoDeFaltaDeAr` | `cor`, `forcaMinima`, `forcaMaxima`, `tempoDoPulso` | #2FA0FF; 0,6; 0,75; 1,2 | Azul do mergulhador sem ar e o pulso |
 | `Mergulhador.prefab`, `BolhasMergulhador` | `bolhasNaBracada`, `bolhasNoDano` | 7; 5 | Rajadas de bolhas na braçada e no dano. Zero desliga |
 | `AvisoDePeixe.prefab` | `bolhasNoInicio` | 4 | Bolhas que saem de uma vez no começo do aviso |
-| `PeixePassivoDerrotado.prefab` e `PeixeAgressivoDerrotado.prefab` | `duracao`, `subida` | 0,5; 0,5 | Tempo e subida do efeito de derrota |
+| `PeixePassivoDerrotado.prefab`, `PeixeAgressivoDerrotado.prefab` e `PeixeEspadaDerrotado.prefab` | `duracao`, `subida` | 0,5; 0,5 | Tempo e subida do efeito de derrota |

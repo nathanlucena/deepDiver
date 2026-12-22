@@ -13,10 +13,11 @@ SAIDA = pasta("Sprites", "Personagens")
 PROTAGONISTA, PEIXES = f"{R}/mergulhador/base/jogo", f"{R}/peixes"
 
 for origem, destino in ((f"{PROTAGONISTA}/mergulhador.png", "mergulhador"), (f"{PROTAGONISTA}/mergulhador-praia.png", "mergulhador-praia"), (f"{PROTAGONISTA}/faca.png", "faca"),
-                        (f"{PEIXES}/peixe-passivo-folha.png", "peixe-passivo"), (f"{PEIXES}/peixe-agressivo-folha.png", "peixe-agressivo")):
+                        (f"{PEIXES}/peixe-passivo-folha.png", "peixe-passivo"), (f"{PEIXES}/peixe-agressivo-folha.png", "peixe-agressivo"),
+                        (f"{PEIXES}/peixe-espada-folha.png", "peixe-espada")):
     shutil.copyfile(origem, f"{SAIDA}/{destino}.png")
 
 dados = lambda p: json.load(open(f"{p}/animacoes.json", encoding="utf-8"))
 peixes = dados(PEIXES)
-info = {"mergulhador": dados(PROTAGONISTA)["mergulhador"], "peixe-passivo": peixes["peixe-passivo"], "peixe-agressivo": peixes["peixe-agressivo"]}
+info = {"mergulhador": dados(PROTAGONISTA)["mergulhador"], "peixe-passivo": peixes["peixe-passivo"], "peixe-agressivo": peixes["peixe-agressivo"], "peixe-espada": peixes["peixe-espada"]}
 json.dump(info, open(f"{R}/animacoes.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
