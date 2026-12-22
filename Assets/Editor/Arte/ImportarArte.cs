@@ -131,6 +131,7 @@ namespace DeepDiver.EditorTools
             new Folha("Hud/barra-a-cheia-creme"),
             new Folha("Hud/numeros-20px", 14, justo: true),
             new Folha("Hud/vezes-10px"),
+            new Folha("Hud/barra-10px"),
             new Folha("Hud/placa", borda: 3),
             new Folha("Hud/coracao-cheio"),
             new Folha("Hud/coracao-vazio"),

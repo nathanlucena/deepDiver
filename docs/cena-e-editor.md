@@ -170,7 +170,7 @@ As regras do baú estão em [jogabilidade.md](jogabilidade.md#baú).
 |---|---|
 | `Hud` | Canvas por cima do jogo. 1 pixel da arte vale 2 unidades do Canvas (`PixelDaArte.Unidades`) |
 | `Hud/AreaSegura` | `AreaSegura` ajusta o painel à área segura da tela. O que for novo no HUD entra aqui |
-| `Hud/AreaSegura/Vida` | `VidaNaTela`: um coração por ponto de vida máxima |
+| `Hud/AreaSegura/Vida` | `VidaNaTela`: até 3 corações inteiros, 4 e 5 sobrepostos (`Coracao_1` a `Coracao_5`) e, de 6 em diante, um coração com `Atual`, `Barra` e `Maxima` ("8/10"), como no `design/hud/coracoes.py` |
 | `Hud/AreaSegura/Oxigenio` | `OxigenioNaTela`: a barra de oxigênio |
 | `Hud/AreaSegura/Peixes` | `PeixesNaTela`: quantos peixes faltam para a cota |
 | `Hud/AreaSegura/Perolas` | `PerolasNaTela`: pérolas da partida. A placa cresce para a esquerda |

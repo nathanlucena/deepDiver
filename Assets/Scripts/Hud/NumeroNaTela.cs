@@ -62,6 +62,15 @@ namespace DeepDiver.Hud
             }
         }
 
+        /// <summary>Apaga todos os algarismos. O próximo Escrever mostra de novo.</summary>
+        public void Esconder()
+        {
+            foreach (Image algarismo in algarismos)
+            {
+                algarismo.enabled = false;
+            }
+        }
+
         public void Pintar(Color cor)
         {
             foreach (Image algarismo in algarismos)

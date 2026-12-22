@@ -65,9 +65,10 @@ Opção B, aprovada pelo usuário em 21/12/2026 (DIVE-68). Desenho e medidas em 
 - Vazia: não pisca. Trilho do alerta sem a parte cheia, e a bolha apagada (#8FA3B8 e #34345C).
 - Contraste: azul no trilho 6,0:1, vermelho no trilho do alerta 3,6:1, vermelho claro 6,6:1, bolha 8,7:1. No trilho normal o vermelho ficaria em 2,5:1, por isso ele escurece.
 
+- Corações acima de 3 (aprovado em 22/12/2026, Sprint 10, para o Coração de Coral): até 3 inteiros; 4 e 5 sobrepostos, a cada 12 e 9 px, o da direita por cima; de 6 a 10, um coração (cheio com vida, vazio sem) e o número "8/10" em 10 px, como a placa dos peixes, com a barra `barra-10px`. A placa vai de 50 a 54 px e não chega ao combo (x 60). Desenho em `design/hud/coracoes.py`.
+
 Propostas, ainda sem aprovação:
 
-- Corações (decisão na Sprint 10): até 3 inteiros; 4 e 5 sobrepostos, a cada 12 e 9 px; de 6 a 10, um coração e o número ("8/10"). A placa ficaria com no máximo 56 px.
 - Respirador (decisão na Sprint 12): placa, trilho e parte cheia crescem 2 px por nível, de 50 px em 100 até 56 px em 160.
 
 ## Tom do texto
