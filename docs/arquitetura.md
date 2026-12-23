@@ -43,7 +43,7 @@ Como o código do DeepDiver está organizado e como as peças da fase se ligam. 
 | `DeepDiver.Loja` | `Loja` | `ItemDaLoja`, `ConfigLoja`, `ComprasDaLoja` |
 | `DeepDiver.Entrada` | `Entrada` e `Assets/Input` | `InputGestos`, `ConfigGestos`, `Direcao`, `Controles` |
 | `DeepDiver.Hud` | `Hud` | Peças do HUD: `VidaNaTela`, `OxigenioNaTela`, `PeixesNaTela`, `PerolasNaTela`, `ComboNaTela`, `NumeroNaTela`, `AreaSegura`, `PixelDaArte` |
-| `DeepDiver.Telas` | `Telas` | `TelaDaPausa`, `TelaDoFim`, `PainelDaTela`, `SaidaDaFase`, `LinhaDePerolas` |
+| `DeepDiver.Telas` | `Telas` | `TelaDaPausa`, `TelaDoFim`, `TelaDasCartas`, `TelaDaLoja`, `PainelDaTela`, `SaidaDaFase`, `LinhaDePerolas`, `PrecoNaTela` |
 | `DeepDiver.Interface` | `Interface` | `Botao`, `ControleDeVolume`, `Cortina`, `ToqueInterrompido` |
 | `DeepDiver.Menu` | `Menu` | `MenuInicial`, `PassagemParaAFase` |
 | `DeepDiver.Audio` | `Audio` | `GerenciadorDeAudio`, `SaidaDeSom`, `VolumeEscolhido`, `ConfigAudio` |
@@ -198,7 +198,9 @@ Ouve a morte do peixe. Pelo nível do combo (`ConfigCombo.Nivel`), sorteia a pé
 
 `ConfigLoja` é o catálogo: 5 itens com nível e a lista de armas. `ComprasDaLoja` guarda o que o jogador tem (`Nivel`, `Valor`, `Tem`, `ArmaEmUso`) e faz as compras (`ComprarNivel`, `ComprarArma`, `Usar`). Cada compra tira as pérolas com `CarteiraDePerolas.Gastar` e grava tudo de uma vez no PlayerPrefs, nas chaves `DeepDiver.Loja.Item.<tipo>`, `DeepDiver.Loja.Arma.<chave>` e `DeepDiver.Loja.ArmaEmUso`. `AoMudar` avisa a tela.
 
-Ainda não ligados: a tela (DIVE-84) e os efeitos na partida (DIVE-85). Até lá, a `Arma` do mergulhador usa a `ConfigArpaoDeMadeira`.
+`TelaDaLoja` (na `Praia`) mostra o catálogo e chama as compras: não guarda regra nenhuma. `Abrir()` esconde o bloco do menu e abre na aba Itens; voltar, ou o voltar do Android, fecha. Os nomes e os valores são imagens prontas (`loja-*.png`): o preço vem da `ConfigLoja`, mas mudou nome ou valor, é preciso refazer as peças.
+
+Ainda não ligados: os efeitos na partida (DIVE-85). Até lá, a `Arma` do mergulhador usa a `ConfigArpaoDeMadeira`.
 
 **DeepDiver > Loja > Conferir catálogo e compras** testa as regras e devolve as pérolas do computador no fim.
 

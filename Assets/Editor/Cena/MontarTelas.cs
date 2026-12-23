@@ -179,10 +179,11 @@ namespace DeepDiver.EditorTools
 
         /// <summary>
         /// A base de toda tela: a raiz do tamanho da tela, o véu e o painel no centro, com a entrada e a saída.
-        /// Painel e véu ficam escondidos na cena: o PainelDaTela mostra os dois.
+        /// Painel e véu ficam escondidos na cena: o PainelDaTela mostra os dois. Com naAreaSegura, o painel fica no
+        /// centro da área segura, e não no da tela: para o painel quase da altura da tela. Sem largura, vale a das telas.
         /// </summary>
-        private static RectTransform MontarTela(Transform canvas, string nome, DadosDasTelas dados, int altura,
-            out RectTransform painel)
+        internal static RectTransform MontarTela(Transform canvas, string nome, DadosDasTelas dados, int altura,
+            out RectTransform painel, bool naAreaSegura = false, int largura = 0)
         {
             RectTransform raiz = Filho(canvas, nome);
             Esticar(raiz, 0f);
@@ -194,11 +195,18 @@ namespace DeepDiver.EditorTools
             // Segura o dedo que cai fora dos botões: nada passa para o jogo com a tela aberta.
             veu.raycastTarget = true;
 
-            Image fundo = Peca(raiz, "Painel", "painel", Image.Type.Sliced, "Menu");
+            RectTransform pai = raiz;
+            if (naAreaSegura)
+            {
+                pai = Filho(raiz, "AreaSegura");
+                Esticar(pai, 0f);
+                Obter<AreaSegura>(pai.gameObject);
+            }
+            Image fundo = Peca(pai, "Painel", "painel", Image.Type.Sliced, "Menu");
             painel = fundo.rectTransform;
             painel.anchorMin = painel.anchorMax = painel.pivot = new Vector2(0.5f, 0.5f);
             painel.anchoredPosition = Vector2.zero;
-            painel.sizeDelta = new Vector2(dados.largura_do_painel, altura) * Pixel;
+            painel.sizeDelta = new Vector2(largura > 0 ? largura : dados.largura_do_painel, altura) * Pixel;
             var grupo = Obter<CanvasGroup>(painel.gameObject);
             grupo.blocksRaycasts = false;
 

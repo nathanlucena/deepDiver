@@ -7,7 +7,8 @@ namespace DeepDiver.Interface
 {
     /// <summary>
     /// Botão de pixel art: troca a imagem enquanto o dedo está nele e vale quando o dedo solta.
-    /// Se o dedo sair antes, ou se o sistema interromper o toque, não vale.
+    /// Se o dedo sair antes, se ele estiver rolando a lista em que o botão está, ou se o sistema interromper o toque,
+    /// não vale.
     /// </summary>
     [RequireComponent(typeof(Image))]
     public class Botao : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
@@ -75,7 +76,9 @@ namespace DeepDiver.Interface
                 return;
             }
             Seguir(null);
-            if (!ToqueInterrompido.Conferir(toque))
+            // Numa lista que rola, o botão anda com o dedo: sem isto, rolar apertaria.
+            bool rolando = toque.dragging && toque.pointerDrag != null && toque.pointerDrag != gameObject;
+            if (!rolando && !ToqueInterrompido.Conferir(toque))
             {
                 AoApertar?.Invoke();
             }

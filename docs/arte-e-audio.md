@@ -71,7 +71,7 @@ Os scripts que gravam na própria pasta não tocam em `Assets`. Depois deles, ro
 | `design/menu/pecas.py` e `menu.py` | Peças, medidas (`pecas/menu.json`) e prévia do menu | `design/menu/pecas` |
 | `design/menu/para_unity.py` | Copia as peças do menu | `Assets/Sprites/Menu` |
 | `design/telas/pecas.py` e `telas.py` | Peças, medidas (`pecas/telas.json`) e prévia da pausa, vitória e derrota | `design/telas/pecas` |
-| `design/telas/para_unity.py` | Copia as peças das telas | `Assets/Sprites/Telas` |
+| `design/telas/para_unity.py` | Copia as peças das telas, das cartas (`carta-*`) e da loja (`loja-*`) | `Assets/Sprites/Telas` |
 
 O `hud.py` usa como fundo duas capturas do jogo que não vão para o git, em `pixel-art/amostra/sprint-6`, e precisa que a pasta `design/amostras` exista. O `para_unity.py` não depende delas.
 

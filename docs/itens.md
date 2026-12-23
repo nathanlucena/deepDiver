@@ -132,7 +132,7 @@ A loja permanente (DIVE-83 e 84) tem duas abas. Em **Itens**, 5 itens com 3 nív
 
 Armas: Arpão de Madeira (o jogador começa com ele), Arpão de Ferro e Tridente de Netuno. Na folha de ícones, elas são a linha 5. Preços e números em [balanceamento.md](balanceamento.md#loja).
 
-Para criar uma arma: **Create > DeepDiver > Config da arma** em `Assets/Settings`, e uma linha nova em `Armas` da `ConfigLoja`, com uma `chave` que não muda mais (é ela que fica salva no aparelho). A primeira da lista é a arma inicial.
+Para criar uma arma: **Create > DeepDiver > Config da arma** em `Assets/Settings`, e uma linha nova em `Armas` da `ConfigLoja`, com uma `chave` que não muda mais (é ela que fica salva no aparelho). A primeira da lista é a arma inicial. Para a tela: o ícone na folha `itens-da-loja`, a arma em `ARMAS` no `design/telas/loja.py`, e então `loja.py`, `para_unity.py`, **Configurar importação** e **Montar loja na praia**. Com mais de 4 armas, a lista rola.
 
 A máscara e a lanterna reduzem a água turva e a escuridão em 25%, 50% e 75% (`VeuDaVisao.RedutorDoTurvo` e `RedutorDaEscuridao`). Os efeitos dos outros itens chegam com o DIVE-83.
 

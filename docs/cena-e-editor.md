@@ -43,6 +43,7 @@ Todos ficam em `Assets/Editor`, no namespace `DeepDiver.EditorTools`. Cada um po
 | DeepDiver > Cena > Montar telas | `DeepDiver.EditorTools.MontarTelas.MontarNaFaseTeste` | Monta o botão de pausa no HUD, a pausa, a vitória, a derrota e a cortina de saída pelo `telas.json`, e a escolha das cartas do baú pelo `pecas/cartas/cartas.json`. Precisa das `CartasDaPartida` na cena (Ligar cartas do baú). Põe o `tempoParaRecomecar` do `GerenciadorDaFase` em 0 |
 | DeepDiver > Cena > Montar praia | `DeepDiver.EditorTools.MontarPraia.Montar` | Cria a cena `Praia` na primeira vez. Depois, refaz só `Praia/Cenario` e ajusta a Topete pelo `praia.json` e pelo `entrada.json` |
 | DeepDiver > Cena > Montar menu | `DeepDiver.EditorTools.MontarMenu.Montar` | Monta na `Praia` o menu, o toque, o som e a passagem para a fase pelo `menu.json`, e acerta as cenas do build |
+| DeepDiver > Loja > Montar loja na praia | `DeepDiver.EditorTools.MontarLoja.Montar` | Monta na `Praia` a tela da loja pelo `pecas/loja/loja.json`, com um cartão por arma da `ConfigLoja`. Precisa do menu na cena (Montar menu) |
 
 ### Ordem de rodar
 
@@ -57,7 +58,7 @@ Quando precisar rodar vários, siga esta ordem:
 5. **Regras**: Ligar profundidade e descida (depois dos passos 3 e 4), Ligar respiração.
 6. **Itens e aviso**: Ligar bolhas de oxigênio, Ligar coração e pérola dupla, Ligar cartas do baú, Ligar aviso de falta de ar, Ligar escuridão por ciclo (depois de Configurar importação e de Ligar respiração).
 7. **Interface da fase**: Montar HUD (depois de Ligar profundidade e descida e Ligar respiração), depois Montar telas (depois de Ligar cartas do baú).
-8. **Praia**: Montar praia, depois Montar menu.
+8. **Praia**: Montar praia, Montar menu, depois Montar loja na praia.
 
 Os menus escrevem no Console, com o prefixo `[DeepDiver]`, o que fizeram e o que faltou na cena.
 
@@ -225,6 +226,16 @@ Para ver só a entrada na água: dê Play, selecione `Praia/Topete` e, no menu d
 | `Som` | `SaidaDeSom`: som de água e o efeito de amostra do volume |
 | `Abertura` | Canvas por cima de tudo, com `PassagemParaAFase` |
 | `Abertura/Cortina` | `Cortina`, desligada até o Jogar |
+
+### Loja
+
+| Objeto | O que faz |
+|---|---|
+| `Loja` | Canvas por cima do menu e por baixo da `Abertura` |
+| `Loja/Tela` | `TelaDaLoja` e `PainelDaTela` |
+| `Loja/Tela/AreaSegura/Painel` | O painel, centrado na área segura: `Voltar`, `Total`, as abas, `Itens` (uma linha por item) e `Armas` (`Lista`, com um cartão por arma) |
+
+Para abrir sem passar pelo menu: dê Play na `Praia`, selecione `Loja/Tela` e, no menu do componente **Tela Da Loja** (os três pontos), escolha **Abrir (só no Play)**. As compras gastam as pérolas guardadas neste computador.
 
 ### Abertura: da praia até a fase
 
