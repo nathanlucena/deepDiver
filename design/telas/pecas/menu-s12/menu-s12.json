@@ -1,0 +1,294 @@
+{
+ "unidade": "px de arte; 1 px = 2 dp = 2 unidades do Canvas de 360x640, Match 0",
+ "unity": {
+  "menu_largura": 180,
+  "menu_altura": 150,
+  "menu_base_abaixo_do_centro": 32,
+  "menu_logo_xywh": [
+   30,
+   0,
+   119,
+   70
+  ],
+  "menu_jogar_xywh": [
+   28,
+   82,
+   124,
+   32
+  ],
+  "menu_jogar_toque": [
+   28,
+   80,
+   124,
+   36
+  ],
+  "menu_jogar_texto_xy": [
+   71,
+   92
+  ],
+  "menu_loja_xywh": [
+   28,
+   122,
+   90,
+   28
+  ],
+  "menu_loja_toque": [
+   28,
+   120,
+   92,
+   32
+  ],
+  "menu_loja_texto_xy": [
+   59,
+   130
+  ],
+  "menu_som_xywh": [
+   124,
+   122,
+   28,
+   28
+  ],
+  "menu_som_toque": [
+   122,
+   120,
+   32,
+   32
+  ],
+  "menu_som_icone_xy": [
+   130,
+   128
+  ],
+  "menu_pressionado_desce": 1,
+  "audio_largura": 164,
+  "audio_altura": 126,
+  "audio_voltar_xywh": [
+   6,
+   6,
+   24,
+   24
+  ],
+  "audio_voltar_toque": [
+   0,
+   0,
+   34,
+   33
+  ],
+  "audio_titulo_xy": [
+   37,
+   8
+  ],
+  "audio_linha_xywh": [
+   6,
+   35,
+   152,
+   40
+  ],
+  "audio_entre": 4,
+  "audio_divisa_xywh": [
+   6,
+   76,
+   152,
+   1
+  ],
+  "audio_icone_xy": [
+   8,
+   12
+  ],
+  "audio_rotulo_xy": [
+   31,
+   6
+  ],
+  "audio_numero_direita": 145,
+  "audio_numero_y": 6,
+  "audio_trilho_xywh": [
+   31,
+   22,
+   114,
+   8
+  ],
+  "audio_volume_toque": [
+   26,
+   2,
+   124,
+   36
+  ],
+  "audio_cheia_dentro": 1,
+  "audio_punho_margem": 4,
+  "audio_passo": 5,
+  "audio_pressionado_desce": 1,
+  "derrota_largura": 148,
+  "derrota_altura": 182,
+  "derrota_selo_xywh": [
+   19,
+   -9,
+   109,
+   18
+  ],
+  "derrota_selo_texto_xy": [
+   27,
+   -5
+  ],
+  "derrota_frase_xy": [
+   41,
+   11
+  ],
+  "derrota_andar_y": 27,
+  "derrota_andar_numero_y": 24,
+  "derrota_andar_entre": 8,
+  "derrota_recorde_y": 48,
+  "derrota_recorde_numero_y": 49,
+  "derrota_recorde_entre": 4,
+  "derrota_guardadas_xy": [
+   8,
+   67
+  ],
+  "derrota_guardadas_perola_y": 64,
+  "derrota_guardadas_numero_y": 67,
+  "derrota_divisa_xywh": [
+   8,
+   82,
+   132,
+   1
+  ],
+  "derrota_perdidas_xy": [
+   8,
+   88
+  ],
+  "derrota_perdidas_perola_y": 85,
+  "derrota_perdidas_numero_y": 88,
+  "derrota_numero_direita": 140,
+  "derrota_perola_ate_o_numero": 3,
+  "derrota_recomecar_xywh": [
+   8,
+   108,
+   132,
+   32
+  ],
+  "derrota_recomecar_toque": [
+   8,
+   108,
+   132,
+   34
+  ],
+  "derrota_recomecar_texto_xy": [
+   37,
+   118
+  ],
+  "derrota_loja_xywh": [
+   8,
+   146,
+   63,
+   28
+  ],
+  "derrota_loja_toque": [
+   8,
+   144,
+   64,
+   32
+  ],
+  "derrota_loja_texto_xy": [
+   25,
+   154
+  ],
+  "derrota_menu_xywh": [
+   77,
+   146,
+   63,
+   28
+  ],
+  "derrota_menu_toque": [
+   76,
+   144,
+   64,
+   32
+  ],
+  "derrota_menu_texto_xy": [
+   92,
+   154
+  ],
+  "derrota_pressionado_desce": 1,
+  "derrota_limite_andar": 999,
+  "derrota_limite_perolas": 9999,
+  "entre_algarismos_20": 2,
+  "entre_algarismos_10": 1,
+  "entre_algarismos_7": 1
+ },
+ "nove_fatias": {
+  "painel": 2,
+  "botao-normal": 3,
+  "botao-pressionado": 4,
+  "botao-azul-normal": 3,
+  "botao-azul-pressionado": 4,
+  "trilho": 2,
+  "cheia": 1,
+  "selo": 3
+ },
+ "origem": "menu_: do canto do bloco de 180 px de largura, com a base menu_base_abaixo_do_centro abaixo do centro da tela. audio_: do canto do painel; de audio_icone_xy a audio_volume_toque, do canto da linha. derrota_: do canto do painel (o selo tem y negativo: passa da borda de cima)",
+ "lugar_dos_paineis": {
+  "audio": "centrado na largura da tela e na altura da área segura, como a loja, com o véu a 72% e o bloco do menu escondido",
+  "derrota": "centrado na tela inteira, como antes, com o véu a 72%"
+ },
+ "pecas_novas": [
+  "texto-loja-claro",
+  "som-mudo",
+  "titulo-som",
+  "frase-chegou",
+  "palavra-andar",
+  "rotulo-recorde",
+  "selo",
+  "texto-novo-recorde",
+  "rotulo-guardadas",
+  "rotulo-perdidas"
+ ],
+ "pecas_reaproveitadas": {
+  "design/menu/pecas": [
+   "logo-a",
+   "jogar",
+   "trilho",
+   "cheia",
+   "punho-normal",
+   "punho-arrastado",
+   "efeitos",
+   "ambiente",
+   "som-efeitos",
+   "som-ambiente",
+   "som-efeitos-mudo",
+   "som-ambiente-mudo",
+   "painel",
+   "botao-normal",
+   "botao-pressionado",
+   "numeros-7px"
+  ],
+  "design/telas/pecas": [
+   "botao-azul-normal",
+   "botao-azul-pressionado",
+   "texto-recomecar-escuro",
+   "texto-menu-claro",
+   "perola"
+  ],
+  "design/telas/pecas/loja": [
+   "voltar-normal",
+   "voltar-pressionado",
+   "perola-apagada"
+  ],
+  "design/hud/pecas": [
+   "numeros-10px",
+   "numeros-20px"
+  ]
+ },
+ "numeros": {
+  "andar": "numeros-20px em #f9e6a6",
+  "recorde": "numeros-7px em #f9e6a6",
+  "guardadas": "numeros-10px em #f9e6a6",
+  "perdidas": "numeros-10px em #e8f4f2",
+  "volume": "numeros-7px em #a5ecec; arrastando, #f9e6a6"
+ },
+ "grupos_centrados": "palavra-andar e o número, e rotulo-recorde e o número: centrados juntos na largura do painel, com derrota_andar_entre e derrota_recorde_entre entre as partes",
+ "estados": {
+  "som_no_menu": "som-efeitos; com os dois volumes em 0, menu-s12/som-mudo",
+  "selo": "só quando o andar passou do recorde anterior; a linha do recorde já mostra o novo",
+  "perdidas": "perola-apagada; com 0, continua aparecendo"
+ },
+ "entrar_e_sair": "o menu some como hoje (menu.json); o som e a derrota entram como as outras telas (telas.json)",
+ "voltar_do_android": "no som, igual ao botão de voltar"
+}
