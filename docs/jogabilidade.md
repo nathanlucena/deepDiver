@@ -190,8 +190,4 @@ O nível do combo muda a chance de drops extras (veja [itens.md](itens.md)).
 
 Itens de sprints futuras. Nenhum existe no código hoje.
 
-- Cartas de melhoria e loja.
-- Pés de pato.
-- Inimigos novos: tubarão.
-
-O código já tem ganchos sem uso para essas melhorias: `Respiracao.MultiplicarMaxima`, `Respiracao.MultiplicarGasto`, `Arma.MultiplicadorDaRecarga` e `DropsDaFase.BonusDaDupla`.
+- Desenho novo dos inimigos.

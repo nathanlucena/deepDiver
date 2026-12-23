@@ -1846,6 +1846,7 @@ GameObject:
   - component: {fileID: 180051613}
   - component: {fileID: 180051614}
   - component: {fileID: 180051615}
+  - component: {fileID: 180051616}
   m_Layer: 0
   m_Name: GerenciadorDaFase
   m_TagString: Untagged
@@ -2065,6 +2066,24 @@ MonoBehaviour:
   drops: {fileID: 180051613}
   ima: {fileID: 952552300}
   escudo: {fileID: 952552299}
+--- !u!114 &180051616
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180051604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a00abdc3442df08439025fd6de21ebde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Loja.ItensNaPartida
+  loja: {fileID: 11400000, guid: 829c7dcc388909e4d9fea9d4ef5c5117, type: 2}
+  mergulhador: {fileID: 952552296}
+  vidaDoMergulhador: {fileID: 952552297}
+  arma: {fileID: 952552298}
+  respiracao: {fileID: 180051611}
+  visao: {fileID: 1973559205}
 --- !u!1 &214823036
 GameObject:
   m_ObjectHideFlags: 0

@@ -311,7 +311,7 @@ Arquivo: `Assets/Settings/ConfigVisao.asset` (classe `ConfigVisao`). O degrau é
 | `corDoTurvo` | #739EAD | Cor do véu claro |
 | `tempoDaTroca` | 0,6 | Segundos da passagem de um degrau ao outro, no tempo do jogo |
 
-Redutores da loja (DIVE-83, ainda sem uso): `VeuDaVisao.RedutorDaEscuridao` (lanterna) e `RedutorDoTurvo` (máscara) tiram 0,25, 0,5 ou 0,75 do véu.
+Redutores da loja: `VeuDaVisao.RedutorDaEscuridao` (lanterna) e `RedutorDoTurvo` (máscara) tiram 0,25, 0,5 ou 0,75 do véu.
 
 ## Valores fora de `Assets/Settings`
 

@@ -44,6 +44,7 @@ Todos ficam em `Assets/Editor`, no namespace `DeepDiver.EditorTools`. Cada um po
 | DeepDiver > Cena > Montar praia | `DeepDiver.EditorTools.MontarPraia.Montar` | Cria a cena `Praia` na primeira vez. Depois, refaz só `Praia/Cenario` e ajusta a Topete pelo `praia.json` e pelo `entrada.json` |
 | DeepDiver > Cena > Montar menu | `DeepDiver.EditorTools.MontarMenu.Montar` | Monta na `Praia` o menu, o toque, o som e a passagem para a fase pelo `menu.json`, e acerta as cenas do build |
 | DeepDiver > Loja > Montar loja na praia | `DeepDiver.EditorTools.MontarLoja.Montar` | Monta na `Praia` a tela da loja pelo `pecas/loja/loja.json`, com um cartão por arma da `ConfigLoja`. Precisa do menu na cena (Montar menu) |
+| DeepDiver > Loja > Ligar itens na partida | `DeepDiver.EditorTools.LigarItens.LigarNaFaseTeste` | Põe os `ItensNaPartida` no objeto do `GerenciadorDaFase`, ligados à `Vida`, à `Arma`, à `Respiracao`, ao `VeuDaVisao` e ao mergulhador |
 
 ### Ordem de rodar
 
@@ -56,7 +57,7 @@ Quando precisar rodar vários, siga esta ordem:
 3. **Cenário**: Montar andares e paredes, depois Montar fundo.
 4. **Baú**: Montar navio e baú.
 5. **Regras**: Ligar profundidade e descida (depois dos passos 3 e 4), Ligar respiração.
-6. **Itens e aviso**: Ligar bolhas de oxigênio, Ligar coração e pérola dupla, Ligar cartas do baú, Ligar aviso de falta de ar, Ligar escuridão por ciclo (depois de Configurar importação e de Ligar respiração).
+6. **Itens e aviso**: Ligar bolhas de oxigênio, Ligar coração e pérola dupla, Ligar cartas do baú, Ligar aviso de falta de ar, Ligar escuridão por ciclo (depois de Configurar importação e de Ligar respiração), Ligar itens na partida (por último).
 7. **Interface da fase**: Montar HUD (depois de Ligar profundidade e descida e Ligar respiração), depois Montar telas (depois de Ligar cartas do baú).
 8. **Praia**: Montar praia, Montar menu, depois Montar loja na praia.
 

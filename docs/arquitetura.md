@@ -40,7 +40,7 @@ Como o código do DeepDiver está organizado e como as peças da fase se ligam. 
 | `DeepDiver.Combate` | `Combate` | `Vida`, `ConfigVida`, `Arma`, `ConfigArma`, `Recarga`, `PreenchimentoDaArma`, `DanoAoEncostar` |
 | `DeepDiver.Coletaveis` | `Coletaveis` | `Coletavel`, `Perola`, `Coracao`, `PerolasDaFase`, `CarteiraDePerolas`, `ConfigPerola`, `ConfigDrops`, `SorteioDeDrops` |
 | `DeepDiver.Cartas` | `Cartas` | `TipoDeCarta`, `CartaOferecida`, `ConfigCartas`, `SorteioDeCartas`, `CartasDaPartida` |
-| `DeepDiver.Loja` | `Loja` | `ItemDaLoja`, `ConfigLoja`, `ComprasDaLoja` |
+| `DeepDiver.Loja` | `Loja` | `ItemDaLoja`, `ConfigLoja`, `ComprasDaLoja`, `ItensNaPartida` |
 | `DeepDiver.Entrada` | `Entrada` e `Assets/Input` | `InputGestos`, `ConfigGestos`, `Direcao`, `Controles` |
 | `DeepDiver.Hud` | `Hud` | Peças do HUD: `VidaNaTela`, `OxigenioNaTela`, `PeixesNaTela`, `PerolasNaTela`, `ComboNaTela`, `NumeroNaTela`, `AreaSegura`, `PixelDaArte` |
 | `DeepDiver.Telas` | `Telas` | `TelaDaPausa`, `TelaDoFim`, `TelaDasCartas`, `TelaDaLoja`, `PainelDaTela`, `SaidaDaFase`, `LinhaDePerolas`, `PrecoNaTela` |
@@ -165,7 +165,7 @@ Ouve `AoPedirBau`. Cria o prefab `NavioComBau` no andar 4, toca o navio surgindo
 
 ### Respiração (`Respiracao` e `Oxigenio`)
 
-`Respiracao` é o componente; `Oxigenio` é a conta. A barra gasta só no `Jogando`, sem pausa e com o mergulhador vivo. O gasto depende do ciclo (`ConfigRespiracao.GastoDoCiclo`). Vazia, tira 1 coração a cada `IntervaloDoDano` (dano `OrigemDoDano.FaltaDeAr`). Repõe na cota (`DevolucaoPorAndar`), no baú (cheia) e na bolha (`ValorDaBolha`). Propriedades: `Atual`, `Maxima`, `Fracao`, `Vazia`, `EmAlerta`, `GastoPorSegundo`. Eventos: `AoRepor` e `AoEsvaziar`. Ganchos para melhorias futuras, sem uso hoje: `MultiplicarMaxima` e `MultiplicarGasto`.
+`Respiracao` é o componente; `Oxigenio` é a conta. A barra gasta só no `Jogando`, sem pausa e com o mergulhador vivo. O gasto depende do ciclo (`ConfigRespiracao.GastoDoCiclo`). Vazia, tira 1 coração a cada `IntervaloDoDano` (dano `OrigemDoDano.FaltaDeAr`). Repõe na cota (`DevolucaoPorAndar`), no baú (cheia) e na bolha (`ValorDaBolha`). Propriedades: `Atual`, `Maxima`, `Fracao`, `Vazia`, `EmAlerta`, `GastoPorSegundo`. Eventos: `AoRepor` e `AoEsvaziar`. O respirador da loja usa `DefinirMaxima`; a carta Guelras, `MultiplicarGasto`.
 
 ### Bolhas de oxigênio (`SoltadorDeBolhas`, `RitmoDasBolhas`, `BolhaDeOxigenio`)
 
@@ -200,7 +200,7 @@ Ouve a morte do peixe. Pelo nível do combo (`ConfigCombo.Nivel`), sorteia a pé
 
 `TelaDaLoja` (na `Praia`) mostra o catálogo e chama as compras: não guarda regra nenhuma. `Abrir()` esconde o bloco do menu e abre na aba Itens; voltar, ou o voltar do Android, fecha. Os nomes e os valores são imagens prontas (`loja-*.png`): o preço vem da `ConfigLoja`, mas mudou nome ou valor, é preciso refazer as peças.
 
-Ainda não ligados: os efeitos na partida (DIVE-85). Até lá, a `Arma` do mergulhador usa a `ConfigArpaoDeMadeira`.
+`ItensNaPartida`, no objeto do `GerenciadorDaFase`, aplica as compras uma vez, no começo da partida: `Vida.DefinirBase`, `Respiracao.DefinirMaxima`, `VeuDaVisao.RedutorDoTurvo` e `RedutorDaEscuridao`, `Mergulhador.VelocidadeNado` e `Arma.Trocar`. O `Start` dele roda antes dos outros. As cartas do baú somam ou multiplicam por cima.
 
 **DeepDiver > Loja > Conferir catálogo e compras** testa as regras e devolve as pérolas do computador no fim.
 

@@ -115,6 +115,12 @@ namespace DeepDiver.Combate
             }
         }
 
+        /// <summary>Troca os números da arma: golpe, dano e recarga. Uma recarga em andamento termina como estava.</summary>
+        public void Trocar(ConfigArma nova)
+        {
+            config = nova;
+        }
+
         /// <summary>Passa a arma para o lado dado: 1 = direita, -1 = esquerda.</summary>
         public void Virar(int lado)
         {
