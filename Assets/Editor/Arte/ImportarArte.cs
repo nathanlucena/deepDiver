@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEditor.U2D;
@@ -25,6 +26,13 @@ namespace DeepDiver.EditorTools
 
         // As peças de cada uma destas pastas vão para uma textura só, para a Unity desenhá-las juntas.
         private static readonly string[] PastasComAtlas = { "Fundo", "Praia", "Hud", "Menu", "Telas" };
+
+        // As do bloco nove_fatias do loja.json.
+        private static readonly Dictionary<string, int> BordasDaLoja = new Dictionary<string, int>
+        {
+            { "loja-linha", 2 }, { "loja-cartao-em-uso", 2 }, { "loja-aba-ativa", 3 }, { "loja-aba-parada", 3 },
+            { "loja-aba-pressionada", 4 }, { "loja-compra-desabilitada", 3 },
+        };
 
         private readonly struct Folha
         {
@@ -114,6 +122,8 @@ namespace DeepDiver.EditorTools
             new Folha("Personagens/rosto-do-tubarao", 32, SpriteAlignment.LeftCenter),
             new Folha("Personagens/escudo-da-bolha", 40),
             new Folha("Telas/icones-das-cartas", 16),
+            // 6 itens em linhas, 3 níveis em colunas: o quadro do item i no nível n é i * 3 + n - 1 (DIVE-81).
+            new Folha("Telas/itens-da-loja", 16, altura: 16),
             new Folha("Coletaveis/perola"),
             new Folha("Coletaveis/bolha-grande-folha", 20),
             new Folha("Coletaveis/bolha-estouro-folha", 32),
@@ -198,6 +208,12 @@ namespace DeepDiver.EditorTools
             foreach (string caminho in Directory.GetFiles($"{PastaSprites}/Telas", "carta-*.png"))
             {
                 ImportarSprite(new Folha($"Telas/{Path.GetFileNameWithoutExtension(caminho)}"));
+            }
+            // As da loja (DIVE-82), do mesmo jeito. Só algumas têm borda de 9-slice.
+            foreach (string caminho in Directory.GetFiles($"{PastaSprites}/Telas", "loja-*.png"))
+            {
+                string nome = Path.GetFileNameWithoutExtension(caminho);
+                ImportarSprite(new Folha($"Telas/{nome}", borda: BordasDaLoja.GetValueOrDefault(nome)));
             }
             foreach (string pasta in PastasComAtlas)
             {

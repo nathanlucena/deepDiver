@@ -128,6 +128,7 @@ GameObject:
   - component: {fileID: 3870030542766036353}
   - component: {fileID: 349573698369998226}
   - component: {fileID: 3414767271733968781}
+  - component: {fileID: 7476094346564869473}
   m_Layer: 7
   m_Name: AlgaQuePuxa
   m_TagString: Untagged
@@ -259,3 +260,18 @@ MonoBehaviour:
   efeitoDeDerrota: {fileID: 1486507608871204924, guid: b416d1d1f6b77c64882077c0a4c48915, type: 3}
   configDaAlga: {fileID: 11400000, guid: c3ff867428351c141bb278fd5678fa5d, type: 2}
   animador: {fileID: 6779847668499906487}
+--- !u!114 &7476094346564869473
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1200048769343149646}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 419a0058db45c6b4cad2fb3258c521be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.AcimaDoVeu
+  desenhos:
+  - {fileID: 5321868161980687144}
+  sempre: 1

@@ -319,6 +319,7 @@ GameObject:
   - component: {fileID: 2034187666906568486}
   - component: {fileID: 6335160976476972567}
   - component: {fileID: 6222021205049925961}
+  - component: {fileID: 8354760820238816309}
   m_Layer: 6
   m_Name: Mergulhador
   m_TagString: Untagged
@@ -519,6 +520,26 @@ MonoBehaviour:
   coletaveis:
     serializedVersion: 2
     m_Bits: 2048
+--- !u!114 &8354760820238816309
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2033528851174788873}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 419a0058db45c6b4cad2fb3258c521be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.AcimaDoVeu
+  desenhos:
+  - {fileID: 7107971077020609473}
+  - {fileID: 635055374553009539}
+  - {fileID: 4229833947272768952}
+  - {fileID: 302255644507313302}
+  - {fileID: 6542000622326662958}
+  - {fileID: 4998775044545372955}
+  sempre: 1
 --- !u!1 &2637996787045157349
 GameObject:
   m_ObjectHideFlags: 0

@@ -34,15 +34,16 @@ Como o código do DeepDiver está organizado e como as peças da fase se ligam. 
 
 | Namespace | Pasta | O que tem |
 |---|---|---|
-| `DeepDiver.Cenario` | `Cenario` | Estado da fase, profundidade e cota, descida, peixes nascendo, combo, respiração, bolhas de oxigênio, baú, drops e animações do fundo |
+| `DeepDiver.Cenario` | `Cenario` | Estado da fase, profundidade e cota, descida, peixes nascendo, combo, respiração, bolhas de oxigênio, baú, drops, animações do fundo e a visão por ciclo (`VeuDaVisao`, `AcimaDoVeu`) |
 | `DeepDiver.Jogador` | `Jogador` | `Mergulhador`, `ConfigMergulhador`, `AnimacaoMergulhador`, `BolhasMergulhador`, `AvisoDeFaltaDeAr` |
 | `DeepDiver.Peixes` | `Peixes` | `Peixe`, `PeixeAgressivo`, `ConfigPeixe`, `AlturasDeNado`, `EfeitoDeDerrota` |
 | `DeepDiver.Combate` | `Combate` | `Vida`, `ConfigVida`, `Arma`, `ConfigArma`, `Recarga`, `PreenchimentoDaArma`, `DanoAoEncostar` |
 | `DeepDiver.Coletaveis` | `Coletaveis` | `Coletavel`, `Perola`, `Coracao`, `PerolasDaFase`, `CarteiraDePerolas`, `ConfigPerola`, `ConfigDrops`, `SorteioDeDrops` |
 | `DeepDiver.Cartas` | `Cartas` | `TipoDeCarta`, `CartaOferecida`, `ConfigCartas`, `SorteioDeCartas`, `CartasDaPartida` |
+| `DeepDiver.Loja` | `Loja` | `ItemDaLoja`, `ConfigLoja`, `ComprasDaLoja` |
 | `DeepDiver.Entrada` | `Entrada` e `Assets/Input` | `InputGestos`, `ConfigGestos`, `Direcao`, `Controles` |
 | `DeepDiver.Hud` | `Hud` | Peças do HUD: `VidaNaTela`, `OxigenioNaTela`, `PeixesNaTela`, `PerolasNaTela`, `ComboNaTela`, `NumeroNaTela`, `AreaSegura`, `PixelDaArte` |
-| `DeepDiver.Telas` | `Telas` | `TelaDaPausa`, `TelaDoFim`, `PainelDaTela`, `SaidaDaFase`, `LinhaDePerolas` |
+| `DeepDiver.Telas` | `Telas` | `TelaDaPausa`, `TelaDoFim`, `TelaDasCartas`, `TelaDaLoja`, `PainelDaTela`, `SaidaDaFase`, `LinhaDePerolas`, `PrecoNaTela` |
 | `DeepDiver.Interface` | `Interface` | `Botao`, `ControleDeVolume`, `Cortina`, `ToqueInterrompido` |
 | `DeepDiver.Menu` | `Menu` | `MenuInicial`, `PassagemParaAFase` |
 | `DeepDiver.Audio` | `Audio` | `GerenciadorDeAudio`, `SaidaDeSom`, `VolumeEscolhido`, `ConfigAudio` |
@@ -57,12 +58,14 @@ Todos ficam em `Assets/Settings`. Para criar outro, use **Create > DeepDiver > .
 |---|---|---|---|
 | `ConfigFase` | `ConfigFaseTeste` | Config dos peixes da fase | `PosicionadorDePeixes`, `ProfundidadeDaPartida`, `DescidaDosAndares`, `ChegadaAoBau` |
 | `ConfigRespiracao` | `ConfigRespiracao` | Config da respiração | `Respiracao`, `SoltadorDeBolhas`, `BolhaDeOxigenio` |
+| `ConfigVisao` | `ConfigVisao` | Escuridão e água turva por ciclo | `VeuDaVisao` |
 | `ConfigCombo` | `ConfigCombo` | Config do combo | `Combo`, `ComboNaTela`, `DropsDaFase` |
 | `ConfigDrops` | `ConfigDrops` | Config dos drops | `DropsDaFase`, `Coracao` |
 | `ConfigPerola` | `ConfigPerola` | Config da pérola | `Perola`, `Coracao` |
 | `ConfigMergulhador` | `ConfigMergulhador` | Config do mergulhador | `Mergulhador` |
 | `ConfigVida` | `VidaMergulhador`, `VidaPeixePassivo`, `VidaPeixeAgressivo`, `VidaPeixeEspada`, `VidaAlgaQuePuxa`, `VidaBaiacu`, `VidaEnguia`, `VidaTubarao` | Config de vida | `Vida` |
-| `ConfigArma` | `ConfigFaca` | Config da arma | `Arma` |
+| `ConfigArma` | `ConfigArpaoDeMadeira`, `ConfigArpaoDeFerro`, `ConfigTridenteDeNetuno` | Config da arma | `Arma`, `ConfigLoja` |
+| `ConfigLoja` | `ConfigLoja` | Config da loja | `ComprasDaLoja` |
 | `ConfigPeixe` | `ConfigPeixePassivo`, `ConfigPeixeAgressivo`, `ConfigPeixeEspada`, `ConfigPeixeAlgaQuePuxa`, `ConfigPeixeBaiacu`, `ConfigPeixeEnguia`, `ConfigPeixeTubarao` | Config de peixe | `Peixe` e quem herda dele |
 | `ConfigAlgaQuePuxa` | `ConfigAlgaQuePuxa` | Config da alga que puxa | `AlgaQuePuxa` |
 | `ConfigBaiacu` | `ConfigBaiacu` | Config do baiacu | `Baiacu` |
@@ -191,6 +194,16 @@ Ouve a morte do peixe. Pelo nível do combo (`ConfigCombo.Nivel`), sorteia a pé
 
 `Fase.Perolas` é a contagem da partida: `EmRisco`, `GuardadasNaPartida` e `Quantidade`. `Guardar` passa as em risco para a `CarteiraDePerolas`, o total salvo no aparelho (PlayerPrefs, chave `DeepDiver.Perolas`). `Encerrar` fecha a contagem.
 
+### Loja (`ConfigLoja` e `ComprasDaLoja`)
+
+`ConfigLoja` é o catálogo: 5 itens com nível e a lista de armas. `ComprasDaLoja` guarda o que o jogador tem (`Nivel`, `Valor`, `Tem`, `ArmaEmUso`) e faz as compras (`ComprarNivel`, `ComprarArma`, `Usar`). Cada compra tira as pérolas com `CarteiraDePerolas.Gastar` e grava tudo de uma vez no PlayerPrefs, nas chaves `DeepDiver.Loja.Item.<tipo>`, `DeepDiver.Loja.Arma.<chave>` e `DeepDiver.Loja.ArmaEmUso`. `AoMudar` avisa a tela.
+
+`TelaDaLoja` (na `Praia`) mostra o catálogo e chama as compras: não guarda regra nenhuma. `Abrir()` esconde o bloco do menu e abre na aba Itens; voltar, ou o voltar do Android, fecha. Os nomes e os valores são imagens prontas (`loja-*.png`): o preço vem da `ConfigLoja`, mas mudou nome ou valor, é preciso refazer as peças.
+
+Ainda não ligados: os efeitos na partida (DIVE-85). Até lá, a `Arma` do mergulhador usa a `ConfigArpaoDeMadeira`.
+
+**DeepDiver > Loja > Conferir catálogo e compras** testa as regras e devolve as pérolas do computador no fim.
+
 ### HUD
 
 Cada peça só desenha: `VidaNaTela` ouve a `Vida`, `OxigenioNaTela` lê a `Respiracao` a cada quadro, `PeixesNaTela` ouve a `ProfundidadeDaPartida` e mostra `Faltam`, `PerolasNaTela` ouve `Fase.Perolas`, `ComboNaTela` ouve o `Combo`. As medidas são em pixels da arte; `PixelDaArte.Unidades` (2) converte para unidades do Canvas. `AreaSegura` ajusta o painel à área segura da tela.
@@ -204,6 +217,10 @@ Cada peça só desenha: `VidaNaTela` ouve a `Vida`, `OxigenioNaTela` lê a `Resp
 ### Entrada (`InputGestos`)
 
 Lê o mapa `Jogo` de `Controles` e transforma o dedo ou o mouse em `AoTocar` e `AoDeslizar(Direcao)`. As setas imitam os deslizes e o espaço imita o toque. Com `Time.timeScale` em 0, nenhum gesto vale. O `Mergulhador` ouve só o `AoDeslizar`.
+
+### Visão por ciclo
+
+O `VeuDaVisao`, filho da câmera, ouve a `ProfundidadeDaPartida.AoMudar` e, quando o ciclo muda, passa em `TempoDaTroca` (no tempo do jogo) para o degrau novo. São dois quadrados brancos do tamanho da tela, com o material Sprite-Unlit (a luz 2D não os tinge): `Escuro` na ordem 16 e `Turvo` na 17. Todo o jogo fica de 15 para baixo; o HUD e as telas são Canvas em overlay e não escurecem. O `AcimaDoVeu` soma 20 à ordem dos desenhos de um prefab para ficar acima dos véus: sempre no mergulhador (a falta de ar avisa no próprio corpo), na alga que puxa (desenhada por cima dele), no tubarão e no aviso de peixe; o `Baiacu` e a `Enguia` ligam no aviso e no ataque e desligam ao voltar a nadar.
 
 ## Camadas e colisão 2D
 

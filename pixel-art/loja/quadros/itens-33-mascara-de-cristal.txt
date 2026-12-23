@@ -1,0 +1,28 @@
+# mascara-de-cristal, mascara nível 3, 16x16, luz de cima à esquerda
+paleta:
+. = transparente
+1 = #d98a3a ouro sombra
+2 = #f5c945 ouro
+3 = #fff0a0 ouro luz
+B = #c8f0f5 cristal
+W = #ffffff brilho
+c = #3fa9c9 água
+i = #a5ecec água luz
+k = #1b1a33 contorno contorno
+grade:
+................
+.............W..
+..3.............
+...............3
+...kkkkkkkkkk...
+..k3222222222k..
+.k3WBBi22WBBi1k.
+kc2BBii22BBii1ck
+kc2Biic21Biic1ck
+kc2iicc11iicc1ck
+.k1iccc11iccc1k.
+..k1111kk1111k..
+...kkkk..kkkk...
+................
+................
+................

@@ -1,0 +1,361 @@
+{
+ "unidade": "px de arte; 1 px = 2 dp = 2 unidades do Canvas de 360x640, Match 0",
+ "unity": {
+  "comum": {
+   "largura": 164,
+   "altura": 290,
+   "voltar_xywh": [
+    6,
+    6,
+    24,
+    24
+   ],
+   "voltar_toque": [
+    0,
+    0,
+    34,
+    33
+   ],
+   "titulo_xy": [
+    37,
+    8
+   ],
+   "total_direita": 157,
+   "total_perola_y": 10,
+   "total_numero_y": 13,
+   "total_perola_ate_o_numero": 3,
+   "compra_perola_y": 4,
+   "compra_numero_y": 7,
+   "compra_perola_ate_o_numero": 2,
+   "entre_algarismos": 1,
+   "pressionado_desce": 1,
+   "limite_total": 99999,
+   "limite_preco": 9999
+  },
+  "abas": {
+   "itens_xywh": [
+    6,
+    34,
+    75,
+    24
+   ],
+   "armas_xywh": [
+    83,
+    34,
+    75,
+    24
+   ],
+   "itens_toque": [
+    5,
+    34,
+    77,
+    26
+   ],
+   "armas_toque": [
+    82,
+    34,
+    77,
+    26
+   ],
+   "faixa_xywh": [
+    6,
+    58,
+    152,
+    2
+   ],
+   "parada_desce": 2,
+   "texto_y_ativa": 7,
+   "texto_y_parada": 8
+  },
+  "itens": {
+   "linha_xywh": [
+    6,
+    63,
+    152,
+    40
+   ],
+   "entre": 3,
+   "quadro_xy": [
+    5,
+    4
+   ],
+   "icone_xy": [
+    7,
+    6
+   ],
+   "pinos_xy": [
+    5,
+    28
+   ],
+   "pino_passo": 7,
+   "nome_xy": [
+    31,
+    2
+   ],
+   "rotulo_xy": [
+    31,
+    15
+   ],
+   "valor_xy": [
+    31,
+    26
+   ],
+   "entre_partes_do_valor": 3,
+   "compra_xywh": [
+    94,
+    13,
+    54,
+    24
+   ],
+   "compra_toque": [
+    92,
+    11,
+    58,
+    28
+   ],
+   "maximo_y": 8
+  },
+  "armas": {
+   "cartao_xywh": [
+    6,
+    63,
+    152,
+    53
+   ],
+   "entre": 3,
+   "lista_xywh": [
+    6,
+    63,
+    152,
+    221
+   ],
+   "cabem_sem_rolar": 4,
+   "quadro_xy": [
+    5,
+    3
+   ],
+   "icone_xy": [
+    7,
+    5
+   ],
+   "nome_xy": [
+    31,
+    8
+   ],
+   "rotulo_xy": [
+    6,
+    26
+   ],
+   "barra_xy": [
+    57,
+    28
+   ],
+   "barra_passo_x": 7,
+   "barra_passo_y": 12,
+   "partes_da_barra": 5,
+   "botao_xywh": [
+    94,
+    25,
+    54,
+    24
+   ],
+   "botao_toque": [
+    92,
+    23,
+    58,
+    28
+   ],
+   "usar_y": 7,
+   "certo_y": 8,
+   "em_uso_y": 7,
+   "certo_ate_o_texto": 4,
+   "rolagem_xywh": [
+    160,
+    63,
+    2,
+    221
+   ]
+  }
+ },
+ "origem": "comum, abas, linha, cartao, lista e rolagem contam do canto do painel; o resto de itens e armas, do canto da linha ou do cartão; os campos _y de comprar, usar, em uso e máximo, do topo do botão; texto_y das abas, do y de abas",
+ "painel": "o do menu (9 fatias, borda 2), centrado na largura da tela e na altura da área segura (não da tela inteira), com o véu a 72% sobre a Praia; o bloco do menu fica escondido",
+ "topo_do_painel": {
+  "9x16": 23,
+  "9x20": 57
+ },
+ "nove_fatias": {
+  "loja/linha": 2,
+  "loja/cartao-em-uso": 2,
+  "loja/aba-ativa": 3,
+  "loja/aba-parada": 3,
+  "loja/aba-pressionada": 4,
+  "botao-azul-normal": 3,
+  "botao-azul-pressionado": 4,
+  "loja/compra-desabilitada": 3,
+  "botao-normal": 3,
+  "botao-pressionado": 4
+ },
+ "itens": [
+  {
+   "chave": "roupa",
+   "linha_na_folha": 0,
+   "comeca_no_nivel": 1,
+   "nomes": [
+    "Roupa de Lona",
+    "Neoprene",
+    "Traje Abissal"
+   ],
+   "rotulo": "Corações",
+   "valores": [
+    null,
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  {
+   "chave": "respirador",
+   "linha_na_folha": 1,
+   "comeca_no_nivel": 0,
+   "nomes": [
+    "Snorkel",
+    "Cilindro de Ar",
+    "Pulmão de Coral"
+   ],
+   "rotulo": "Oxigênio",
+   "valores": [
+    "100",
+    "120",
+    "140",
+    "160"
+   ]
+  },
+  {
+   "chave": "mascara",
+   "linha_na_folha": 2,
+   "comeca_no_nivel": 0,
+   "nomes": [
+    "Máscara Embaçada",
+    "Máscara de Vidro",
+    "Máscara de Cristal"
+   ],
+   "rotulo": "Água turva",
+   "valores": [
+    "normal",
+    "-25%",
+    "-50%",
+    "-75%"
+   ]
+  },
+  {
+   "chave": "lanterna",
+   "linha_na_folha": 3,
+   "comeca_no_nivel": 0,
+   "nomes": [
+    "Vela no Pote",
+    "Lanterna de Mão",
+    "Farol Abissal"
+   ],
+   "rotulo": "Escuridão",
+   "valores": [
+    "normal",
+    "-25%",
+    "-50%",
+    "-75%"
+   ]
+  },
+  {
+   "chave": "pes-de-pato",
+   "linha_na_folha": 5,
+   "comeca_no_nivel": 0,
+   "nomes": [
+    "Pé de Pato Remendado",
+    "Nadadeira de Competição",
+    "Nadadeira de Arraia"
+   ],
+   "rotulo": "Velocidade",
+   "valores": [
+    "normal",
+    "+6%",
+    "+12%",
+    "+18%"
+   ]
+  }
+ ],
+ "armas": [
+  {
+   "chave": "arpao-de-madeira",
+   "nome": "Arpão de Madeira",
+   "preco": 0,
+   "barras": {
+    "rapidez": 2,
+    "alcance": 2
+   },
+   "quadro_na_folha": 12
+  },
+  {
+   "chave": "arpao-de-ferro",
+   "nome": "Arpão de Ferro",
+   "preco": 300,
+   "barras": {
+    "rapidez": 4,
+    "alcance": 2
+   },
+   "quadro_na_folha": 13
+  },
+  {
+   "chave": "tridente-de-netuno",
+   "nome": "Tridente de Netuno",
+   "preco": 800,
+   "barras": {
+    "rapidez": 2,
+    "alcance": 4
+   },
+   "quadro_na_folha": 14
+  }
+ ],
+ "abas": {
+  "ativa": "loja/aba-ativa com o texto loja/aba-<aba>-escuro, emendada na loja/aba-faixa",
+  "outra": "loja/aba-parada ou loja/aba-pressionada, com loja/aba-<aba>-claro",
+  "troca": "na hora, sem mudar o painel"
+ },
+ "estados_da_arma": {
+  "em_uso": "loja/cartao-em-uso no lugar de loja/linha; loja/certo e loja/em-uso centrados juntos no lugar do botão; sem toque",
+  "comprada": "botao-azul-normal e botao-azul-pressionado, com loja/texto-usar centrado; trocar é de graça",
+  "compravel_e_insuficiente": "iguais aos dos itens"
+ },
+ "barras": "loja/barra-cheia do primeiro até o valor, loja/barra-vazia no resto; rapidez: recarga mais curta, barra maior",
+ "rolagem_das_armas": "até 4 armas não rola; com mais, a lista rola na vertical dentro de lista_xywh, com máscara, e aparecem loja/rolagem-trilho e loja/rolagem-punho (altura do punho: a fração visível). Abre com a arma em uso à vista",
+ "icones": "Sprites/Telas/itens-da-loja.png: linha_na_folha vezes 3, mais o nível menos 1; armas: quadro_na_folha",
+ "mostra": "o nome e o ícone do próximo nível; no nível 3, os do nível 3",
+ "pinos": {
+  "loja/pino-tem": "nível que o jogador já tem",
+  "loja/pino-compra": "nível que a compra dá",
+  "loja/pino-falta": "os seguintes"
+ },
+ "valor": "loja/agora-<item>-<nível atual>, loja/seta e loja/depois-<item>-<próximo nível>; no nível 3, só loja/depois-<item>-3",
+ "estados": {
+  "compravel": {
+   "peca": "botao-normal e botao-pressionado do menu",
+   "perola": "perola",
+   "numero": "#1b1a33"
+  },
+  "insuficiente": {
+   "peca": "loja/compra-desabilitada",
+   "perola": "loja/perola-apagada",
+   "numero": "#8fa3b8",
+   "toque": "nenhum"
+  },
+  "maximo": {
+   "peca": "loja/maximo, centrada no lugar do botão",
+   "toque": "nenhum"
+  }
+ },
+ "numeros": {
+  "pecas": "numeros-10px (já no jogo)",
+  "total_cor": "#f9e6a6",
+  "conjunto_do_preco": "pérola e número centrados juntos na largura do botão"
+ },
+ "voltar_do_android": "igual ao botão de voltar",
+ "entrar": "igual às outras telas; os toques só valem depois da entrada"
+}

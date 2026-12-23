@@ -107,3 +107,28 @@ Aprovada pelo usuário em 22/12/2026 (DIVE-75). Desenho, peças e medidas em `de
 - Efeitos: Coração de Coral "+1 de vida, cura 1" a "+5"; Maré Rápida "recarga -10%" a "-50%"; Concha Ímã "ímã de 0,5 corpo", "1 corpo", "1,5 corpo", "2,5 corpos" e "meio andar"; Bolha Escudo "1 golpe a cada 30 s" a "10 s"; Guelras "oxigênio dura +15%" a "+75%"; Ostra da Sorte "pérola dupla +10%" a "+50%".
 - Sem botão de pular. A pausa e o voltar do Android não abrem por cima.
 - Contraste na carta azul: nome 6,0:1, efeito 6,6:1, nível 5,6:1. Contorno dos ícones no quadro claro 15,0:1.
+
+## Loja
+
+Aprovada pelo usuário em 23/12/2026 (DIVE-82). Desenho, peças e medidas em `design/telas/loja.py` (`pecas/loja/loja.json`). Preços e barras aprovados em 23/12/2026; no jogo vêm da `ConfigLoja`.
+
+- Painel do menu com 328x580 dp sobre a Praia, com o véu `veu` a 72% e o bloco do menu escondido. Fica centrado na área segura, e não na tela inteira como os outros: em 9:16 sobram 14 dp em cima e embaixo. Mesmo tamanho e posição nas duas abas.
+- Cabeçalho das duas abas: voltar de 48x48 dp (toque de 68x66 dp), título "Loja" e o total com a pérola à direita, em `texto-destaque`, até 99999. O voltar do Android faz o mesmo.
+- Abas "Itens" e "Armas": 150x48 dp, toque de 154x52 dp. A ativa é creme com texto escuro, 4 dp mais alta e emendada numa faixa creme; a outra é azul com texto claro. Pressionada, o texto desce 1 px. A loja abre em Itens.
+- Comprar, nas duas abas: botão de 108x48 dp (toque de 116x56 dp) com a pérola e o preço, até 9999. Comprável em laranja; pressionado, o conteúdo desce 1 px; pérolas insuficientes em #34345C com pérola e preço em #8FA3B8, sem toque. A compra vale no primeiro toque, sem confirmação.
+
+Aba Itens (Roupa, Respirador, Máscara, Lanterna e Pés de pato), sem rolagem:
+
+- Linhas de 304x80 dp com 6 dp entre elas, em placa escura #102654.
+- Cada linha mostra o que a compra dá: ícone (no quadro claro das cartas) e nome do próximo nível. Embaixo, o que muda ("Oxigênio") e o valor de agora, em `texto-secundario`, seguido do valor depois da compra, em #FFB84D: "120 > 140". Sem o item, a água turva, a escuridão e a velocidade dizem "normal".
+- Nível: três quadrados embaixo do ícone. Cheio é o que o jogador tem, contorno dourado é o que a compra dá, contorno cinza é o que vem depois. No nível máximo não há botão: aparecem "Máximo", o ícone e o nome do nível 3 e só o valor atual.
+- Velocidade em porcentagem sobre o nado sem pé de pato (2,5): +6%, +12% e +18%.
+
+Aba Armas (Arpão de Madeira, Arpão de Ferro e Tridente de Netuno):
+
+- Um cartão de 304x106 dp por arma, com 6 dp entre eles: ícone, nome e as barras Rapidez e Alcance, de 1 a 5, montadas com `barra-cheia` e `barra-vazia`. Recarga mais curta é barra de Rapidez maior; "Velocidade" fica só para o nado, nos pés de pato. A barra Dano saiu porque todo inimigo morre com 1 golpe; volta quando existir um que aguente mais.
+- Compra em qualquer ordem e troca de graça. A arma comprada já entra em uso. Em uso: borda creme, sinal de certo e "Em uso", sem botão. Comprada: botão azul "Usar". As outras: o botão de comprar.
+- Quadro do ícone em #2873B5, e não no claro, porque as pontas claras do tridente sumiam.
+- Cabem 4 armas sem rolagem. Da quinta em diante a lista rola na vertical, abaixo das abas, com uma barra fina à direita.
+
+Contraste: nome 11,8:1, valor de agora 11,1:1, valor de depois 8,6:1, preço no laranja 6,0:1, preço desabilitado 4,5:1, aba ativa 13,6:1, aba parada e "Usar" 6,6:1, "Em uso" 11,8:1, pontas do tridente no quadro 5,0:1.

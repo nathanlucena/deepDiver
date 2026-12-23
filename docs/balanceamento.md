@@ -151,17 +151,32 @@ Arquivos: `Assets/Settings/VidaMergulhador.asset`, `VidaPeixePassivo.asset`, `Vi
 
 O HUD cabe 3 corações antes da placa do combo.
 
-## Faca
+## Armas
 
-Arquivo: `Assets/Settings/ConfigFaca.asset` (classe `ConfigArma`).
+Arquivos: `Assets/Settings/ConfigArpaoDeMadeira.asset`, `ConfigArpaoDeFerro.asset` e `ConfigTridenteDeNetuno.asset` (classe `ConfigArma`). Na mão do mergulhador ainda aparece a faca.
 
-| Campo | Valor | O que muda no jogo |
-|---|---|---|
-| `tamanhoDoGolpe` | x 1,3, y 0,9 | Largura e altura da área do golpe, em unidades |
-| `centroDoGolpe` | x 0,65, y 0,125 | Centro da área em relação ao mergulhador virado para a direita. A altura acompanha a faca na mão do mergulhador novo |
-| `dano` | 1 | Vida que cada golpe tira de cada alvo |
-| `tempoDeRecarga` | 0,5 | Segundos sem atingir ninguém depois de um golpe que tira vida |
-| `corDescarregada` | r 0,3, g 0,3, b 0,4, a 1 | Cor da parte ainda não carregada do desenho da faca |
+| Campo | Madeira | Ferro | Tridente | O que muda no jogo |
+|---|---|---|---|---|
+| `tamanhoDoGolpe` | x 1,3, y 0,9 | x 1,3, y 0,9 | x 1,9, y 1,3 | Largura e altura da área do golpe, em unidades |
+| `centroDoGolpe` | x 0,65, y 0,125 | x 0,65, y 0,125 | x 0,95, y 0,125 | Centro da área em relação ao mergulhador virado para a direita. A altura acompanha a faca na mão do mergulhador novo |
+| `dano` | 1 | 1 | 1 | Vida que cada golpe tira de cada alvo. Mais de 1 não muda nada enquanto todo inimigo tem 1 de vida |
+| `tempoDeRecarga` | 0,5 | 0,35 | 0,5 | Segundos sem atingir ninguém depois de um golpe que tira vida |
+| `corDescarregada` | r 0,3, g 0,3, b 0,4, a 1 | igual | igual | Cor da parte ainda não carregada do desenho da faca |
+
+## Loja
+
+Arquivo: `Assets/Settings/ConfigLoja.asset` (classe `ConfigLoja`). Valores aprovados em 23/12/2026.
+
+| Item | Sem nível | Nível 1 | Nível 2 | Nível 3 | Efeito |
+|---|---|---|---|---|---|
+| Preço | | 100 | 300 | 800 | Pérolas, igual em todos os itens |
+| Roupa | | 3 (já tem) | 4 | 5 | Corações |
+| Respirador | 100 | 120 | 140 | 160 | Oxigênio |
+| Máscara | 0 | 0,25 | 0,5 | 0,75 | Parte tirada da água turva |
+| Lanterna | 0 | 0,25 | 0,5 | 0,75 | Parte tirada da escuridão |
+| Pés de pato | 2,5 | 2,65 | 2,8 | 2,95 | Velocidade do nado |
+
+Armas: Arpão de Madeira (já tem), Arpão de Ferro 300 e Tridente de Netuno 800. As barras `rapidez` e `alcance` (1 a 5) são só o desenho da tela: mudou a `ConfigArma`, acerte a barra.
 
 ## Peixes
 
@@ -281,6 +296,22 @@ Arquivos: `Assets/Settings/ConfiguracaoFaseTeste.asset` e `ConfiguracaoPraia.ass
 | `paredeEmPixels` | 6 | 6 | Parte de cada parede dentro da área |
 | `sobraEmbaixoEmPixels` | 80 (padrão do C#) | 40 | Desenho que existe embaixo da área. Em telas mais altas, a sobra além disto vai para cima |
 | `centro` | x 0, y 0 | x 0, y 0 | Centro da área no mundo |
+
+## Visão por ciclo
+
+Arquivo: `Assets/Settings/ConfigVisao.asset` (classe `ConfigVisao`). O degrau é o ciclo da profundidade: 0 nas profundidades 1 a 4, 1 nas 5 a 8, 2 nas 9 a 12. O desfoque do plano virou água turva: um véu claro que tira contraste sem borrar o pixel e sem custo no celular.
+
+| Campo | Valor | O que muda no jogo |
+|---|---|---|
+| `escuridaoPorDegrau` | 0,06 | Opacidade do véu escuro somada a cada degrau |
+| `tetoDaEscuridao` | 0,6 | A escuridão para aqui, no degrau 10 (profundidade 41) |
+| `corDaEscuridao` | #050814 | Cor do véu escuro |
+| `turvoPorDegrau` | 0,025 | Opacidade do véu claro somada a cada degrau |
+| `tetoDoTurvo` | 0,15 | O turvo para aqui, no degrau 6 |
+| `corDoTurvo` | #739EAD | Cor do véu claro |
+| `tempoDaTroca` | 0,6 | Segundos da passagem de um degrau ao outro, no tempo do jogo |
+
+Redutores da loja (DIVE-83, ainda sem uso): `VeuDaVisao.RedutorDaEscuridao` (lanterna) e `RedutorDoTurvo` (máscara) tiram 0,25, 0,5 ou 0,75 do véu.
 
 ## Valores fora de `Assets/Settings`
 

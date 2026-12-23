@@ -30,12 +30,15 @@ namespace DeepDiver.Peixes
 
         private Vida vidaDoMergulhador;
         private Momento momento;
+        private AcimaDoVeu acimaDoVeu;
         private float fimDoMomento;
         private bool acertou;
 
         private void Start()
         {
             vidaDoMergulhador = Mergulhador.GetComponent<Vida>();
+            // No aviso e no choque, o corpo e os raios ficam acima do véu da visão.
+            TryGetComponent(out acimaDoVeu);
             raios.gameObject.SetActive(false);
             Mudar(Momento.Nadando, configDaEnguia.TempoNadando);
         }
@@ -118,6 +121,10 @@ namespace DeepDiver.Peixes
             momento = novo;
             fimDoMomento = Time.time + duracao;
             animador.SetInteger(ParametroEstado, (int)novo);
+            if (acimaDoVeu != null)
+            {
+                acimaDoVeu.Ligar(novo != Momento.Nadando);
+            }
         }
     }
 }
