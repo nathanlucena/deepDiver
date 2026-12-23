@@ -20,6 +20,7 @@ namespace DeepDiver.EditorTools
     public static class MontarAnimacoes
     {
         public const string Pasta = "Assets/Animacoes";
+        // O desenho da arma na mão guardou o nome de quando só havia a faca: os clips acham o objeto por ele.
         public const string NomeDaFaca = "DesenhoDaFaca";
         private const string CaminhoDados = "pixel-art/animacoes.json";
         private const float PixelsPorUnidade = 16f;

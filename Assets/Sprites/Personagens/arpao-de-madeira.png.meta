@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 19021a3afb70e90448d205dd951f4bde
+guid: 76de15d7de9b5604c8ce4230da4cef5b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -5311439775963968987
-    second: faca_0
+      213: -5489608508259141091
+    second: arpao-de-madeira_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -49,8 +49,8 @@ TextureImporter:
   spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 0
-  alignment: 0
-  spritePivot: {x: 0.5, y: 0.5}
+  alignment: 9
+  spritePivot: {x: 0.5588235, y: 0.5}
   spritePixelsToUnits: 32
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: faca_0
+      name: arpao-de-madeira_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 12
-        height: 6
+        width: 34
+        height: 8
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 52a89cb3aa9f946b0800000000000000
-      internalID: -5311439775963968987
+      spriteID: d1a704d952ef0d3b0800000000000000
+      internalID: -5489608508259141091
       vertices: []
       indices: 
       edges: []
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      faca_0: -5311439775963968987
+      arpao-de-madeira_0: -5489608508259141091
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

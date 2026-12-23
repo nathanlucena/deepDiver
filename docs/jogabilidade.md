@@ -4,7 +4,7 @@ Regras do jogo como estão no código hoje. Os valores citados vêm dos assets d
 
 ## Resumo
 
-O mergulhador nada sozinho para os lados num mar de 4 andares visíveis. A faca ataca sozinha quem fica na frente dele. Cada profundidade tem uma cota de peixes: cumprida a cota, o cenário desce um andar e a próxima profundidade começa. A descida não tem fim. A partida só acaba quando o mergulhador morre, por dano dos peixes ou por falta de ar.
+O mergulhador nada sozinho para os lados num mar de 4 andares visíveis. A arma ataca sozinha quem fica na frente dele. Cada profundidade tem uma cota de peixes: cumprida a cota, o cenário desce um andar e a próxima profundidade começa. A descida não tem fim. A partida só acaba quando o mergulhador morre, por dano dos peixes ou por falta de ar.
 
 ## Controles
 
@@ -52,13 +52,13 @@ O mergulhador não usa gravidade: o `Mergulhador` define a velocidade vertical a
 
 Se mudar a velocidade ou a distância entre andares, teste a braçada e o pulo de novo.
 
-## Faca
+## Arma
 
 - Está sempre ativa: atinge todo peixe que entra na área na frente do mergulhador, sem toque nem tecla. Por trás ela não atinge.
-- Área de 1,3 x 0,9 unidade, com centro em (0,65; -0,1) em relação ao mergulhador virado para a direita. Tira 1 de vida.
-- Depois de um golpe que tira vida, recarrega por 0,5 s e não atinge ninguém nesse tempo. O desenho da faca mostra a carga, do cabo até a ponta.
+- A arma em uso é a escolhida na loja: Arpão de Madeira (a inicial), Arpão de Ferro ou Tridente de Netuno. Ela aparece na mão do mergulhador. A área e a recarga de cada uma estão em [balanceamento.md](balanceamento.md#armas). Todas tiram 1 de vida.
+- Depois de um golpe que tira vida, recarrega (0,5 s no Arpão de Madeira) e não atinge ninguém nesse tempo. O desenho da arma mostra a carga, da mão até a ponta.
 - Vários peixes no mesmo passo são um golpe só: todos levam dano e a recarga começa uma vez.
-- Com o mergulhador morto, a faca é guardada.
+- Com o mergulhador morto, a arma é guardada.
 
 ## Vida e corações
 
@@ -67,7 +67,7 @@ Se mudar a velocidade ou a distância entre andares, teste a braçada e o pulo d
 - O peixe tira 1 coração ao encostar. Enquanto continuar encostado, tira outro quando a invulnerabilidade acaba.
 - A falta de ar tira coração mesmo durante a invulnerabilidade e não dá invulnerabilidade.
 - O coração que o peixe solta cura 1 (veja [itens.md](itens.md)).
-- A alga que puxa não tira coração: ela puxa o mergulhador para o piso e o prende por 1 s, sem faca e sem gestos (veja [inimigos.md](inimigos.md#alga-que-puxa)).
+- A alga que puxa não tira coração: ela puxa o mergulhador para o piso e o prende por 1 s, sem arma e sem gestos (veja [inimigos.md](inimigos.md#alga-que-puxa)).
 - O baiacu grande tira coração de quem encosta, também pelo andar vizinho, e não leva golpe: só morre pequeno (veja [inimigos.md](inimigos.md#baiacu)).
 - O choque da enguia tira 1 coração de quem estiver no andar dela, uma vez por choque. Dá para fugir trocando de andar ou matando a enguia antes (veja [inimigos.md](inimigos.md#enguia-elétrica)).
 - O tubarão avisa com o rosto na parede por 1 s e atravessa o andar naquela altura em 1 s. Tira 1 coração de quem encosta e leva junto os peixes do caminho, que não contam para nada. Não morre: o jeito é sair da faixa (veja [inimigos.md](inimigos.md#tubarão)).
@@ -152,7 +152,7 @@ O nível do combo muda a chance de drops extras (veja [itens.md](itens.md)).
 
 - No HUD, embaixo dos corações, a barra é azul com um risco fixo em 25%.
 - Abaixo do limite do socorro (25% da barra), a barra fica vermelha e pisca em dois momentos de 0,25 s, e o risco some.
-- Abaixo do mesmo limite, o próprio mergulhador avisa (`AvisoDeFaltaDeAr`): o corpo fica azul num pulso de 1,2 s e solta bolhinhas pela cabeça. A faca não muda de cor.
+- Abaixo do mesmo limite, o próprio mergulhador avisa (`AvisoDeFaltaDeAr`): o corpo fica azul num pulso de 1,2 s e solta bolhinhas pela cabeça. A arma não muda de cor.
 - O aviso some quando a barra volta acima do limite e na derrota.
 - Vazia, a bolha do HUD fica apagada e a barra para de piscar.
 

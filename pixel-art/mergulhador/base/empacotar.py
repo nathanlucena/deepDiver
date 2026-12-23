@@ -57,13 +57,14 @@ def faca_px(lugar):
     return [round((cx - QW / 2) / ESCALA, 3), round((QH / 2 - y) / ESCALA, 3)]
 N6 = [N[i] for i in (0, 1, 2, 5, 4, 3)]
 PARADO = (184, 146)
+# No ataque a arma recua e volta, sem passar do punho: a ponta não sai do alcance real do golpe (DIVE-114).
 # nome: (fps, repete, quadros, lugar da faca ou None, ordem de reprodução)
 ANIM = {
     "parado": (4, True, [P[0], P[0], P1, P1], [PARADO, PARADO, (184, 148), (184, 148)], None),
     "nadando": (8, True, N6, [punho(q) for q in N6], None),
     "bracada": (10, False, [B[1], B[2], B[3], B[3]], [punho(q) for q in (B[1], B[2], B[3], B[3])], None),
     "mergulho": (8, True, [N6[0], N6[1], N6[2]], [punho(q) for q in N6[:3]], [0, 1, 2, 1]),
-    "ataque": (12, False, [N6[0]] * 3, [(punho(N6[0])[0] + dx, punho(N6[0])[1]) for dx in (-12, 30, 6)], None),
+    "ataque": (12, False, [N6[0]] * 3, [(punho(N6[0])[0] + dx, punho(N6[0])[1]) for dx in (-30, 0, -12)], None),
     "dano": (8, False, [N6[0], N6[3]], [punho(N6[0]), punho(N6[3])], None),
     "morto": (1, False, [vira(N6[0])], [None], None),
 }

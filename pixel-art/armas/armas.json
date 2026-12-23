@@ -1,0 +1,53 @@
+{
+ "arpao-de-madeira": {
+  "largura": 34,
+  "altura": 8,
+  "pegada": [
+   12,
+   4
+  ],
+  "inicio_da_carga": 16,
+  "pivo_px": [
+   19,
+   4
+  ],
+  "pivo_unity": [
+   0.558824,
+   0.5
+  ]
+ },
+ "arpao-de-ferro": {
+  "largura": 34,
+  "altura": 10,
+  "pegada": [
+   12,
+   5
+  ],
+  "inicio_da_carga": 16,
+  "pivo_px": [
+   19,
+   5
+  ],
+  "pivo_unity": [
+   0.558824,
+   0.5
+  ]
+ },
+ "tridente-de-netuno": {
+  "largura": 55,
+  "altura": 20,
+  "pegada": [
+   14,
+   10
+  ],
+  "inicio_da_carga": 18,
+  "pivo_px": [
+   21,
+   10
+  ],
+  "pivo_unity": [
+   0.381818,
+   0.5
+  ]
+ }
+}

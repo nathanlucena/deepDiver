@@ -44,7 +44,7 @@ Com o jogo rodando, selecione o objeto `GerenciadorDaFase` e abra o menu do comp
 | `[Gestos]` | `InputGestos`, com **Log De Teste** ligado (já vem ligado na cena) | Cada gesto reconhecido |
 | `[Combo]` | `Combo`, com **Log No Editor** ligado | Cada valor do combo e o fim |
 | `[Respiração]` | `Respiracao`, com **Log No Editor** ligado | A barra a cada 10%, as reposições, o dano sem ar e os atalhos de teste |
-| `[Arma]` | `Arma` | Avisos da faca |
+| `[Arma]` | `Arma` | Avisos da arma |
 
 `Combo` e `Respiracao` também têm **Log No Build**, que só escreve em build de desenvolvimento. Na cena, vem desligado.
 | `[DeepDiver]` | Menus do Editor | O que cada menu fez ou o que faltou |

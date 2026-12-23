@@ -1,7 +1,7 @@
-"""Leva o mergulhador, a faca e os peixes para Assets/Sprites e junta os dados deles no animacoes.json.
+"""Leva o mergulhador, as armas e os peixes para Assets/Sprites e junta os dados deles no animacoes.json.
 
-O mergulhador vem de mergulhador/base/jogo/ (empacotar.py, a partir das imagens do usuário), os peixes
-de peixes/ (montar_peixes.py), a alga que puxa de alga/ (alga.py) o baiacu de baiacu/ (baiacu.py) e a enguia
+O mergulhador vem de mergulhador/base/jogo/ (empacotar.py, a partir das imagens do usuário), as armas de
+armas/ (desenho.py), os peixes de peixes/ (montar_peixes.py), a alga que puxa de alga/ (alga.py) o baiacu de baiacu/ (baiacu.py) e a enguia
 e o choque dela de enguia/ (enguia.py), o tubarão e o rosto dele de tubarao/ (tubarao.py) e a bolha do escudo de
 cartas/ (cartas.py). Os ícones das cartas, também de cartas/, vão para Sprites/Telas. Aqui eles só são copiados.
 
@@ -16,7 +16,8 @@ PROTAGONISTA, PEIXES, ALGA, BAIACU, ENGUIA, TUBARAO = (f"{R}/mergulhador/base/jo
 CARTAS = f"{R}/cartas"
 LOJA = f"{R}/loja"
 
-for origem, destino in ((f"{PROTAGONISTA}/mergulhador.png", "mergulhador"), (f"{PROTAGONISTA}/mergulhador-praia.png", "mergulhador-praia"), (f"{PROTAGONISTA}/faca.png", "faca"),
+for origem, destino in ((f"{PROTAGONISTA}/mergulhador.png", "mergulhador"), (f"{PROTAGONISTA}/mergulhador-praia.png", "mergulhador-praia"), (f"{R}/armas/arpao-de-madeira.png", "arpao-de-madeira"),
+                        (f"{R}/armas/arpao-de-ferro.png", "arpao-de-ferro"), (f"{R}/armas/tridente-de-netuno.png", "tridente-de-netuno"),
                         (f"{PEIXES}/peixe-passivo-folha.png", "peixe-passivo"), (f"{PEIXES}/peixe-agressivo-folha.png", "peixe-agressivo"),
                         (f"{PEIXES}/peixe-espada-folha.png", "peixe-espada"),
                         (f"{ALGA}/alga-que-puxa-folha.png", "alga-que-puxa"),

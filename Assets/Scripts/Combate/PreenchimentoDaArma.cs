@@ -6,6 +6,7 @@ namespace DeepDiver.Combate
     /// Mostra a recarga no próprio desenho da arma: do cabo até onde a carga chegou, o sprite normal; dali até a
     /// ponta, o mesmo sprite escurecido. A carga anda uma coluna de pixels por vez, da esquerda do sprite (o cabo)
     /// para a direita (a ponta); virado para a esquerda, o pai espelhado leva o desenho junto.
+    /// O cabo, antes da coluna de início, fica sempre aceso: a carga anda dali até a ponta.
     /// Usa só o sprite que já existe: as partes são recortes dele, criados uma vez ao montar, e ficam em dois
     /// filhos do desenho. Durante a recarga o desenho original fica transparente, sem ser desligado, porque
     /// quem liga e desliga os sprites é a Vida, ao piscar, e os filhos copiam isso.
@@ -20,14 +21,15 @@ namespace DeepDiver.Combate
         private readonly float pixelsPorUnidade;
         private readonly float pivoX;
         private readonly int largura;
+        private readonly int inicio;
 
-        // Índice = colunas carregadas. Carregadas de 1 até largura - 1; descarregadas de 0 até largura - 1.
+        // Índice = colunas carregadas. As duas listas vão do início até largura - 1; sem cabo (início 0), a carregada 0 não existe.
         private readonly Sprite[] partesCarregadas;
         private readonly Sprite[] partesDescarregadas;
 
         private int colunas;
 
-        public PreenchimentoDaArma(SpriteRenderer desenho, Color corDescarregada)
+        public PreenchimentoDaArma(SpriteRenderer desenho, Color corDescarregada, int inicioDaCarga)
         {
             this.desenho = desenho;
             corOriginal = desenho.color;
@@ -38,11 +40,12 @@ namespace DeepDiver.Combate
             pixelsPorUnidade = original.pixelsPerUnit;
             pivoX = original.pivot.x;
             largura = Mathf.Max(1, Mathf.RoundToInt(area.width));
+            inicio = Mathf.Clamp(inicioDaCarga, 0, largura - 1);
             var pivo = new Vector2(0f, original.pivot.y / area.height);
 
             partesCarregadas = new Sprite[largura];
             partesDescarregadas = new Sprite[largura];
-            for (int coluna = 0; coluna < largura; coluna++)
+            for (int coluna = inicio; coluna < largura; coluna++)
             {
                 if (coluna > 0)
                 {
@@ -57,6 +60,28 @@ namespace DeepDiver.Combate
             Aplicar();
         }
 
+        /// <summary>Tira as partes e os recortes e devolve o desenho como estava. Depois disto, não use mais.</summary>
+        public void Desfazer()
+        {
+            if (desenho != null)
+            {
+                desenho.color = corOriginal;
+            }
+            foreach (SpriteRenderer parte in new[] { carregada, descarregada })
+            {
+                if (parte != null)
+                {
+                    parte.enabled = false;
+                    Object.Destroy(parte.gameObject);
+                }
+            }
+            for (int i = inicio; i < largura; i++)
+            {
+                Object.Destroy(partesCarregadas[i]);
+                Object.Destroy(partesDescarregadas[i]);
+            }
+        }
+
         /// <summary>
         /// Atualiza o desenho. Chame no LateUpdate, depois da Vida. Cheia só com <paramref name="pronta"/>: até lá,
         /// a última coluna espera, para a arma nunca parecer pronta antes de poder golpear.
@@ -64,7 +89,7 @@ namespace DeepDiver.Combate
         /// <param name="carga">Quanto da recarga já passou, de 0 a 1.</param>
         public void Mostrar(float carga, bool pronta)
         {
-            int novas = pronta ? largura : Mathf.Clamp(Mathf.FloorToInt(carga * largura), 0, largura - 1);
+            int novas = pronta ? largura : Mathf.Clamp(inicio + Mathf.FloorToInt(carga * (largura - inicio)), inicio, largura - 1);
             if (novas != colunas)
             {
                 colunas = novas;

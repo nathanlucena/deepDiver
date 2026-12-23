@@ -18,12 +18,20 @@ namespace DeepDiver.Combate
                  "Cartas e armas da loja multiplicam este valor na Arma.")]
         [SerializeField, Min(0f)] private float tempoDeRecarga = 0.5f;
 
+        [Tooltip("A arma na mão do mergulhador, virada para a direita. O pivô fica na mão.")]
+        [SerializeField] private Sprite desenho;
+
+        [Tooltip("Coluna do desenho, em pixels da imagem, em que a carga começa: o cabo, atrás da mão, fica sempre aceso.")]
+        [SerializeField, Min(0)] private int inicioDaCarga;
+
         [Tooltip("Cor da parte ainda não carregada do desenho da arma, multiplicada pela cor do sprite.")]
         [SerializeField] private Color corDescarregada = new Color(0.3f, 0.3f, 0.4f, 1f);
 
         public Vector2 TamanhoDoGolpe => tamanhoDoGolpe;
         public int Dano => dano;
         public float TempoDeRecarga => tempoDeRecarga;
+        public Sprite Desenho => desenho;
+        public int InicioDaCarga => inicioDaCarga;
         public Color CorDescarregada => corDescarregada;
 
         public Vector2 CentroDoGolpe(int sentido)

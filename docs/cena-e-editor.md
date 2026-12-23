@@ -44,6 +44,7 @@ Todos ficam em `Assets/Editor`, no namespace `DeepDiver.EditorTools`. Cada um po
 | DeepDiver > Cena > Montar praia | `DeepDiver.EditorTools.MontarPraia.Montar` | Cria a cena `Praia` na primeira vez. Depois, refaz só `Praia/Cenario` e ajusta a Topete pelo `praia.json` e pelo `entrada.json` |
 | DeepDiver > Cena > Montar menu | `DeepDiver.EditorTools.MontarMenu.Montar` | Monta na `Praia` o menu, o painel de som, o toque, o som e a passagem para a fase pelo `menu-s12.json` e pelo `menu.json`, e acerta as cenas do build |
 | DeepDiver > Loja > Montar loja na praia | `DeepDiver.EditorTools.MontarLoja.Montar` | Monta na `Praia` a tela da loja pelo `pecas/loja/loja.json`, com um cartão por arma da `ConfigLoja`, e a liga no botão Loja do menu. Precisa do menu na cena (Montar menu) |
+| DeepDiver > Loja > Ligar armas na mão | `DeepDiver.EditorTools.LigarArmas.Ligar` | Põe em cada `ConfigArma` o desenho da arma e deixa o prefab do mergulhador com a inicial. Arma nova precisa de uma linha na lista `Desenhos` |
 | DeepDiver > Loja > Ligar itens na partida | `DeepDiver.EditorTools.LigarItens.LigarNaFaseTeste` | Põe os `ItensNaPartida` no objeto do `GerenciadorDaFase`, ligados à `Vida`, à `Arma`, à `Respiracao`, ao `VeuDaVisao` e ao mergulhador |
 
 ### Ordem de rodar

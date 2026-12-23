@@ -183,7 +183,7 @@ Soma 1 a cada peixe derrotado e marca o fim da barra em `TempoDaBarra` segundos.
 
 `Vida` serve para o mergulhador e para os peixes. `ReceberDano(OrigemDoDano, int)` respeita a invulnerabilidade, menos para `FaltaDeAr`. `Curar(int)` e `Proteger(float)` completam. Eventos: `AoReceberDano`, `AoCurar` e `AoMorrer`. A `Arma` (filho `Faca` do mergulhador, camada `Ataque`) acerta tudo que entra na área a cada passo de física e depois recarrega. O `DanoAoEncostar` dos peixes tira 1 de vida de quem está na camada alvo.
 
-- **Partes que só dão dano:** um filho do inimigo com `BoxCollider2D` Trigger e `DanoAoEncostar`, mas sem `Vida`. A faca o encontra e não fere, porque só fere quem tem `Vida`. O `DanoAoEncostar` usa os limites do próprio colisor, então pode ficar dentro do `Visual` e virar junto. O `Peixe.Retirar` desliga essas partes também.
+- **Partes que só dão dano:** um filho do inimigo com `BoxCollider2D` Trigger e `DanoAoEncostar`, mas sem `Vida`. A arma o encontra e não fere, porque só fere quem tem `Vida`. O `DanoAoEncostar` usa os limites do próprio colisor, então pode ficar dentro do `Visual` e virar junto. O `Peixe.Retirar` desliga essas partes também.
 - **Estado em que não morre:** `Vida.Imune`, que quem usa liga e desliga. Ligado, nenhum golpe tira vida, sem piscar. A falta de ar continua valendo.
 
 ### Drops (`DropsDaFase` e `SorteioDeDrops`)

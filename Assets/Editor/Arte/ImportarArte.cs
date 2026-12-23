@@ -20,7 +20,7 @@ namespace DeepDiver.EditorTools
         public const string PastaSprites = "Assets/Sprites";
         private const int PixelsPorUnidade = 16;
 
-        // O mergulhador e a faca são desenhados com 2 pixels da imagem para cada pixel do jogo: com 32 por
+        // O mergulhador e as armas são desenhados com 2 pixels da imagem para cada pixel do jogo: com 32 por
         // unidade, ocupam no mundo o mesmo lugar que ocupariam a 16.
         private const int PixelsPorUnidadeDoMergulhador = PixelsPorUnidade * 2;
 
@@ -46,6 +46,7 @@ namespace DeepDiver.EditorTools
             public readonly int Total;
             public readonly int PixelsPorUnidade;
             public readonly SpriteAlignment Pivo;
+            public readonly Vector2 PivoLivre;
             public readonly int Borda;
             public readonly bool Justo;
 
@@ -53,11 +54,13 @@ namespace DeepDiver.EditorTools
             /// Largura e altura são as de cada quadro, em pixels. Com largura 0, a imagem inteira é um sprite só;
             /// com altura 0, a folha tem uma linha só. Em várias linhas, os quadros são numerados da esquerda para
             /// a direita e de cima para baixo, e total diz quantos existem (0 = todas as casas da grade). Borda é
-            /// a do 9-slice, igual nos quatro lados. Justo tira de cada quadro as colunas vazias da direita.
+            /// a do 9-slice, igual nos quatro lados. Justo tira de cada quadro as colunas vazias da direita. PivoLivre, em
+            /// partes da imagem de 0 a 1, só vale com o pivô Custom e a imagem inteira.
             /// </summary>
             public Folha(string caminho, int largura = 0, SpriteAlignment pivo = SpriteAlignment.Center,
                 int borda = 0, bool justo = false, int altura = 0, int total = 0,
-                int pixelsPorUnidade = ImportarArte.PixelsPorUnidade)
+                int pixelsPorUnidade = ImportarArte.PixelsPorUnidade,
+                Vector2 pivoLivre = default)
             {
                 Caminho = $"{PastaSprites}/{caminho}.png";
                 Largura = largura;
@@ -65,6 +68,7 @@ namespace DeepDiver.EditorTools
                 Total = total;
                 PixelsPorUnidade = pixelsPorUnidade;
                 Pivo = pivo;
+                PivoLivre = pivoLivre;
                 Borda = borda;
                 Justo = justo;
             }
@@ -114,7 +118,13 @@ namespace DeepDiver.EditorTools
                 pixelsPorUnidade: PixelsPorUnidadeDoMergulhador),
             new Folha("Personagens/mergulhador-praia", 120, altura: 88, total: 9,
                 pixelsPorUnidade: PixelsPorUnidadeDoMergulhador),
-            new Folha("Personagens/faca", pixelsPorUnidade: PixelsPorUnidadeDoMergulhador),
+            // As armas na mão. O pivô é o pivo_px do pixel-art/armas/armas.json, no lugar do centro da faca antiga.
+            new Folha("Personagens/arpao-de-madeira", pivo: SpriteAlignment.Custom,
+                pixelsPorUnidade: PixelsPorUnidadeDoMergulhador, pivoLivre: new Vector2(19f / 34f, 0.5f)),
+            new Folha("Personagens/arpao-de-ferro", pivo: SpriteAlignment.Custom,
+                pixelsPorUnidade: PixelsPorUnidadeDoMergulhador, pivoLivre: new Vector2(19f / 34f, 0.5f)),
+            new Folha("Personagens/tridente-de-netuno", pivo: SpriteAlignment.Custom,
+                pixelsPorUnidade: PixelsPorUnidadeDoMergulhador, pivoLivre: new Vector2(21f / 55f, 0.5f)),
             new Folha("Personagens/peixe-passivo", 32),
             new Folha("Personagens/peixe-agressivo", 40),
             new Folha("Personagens/peixe-espada", 68),
@@ -266,6 +276,10 @@ namespace DeepDiver.EditorTools
             importador.ReadTextureSettings(ajustes);
             ajustes.spriteMeshType = SpriteMeshType.FullRect;
             ajustes.spriteAlignment = (int)folha.Pivo;
+            if (folha.Pivo == SpriteAlignment.Custom)
+            {
+                ajustes.spritePivot = folha.PivoLivre;
+            }
             ajustes.spriteBorder = Vector4.one * folha.Borda;
             importador.SetTextureSettings(ajustes);
             if (folha.Largura > 0)

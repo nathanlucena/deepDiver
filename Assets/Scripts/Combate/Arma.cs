@@ -6,7 +6,7 @@ namespace DeepDiver.Combate
     /// <summary>
     /// Arma sempre ativa na frente de quem a segura: atinge todo alvo que entrar na área, sem
     /// precisar de comando. Depois de um golpe que tira vida, recarrega e não atinge ninguém até
-    /// terminar; o desenho da arma mostra a carga, do cabo até a ponta. Fica num filho do mergulhador,
+    /// terminar; o desenho da arma mostra a carga, da mão até a ponta. Fica num filho do mergulhador,
     /// na camada Ataque: para trocar de arma, troque a ConfigArma ou este objeto. Para guardá-la,
     /// desligue o componente.
     /// </summary>
@@ -22,7 +22,7 @@ namespace DeepDiver.Combate
         [SerializeField] private SpriteRenderer desenhoDaArma;
 
         [Header("Depuração")]
-        [Tooltip("Mostra a área do golpe, que é maior que o desenho da faca.")]
+        [Tooltip("Mostra a área do golpe, que é maior que o desenho da arma.")]
         [SerializeField] private bool mostrarGolpe;
         [SerializeField] private SpriteRenderer desenhoDoGolpe;
 
@@ -57,15 +57,24 @@ namespace DeepDiver.Combate
             // Quem leva o golpe sai da matriz de colisão da camada deste objeto (Ataque).
             alvos = new ContactFilter2D { useTriggers = true };
             alvos.SetLayerMask(Physics2D.GetLayerCollisionMask(gameObject.layer));
-            if (desenhoDaArma != null && desenhoDaArma.sprite != null)
-            {
-                preenchimento = new PreenchimentoDaArma(desenhoDaArma, config.CorDescarregada);
-            }
-            else
-            {
-                Debug.LogWarning("[Arma] Sem o Desenho Da Arma: a recarga não aparece na tela.", this);
-            }
+            Desenhar();
         }
+
+        private void Desenhar()
+        {
+            preenchimento?.Desfazer();
+            preenchimento = null;
+            if (desenhoDaArma == null || config.Desenho == null)
+            {
+                Debug.LogWarning("[Arma] Sem o Desenho Da Arma ou sem o desenho na ConfigArma: a arma não muda na mão " +
+                                 "e a recarga não aparece.", this);
+                return;
+            }
+            desenhoDaArma.sprite = config.Desenho;
+            preenchimento = new PreenchimentoDaArma(desenhoDaArma, config.CorDescarregada, config.InicioDaCarga);
+        }
+
+        private void OnDestroy() => preenchimento?.Desfazer();
 
         private void OnDisable()
         {
@@ -115,10 +124,11 @@ namespace DeepDiver.Combate
             }
         }
 
-        /// <summary>Troca os números da arma: golpe, dano e recarga. Uma recarga em andamento termina como estava.</summary>
+        /// <summary>Troca a arma: golpe, dano, recarga e o desenho na mão. Uma recarga em andamento termina como estava.</summary>
         public void Trocar(ConfigArma nova)
         {
             config = nova;
+            Desenhar();
         }
 
         /// <summary>Passa a arma para o lado dado: 1 = direita, -1 = esquerda.</summary>

@@ -153,15 +153,17 @@ O HUD cabe 3 corações antes da placa do combo.
 
 ## Armas
 
-Arquivos: `Assets/Settings/ConfigArpaoDeMadeira.asset`, `ConfigArpaoDeFerro.asset` e `ConfigTridenteDeNetuno.asset` (classe `ConfigArma`). Na mão do mergulhador ainda aparece a faca.
+Arquivos: `Assets/Settings/ConfigArpaoDeMadeira.asset`, `ConfigArpaoDeFerro.asset` e `ConfigTridenteDeNetuno.asset` (classe `ConfigArma`).
 
 | Campo | Madeira | Ferro | Tridente | O que muda no jogo |
 |---|---|---|---|---|
 | `tamanhoDoGolpe` | x 1,3, y 0,9 | x 1,3, y 0,9 | x 1,9, y 1,3 | Largura e altura da área do golpe, em unidades |
-| `centroDoGolpe` | x 0,65, y 0,125 | x 0,65, y 0,125 | x 0,95, y 0,125 | Centro da área em relação ao mergulhador virado para a direita. A altura acompanha a faca na mão do mergulhador novo |
+| `centroDoGolpe` | x 0,65, y 0,125 | x 0,65, y 0,125 | x 0,95, y 0,125 | Centro da área em relação ao mergulhador virado para a direita. A altura acompanha a arma na mão do mergulhador |
 | `dano` | 1 | 1 | 1 | Vida que cada golpe tira de cada alvo. Mais de 1 não muda nada enquanto todo inimigo tem 1 de vida |
 | `tempoDeRecarga` | 0,5 | 0,35 | 0,5 | Segundos sem atingir ninguém depois de um golpe que tira vida |
-| `corDescarregada` | r 0,3, g 0,3, b 0,4, a 1 | igual | igual | Cor da parte ainda não carregada do desenho da faca |
+| `corDescarregada` | r 0,3, g 0,3, b 0,4, a 1 | igual | igual | Cor da parte ainda não carregada do desenho da arma |
+| `desenho` | `arpao-de-madeira` | `arpao-de-ferro` | `tridente-de-netuno` | A arma na mão. Quem liga é o **Ligar armas na mão** |
+| `inicioDaCarga` | 16 | 16 | 18 | Coluna do desenho em que a carga começa: o cabo fica sempre aceso |
 
 ## Loja
 
