@@ -130,6 +130,11 @@ namespace DeepDiver.Cenario
         private IEnumerator Sair()
         {
             estado = EstadoDoNavio.Saindo;
+            // Com a escolha das cartas aberta, o navio espera a carta escolhida para sumir.
+            while (gerenciador.Escolhendo)
+            {
+                yield return null;
+            }
             SpriteRenderer[] desenhos = navio.GetComponentsInChildren<SpriteRenderer>();
             var cores = new Color[desenhos.Length];
             for (int i = 0; i < desenhos.Length; i++)

@@ -10,7 +10,7 @@ DESTINO = os.path.join(RAIZ, "Assets", "Sprites", "Hud"); os.makedirs(DESTINO, e
 for nome in ("combo-nivel-1", "combo-nivel-2", "combo-nivel-3-a", "combo-acerto", "combo-fim", "combo-aro",
              "barra-a-trilho", "barra-a-cheia-laranja", "barra-a-cheia-creme", "placa", "numeros-10px",
              "oxigenio-bolha-cheia", "oxigenio-bolha-vazia", "oxigenio-trilho", "oxigenio-trilho-alerta", "oxigenio-cheia",
-             "oxigenio-cheia-alerta-1", "oxigenio-cheia-alerta-2", "oxigenio-risco"):
+             "oxigenio-cheia-alerta-1", "oxigenio-cheia-alerta-2", "oxigenio-risco", "barra-10px"):
     shutil.copyfile(f"{AQUI}/pecas/{nome}.png", f"{DESTINO}/{nome}.png")
 for nome in ("coracao-cheio", "coracao-vazio", "peixe", "perola"): png(f"{DESTINO}/{nome}.png", ICONE[nome])
 COR["puro"] = "#ffffff"

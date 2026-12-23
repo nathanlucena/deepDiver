@@ -1,0 +1,19 @@
+{
+ "unidade": "px de arte",
+ "altura": 18,
+ "coracao": 16,
+ "borda": 1,
+ "passo_pela_maxima": [
+  16,
+  16,
+  16,
+  12,
+  9
+ ],
+ "numero_xy": [
+  20,
+  4
+ ],
+ "espaco_dos_algarismos": 1,
+ "sobra_depois_do_numero": 2
+}

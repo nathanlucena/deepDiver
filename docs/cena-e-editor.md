@@ -34,9 +34,11 @@ Todos ficam em `Assets/Editor`, no namespace `DeepDiver.EditorTools`. Cada um po
 | DeepDiver > Cena > Ligar respiração | `DeepDiver.EditorTools.LigarRespiracao.LigarNaFaseTeste` | Põe a `Respiracao` no `GerenciadorDaFase` e cria a `ConfigRespiracao` se ela não existir. Os valores da config ficam como estão |
 | DeepDiver > Cena > Ligar bolhas de oxigênio | `DeepDiver.EditorTools.LigarBolhas.LigarNaFaseTeste` | Monta o prefab `BolhaDeOxigenio` e põe o `SoltadorDeBolhas` no `GerenciadorDaFase` |
 | DeepDiver > Cena > Ligar coração e pérola dupla | `DeepDiver.EditorTools.LigarDrops.LigarNaFaseTeste` | Monta o prefab `Coracao`, cria a `ConfigDrops` se ela não existir e põe o `DropsDaFase` no objeto do `Combo` |
+| DeepDiver > Cena > Ligar cartas do baú | `DeepDiver.EditorTools.LigarCartas.LigarNaFaseTeste` | Cria a `ConfigCartas` se ela não existir, põe a `ConchaIma` e a `BolhaEscudo` no prefab do mergulhador e põe as `CartasDaPartida` e os `EfeitosDasCartas` no objeto do `GerenciadorDaFase`, ligados à vida do mergulhador, à `Arma`, à `Respiracao` e ao `DropsDaFase` |
+| DeepDiver > Cartas > Conferir sorteio | `DeepDiver.EditorTools.LigarCartas.Conferir` | Testa as regras do sorteio com mil sorteios por caso e os números das seis cartas e escreve `ok` ou `FALHA` no Console, com o prefixo `[Cartas]`. Não mexe na cena |
 | DeepDiver > Cena > Ligar aviso de falta de ar | `DeepDiver.EditorTools.LigarFaltaDeAr.LigarNaFaseTeste` | Põe no prefab do mergulhador o `Mergulhador.mat`, as bolhinhas da cabeça e o `AvisoDeFaltaDeAr`, e liga o aviso na cena. A cor, as forças e o ritmo ficam como estão no Inspector |
 | DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas `Hud`, a área segura, o combo, a vida, o oxigênio, os peixes e as pérolas. Reaproveita os objetos que já existem |
-| DeepDiver > Cena > Montar telas | `DeepDiver.EditorTools.MontarTelas.MontarNaFaseTeste` | Monta o botão de pausa no HUD, a pausa, a vitória, a derrota e a cortina de saída pelo `telas.json`. Põe o `tempoParaRecomecar` do `GerenciadorDaFase` em 0 |
+| DeepDiver > Cena > Montar telas | `DeepDiver.EditorTools.MontarTelas.MontarNaFaseTeste` | Monta o botão de pausa no HUD, a pausa, a vitória, a derrota e a cortina de saída pelo `telas.json`, e a escolha das cartas do baú pelo `pecas/cartas/cartas.json`. Precisa das `CartasDaPartida` na cena (Ligar cartas do baú). Põe o `tempoParaRecomecar` do `GerenciadorDaFase` em 0 |
 | DeepDiver > Cena > Montar praia | `DeepDiver.EditorTools.MontarPraia.Montar` | Cria a cena `Praia` na primeira vez. Depois, refaz só `Praia/Cenario` e ajusta a Topete pelo `praia.json` e pelo `entrada.json` |
 | DeepDiver > Cena > Montar menu | `DeepDiver.EditorTools.MontarMenu.Montar` | Monta na `Praia` o menu, o toque, o som e a passagem para a fase pelo `menu.json`, e acerta as cenas do build |
 
@@ -51,8 +53,8 @@ Quando precisar rodar vários, siga esta ordem:
 3. **Cenário**: Montar andares e paredes, depois Montar fundo.
 4. **Baú**: Montar navio e baú.
 5. **Regras**: Ligar profundidade e descida (depois dos passos 3 e 4), Ligar respiração.
-6. **Itens e aviso**: Ligar bolhas de oxigênio, Ligar coração e pérola dupla, Ligar aviso de falta de ar (depois de Configurar importação e de Ligar respiração).
-7. **Interface da fase**: Montar HUD (depois de Ligar profundidade e descida e Ligar respiração), depois Montar telas.
+6. **Itens e aviso**: Ligar bolhas de oxigênio, Ligar coração e pérola dupla, Ligar cartas do baú, Ligar aviso de falta de ar (depois de Configurar importação e de Ligar respiração).
+7. **Interface da fase**: Montar HUD (depois de Ligar profundidade e descida e Ligar respiração), depois Montar telas (depois de Ligar cartas do baú).
 8. **Praia**: Montar praia, depois Montar menu.
 
 Os menus escrevem no Console, com o prefixo `[DeepDiver]`, o que fizeram e o que faltou na cena.
@@ -168,7 +170,7 @@ As regras do baú estão em [jogabilidade.md](jogabilidade.md#baú).
 |---|---|
 | `Hud` | Canvas por cima do jogo. 1 pixel da arte vale 2 unidades do Canvas (`PixelDaArte.Unidades`) |
 | `Hud/AreaSegura` | `AreaSegura` ajusta o painel à área segura da tela. O que for novo no HUD entra aqui |
-| `Hud/AreaSegura/Vida` | `VidaNaTela`: um coração por ponto de vida máxima |
+| `Hud/AreaSegura/Vida` | `VidaNaTela`: até 3 corações inteiros, 4 e 5 sobrepostos (`Coracao_1` a `Coracao_5`) e, de 6 em diante, um coração com `Atual`, `Barra` e `Maxima` ("8/10"), como no `design/hud/coracoes.py` |
 | `Hud/AreaSegura/Oxigenio` | `OxigenioNaTela`: a barra de oxigênio |
 | `Hud/AreaSegura/Peixes` | `PeixesNaTela`: quantos peixes faltam para a cota |
 | `Hud/AreaSegura/Perolas` | `PerolasNaTela`: pérolas da partida. A placa cresce para a esquerda |
@@ -185,9 +187,11 @@ As regras do baú estão em [jogabilidade.md](jogabilidade.md#baú).
 | `Telas/Pausa` | `TelaDaPausa` e `PainelDaTela` |
 | `Telas/Vitoria` | `TelaDoFim` (vitória) e `PainelDaTela`. Fica na cena, mas a descida infinita não a abre |
 | `Telas/Derrota` | `TelaDoFim` (derrota, `espera` 1,2) e `PainelDaTela` |
+| `Telas/Cartas` | `TelaDasCartas` e `PainelDaTela`: a escolha das cartas do baú, com as três cartas `Carta1` a `Carta3` (cada uma um `Botao` com o `Conteudo` que desce) |
 | `Passagem` | Canvas por cima de tudo, com `SaidaDaFase` e a cortina de saída |
 
 - O `PainelDaTela` faz a entrada no relógio real: o véu escurece em 0,15 s, o painel sobe e aparece em 0,2 s, e só então os botões valem. Depois de um botão valer, a tela não recebe mais toque.
+- As peças da escolha das cartas saem do `design/telas/cartas.py` e o `design/telas/para_unity.py` as copia para `Assets/Sprites/Telas` com o nome começando por `carta-`. O `Configurar importação` importa todas as `carta-*.png` sem precisar de lista.
 - O véu usa 86% de opacidade porque o projeto mistura em espaço linear; o desenho pede 72% em sRGB.
 - Recomeçar, Jogar de novo e Menu saem pela `SaidaDaFase`: a cortina cobre a tela, a cena troca por baixo e a fase nova espera a cortina sair para começar.
 

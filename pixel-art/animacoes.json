@@ -540,5 +540,34 @@
     ]
    }
   }
+ },
+ "escudo-da-bolha": {
+  "quadro": [
+   40,
+   40
+  ],
+  "ancora_px": [
+   20,
+   20
+  ],
+  "animacoes": {
+   "parado": {
+    "fps": 3,
+    "repete": true,
+    "quadros": [
+     0,
+     1
+    ]
+   },
+   "estouro": {
+    "fps": 12,
+    "repete": false,
+    "quadros": [
+     2,
+     3,
+     4
+    ]
+   }
+  }
  }
 }

@@ -112,6 +112,8 @@ namespace DeepDiver.EditorTools
             new Folha("Personagens/choque-da-enguia", 32),
             new Folha("Personagens/tubarao", 96),
             new Folha("Personagens/rosto-do-tubarao", 32, SpriteAlignment.LeftCenter),
+            new Folha("Personagens/escudo-da-bolha", 40),
+            new Folha("Telas/icones-das-cartas", 16),
             new Folha("Coletaveis/perola"),
             new Folha("Coletaveis/bolha-grande-folha", 20),
             new Folha("Coletaveis/bolha-estouro-folha", 32),
@@ -129,6 +131,7 @@ namespace DeepDiver.EditorTools
             new Folha("Hud/barra-a-cheia-creme"),
             new Folha("Hud/numeros-20px", 14, justo: true),
             new Folha("Hud/vezes-10px"),
+            new Folha("Hud/barra-10px"),
             new Folha("Hud/placa", borda: 3),
             new Folha("Hud/coracao-cheio"),
             new Folha("Hud/coracao-vazio"),
@@ -181,6 +184,7 @@ namespace DeepDiver.EditorTools
             new Folha("Telas/titulo-que-pena"),
             new Folha("Telas/frase-derrota-a"),
             new Folha("Telas/texto-recomecar-escuro"),
+            new Folha("Telas/titulo-tesouro"),
         };
 
         [MenuItem("DeepDiver/Arte/Configurar importação")]
@@ -189,6 +193,11 @@ namespace DeepDiver.EditorTools
             foreach (Folha folha in Folhas)
             {
                 ImportarSprite(folha);
+            }
+            // As peças da escolha das cartas do baú (DIVE-77), uma imagem cada: nomes, efeitos e níveis.
+            foreach (string caminho in Directory.GetFiles($"{PastaSprites}/Telas", "carta-*.png"))
+            {
+                ImportarSprite(new Folha($"Telas/{Path.GetFileNameWithoutExtension(caminho)}"));
             }
             foreach (string pasta in PastasComAtlas)
             {

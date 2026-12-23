@@ -3,7 +3,7 @@
 - Plataforma: jogo mobile (Android, só retrato), frame base 360x640 dp (9:16), conferido também em 360x800 (9:20)
 - Arquivo do Figma: https://www.figma.com/design/AnUwwqqvyUlBkfpLiNI6Uj
 - Biblioteca de componentes: neste arquivo, página `Componentes`. Telas na página `Telas`, tokens em `Fundamentos`
-- Situação: HUD (DIVE-58), barra de oxigênio (DIVE-68), menu inicial (DIVE-39), vitória, derrota e pausa (DIVE-37, 38 e 40) aprovados
+- Situação: HUD (DIVE-58), barra de oxigênio (DIVE-68), menu inicial (DIVE-39), vitória, derrota e pausa (DIVE-37, 38 e 40) e escolha das cartas do baú (DIVE-75) aprovados
 
 ## Medidas
 
@@ -65,9 +65,10 @@ Opção B, aprovada pelo usuário em 21/12/2026 (DIVE-68). Desenho e medidas em 
 - Vazia: não pisca. Trilho do alerta sem a parte cheia, e a bolha apagada (#8FA3B8 e #34345C).
 - Contraste: azul no trilho 6,0:1, vermelho no trilho do alerta 3,6:1, vermelho claro 6,6:1, bolha 8,7:1. No trilho normal o vermelho ficaria em 2,5:1, por isso ele escurece.
 
+- Corações acima de 3 (aprovado em 22/12/2026, Sprint 10, para o Coração de Coral): até 3 inteiros; 4 e 5 sobrepostos, a cada 12 e 9 px, o da direita por cima; de 6 a 10, um coração (cheio com vida, vazio sem) e o número "8/10" em 10 px, como a placa dos peixes, com a barra `barra-10px`. A placa vai de 50 a 54 px e não chega ao combo (x 60). Desenho em `design/hud/coracoes.py`.
+
 Propostas, ainda sem aprovação:
 
-- Corações (decisão na Sprint 10): até 3 inteiros; 4 e 5 sobrepostos, a cada 12 e 9 px; de 6 a 10, um coração e o número ("8/10"). A placa ficaria com no máximo 56 px.
 - Respirador (decisão na Sprint 12): placa, trilho e parte cheia crescem 2 px por nível, de 50 px em 100 até 56 px em 160.
 
 ## Tom do texto
@@ -95,3 +96,14 @@ Aprovadas pelo usuário em 18/12/2026 (DIVE-37, 38 e 40), com os textos A: vitó
 - Pérolas: rótulo à esquerda, pérola e número à direita, com os algarismos de 10 px do HUD. Fase até 999 (com +), total até 99999.
 - Pausa: aviso de pérolas entre Continuar e Recomeçar, só quando há pérolas em risco (as pegas desde o último baú, que se perdem ao sair). Sem confirmação em Recomeçar e Menu.
 - Entrada: véu em 0,15 s, painel sobe 12 dp e aparece em 0,2 s. Os botões só valem depois. Saída (só no Continuar) em 0,15 s.
+
+## Escolha das cartas do baú
+
+Aprovada pelo usuário em 22/12/2026 (DIVE-75). Desenho, peças e medidas em `design/telas/cartas.py` (`pecas/cartas/cartas.json`). Usa o painel, o véu, o título "Tesouro!" e o botão azul das telas de vitória, pausa e derrota.
+
+- Título "Tesouro!" e a frase "Escolha uma carta." na letra pequena, em branco.
+- De 1 a 3 cartas, uma embaixo da outra (lado a lado, com 148 px de painel, os nomes e efeitos não cabiam). Cada carta é o botão azul inteiro, 264x84 dp, com 12 dp entre elas. Pressionada, o conteúdo desce 1 px.
+- Na carta: o ícone de 16x16 num quadro claro `branco` de 20x20 com contorno, e três linhas na letra pequena: o nome em `texto-destaque`, o nível em `texto-secundario` ("nível I", ou "nível I > II" na carta que o jogador já tem) e o efeito do nível que ela dá, em branco.
+- Efeitos: Coração de Coral "+1 de vida, cura 1" a "+5"; Maré Rápida "recarga -10%" a "-50%"; Concha Ímã "ímã de 0,5 corpo", "1 corpo", "1,5 corpo", "2,5 corpos" e "meio andar"; Bolha Escudo "1 golpe a cada 30 s" a "10 s"; Guelras "oxigênio dura +15%" a "+75%"; Ostra da Sorte "pérola dupla +10%" a "+50%".
+- Sem botão de pular. A pausa e o voltar do Android não abrem por cima.
+- Contraste na carta azul: nome 6,0:1, efeito 6,6:1, nível 5,6:1. Contorno dos ícones no quadro claro 15,0:1.

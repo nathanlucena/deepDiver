@@ -39,6 +39,7 @@ Como o código do DeepDiver está organizado e como as peças da fase se ligam. 
 | `DeepDiver.Peixes` | `Peixes` | `Peixe`, `PeixeAgressivo`, `ConfigPeixe`, `AlturasDeNado`, `EfeitoDeDerrota` |
 | `DeepDiver.Combate` | `Combate` | `Vida`, `ConfigVida`, `Arma`, `ConfigArma`, `Recarga`, `PreenchimentoDaArma`, `DanoAoEncostar` |
 | `DeepDiver.Coletaveis` | `Coletaveis` | `Coletavel`, `Perola`, `Coracao`, `PerolasDaFase`, `CarteiraDePerolas`, `ConfigPerola`, `ConfigDrops`, `SorteioDeDrops` |
+| `DeepDiver.Cartas` | `Cartas` | `TipoDeCarta`, `CartaOferecida`, `ConfigCartas`, `SorteioDeCartas`, `CartasDaPartida` |
 | `DeepDiver.Entrada` | `Entrada` e `Assets/Input` | `InputGestos`, `ConfigGestos`, `Direcao`, `Controles` |
 | `DeepDiver.Hud` | `Hud` | Peças do HUD: `VidaNaTela`, `OxigenioNaTela`, `PeixesNaTela`, `PerolasNaTela`, `ComboNaTela`, `NumeroNaTela`, `AreaSegura`, `PixelDaArte` |
 | `DeepDiver.Telas` | `Telas` | `TelaDaPausa`, `TelaDoFim`, `PainelDaTela`, `SaidaDaFase`, `LinhaDePerolas` |

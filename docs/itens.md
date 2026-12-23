@@ -94,6 +94,30 @@ A chance da pérola dupla nunca passa de 75% (`Teto Da Dupla`), mesmo com bônus
 
 O tempo da saída do navio (0,5 s) vem da `ConfigFase` (`Tempo Da Saida Do Navio`).
 
+## Cartas do baú
+
+Cada baú oferece até 3 cartas do mar, e o jogador escolhe uma. Uma carta repetida sobe um nível, do I ao V. As cartas valem até o fim da partida: recomeçar recarrega a cena, e a partida nova começa sem nenhuma.
+
+| Item | Valor |
+|---|---|
+| Config | `Assets/Settings/ConfigCartas.asset` |
+| Quem guarda | `CartasDaPartida`, no objeto `GerenciadorDaFase` |
+| Sorteio | `SorteioDeCartas`, que recebe o sorteador de fora (nos testes, pode ser fixo) |
+| Ícones | `Assets/Sprites/Telas/icones-das-cartas.png`, na ordem do `TipoDeCarta` |
+
+- O teto do baú é a profundidade cumprida ÷ 4: o baú da 4 oferece até o nível I, o da 8 até o II, e o da 20 em diante até o V.
+- Cada carta oferecida mostra o próximo nível do jogador: carta nova é I, repetida é o nível atual + 1. Só entra a carta cujo próximo nível cabe no teto, e a carta em V sai do sorteio.
+- As cartas oferecidas são sempre diferentes. Com menos de 3 possíveis, vêm as que houver.
+- Ao abrir o baú: as pérolas são guardadas, o oxigênio enche, a `TelaDasCartas` desenha as sorteadas e só então o tempo para (`GerenciadorDaFase.ComecarEscolha`) e a tela abre. Tocar numa carta fecha a tela e sobe o nível dela, nessa ordem, para um erro no efeito não deixar o jogo parado; o tempo volta no `TerminarEscolha`, e só então o navio sai. A pausa e o voltar do Android não abrem por cima. Sem carta possível, o baú só guarda as pérolas.
+- Quem aplica cada carta ouve `CartasDaPartida.AoEscolher` ou lê `Nivel(tipo)`. Cada nível vale o total, e não soma ao anterior.
+- `EfeitosDasCartas` aplica as que só mudam números:
+  - Coração de Coral: `Vida.DefinirMaximaAMais` (até o teto de 10 somando a roupa) e depois cura 1. No teto, só cura. O HUD ouve o `AoMudarMaxima`.
+  - Maré Rápida: `Arma.MultiplicadorDaRecarga` = 1 − a parte que sai.
+  - Guelras: `Respiracao.MultiplicarGasto(1 / (1 + bônus))`. No ciclo 0, a barra cheia passa de 33 s para 38 s no nível I.
+  - Ostra da Sorte: `DropsDaFase.BonusDaDupla`, com o teto de 75% da `ConfigDrops`.
+  - Concha Ímã: `ConchaIma`, na raiz do prefab do mergulhador. A cada passo, as pérolas a até o raio (em alturas do corpo, da borda do corpo até o meio da pérola) vão até ele a 10 unidades por segundo (`Velocidade Do Ima`). No V, o raio é metade da largura da tela. Os corações não vêm.
+  - Bolha Escudo: `BolhaEscudo`, no filho `BolhaEscudo` do prefab, 4 px acima do meio do corpo. Pronta, ela barra o próximo golpe de qualquer inimigo (peixe, choque da enguia, baiacu, tubarão; decidido em 22/12/2026) pela porta `Vida.Bloqueio`, estoura e volta depois da recarga do nível. A falta de ar passa. Depois de barrar, o mergulhador fica invulnerável pelo tempo de um golpe, sem piscar. Os valores de cada nível estão em [balanceamento.md](balanceamento.md#cartas-do-baú).
+
 ## Como criar um item novo
 
 O caminho mais curto é um item que o peixe solta e que é pego ao encostar, como a pérola e o coração.

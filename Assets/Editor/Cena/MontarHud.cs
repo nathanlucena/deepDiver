@@ -80,21 +80,43 @@ namespace DeepDiver.EditorTools
             return area;
         }
 
-        // A largura da placa e a dos corações vêm da vida máxima: o VidaNaTela acerta as duas no jogo.
+        // A placa e o que vai nela vêm da vida: o VidaNaTela acerta tudo no jogo (design/hud/coracoes.py).
         private static void MontarVida(RectTransform area, Vida vida)
         {
             Image placa = Peca(area, "Vida", "placa", Image.Type.Sliced);
-            Image cheios = Peca(placa.rectTransform, "Cheios", "coracao-cheio", Image.Type.Tiled);
-            Image vazios = Peca(placa.rectTransform, "Vazios", "coracao-vazio", Image.Type.Tiled);
             PorNoCanto(placa.rectTransform, new Rect(PlacaDaVida, Vector2.zero));
-            PorNoCanto(cheios.rectTransform, Rect.zero);
-            PorNoCanto(vazios.rectTransform, Rect.zero);
+            // Os de antes do DIVE-78, uma imagem repetida para os cheios e outra para os vazios.
+            foreach (string velho in new[] { "Cheios", "Vazios" })
+            {
+                Transform antigo = placa.transform.Find(velho);
+                if (antigo != null)
+                {
+                    Object.DestroyImmediate(antigo.gameObject);
+                }
+            }
+            var coracoes = new Image[5];
+            for (int i = 0; i < coracoes.Length; i++)
+            {
+                coracoes[i] = Peca(placa.rectTransform, $"Coracao_{i + 1}", "coracao-cheio", Image.Type.Simple);
+                coracoes[i].transform.SetSiblingIndex(i);
+                PorNoCanto(coracoes[i].rectTransform, new Rect(1f, 1f, 16f, 16f));
+            }
+            RectTransform atual = Filho(placa.rectTransform, "Atual");
+            RectTransform maxima = Filho(placa.rectTransform, "Maxima");
+            PorNoCanto(atual, Rect.zero);
+            PorNoCanto(maxima, Rect.zero);
+            Image barra = Peca(placa.rectTransform, "Barra", "barra-10px", Image.Type.Simple);
+            PorNoCanto(barra.rectTransform, new Rect(0f, 0f, 6f, 10f));
 
             var vidaNaTela = Obter<VidaNaTela>(placa.gameObject);
             var ajustes = new SerializedObject(vidaNaTela);
             ajustes.FindProperty("vida").objectReferenceValue = vida;
-            ajustes.FindProperty("cheios").objectReferenceValue = cheios;
-            ajustes.FindProperty("vazios").objectReferenceValue = vazios;
+            PorLista(ajustes.FindProperty("coracoes"), coracoes);
+            ajustes.FindProperty("cheio").objectReferenceValue = ImportarArte.Imagem($"{Pasta}/coracao-cheio");
+            ajustes.FindProperty("vazio").objectReferenceValue = ImportarArte.Imagem($"{Pasta}/coracao-vazio");
+            ajustes.FindProperty("barra").objectReferenceValue = barra;
+            PorNumero(ajustes.FindProperty("atual"), atual, $"{Pasta}/numeros-10px", 2, 1, new Vector2(20f, 4f));
+            PorNumero(ajustes.FindProperty("maxima"), maxima, $"{Pasta}/numeros-10px", 2, 1, new Vector2(20f, 4f));
             ajustes.ApplyModifiedPropertiesWithoutUndo();
             vidaNaTela.Mostrar(vida.Maxima, vida.Maxima);
         }
