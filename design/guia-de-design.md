@@ -110,7 +110,7 @@ Aprovada pelo usuário em 22/12/2026 (DIVE-75). Desenho, peças e medidas em `de
 
 ## Loja
 
-Aprovada pelo usuário em 23/12/2026 (DIVE-82). Desenho, peças e medidas em `design/telas/loja.py` (`pecas/loja/loja.json`). Preços e barras são de amostra.
+Aprovada pelo usuário em 23/12/2026 (DIVE-82). Desenho, peças e medidas em `design/telas/loja.py` (`pecas/loja/loja.json`). Preços e barras aprovados em 23/12/2026; no jogo vêm da `ConfigLoja`.
 
 - Painel do menu com 328x580 dp sobre a Praia, com o véu `veu` a 72% e o bloco do menu escondido. Fica centrado na área segura, e não na tela inteira como os outros: em 9:16 sobram 14 dp em cima e embaixo. Mesmo tamanho e posição nas duas abas.
 - Cabeçalho das duas abas: voltar de 48x48 dp (toque de 68x66 dp), título "Loja" e o total com a pérola à direita, em `texto-destaque`, até 99999. O voltar do Android faz o mesmo.
@@ -126,7 +126,7 @@ Aba Itens (Roupa, Respirador, Máscara, Lanterna e Pés de pato), sem rolagem:
 
 Aba Armas (Arpão de Madeira, Arpão de Ferro e Tridente de Netuno):
 
-- Um cartão de 304x106 dp por arma, com 6 dp entre eles: ícone, nome e as barras Dano, Rapidez e Alcance, de 1 a 5, montadas com `barra-cheia` e `barra-vazia`. Recarga mais curta é barra de Rapidez maior; "Velocidade" fica só para o nado, nos pés de pato.
+- Um cartão de 304x106 dp por arma, com 6 dp entre eles: ícone, nome e as barras Rapidez e Alcance, de 1 a 5, montadas com `barra-cheia` e `barra-vazia`. Recarga mais curta é barra de Rapidez maior; "Velocidade" fica só para o nado, nos pés de pato. A barra Dano saiu porque todo inimigo morre com 1 golpe; volta quando existir um que aguente mais.
 - Compra em qualquer ordem e troca de graça. A arma comprada já entra em uso. Em uso: borda creme, sinal de certo e "Em uso", sem botão. Comprada: botão azul "Usar". As outras: o botão de comprar.
 - Quadro do ícone em #2873B5, e não no claro, porque as pontas claras do tridente sumiam.
 - Cabem 4 armas sem rolagem. Da quinta em diante a lista rola na vertical, abaixo das abas, com uma barra fina à direita.

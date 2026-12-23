@@ -130,7 +130,9 @@ A loja permanente (DIVE-83 e 84) tem duas abas. Em **Itens**, 5 itens com 3 nív
 | Lanterna | Vela no Pote | Lanterna de Mão | Farol Abissal |
 | Pés de pato | Pé de Pato Remendado | Nadadeira de Competição | Nadadeira de Arraia |
 
-Armas: Arpão de Madeira (o jogador começa com ele), Arpão de Ferro e Tridente de Netuno. Na folha de ícones, elas são a linha 5.
+Armas: Arpão de Madeira (o jogador começa com ele), Arpão de Ferro e Tridente de Netuno. Na folha de ícones, elas são a linha 5. Preços e números em [balanceamento.md](balanceamento.md#loja).
+
+Para criar uma arma: **Create > DeepDiver > Config da arma** em `Assets/Settings`, e uma linha nova em `Armas` da `ConfigLoja`, com uma `chave` que não muda mais (é ela que fica salva no aparelho). A primeira da lista é a arma inicial.
 
 A máscara e a lanterna reduzem a água turva e a escuridão em 25%, 50% e 75% (`VeuDaVisao.RedutorDoTurvo` e `RedutorDaEscuridao`). Os efeitos dos outros itens chegam com o DIVE-83.
 

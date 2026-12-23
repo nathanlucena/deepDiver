@@ -191,7 +191,7 @@ namespace DeepDiver.EditorTools
 
             // DIVE-78: os números das cartas que só mudam valores.
             var drops = AssetDatabase.LoadAssetAtPath<ConfigDrops>("Assets/Settings/ConfigDrops.asset");
-            var arma = AssetDatabase.LoadAssetAtPath<ConfigArma>("Assets/Settings/ConfigFaca.asset");
+            var arma = AssetDatabase.LoadAssetAtPath<ConfigArma>("Assets/Settings/ConfigArpaoDeMadeira.asset");
             var vida = AssetDatabase.LoadAssetAtPath<ConfigVida>("Assets/Settings/VidaMergulhador.asset");
             Ok("Maré Rápida II: recarga de 0,5 s vira 0,4 s",
                 arma != null && Mathf.Approximately(arma.TempoDeRecarga * (1f - config.RecargaAMenos(2)), 0.4f));

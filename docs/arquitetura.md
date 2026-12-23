@@ -40,6 +40,7 @@ Como o código do DeepDiver está organizado e como as peças da fase se ligam. 
 | `DeepDiver.Combate` | `Combate` | `Vida`, `ConfigVida`, `Arma`, `ConfigArma`, `Recarga`, `PreenchimentoDaArma`, `DanoAoEncostar` |
 | `DeepDiver.Coletaveis` | `Coletaveis` | `Coletavel`, `Perola`, `Coracao`, `PerolasDaFase`, `CarteiraDePerolas`, `ConfigPerola`, `ConfigDrops`, `SorteioDeDrops` |
 | `DeepDiver.Cartas` | `Cartas` | `TipoDeCarta`, `CartaOferecida`, `ConfigCartas`, `SorteioDeCartas`, `CartasDaPartida` |
+| `DeepDiver.Loja` | `Loja` | `ItemDaLoja`, `ConfigLoja`, `ComprasDaLoja` |
 | `DeepDiver.Entrada` | `Entrada` e `Assets/Input` | `InputGestos`, `ConfigGestos`, `Direcao`, `Controles` |
 | `DeepDiver.Hud` | `Hud` | Peças do HUD: `VidaNaTela`, `OxigenioNaTela`, `PeixesNaTela`, `PerolasNaTela`, `ComboNaTela`, `NumeroNaTela`, `AreaSegura`, `PixelDaArte` |
 | `DeepDiver.Telas` | `Telas` | `TelaDaPausa`, `TelaDoFim`, `PainelDaTela`, `SaidaDaFase`, `LinhaDePerolas` |
@@ -63,7 +64,8 @@ Todos ficam em `Assets/Settings`. Para criar outro, use **Create > DeepDiver > .
 | `ConfigPerola` | `ConfigPerola` | Config da pérola | `Perola`, `Coracao` |
 | `ConfigMergulhador` | `ConfigMergulhador` | Config do mergulhador | `Mergulhador` |
 | `ConfigVida` | `VidaMergulhador`, `VidaPeixePassivo`, `VidaPeixeAgressivo`, `VidaPeixeEspada`, `VidaAlgaQuePuxa`, `VidaBaiacu`, `VidaEnguia`, `VidaTubarao` | Config de vida | `Vida` |
-| `ConfigArma` | `ConfigFaca` | Config da arma | `Arma` |
+| `ConfigArma` | `ConfigArpaoDeMadeira`, `ConfigArpaoDeFerro`, `ConfigTridenteDeNetuno` | Config da arma | `Arma`, `ConfigLoja` |
+| `ConfigLoja` | `ConfigLoja` | Config da loja | `ComprasDaLoja` |
 | `ConfigPeixe` | `ConfigPeixePassivo`, `ConfigPeixeAgressivo`, `ConfigPeixeEspada`, `ConfigPeixeAlgaQuePuxa`, `ConfigPeixeBaiacu`, `ConfigPeixeEnguia`, `ConfigPeixeTubarao` | Config de peixe | `Peixe` e quem herda dele |
 | `ConfigAlgaQuePuxa` | `ConfigAlgaQuePuxa` | Config da alga que puxa | `AlgaQuePuxa` |
 | `ConfigBaiacu` | `ConfigBaiacu` | Config do baiacu | `Baiacu` |
@@ -191,6 +193,14 @@ Ouve a morte do peixe. Pelo nível do combo (`ConfigCombo.Nivel`), sorteia a pé
 ### Pérolas (`PerolasDaFase` e `CarteiraDePerolas`)
 
 `Fase.Perolas` é a contagem da partida: `EmRisco`, `GuardadasNaPartida` e `Quantidade`. `Guardar` passa as em risco para a `CarteiraDePerolas`, o total salvo no aparelho (PlayerPrefs, chave `DeepDiver.Perolas`). `Encerrar` fecha a contagem.
+
+### Loja (`ConfigLoja` e `ComprasDaLoja`)
+
+`ConfigLoja` é o catálogo: 5 itens com nível e a lista de armas. `ComprasDaLoja` guarda o que o jogador tem (`Nivel`, `Valor`, `Tem`, `ArmaEmUso`) e faz as compras (`ComprarNivel`, `ComprarArma`, `Usar`). Cada compra tira as pérolas com `CarteiraDePerolas.Gastar` e grava tudo de uma vez no PlayerPrefs, nas chaves `DeepDiver.Loja.Item.<tipo>`, `DeepDiver.Loja.Arma.<chave>` e `DeepDiver.Loja.ArmaEmUso`. `AoMudar` avisa a tela.
+
+Ainda não ligados: a tela (DIVE-84) e os efeitos na partida (DIVE-85). Até lá, a `Arma` do mergulhador usa a `ConfigArpaoDeMadeira`.
+
+**DeepDiver > Loja > Conferir catálogo e compras** testa as regras e devolve as pérolas do computador no fim.
 
 ### HUD
 

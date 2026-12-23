@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73ccac3b238fedc419969f0a3f853f00, type: 3}
+  m_Name: ConfigLoja
+  m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Loja.ConfigLoja
+  itens:
+  - tipo: 0
+    nivelInicial: 1
+    valorSemNivel: 3
+    niveis:
+    - nome: Roupa de Lona
+      preco: 0
+      valor: 3
+    - nome: Neoprene
+      preco: 300
+      valor: 4
+    - nome: Traje Abissal
+      preco: 800
+      valor: 5
+  - tipo: 1
+    nivelInicial: 0
+    valorSemNivel: 100
+    niveis:
+    - nome: Snorkel
+      preco: 100
+      valor: 120
+    - nome: Cilindro de Ar
+      preco: 300
+      valor: 140
+    - nome: "Pulm\xE3o de Coral"
+      preco: 800
+      valor: 160
+  - tipo: 2
+    nivelInicial: 0
+    valorSemNivel: 0
+    niveis:
+    - nome: "M\xE1scara Emba\xE7ada"
+      preco: 100
+      valor: 0.25
+    - nome: "M\xE1scara de Vidro"
+      preco: 300
+      valor: 0.5
+    - nome: "M\xE1scara de Cristal"
+      preco: 800
+      valor: 0.75
+  - tipo: 3
+    nivelInicial: 0
+    valorSemNivel: 0
+    niveis:
+    - nome: Vela no Pote
+      preco: 100
+      valor: 0.25
+    - nome: "Lanterna de M\xE3o"
+      preco: 300
+      valor: 0.5
+    - nome: Farol Abissal
+      preco: 800
+      valor: 0.75
+  - tipo: 4
+    nivelInicial: 0
+    valorSemNivel: 2.5
+    niveis:
+    - nome: "P\xE9 de Pato Remendado"
+      preco: 100
+      valor: 2.65
+    - nome: "Nadadeira de Competi\xE7\xE3o"
+      preco: 300
+      valor: 2.8
+    - nome: Nadadeira de Arraia
+      preco: 800
+      valor: 2.95
+  armas:
+  - chave: arpao-de-madeira
+    nome: "Arp\xE3o de Madeira"
+    preco: 0
+    config: {fileID: 11400000, guid: c18ca6109dd801f46bacd0e1750b0b2b, type: 2}
+    rapidez: 2
+    alcance: 2
+  - chave: arpao-de-ferro
+    nome: "Arp\xE3o de Ferro"
+    preco: 300
+    config: {fileID: 11400000, guid: 5ea9304c3d3ea224fb6150fe8c72383f, type: 2}
+    rapidez: 4
+    alcance: 2
+  - chave: tridente-de-netuno
+    nome: Tridente de Netuno
+    preco: 800
+    config: {fileID: 11400000, guid: 92e49700c8a3d3d419bb376bbb5706ff, type: 2}
+    rapidez: 2
+    alcance: 4

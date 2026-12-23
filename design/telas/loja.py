@@ -35,11 +35,13 @@ CHAVES = [c for c, *_ in ITENS]; ITEM = {c: (n, r, v) for c, n, r, v in ITENS}
 MINIMO = {c: 1 if v[0] is None else 0 for c, _, _, v in ITENS}          # a roupa começa no nível 1
 FILEIRA = {"roupa": 0, "respirador": 1, "mascara": 2, "lanterna": 3, "pes-de-pato": 5}      # linha na folha de ícones; a 4 é a das armas
 # ---- armas: chave, nome, preço (0: o jogador já começa com ela), barras de 1 a 5 e lugar do ícone na folha (linha, coluna).
-# Preços e barras são de amostra: no jogo vêm da configuração. Arma nova é mais uma linha aqui.
-ARMAS = [("arpao-de-madeira", "Arpão de Madeira", 0, (1, 2, 2), (4, 0)), ("arpao-de-ferro", "Arpão de Ferro", 150, (1, 3, 4), (4, 1)),
-         ("tridente-de-netuno", "Tridente de Netuno", 400, (3, 2, 3), (4, 2))]
-ARMA = {a[0]: a for a in ARMAS}; BARRAS = [("dano", "Dano"), ("rapidez", "Rapidez"), ("alcance", "Alcance")]
-PRECO = [50, 150, 400]                                                  # de amostra: no jogo vem da configuração
+# Preços e barras aprovados em 23/12/2026; no jogo vêm da ConfigLoja. Sem a barra Dano enquanto todo inimigo morre com 1 golpe:
+# para ela voltar, ponha ("dano", "Dano") em BARRAS, um valor a mais em cada arma e A_ROTULO, A_BARRA e A_PASSO_Y em [6, 24], [57, 26] e 9.
+# Arma nova é mais uma linha aqui.
+ARMAS = [("arpao-de-madeira", "Arpão de Madeira", 0, (2, 2), (4, 0)), ("arpao-de-ferro", "Arpão de Ferro", 300, (4, 2), (4, 1)),
+         ("tridente-de-netuno", "Tridente de Netuno", 800, (2, 4), (4, 2))]
+ARMA = {a[0]: a for a in ARMAS}; BARRAS = [("rapidez", "Rapidez"), ("alcance", "Alcance")]
+PRECO = [100, 300, 800]                                                 # aprovados em 23/12/2026; no jogo vêm da ConfigLoja
 FOLHA = abrir_com_alfa(f"{ARTE}/loja/itens-folha.png")
 ICONE_DO = {(c, n): recorte(FOLHA, (n - 1) * 16, FILEIRA[c] * 16, 16, 16) for c in CHAVES for n in (1, 2, 3)}
 ICONE_DA_ARMA = {a[0]: recorte(FOLHA, a[4][1] * 16, a[4][0] * 16, 16, 16) for a in ARMAS}
@@ -58,7 +60,7 @@ COMPRA = [LW - 4 - 54, 13, 54, 24]; COMPRA_TOQUE = [COMPRA[0] - 2, COMPRA[1] - 2
 PERTO, PRECO_DESCE = 2, 7                                               # entre a pérola e o preço; topo do número, do topo do botão
 # cartão da arma, do canto do cartão. A lista vai de Y_LINHAS até LISTA_FIM; passando disso, rola
 AH, LISTA_FIM = 53, 284; CABEM = (LISTA_FIM - Y_LINHAS + LGAP) // (AH + LGAP)
-A_QUADRO, A_NOME, A_ROTULO, A_BARRA, A_PASSO_Y, A_PASSO_X = [5, 3, 20, 20], [31, 8], [6, 24], [57, 26], 9, 7    # a barra tem 6 px de altura
+A_QUADRO, A_NOME, A_ROTULO, A_BARRA, A_PASSO_Y, A_PASSO_X = [5, 3, 20, 20], [31, 8], [6, 26], [57, 28], 12, 7    # a barra tem 6 px de altura
 A_BOTAO = [LW - 4 - 54, 25, 54, 24]; A_TOQUE = [A_BOTAO[0] - 2, A_BOTAO[1] - 2, A_BOTAO[2] + 4, A_BOTAO[3] + 4]
 ROLAGEM = [160, Y_LINHAS, 2, LISTA_FIM - Y_LINHAS]; FUNDO_DA_ARMA = "painelLuz"
 BASE = {"9x16": 0, "9x20": 12}                                          # barra de gestos
@@ -213,7 +215,7 @@ def medidas_da_loja():
             "topo_do_painel": {p: topo_da_loja(p) for p in ALTURA},
             "nove_fatias": {"loja/linha": 2, "loja/cartao-em-uso": 2, "loja/aba-ativa": 3, "loja/aba-parada": 3, "loja/aba-pressionada": 4, "botao-azul-normal": 3, "botao-azul-pressionado": 4, "loja/compra-desabilitada": 3, "botao-normal": 3, "botao-pressionado": 4},
             "itens": [{"chave": c, "linha_na_folha": FILEIRA[c], "comeca_no_nivel": MINIMO[c], "nomes": n, "rotulo": r, "valores": v} for c, n, r, v in ITENS],
-            "armas": [{"chave": c, "nome": t, "preco_de_amostra": pr, "barras_de_amostra": dict(zip([b for b, _ in BARRAS], bs)), "quadro_na_folha": f[0] * 3 + f[1]} for c, t, pr, bs, f in ARMAS],
+            "armas": [{"chave": c, "nome": t, "preco": pr, "barras": dict(zip([b for b, _ in BARRAS], bs)), "quadro_na_folha": f[0] * 3 + f[1]} for c, t, pr, bs, f in ARMAS],
             "abas": {"ativa": "loja/aba-ativa com o texto loja/aba-<aba>-escuro, emendada na loja/aba-faixa", "outra": "loja/aba-parada ou loja/aba-pressionada, com loja/aba-<aba>-claro", "troca": "na hora, sem mudar o painel"},
             "estados_da_arma": {"em_uso": "loja/cartao-em-uso no lugar de loja/linha; loja/certo e loja/em-uso centrados juntos no lugar do botão; sem toque",
                                 "comprada": "botao-azul-normal e botao-azul-pressionado, com loja/texto-usar centrado; trocar é de graça",
@@ -231,9 +233,9 @@ def medidas_da_loja():
             "voltar_do_android": "igual ao botão de voltar", "entrar": "igual às outras telas; os toques só valem depois da entrada"}
 
 # ---- pranchas
-NOVO, MEIO = ([1, 0, 0, 0, 0], 35), ([2, 1, 0, 3, 1], 230)
+NOVO, MEIO = ([1, 0, 0, 0, 0], 35), ([2, 1, 0, 3, 1], 460)
 MAD, FER, TRI = [a[0] for a in ARMAS]
-ARMAS_MEIO, ARMAS_COMECO = ([MAD, FER], FER, 230), ([MAD], MAD, 230)
+ARMAS_MEIO, ARMAS_COMECO = ([MAD, FER], FER, 460), ([MAD], MAD, 460)
 def pranchas_da_loja():
     grava("DIVE-82-loja-jogador-novo-9x16", tela_loja("9x16", painel_loja(*NOVO)))
     for p in ALTURA: grava(f"DIVE-82-loja-meio-de-jogo-{p}", tela_loja(p, painel_loja(*MEIO)))
@@ -244,14 +246,14 @@ def pranchas_da_loja():
         vivos = [i for i in range(5) if MEIO[0][i] < 3] if rot == "ITENS" else [1, 2]
         por(P, metade(toques(recorte_da_camera(tela_loja(p, pn), base=BASE[p] * 6), al(p, vivos))), x, 72)
     grava("DIVE-82-loja-area-segura", P)
-    itens = (("COMPRÁVEL", ("respirador", 1, 230), {}), ("COMPRÁVEL, PRESSIONADO", ("respirador", 1, 230), dict(apertado=True)),
+    itens = (("COMPRÁVEL", ("respirador", 1, 460), {}), ("COMPRÁVEL, PRESSIONADO", ("respirador", 1, 460), dict(apertado=True)),
              ("PÉROLAS INSUFICIENTES", ("respirador", 1, 35), {}), ("NÍVEL MÁXIMO", ("respirador", 3, 230), {}),
-             ("NOME LONGO", ("pes-de-pato", 1, 230), {}), ("NOME LONGO, SEM O ITEM", ("pes-de-pato", 0, 35), {}),
+             ("NOME LONGO", ("pes-de-pato", 1, 460), {}), ("NOME LONGO, SEM O ITEM", ("pes-de-pato", 0, 35), {}),
              ("PREÇO MAIS LARGO, 4 DÍGITOS", ("lanterna", 1, 99999), dict(preco=2222)), ("PREÇO 9999, INSUFICIENTE", ("mascara", 0, 0), dict(preco=9999)))
     armas = (("EM USO, SEM BOTÃO", (MAD, "em-uso"), {}), ("TRIDENTE EM USO", (TRI, "em-uso"), {}),
              ("COMPRADA", (FER, "comprada"), {}), ("COMPRADA, USAR PRESSIONADO", (FER, "comprada"), dict(apertado=True)),
              ("COMPRÁVEL", (TRI, "compravel"), {}), ("COMPRÁVEL, PRESSIONADO", (TRI, "compravel"), dict(apertado=True)),
-             ("PÉROLAS INSUFICIENTES", (TRI, "insuficiente"), {}), ("PREÇO 2222, BARRAS EM 5, 1 E 5", (TRI, "compravel"), dict(preco=2222, barras=(5, 1, 5))))
+             ("PÉROLAS INSUFICIENTES", (TRI, "insuficiente"), {}), ("PREÇO 2222, BARRAS EM 5 E 1", (TRI, "compravel"), dict(preco=2222, barras=(5, 1))))
     T1, T2 = 60, 60 + 4 * 310 + 70; T3 = T2 + 4 * 390 + 70; P = tela(2 * 936 + 24, T3 + 960, FUNDO)
     texto(P, 24, T1 - 40, "ABA ITENS", OURO, 6); texto(P, 24, T2 - 40, "ABA ARMAS", OURO, 6); texto(P, 24, T3 - 40, "PAINEL", OURO, 6)
     for topo, alt, casos, f in ((T1, 310, itens, linha), (T2, 390, armas, cartao)):

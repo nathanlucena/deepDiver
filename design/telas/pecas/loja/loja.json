@@ -144,14 +144,14 @@
    ],
    "rotulo_xy": [
     6,
-    24
+    26
    ],
    "barra_xy": [
     57,
-    26
+    28
    ],
    "barra_passo_x": 7,
-   "barra_passo_y": 9,
+   "barra_passo_y": 12,
    "partes_da_barra": 5,
    "botao_xywh": [
     94,
@@ -286,9 +286,8 @@
   {
    "chave": "arpao-de-madeira",
    "nome": "Arpão de Madeira",
-   "preco_de_amostra": 0,
-   "barras_de_amostra": {
-    "dano": 1,
+   "preco": 0,
+   "barras": {
     "rapidez": 2,
     "alcance": 2
    },
@@ -297,22 +296,20 @@
   {
    "chave": "arpao-de-ferro",
    "nome": "Arpão de Ferro",
-   "preco_de_amostra": 150,
-   "barras_de_amostra": {
-    "dano": 1,
-    "rapidez": 3,
-    "alcance": 4
+   "preco": 300,
+   "barras": {
+    "rapidez": 4,
+    "alcance": 2
    },
    "quadro_na_folha": 13
   },
   {
    "chave": "tridente-de-netuno",
    "nome": "Tridente de Netuno",
-   "preco_de_amostra": 400,
-   "barras_de_amostra": {
-    "dano": 3,
+   "preco": 800,
+   "barras": {
     "rapidez": 2,
-    "alcance": 3
+    "alcance": 4
    },
    "quadro_na_folha": 14
   }
