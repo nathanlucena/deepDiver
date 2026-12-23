@@ -322,7 +322,7 @@ Alguns números ficam em componentes da cena ou dos prefabs. Mudam no Inspector.
 | `Fase` (cena) | `alturasDosAndares` | 2,5; -1,5; -5,5; -9,5 | Altura do chão de cada andar. A descida pede a mesma distância entre todos |
 | `GerenciadorDaFase` (cena), `ChegadaAoBau` | `andar`, `tempoDoNavio`, `tempoDoBau`, `distanciaDoBau` | 4; 2,7; 0,4; 0,5 | Navio e baú (veja [itens.md](itens.md#baú)) |
 | `GerenciadorDaFase` (cena) | `tempoParaRecomecar` | 0 | Com 0, a fase não recomeça sozinha na derrota: quem decide é a tela de derrota |
-| `Telas/Derrota` (cena), `TelaDoFim` | `espera` | 1,2 | Segundos entre a morte e a tela de derrota |
+| `Telas/Derrota` (cena), `TelaDaDerrota` | `espera` | 1,2 | Segundos entre a morte e a tela de derrota |
 | `Hud/AreaSegura/Oxigenio` (cena), `OxigenioNaTela` | `tempoDoPisca` | 0,25 | Segundos de cada momento do alerta da barra |
 | `Mergulhador.prefab`, `AvisoDeFaltaDeAr` | `cor`, `forcaMinima`, `forcaMaxima`, `tempoDoPulso` | #2FA0FF; 0,6; 0,75; 1,2 | Azul do mergulhador sem ar e o pulso |
 | `Mergulhador.prefab`, `BolhasMergulhador` | `bolhasNaBracada`, `bolhasNoDano` | 7; 5 | Rajadas de bolhas na braçada e no dano. Zero desliga |

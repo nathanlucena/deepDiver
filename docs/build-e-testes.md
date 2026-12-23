@@ -51,7 +51,7 @@ Com o jogo rodando, selecione o objeto `GerenciadorDaFase` e abra o menu do comp
 
 ### Zerar o que fica salvo
 
-As pérolas guardadas e os volumes ficam em PlayerPrefs (chaves `DeepDiver.Perolas`, `DeepDiver.VolumeDosEfeitos` e `DeepDiver.VolumeDoAmbiente`). **Edit > Clear All PlayerPrefs** apaga tudo do projeto no seu PC.
+As pérolas guardadas, o recorde, as compras da loja e os volumes ficam em PlayerPrefs (chaves `DeepDiver.Perolas`, `DeepDiver.Recorde`, `DeepDiver.Loja.*`, `DeepDiver.VolumeDosEfeitos` e `DeepDiver.VolumeDoAmbiente`). **Edit > Clear All PlayerPrefs** apaga tudo do projeto no seu PC.
 
 ## Gerar o APK
 

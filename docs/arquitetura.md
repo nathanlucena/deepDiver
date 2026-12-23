@@ -43,7 +43,7 @@ Como o código do DeepDiver está organizado e como as peças da fase se ligam. 
 | `DeepDiver.Loja` | `Loja` | `ItemDaLoja`, `ConfigLoja`, `ComprasDaLoja`, `ItensNaPartida` |
 | `DeepDiver.Entrada` | `Entrada` e `Assets/Input` | `InputGestos`, `ConfigGestos`, `Direcao`, `Controles` |
 | `DeepDiver.Hud` | `Hud` | Peças do HUD: `VidaNaTela`, `OxigenioNaTela`, `PeixesNaTela`, `PerolasNaTela`, `ComboNaTela`, `NumeroNaTela`, `AreaSegura`, `PixelDaArte` |
-| `DeepDiver.Telas` | `Telas` | `TelaDaPausa`, `TelaDoFim`, `TelaDasCartas`, `TelaDaLoja`, `TelaDoSom`, `PainelDaTela`, `SaidaDaFase`, `LinhaDePerolas`, `PrecoNaTela` |
+| `DeepDiver.Telas` | `Telas` | `TelaDaPausa`, `TelaDoFim`, `TelaDaDerrota`, `TelaDasCartas`, `TelaDaLoja`, `TelaDoSom`, `PainelDaTela`, `SaidaDaFase`, `LinhaDePerolas`, `PrecoNaTela` |
 | `DeepDiver.Interface` | `Interface` | `Botao`, `ControleDeVolume`, `Cortina`, `ToqueInterrompido` |
 | `DeepDiver.Menu` | `Menu` | `MenuInicial`, `PassagemParaAFase` |
 | `DeepDiver.Audio` | `Audio` | `GerenciadorDeAudio`, `SaidaDeSom`, `VolumeEscolhido`, `ConfigAudio` |
@@ -138,7 +138,7 @@ DescidaDosAndares.Update (Jogando, sem pausa, Mergulhador.PodeDescer)
   -> GerenciadorDaFase.ComecarDescida -> câmera desce -> TerminarDescida
 
 Vida (mergulhador).AoMorrer -> GerenciadorDaFase.Perder -> AoPerder
-  Combo.Parar, GerenciadorDeAudio, TelaDoFim (derrota)
+  Combo.Parar, GerenciadorDeAudio, TelaDaDerrota
 ```
 
 A ordem de execução importa: `Combo` tem `[DefaultExecutionOrder(-10)]`, `DropsDaFase` tem `-5` e `Respiracao` tem `10`. Assim, quando a cota dispara, o último peixe já está no combo e os drops dele já estão na água; e a falta de ar é conferida depois de a cota ou o baú devolverem ar no mesmo passo de física.
@@ -210,7 +210,8 @@ Cada peça só desenha: `VidaNaTela` ouve a `Vida`, `OxigenioNaTela` lê a `Resp
 
 ### Telas, passagem e áudio
 
-- `TelaDaPausa` abre pelo botão do HUD ou quando o app perde o foco. `TelaDoFim` abre na derrota (e na vitória, que não acontece hoje). As duas usam `PainelDaTela` e saem pela `SaidaDaFase`, que cobre a tela com a `Cortina` e troca de cena.
+- `TelaDaPausa` abre pelo botão do HUD ou quando o app perde o foco. `TelaDaDerrota` abre na derrota e `TelaDoFim`, na vitória, que não acontece hoje. Todas usam `PainelDaTela` e saem pela `SaidaDaFase`, que cobre a tela com a `Cortina` e troca de cena. `IrParaALoja` leva à praia com a loja já aberta.
+- `RecordeDeProfundidade` guarda o andar mais fundo no PlayerPrefs (`DeepDiver.Recorde`). Quem registra é a `TelaDaDerrota`, na hora da morte: sair pela pausa não conta.
 - Na praia, `MenuInicial` abre a `TelaDaLoja` e a `TelaDoSom`, que escondem o bloco do menu enquanto estão abertas. No Jogar, dispara `AoJogar` e a `PassagemParaAFase` carrega a fase por baixo da cortina, chama `Esperar` no `sceneLoaded` e `Comecar` quando a cortina sai.
 - `GerenciadorDeAudio` ouve o mergulhador, a vida, a arma, as pérolas e o fim da fase e toca pelo `SaidaDeSom`, que guarda os volumes escolhidos (`VolumeEscolhido`).
 

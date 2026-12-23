@@ -177,13 +177,14 @@ O nível do combo muda a chance de drops extras (veja [itens.md](itens.md)).
 - Na morte, as em risco se perdem. Sair pela pausa (Recomeçar ou Menu) também as perde.
 - O HUD mostra todas as pérolas da partida, guardadas e em risco.
 - A pausa avisa quantas pérolas em risco se perdem ao sair.
-- A tela de derrota mostra as pérolas guardadas na partida e o total do aparelho.
+- A tela de derrota mostra as pérolas da partida guardadas no baú e as perdidas. O total do aparelho aparece na loja.
 
 ## Pausa e fim da partida
 
 - A pausa abre pelo botão do HUD ou sozinha, quando o app vai para o segundo plano ou perde o foco. Só no `Jogando`, no `Descendo` e no `RumoAoBau`.
 - Na pausa: Continuar (o painel some em 0,15 s e o jogo volta), Recomeçar (a fase recomeça do andar 1, sem a abertura) e Menu (volta para a praia). O voltar do Android, com a pausa aberta, é o Continuar.
-- Na morte, o mergulhador afunda, os peixes continuam nadando e a tela de derrota abre 1,2 s depois, com Recomeçar e Menu.
+- Na morte, o mergulhador afunda, os peixes continuam nadando e a tela de derrota abre 1,2 s depois.
+- A tela de derrota mostra o andar alcançado, o recorde e as pérolas. O selo "Novo recorde!" só aparece quando o andar passa do recorde: igualar não conta, e morrer no andar 1 também não. Ela sai por Recomeçar, Loja (a praia com a loja aberta) ou Menu.
 - A tela de vitória existe na cena, mas a descida infinita não a abre.
 
 ## Planejado (não implementado)

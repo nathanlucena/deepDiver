@@ -40,7 +40,7 @@ Todos ficam em `Assets/Editor`, no namespace `DeepDiver.EditorTools`. Cada um po
 | DeepDiver > Cartas > Conferir sorteio | `DeepDiver.EditorTools.LigarCartas.Conferir` | Testa as regras do sorteio com mil sorteios por caso e os números das seis cartas e escreve `ok` ou `FALHA` no Console, com o prefixo `[Cartas]`. Não mexe na cena |
 | DeepDiver > Cena > Ligar aviso de falta de ar | `DeepDiver.EditorTools.LigarFaltaDeAr.LigarNaFaseTeste` | Põe no prefab do mergulhador o `Mergulhador.mat`, as bolhinhas da cabeça e o `AvisoDeFaltaDeAr`, e liga o aviso na cena. A cor, as forças e o ritmo ficam como estão no Inspector |
 | DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas `Hud`, a área segura, o combo, a vida, o oxigênio, os peixes e as pérolas. Reaproveita os objetos que já existem |
-| DeepDiver > Cena > Montar telas | `DeepDiver.EditorTools.MontarTelas.MontarNaFaseTeste` | Monta o botão de pausa no HUD, a pausa, a vitória, a derrota e a cortina de saída pelo `telas.json`, e a escolha das cartas do baú pelo `pecas/cartas/cartas.json`. Precisa das `CartasDaPartida` na cena (Ligar cartas do baú). Põe o `tempoParaRecomecar` do `GerenciadorDaFase` em 0 |
+| DeepDiver > Cena > Montar telas | `DeepDiver.EditorTools.MontarTelas.MontarNaFaseTeste` | Monta o botão de pausa no HUD, a pausa, a vitória e a cortina de saída pelo `telas.json`, a derrota pelo `menu-s12.json` e a escolha das cartas do baú pelo `pecas/cartas/cartas.json`. Precisa das `CartasDaPartida` na cena (Ligar cartas do baú). Põe o `tempoParaRecomecar` do `GerenciadorDaFase` em 0 |
 | DeepDiver > Cena > Montar praia | `DeepDiver.EditorTools.MontarPraia.Montar` | Cria a cena `Praia` na primeira vez. Depois, refaz só `Praia/Cenario` e ajusta a Topete pelo `praia.json` e pelo `entrada.json` |
 | DeepDiver > Cena > Montar menu | `DeepDiver.EditorTools.MontarMenu.Montar` | Monta na `Praia` o menu, o painel de som, o toque, o som e a passagem para a fase pelo `menu-s12.json` e pelo `menu.json`, e acerta as cenas do build |
 | DeepDiver > Loja > Montar loja na praia | `DeepDiver.EditorTools.MontarLoja.Montar` | Monta na `Praia` a tela da loja pelo `pecas/loja/loja.json`, com um cartão por arma da `ConfigLoja`, e a liga no botão Loja do menu. Precisa do menu na cena (Montar menu) |
@@ -190,14 +190,14 @@ As regras do baú estão em [jogabilidade.md](jogabilidade.md#baú).
 | `Telas` | Canvas por cima do HUD |
 | `Telas/Pausa` | `TelaDaPausa` e `PainelDaTela` |
 | `Telas/Vitoria` | `TelaDoFim` (vitória) e `PainelDaTela`. Fica na cena, mas a descida infinita não a abre |
-| `Telas/Derrota` | `TelaDoFim` (derrota, `espera` 1,2) e `PainelDaTela` |
+| `Telas/Derrota` | `TelaDaDerrota` (`espera` 1,2) e `PainelDaTela`: andar, recorde, `Selo`, pérolas guardadas e perdidas, e os três botões |
 | `Telas/Cartas` | `TelaDasCartas` e `PainelDaTela`: a escolha das cartas do baú, com as três cartas `Carta1` a `Carta3` (cada uma um `Botao` com o `Conteudo` que desce) |
 | `Passagem` | Canvas por cima de tudo, com `SaidaDaFase` e a cortina de saída |
 
 - O `PainelDaTela` faz a entrada no relógio real: o véu escurece em 0,15 s, o painel sobe e aparece em 0,2 s, e só então os botões valem. Depois de um botão valer, a tela não recebe mais toque.
 - As peças da escolha das cartas saem do `design/telas/cartas.py` e o `design/telas/para_unity.py` as copia para `Assets/Sprites/Telas` com o nome começando por `carta-`. O `Configurar importação` importa todas as `carta-*.png`, `loja-*.png` e `tela-*.png` sem precisar de lista.
 - O véu usa 86% de opacidade porque o projeto mistura em espaço linear; o desenho pede 72% em sRGB.
-- Recomeçar, Jogar de novo e Menu saem pela `SaidaDaFase`: a cortina cobre a tela, a cena troca por baixo e a fase nova espera a cortina sair para começar.
+- Recomeçar, Jogar de novo, Loja e Menu saem pela `SaidaDaFase`: a cortina cobre a tela, a cena troca por baixo e a fase nova espera a cortina sair para começar.
 
 ## Praia
 
