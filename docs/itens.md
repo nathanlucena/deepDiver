@@ -120,7 +120,7 @@ Cada baú oferece até 3 cartas do mar, e o jogador escolhe uma. Uma carta repet
 
 ## Itens da loja
 
-A loja permanente vende 6 itens em 3 níveis, comprados com pérolas (DIVE-83 e 84). Ícones em `Assets/Sprites/Telas/itens-da-loja.png` (DIVE-81, aprovados em 22/12/2026):
+A loja permanente (DIVE-83 e 84) tem duas abas. Em **Itens**, 5 itens com 3 níveis, comprados com pérolas em ordem. Em **Armas**, cada arma é comprada à parte, em qualquer ordem, e o jogador escolhe qual usar. Tela em `design/telas/loja.py` (DIVE-82, aprovada em 23/12/2026). Ícones em `Assets/Sprites/Telas/itens-da-loja.png` (DIVE-81, aprovados em 22/12/2026):
 
 | Item | Nível 1 | Nível 2 | Nível 3 |
 |---|---|---|---|
@@ -128,8 +128,9 @@ A loja permanente vende 6 itens em 3 níveis, comprados com pérolas (DIVE-83 e 
 | Respirador | Snorkel | Cilindro de Ar | Pulmão de Coral |
 | Máscara | Máscara Embaçada | Máscara de Vidro | Máscara de Cristal |
 | Lanterna | Vela no Pote | Lanterna de Mão | Farol Abissal |
-| Arpão | Arpão de Madeira | Arpão de Ferro | Tridente de Netuno |
 | Pés de pato | Pé de Pato Remendado | Nadadeira de Competição | Nadadeira de Arraia |
+
+Armas: Arpão de Madeira (o jogador começa com ele), Arpão de Ferro e Tridente de Netuno. Na folha de ícones, elas são a linha 5.
 
 A máscara e a lanterna reduzem a água turva e a escuridão em 25%, 50% e 75% (`VeuDaVisao.RedutorDoTurvo` e `RedutorDaEscuridao`). Os efeitos dos outros itens chegam com o DIVE-83.
 
