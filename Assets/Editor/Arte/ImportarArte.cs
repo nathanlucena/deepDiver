@@ -27,11 +27,15 @@ namespace DeepDiver.EditorTools
         // As peças de cada uma destas pastas vão para uma textura só, para a Unity desenhá-las juntas.
         private static readonly string[] PastasComAtlas = { "Fundo", "Praia", "Hud", "Menu", "Telas" };
 
-        // As do bloco nove_fatias do loja.json.
-        private static readonly Dictionary<string, int> BordasDaLoja = new Dictionary<string, int>
+        // As peças das telas que não precisam entrar na lista de folhas: basta o nome começar assim.
+        // carta-: cartas do baú (DIVE-77); loja-: loja (DIVE-82); tela-: menu, som e derrota (DIVE-86).
+        private static readonly string[] PrefixosDasTelas = { "carta-", "loja-", "tela-" };
+
+        // Delas, só estas têm borda de 9-slice: as do bloco nove_fatias dos arquivos JSON.
+        private static readonly Dictionary<string, int> BordasDasTelas = new Dictionary<string, int>
         {
             { "loja-linha", 2 }, { "loja-cartao-em-uso", 2 }, { "loja-aba-ativa", 3 }, { "loja-aba-parada", 3 },
-            { "loja-aba-pressionada", 4 }, { "loja-compra-desabilitada", 3 },
+            { "loja-aba-pressionada", 4 }, { "loja-compra-desabilitada", 3 }, { "tela-selo", 3 },
         };
 
         private readonly struct Folha
@@ -204,16 +208,13 @@ namespace DeepDiver.EditorTools
             {
                 ImportarSprite(folha);
             }
-            // As peças da escolha das cartas do baú (DIVE-77), uma imagem cada: nomes, efeitos e níveis.
-            foreach (string caminho in Directory.GetFiles($"{PastaSprites}/Telas", "carta-*.png"))
+            foreach (string prefixo in PrefixosDasTelas)
             {
-                ImportarSprite(new Folha($"Telas/{Path.GetFileNameWithoutExtension(caminho)}"));
-            }
-            // As da loja (DIVE-82), do mesmo jeito. Só algumas têm borda de 9-slice.
-            foreach (string caminho in Directory.GetFiles($"{PastaSprites}/Telas", "loja-*.png"))
-            {
-                string nome = Path.GetFileNameWithoutExtension(caminho);
-                ImportarSprite(new Folha($"Telas/{nome}", borda: BordasDaLoja.GetValueOrDefault(nome)));
+                foreach (string caminho in Directory.GetFiles($"{PastaSprites}/Telas", $"{prefixo}*.png"))
+                {
+                    string nome = Path.GetFileNameWithoutExtension(caminho);
+                    ImportarSprite(new Folha($"Telas/{nome}", borda: BordasDasTelas.GetValueOrDefault(nome)));
+                }
             }
             foreach (string pasta in PastasComAtlas)
             {

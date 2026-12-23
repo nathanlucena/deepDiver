@@ -42,8 +42,8 @@ Todos ficam em `Assets/Editor`, no namespace `DeepDiver.EditorTools`. Cada um po
 | DeepDiver > Cena > Montar HUD | `DeepDiver.EditorTools.MontarHud.MontarNaFaseTeste` | Monta o Canvas `Hud`, a área segura, o combo, a vida, o oxigênio, os peixes e as pérolas. Reaproveita os objetos que já existem |
 | DeepDiver > Cena > Montar telas | `DeepDiver.EditorTools.MontarTelas.MontarNaFaseTeste` | Monta o botão de pausa no HUD, a pausa, a vitória, a derrota e a cortina de saída pelo `telas.json`, e a escolha das cartas do baú pelo `pecas/cartas/cartas.json`. Precisa das `CartasDaPartida` na cena (Ligar cartas do baú). Põe o `tempoParaRecomecar` do `GerenciadorDaFase` em 0 |
 | DeepDiver > Cena > Montar praia | `DeepDiver.EditorTools.MontarPraia.Montar` | Cria a cena `Praia` na primeira vez. Depois, refaz só `Praia/Cenario` e ajusta a Topete pelo `praia.json` e pelo `entrada.json` |
-| DeepDiver > Cena > Montar menu | `DeepDiver.EditorTools.MontarMenu.Montar` | Monta na `Praia` o menu, o toque, o som e a passagem para a fase pelo `menu.json`, e acerta as cenas do build |
-| DeepDiver > Loja > Montar loja na praia | `DeepDiver.EditorTools.MontarLoja.Montar` | Monta na `Praia` a tela da loja pelo `pecas/loja/loja.json`, com um cartão por arma da `ConfigLoja`. Precisa do menu na cena (Montar menu) |
+| DeepDiver > Cena > Montar menu | `DeepDiver.EditorTools.MontarMenu.Montar` | Monta na `Praia` o menu, o painel de som, o toque, o som e a passagem para a fase pelo `menu-s12.json` e pelo `menu.json`, e acerta as cenas do build |
+| DeepDiver > Loja > Montar loja na praia | `DeepDiver.EditorTools.MontarLoja.Montar` | Monta na `Praia` a tela da loja pelo `pecas/loja/loja.json`, com um cartão por arma da `ConfigLoja`, e a liga no botão Loja do menu. Precisa do menu na cena (Montar menu) |
 | DeepDiver > Loja > Ligar itens na partida | `DeepDiver.EditorTools.LigarItens.LigarNaFaseTeste` | Põe os `ItensNaPartida` no objeto do `GerenciadorDaFase`, ligados à `Vida`, à `Arma`, à `Respiracao`, ao `VeuDaVisao` e ao mergulhador |
 
 ### Ordem de rodar
@@ -195,7 +195,7 @@ As regras do baú estão em [jogabilidade.md](jogabilidade.md#baú).
 | `Passagem` | Canvas por cima de tudo, com `SaidaDaFase` e a cortina de saída |
 
 - O `PainelDaTela` faz a entrada no relógio real: o véu escurece em 0,15 s, o painel sobe e aparece em 0,2 s, e só então os botões valem. Depois de um botão valer, a tela não recebe mais toque.
-- As peças da escolha das cartas saem do `design/telas/cartas.py` e o `design/telas/para_unity.py` as copia para `Assets/Sprites/Telas` com o nome começando por `carta-`. O `Configurar importação` importa todas as `carta-*.png` sem precisar de lista.
+- As peças da escolha das cartas saem do `design/telas/cartas.py` e o `design/telas/para_unity.py` as copia para `Assets/Sprites/Telas` com o nome começando por `carta-`. O `Configurar importação` importa todas as `carta-*.png`, `loja-*.png` e `tela-*.png` sem precisar de lista.
 - O véu usa 86% de opacidade porque o projeto mistura em espaço linear; o desenho pede 72% em sRGB.
 - Recomeçar, Jogar de novo e Menu saem pela `SaidaDaFase`: a cortina cobre a tela, a cena troca por baixo e a fase nova espera a cortina sair para começar.
 
@@ -222,7 +222,10 @@ Para ver só a entrada na água: dê Play, selecione `Praia/Topete` e, no menu d
 | `Menu` | Canvas na mesma escala do HUD |
 | `Menu/Bloco` | `MenuInicial`, preso ao centro da tela inteira |
 | `Menu/Bloco/Jogar` | `Botao`: vale quando o dedo solta, não vale se o dedo sair antes |
-| `Menu/Bloco/Efeitos` e `Ambiente` | `ControleDeVolume`, de 5 em 5% |
+| `Menu/Bloco/BotaoDaLoja` | `Botao`: abre a loja |
+| `Menu/Bloco/BotaoDoSom` | `Botao`: abre o painel de som. O ícone fica mudo com os dois volumes em 0 |
+| `PainelDeSom/Tela` | `TelaDoSom` e `PainelDaTela`, por cima do menu |
+| `PainelDeSom/Tela/AreaSegura/Painel` | `Voltar` e os dois volumes, `Efeitos` e `Ambiente` (`ControleDeVolume`, de 5 em 5%) |
 | `EventSystem` | Leva o toque às peças, com o Input System |
 | `Som` | `SaidaDeSom`: som de água e o efeito de amostra do volume |
 | `Abertura` | Canvas por cima de tudo, com `PassagemParaAFase` |
@@ -236,7 +239,7 @@ Para ver só a entrada na água: dê Play, selecione `Praia/Topete` e, no menu d
 | `Loja/Tela` | `TelaDaLoja` e `PainelDaTela` |
 | `Loja/Tela/AreaSegura/Painel` | O painel, centrado na área segura: `Voltar`, `Total`, as abas, `Itens` (uma linha por item) e `Armas` (`Lista`, com um cartão por arma) |
 
-Para abrir sem passar pelo menu: dê Play na `Praia`, selecione `Loja/Tela` e, no menu do componente **Tela Da Loja** (os três pontos), escolha **Abrir (só no Play)**. As compras gastam as pérolas guardadas neste computador.
+Abre pelo botão Loja do menu. Para abrir direto: dê Play na `Praia`, selecione `Loja/Tela` e, no menu do componente **Tela Da Loja** (os três pontos), escolha **Abrir (só no Play)**. As compras gastam as pérolas guardadas neste computador.
 
 ### Abertura: da praia até a fase
 

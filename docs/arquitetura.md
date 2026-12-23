@@ -43,7 +43,7 @@ Como o código do DeepDiver está organizado e como as peças da fase se ligam. 
 | `DeepDiver.Loja` | `Loja` | `ItemDaLoja`, `ConfigLoja`, `ComprasDaLoja`, `ItensNaPartida` |
 | `DeepDiver.Entrada` | `Entrada` e `Assets/Input` | `InputGestos`, `ConfigGestos`, `Direcao`, `Controles` |
 | `DeepDiver.Hud` | `Hud` | Peças do HUD: `VidaNaTela`, `OxigenioNaTela`, `PeixesNaTela`, `PerolasNaTela`, `ComboNaTela`, `NumeroNaTela`, `AreaSegura`, `PixelDaArte` |
-| `DeepDiver.Telas` | `Telas` | `TelaDaPausa`, `TelaDoFim`, `TelaDasCartas`, `TelaDaLoja`, `PainelDaTela`, `SaidaDaFase`, `LinhaDePerolas`, `PrecoNaTela` |
+| `DeepDiver.Telas` | `Telas` | `TelaDaPausa`, `TelaDoFim`, `TelaDasCartas`, `TelaDaLoja`, `TelaDoSom`, `PainelDaTela`, `SaidaDaFase`, `LinhaDePerolas`, `PrecoNaTela` |
 | `DeepDiver.Interface` | `Interface` | `Botao`, `ControleDeVolume`, `Cortina`, `ToqueInterrompido` |
 | `DeepDiver.Menu` | `Menu` | `MenuInicial`, `PassagemParaAFase` |
 | `DeepDiver.Audio` | `Audio` | `GerenciadorDeAudio`, `SaidaDeSom`, `VolumeEscolhido`, `ConfigAudio` |
@@ -211,7 +211,7 @@ Cada peça só desenha: `VidaNaTela` ouve a `Vida`, `OxigenioNaTela` lê a `Resp
 ### Telas, passagem e áudio
 
 - `TelaDaPausa` abre pelo botão do HUD ou quando o app perde o foco. `TelaDoFim` abre na derrota (e na vitória, que não acontece hoje). As duas usam `PainelDaTela` e saem pela `SaidaDaFase`, que cobre a tela com a `Cortina` e troca de cena.
-- Na praia, `MenuInicial` dispara `AoJogar` e a `PassagemParaAFase` carrega a fase por baixo da cortina, chama `Esperar` no `sceneLoaded` e `Comecar` quando a cortina sai.
+- Na praia, `MenuInicial` abre a `TelaDaLoja` e a `TelaDoSom`, que escondem o bloco do menu enquanto estão abertas. No Jogar, dispara `AoJogar` e a `PassagemParaAFase` carrega a fase por baixo da cortina, chama `Esperar` no `sceneLoaded` e `Comecar` quando a cortina sai.
 - `GerenciadorDeAudio` ouve o mergulhador, a vida, a arma, as pérolas e o fim da fase e toca pelo `SaidaDeSom`, que guarda os volumes escolhidos (`VolumeEscolhido`).
 
 ### Entrada (`InputGestos`)

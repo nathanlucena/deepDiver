@@ -71,7 +71,7 @@ Os scripts que gravam na própria pasta não tocam em `Assets`. Depois deles, ro
 | `design/menu/pecas.py` e `menu.py` | Peças, medidas (`pecas/menu.json`) e prévia do menu | `design/menu/pecas` |
 | `design/menu/para_unity.py` | Copia as peças do menu | `Assets/Sprites/Menu` |
 | `design/telas/pecas.py` e `telas.py` | Peças, medidas (`pecas/telas.json`) e prévia da pausa, vitória e derrota | `design/telas/pecas` |
-| `design/telas/para_unity.py` | Copia as peças das telas, das cartas (`carta-*`) e da loja (`loja-*`) | `Assets/Sprites/Telas` |
+| `design/telas/para_unity.py` | Copia as peças das telas, das cartas (`carta-*`), da loja (`loja-*`) e do menu, do som e da derrota (`tela-*`, do `menu_e_derrota.py`) | `Assets/Sprites/Telas` |
 
 O `hud.py` usa como fundo duas capturas do jogo que não vão para o git, em `pixel-art/amostra/sprint-6`, e precisa que a pasta `design/amostras` exista. O `para_unity.py` não depende delas.
 
@@ -88,6 +88,7 @@ O `hud.py` usa como fundo duas capturas do jogo que não vão para o git, em `pi
 | Bolha, coração ou bolhinhas de falta de ar | `drops.py`, depois `cenario.py` | Configurar importação |
 | HUD | `hud.py` ou `oxigenio.py`, depois `design/hud/para_unity.py` | Configurar importação e, se uma medida mudou, ajuste `MontarHud.cs` e rode Montar HUD |
 | Menu | `pecas.py` e `menu.py`, depois `design/menu/para_unity.py` | Configurar importação e Montar menu |
+| Menu com loja, painel de som e derrota | `design/telas/menu_e_derrota.py`, depois `design/telas/para_unity.py` | Configurar importação, Montar menu e Montar telas |
 | Telas | `pecas.py` e `telas.py`, depois `design/telas/para_unity.py` | Configurar importação e Montar telas |
 
 ## Importar na Unity
@@ -141,7 +142,7 @@ Os WAV ficam em `Assets/Audio`: 44,1 kHz, 16 bits, mono, gerados pelo `pixel-art
 
 ### Volumes do jogador
 
-O jogador escolhe dois volumes no menu, de 5 em 5%. A escolha fica no aparelho com PlayerPrefs:
+O jogador escolhe dois volumes no painel de som do menu, de 5 em 5%. A escolha fica no aparelho com PlayerPrefs:
 
 | Chave | O que guarda |
 |---|---|

@@ -1,9 +1,9 @@
 """Grava em Assets/Sprites/Telas as peças da opção A que o jogo usa nas telas de pausa, vitória e derrota, e as da
-escolha das cartas do baú e da loja.
+escolha das cartas do baú, da loja, do menu e da derrota.
 
 Copia as peças de design/telas/pecas e grava os algarismos de 10 px do HUD em branco puro, porque a Unity
 multiplica a cor do desenho pela cor do componente. O painel, o botão laranja e os números de 7 px são os do menu,
-e a pérola é a do HUD: já estão no jogo. Rode antes o pecas.py, o cartas.py e o loja.py, se o desenho mudou.
+e a pérola é a do HUD: já estão no jogo. Rode antes o pecas.py, o cartas.py, o loja.py e o menu_e_derrota.py, se o desenho mudou.
 Uso: python -X utf8 -B design/telas/para_unity.py
 """
 import os, shutil, sys
@@ -29,6 +29,10 @@ for nome in sorted(os.listdir(f"{PECAS}/cartas")):
 for nome in sorted(os.listdir(f"{PECAS}/loja")):
     if nome.endswith(".png") and not nome.startswith("icone-"):
         shutil.copyfile(f"{PECAS}/loja/{nome}", f"{DESTINO}/loja-{nome}")
+# O menu com a loja, o painel de som e a derrota (DIVE-86), com o nome começando por tela-.
+for nome in sorted(os.listdir(f"{PECAS}/menu-s12")):
+    if nome.endswith(".png"):
+        shutil.copyfile(f"{PECAS}/menu-s12/{nome}", f"{DESTINO}/tela-{nome}")
 NUMEROS = abrir(os.path.join(RAIZ, "design", "hud", "pecas", "numeros-10px.png"))
 png(f"{DESTINO}/numeros-10px.png", [[c and (255, 255, 255, 255) for c in l] for l in NUMEROS])
 print(f"{len([n for n in os.listdir(DESTINO) if n.endswith('.png')])} peças em {DESTINO}")

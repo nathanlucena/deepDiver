@@ -1,19 +1,36 @@
 using System;
+using DeepDiver.Audio;
 using DeepDiver.Hud;
 using DeepDiver.Interface;
+using DeepDiver.Telas;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace DeepDiver.Menu
 {
     /// <summary>
     /// Menu da praia. Ao tocar em Jogar, ele para de receber toque na hora, sobe e fica transparente.
-    /// O que vem depois não é com ele: quem cuida da passagem para a fase escuta o AoJogar.
+    /// O que vem depois não é com ele: quem cuida da passagem para a fase escuta o AoJogar. A loja e o painel de som
+    /// abrem por cima e escondem o bloco enquanto estão abertos.
     /// </summary>
     [RequireComponent(typeof(CanvasGroup))]
     public class MenuInicial : MonoBehaviour
     {
         [SerializeField] private Botao jogar;
-        [SerializeField] private ControleDeVolume[] volumes;
+        [SerializeField] private Botao botaoDaLoja;
+        [SerializeField] private Botao botaoDoSom;
+        [SerializeField] private TelaDaLoja loja;
+        [SerializeField] private TelaDoSom som;
+
+        [Header("Ícone do botão de som")]
+        [SerializeField] private SaidaDeSom saida;
+        [SerializeField] private Image iconeDoSom;
+        [SerializeField] private Sprite iconeComSom;
+
+        [Tooltip("Com os dois volumes em 0.")]
+        [SerializeField] private Sprite iconeMudo;
+
+        [Header("Ao jogar")]
 
         [Tooltip("Segundos até o menu sumir.")]
         [SerializeField, Min(0.01f)] private float tempoParaSumir = 0.25f;
@@ -37,28 +54,54 @@ namespace DeepDiver.Menu
             partida = lugar.anchoredPosition;
         }
 
-        private void OnEnable() => jogar.AoApertar += Jogar;
+        private void OnEnable()
+        {
+            jogar.AoApertar += Jogar;
+            botaoDaLoja.AoApertar += AbrirLoja;
+            botaoDoSom.AoApertar += AbrirSom;
+        }
 
-        private void OnDisable() => jogar.AoApertar -= Jogar;
+        private void OnDisable()
+        {
+            jogar.AoApertar -= Jogar;
+            botaoDaLoja.AoApertar -= AbrirLoja;
+            botaoDoSom.AoApertar -= AbrirSom;
+        }
+
+        // Um segundo dedo pode soltar outro botão com o menu já fechado: só o primeiro vale.
+        private bool Livre => !sumindo && loja.Fechada && som.Fechada;
+
+        private void AbrirLoja()
+        {
+            if (Livre)
+            {
+                loja.Abrir();
+            }
+        }
+
+        private void AbrirSom()
+        {
+            if (Livre)
+            {
+                som.Abrir();
+            }
+        }
 
         private void Jogar()
         {
-            if (sumindo)
+            if (!Livre)
             {
                 return;
             }
             sumindo = true;
             grupo.blocksRaycasts = false;
-            // O dedo que já estava num volume também para de valer, e a escolha dele fica guardada.
-            foreach (ControleDeVolume volume in volumes)
-            {
-                volume.enabled = false;
-            }
             AoJogar?.Invoke();
         }
 
         private void Update()
         {
+            bool mudo = saida.VolumeDosEfeitos.Porcentagem == 0 && saida.VolumeDoAmbiente.Porcentagem == 0;
+            iconeDoSom.sprite = mudo ? iconeMudo : iconeComSom;
             if (!sumindo)
             {
                 return;
