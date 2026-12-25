@@ -20,7 +20,7 @@ Hoje o jogo tem sete inimigos: cinco peixes (o passivo, o agressivo, o peixe-esp
 | Classe | `Peixe` |
 | Config de movimento | `Assets/Settings/ConfigPeixePassivo.asset` |
 | Config de vida | `Assets/Settings/VidaPeixePassivo.asset` |
-| Quadro da arte | 32x24 px (`Assets/Sprites/Personagens/peixe-passivo.png`) |
+| Quadro da arte | 64x48 px da imagem, a 32 por unidade: 2 x 1,5 unidades (`Assets/Sprites/Personagens/peixe-passivo.png`) |
 | Colisor | 1,125 x 0,8125 unidade (18x13 px) |
 | Andares em que nasce | 1, 2, 3 e 4 |
 | Peso no sorteio | 14 (42% dos nascimentos, com todos os tipos no sorteio) |
@@ -35,7 +35,7 @@ Comportamento: só patrulha, a 1,5 unidade por segundo. Não persegue.
 | Classe | `PeixeAgressivo` (herda de `Peixe`) |
 | Config de movimento | `Assets/Settings/ConfigPeixeAgressivo.asset` |
 | Config de vida | `Assets/Settings/VidaPeixeAgressivo.asset` |
-| Quadro da arte | 40x32 px (`Assets/Sprites/Personagens/peixe-agressivo.png`) |
+| Quadro da arte | 80x64 px da imagem, a 32 por unidade: 2,5 x 2 unidades (`Assets/Sprites/Personagens/peixe-agressivo.png`) |
 | Colisor | 1,3125 x 1 unidade (21x16 px) |
 | Andares em que nasce | 3 e 4 |
 | Peso no sorteio | 6 (18% dos nascimentos, com todos os tipos no sorteio) |
@@ -46,6 +46,7 @@ Comportamento:
 - Persegue quando o mergulhador está vivo, no mesmo andar e mais ou menos na mesma altura: o centro do mergulhador até meia altura dele (`Fator Da Altura Na Perseguicao` 0,5) acima ou abaixo do centro do peixe.
 - Perseguindo, nada a 2 unidades por segundo, só para os lados: a altura não muda. Abaixo dos 2,5 do nado do mergulhador, dá para fugir nadando.
 - Se o mergulhador sai dessa faixa, volta à patrulha.
+- Perseguindo, o desenho abre a boca (estado `Perseguindo` do Animator), sem perder o ritmo da cauda. Abre na hora e, se o mergulhador só saiu da faixa de altura, fecha 0,25 s depois (`Tempo De Boca Aberta` no prefab), para não piscar no limite. É só desenho: o nado e o dano não esperam. Com o mergulhador morto ou em outro andar, fecha na hora.
 - Com o jogo rodando, selecione o peixe para ver a faixa no Scene: amarela quando persegue, cinza quando não.
 
 ## Peixe-espada
@@ -195,9 +196,9 @@ O exemplo é um peixe com outro jeito de nadar. Todo inimigo herda de `Peixe` e 
 
 ### 1. Arte
 
-1. Desenhe os quadros em `pixel-art/peixes/peixes.py` e rode o `montar_peixes.py` dessa pasta. Ele grava a folha e o `animacoes.json` ali.
+1. Desenhe os quadros numa pasta própria em `pixel-art/peixes/`, como a `agressivo/`, com um `montar.py` que use o `comum/montagem.py`. Ele grava a folha e o `animacoes.json` ali. O peixe-espada ainda usa o caminho antigo, a 16 px por unidade (`peixes.py` e `montar_peixes.py`).
 2. Em `pixel-art/ferramentas/personagens.py`, acrescente a folha nova na lista de cópia e no `animacoes.json` geral. Rode o script: ele copia para `Assets/Sprites/Personagens`.
-3. Em `Assets/Editor/Arte/ImportarArte.cs`, acrescente uma `Folha` com a largura do quadro, como `new Folha("Personagens/peixe-agressivo", 40)`. Rode **DeepDiver > Arte > Configurar importação**.
+3. Em `Assets/Editor/Arte/ImportarArte.cs`, acrescente uma `Folha` com a largura do quadro, como `new Folha("Personagens/peixe-agressivo", 80, pixelsPorUnidade: PixelsPorUnidadeDobrado)`. Sem o `pixelsPorUnidade`, a folha entra a 16. Rode **DeepDiver > Arte > Configurar importação**.
 4. Em `Assets/Editor/Arte/MontarAnimacoes.cs`, acrescente uma chamada `MontarPeixe("NomeDoPrefab", CriarClips("nome-da-folha", "NomeDoPrefab"))`. Rode **DeepDiver > Arte > Montar animações**. O clip `Dano` é usado pelo efeito de derrota.
 
 Detalhes dos scripts em [arte-e-audio.md](arte-e-audio.md).

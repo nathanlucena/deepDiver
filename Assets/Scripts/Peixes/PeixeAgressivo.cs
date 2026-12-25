@@ -6,7 +6,7 @@ namespace DeepDiver.Peixes
     /// <summary>
     /// Patrulha como o passivo e, com o mergulhador no mesmo andar e mais ou menos na mesma altura,
     /// nada na direção dele. Se o mergulhador sai dessa faixa, volta à patrulha.
-    /// O dano fica no componente DanoAoEncostar.
+    /// O dano fica no componente DanoAoEncostar. Perseguindo, o desenho abre a boca.
     /// </summary>
     public class PeixeAgressivo : Peixe
     {
@@ -16,12 +16,29 @@ namespace DeepDiver.Peixes
         // Só para o desenho da faixa de altura no Editor.
         private const float LarguraDoGizmo = 6f;
 
+        private static readonly int EstadoNadando = Animator.StringToHash("Nadando");
+        private static readonly int EstadoPerseguindo = Animator.StringToHash("Perseguindo");
+
+        [SerializeField] private Animator animador;
+
+        [Tooltip("Segundos com a boca ainda aberta depois que o mergulhador sai da faixa de altura, para ela não piscar " +
+                 "no limite. É só o desenho: o nado muda na hora.")]
+        [SerializeField, Min(0f)] private float tempoDeBocaAberta = 0.25f;
+
+        private float fimDaBocaAberta;
+
         public override float VelocidadeMaxima => Mathf.Max(Config.Velocidade, Config.VelocidadePerseguicao);
 
         protected override float Nadar()
         {
-            bool persegue = Mergulhador.AndarAtual == Andar && Mergulhador.Estado != EstadoMergulhador.Morto
-                && NaAlturaDoMergulhador();
+            bool temAlvo = Mergulhador.AndarAtual == Andar && Mergulhador.Estado != EstadoMergulhador.Morto;
+            bool persegue = temAlvo && NaAlturaDoMergulhador();
+            if (persegue)
+            {
+                fimDaBocaAberta = Time.time + tempoDeBocaAberta;
+            }
+            // Morto ou em outro andar, a boca fecha na hora: só o limite da faixa de altura oscila.
+            AbrirBoca(persegue || (temAlvo && Time.time < fimDaBocaAberta));
             if (!persegue)
             {
                 return base.Nadar();
@@ -39,6 +56,24 @@ namespace DeepDiver.Peixes
                 Virar(lado);
             }
             return TemParede(lado) ? 0f : lado * Config.VelocidadePerseguicao;
+        }
+
+        protected override void AoRetirar()
+        {
+            // A descida o retira com o jogo parado: o desenho troca já, sem esperar o Animator andar.
+            AbrirBoca(false);
+            animador.Update(0f);
+        }
+
+        // Os dois ciclos têm os mesmos quadros por segundo e a mesma fase: o outro continua do ponto em que este está.
+        // O estado vem do Animator, e não de um campo, para não discordar dele quando o peixe é desligado e religado.
+        private void AbrirBoca(bool aberta)
+        {
+            AnimatorStateInfo atual = animador.GetCurrentAnimatorStateInfo(0);
+            if (aberta != (atual.shortNameHash == EstadoPerseguindo))
+            {
+                animador.Play(aberta ? EstadoPerseguindo : EstadoNadando, 0, Mathf.Repeat(atual.normalizedTime, 1f));
+            }
         }
 
         /// <summary>Quanto o centro do mergulhador pode estar acima ou abaixo do centro do peixe, em unidades.</summary>
