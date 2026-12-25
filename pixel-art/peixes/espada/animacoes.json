@@ -1,0 +1,42 @@
+{
+ "peixe-espada": {
+  "quadro": [
+   136,
+   48
+  ],
+  "escala": 2,
+  "colisor_px": [
+   42,
+   15,
+   52,
+   18
+  ],
+  "ancora_px": [
+   68,
+   24
+  ],
+  "animacoes": {
+   "nadando": {
+    "fps": 8,
+    "repete": true,
+    "quadros": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "dano": {
+    "fps": 10,
+    "repete": false,
+    "quadros": [
+     6,
+     7,
+     8
+    ]
+   }
+  }
+ }
+}

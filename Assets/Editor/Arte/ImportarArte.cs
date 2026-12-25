@@ -9,8 +9,8 @@ using UnityEngine.U2D;
 namespace DeepDiver.EditorTools
 {
     /// <summary>
-    /// Configura a importação da pixel art: 16 pixels por unidade (32 no mergulhador, nas armas e nos
-    /// peixes passivo e agressivo, desenhados em escala 2), Point, sem compressão, corta as folhas em quadros e junta as
+    /// Configura a importação da pixel art: 16 pixels por unidade (32 no mergulhador, nas armas, nos
+    /// peixes e nos outros inimigos, desenhados em escala 2), Point, sem compressão, corta as folhas em quadros e junta as
     /// peças do fundo, as da praia, as do HUD, as do menu e as das telas em atlas.
     /// Rode depois de acrescentar uma imagem ou de mudar o número de quadros.
     /// Rodar pelo menu ou em batchmode:
@@ -21,7 +21,7 @@ namespace DeepDiver.EditorTools
         public const string PastaSprites = "Assets/Sprites";
         private const int PixelsPorUnidade = 16;
 
-        // O mergulhador, as armas e os peixes passivo e agressivo são desenhados com 2 pixels da imagem para cada
+        // O mergulhador, as armas, os peixes e os outros inimigos são desenhados com 2 pixels da imagem para cada
         // pixel do jogo: com 32 por unidade, ocupam no mundo o mesmo lugar que ocupariam a 16.
         private const int PixelsPorUnidadeDobrado = PixelsPorUnidade * 2;
 
@@ -128,13 +128,15 @@ namespace DeepDiver.EditorTools
                 pixelsPorUnidade: PixelsPorUnidadeDobrado, pivoLivre: new Vector2(21f / 55f, 0.5f)),
             new Folha("Personagens/peixe-passivo", 64, pixelsPorUnidade: PixelsPorUnidadeDobrado),
             new Folha("Personagens/peixe-agressivo", 80, pixelsPorUnidade: PixelsPorUnidadeDobrado),
-            new Folha("Personagens/peixe-espada", 68),
-            new Folha("Personagens/alga-que-puxa", 32, SpriteAlignment.BottomCenter),
-            new Folha("Personagens/baiacu", 80),
-            new Folha("Personagens/enguia", 64),
-            new Folha("Personagens/choque-da-enguia", 32),
-            new Folha("Personagens/tubarao", 96),
-            new Folha("Personagens/rosto-do-tubarao", 32, SpriteAlignment.LeftCenter),
+            new Folha("Personagens/peixe-espada", 136, pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Personagens/alga-que-puxa", 64, SpriteAlignment.BottomCenter,
+                pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Personagens/baiacu", 160, pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Personagens/enguia", 128, pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Personagens/choque-da-enguia", 64, pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Personagens/tubarao", 192, pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Personagens/rosto-do-tubarao", 64, SpriteAlignment.LeftCenter,
+                pixelsPorUnidade: PixelsPorUnidadeDobrado),
             new Folha("Personagens/escudo-da-bolha", 40),
             new Folha("Telas/icones-das-cartas", 16),
             // 6 itens em linhas, 3 níveis em colunas: o quadro do item i no nível n é i * 3 + n - 1 (DIVE-81).

@@ -1,5 +1,7 @@
 """Enguia elétrica (DIVE-102): desenho por script.
 
+Arte antiga, a 16 px por unidade, fora do jogo: a atual fica em peixes/enguia/.
+
 Uso: python -X utf8 -B enguia.py
 
 Grava nesta pasta duas folhas, cada uma com o .png, o .svg e a prévia ampliada -x4, mais as grades em texto

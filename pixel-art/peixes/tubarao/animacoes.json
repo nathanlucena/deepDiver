@@ -1,0 +1,56 @@
+{
+ "tubarao": {
+  "quadro": [
+   192,
+   80
+  ],
+  "escala": 2,
+  "colisor_px": [
+   16,
+   24,
+   160,
+   32
+  ],
+  "ancora_px": [
+   96,
+   40
+  ],
+  "animacoes": {
+   "nadando": {
+    "fps": 12,
+    "repete": true,
+    "quadros": [
+     0,
+     1,
+     2,
+     3
+    ]
+   }
+  }
+ },
+ "rosto-do-tubarao": {
+  "quadro": [
+   64,
+   80
+  ],
+  "escala": 2,
+  "ancora_px": [
+   0,
+   40
+  ],
+  "animacoes": {
+   "aviso": {
+    "fps": 6,
+    "repete": true,
+    "quadros": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  }
+ }
+}

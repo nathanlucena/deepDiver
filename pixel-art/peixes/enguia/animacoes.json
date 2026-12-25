@@ -1,0 +1,81 @@
+{
+ "enguia": {
+  "quadro": [
+   128,
+   64
+  ],
+  "escala": 2,
+  "colisor_px": [
+   20,
+   23,
+   88,
+   18
+  ],
+  "ancora_px": [
+   64,
+   32
+  ],
+  "animacoes": {
+   "nadando": {
+    "fps": 8,
+    "repete": true,
+    "quadros": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "aviso": {
+    "fps": 10,
+    "repete": true,
+    "quadros": [
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "choque": {
+    "fps": 12,
+    "repete": true,
+    "quadros": [
+     8,
+     9,
+     10
+    ]
+   },
+   "dano": {
+    "fps": 10,
+    "repete": false,
+    "quadros": [
+     11,
+     12,
+     13
+    ]
+   }
+  }
+ },
+ "choque-da-enguia": {
+  "quadro": [
+   64,
+   112
+  ],
+  "escala": 2,
+  "ancora_px": [
+   32,
+   56
+  ],
+  "animacoes": {
+   "choque": {
+    "fps": 12,
+    "repete": true,
+    "quadros": [
+     0,
+     1,
+     2
+    ]
+   }
+  }
+ }
+}

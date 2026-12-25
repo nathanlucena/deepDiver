@@ -1,7 +1,7 @@
 """Gera as folhas, o animacoes.json, as grades em texto, as pranchas e a prévia. Uso: python -X utf8 -B montar_peixes.py
 
-No jogo, só o peixe-espada sai daqui: o passivo e o agressivo são os de passivo/ e agressivo/, a 32 px por unidade. As
-folhas antigas dos dois continuam nesta pasta porque outras pranchas e prévias as usam.
+Arte antiga, a 16 px por unidade, fora do jogo: a atual fica em passivo/, agressivo/ e espada/. As folhas daqui continuam
+porque outras pranchas e prévias as usam.
 
 Só grava nesta pasta. Os desenhos ficam em peixes.py, e o molde da página, em previa-molde.html.
 """

@@ -5,8 +5,8 @@ De onde vem a arte e o som do jogo, como gerar de novo e como levar para a Unity
 ## Unidade e medidas
 
 - 16 pixels da arte por unidade da Unity. As medidas desta página são nessa escala, que chamamos de pixels do jogo.
-- Exceção: o mergulhador, as armas, o peixe passivo e o peixe agressivo têm 2 pixels da imagem para cada pixel do jogo e são importados com Pixels Per Unit 32. Ocupam no mundo o mesmo lugar que ocupariam a 16. As poses do mergulhador são montadas a 6 (96 por unidade) e reduzidas no fim pelo `empacotar.py`: a 96 o mergulhador destoava do resto. O resto da arte continua a 16; levar tudo para 32 foi pausado (Melhorias futuras, DIVE-107 a 111).
-- Sprites com Pixels Per Unit 16 (32 no mergulhador, nas armas e nos peixes passivo e agressivo), Filter Mode Point, sem compressão, sem mipmap e malha Full Rect. Quem aplica é o **DeepDiver > Arte > Configurar importação**.
+- Exceção: o mergulhador, as armas e todos os peixes e inimigos (com os raios da enguia e o rosto do tubarão) têm 2 pixels da imagem para cada pixel do jogo e são importados com Pixels Per Unit 32. Ocupam no mundo o mesmo lugar que ocupariam a 16. As poses do mergulhador são montadas a 6 (96 por unidade) e reduzidas no fim pelo `empacotar.py`: a 96 o mergulhador destoava do resto. O resto da arte continua a 16; levar tudo para 32 foi pausado (Melhorias futuras, DIVE-107 a 111).
+- Sprites com Pixels Per Unit 16 (32 no mergulhador, nas armas e nos peixes e inimigos), Filter Mode Point, sem compressão, sem mipmap e malha Full Rect. Quem aplica é o **DeepDiver > Arte > Configurar importação**.
 - A área da fase tem 176x320 pixels da arte (11 x 20 unidades). Os 40 pixels de cima são a faixa do HUD.
 - O andar 1 tem 80 pixels livres (5 unidades). Os andares 2 a 4 têm 56 (3,5 unidades). Cada piso tem 8 pixels. De um chão ao outro são 64 pixels (4 unidades).
 - Cada parede ocupa 6 pixels dentro da área. A água entre as paredes tem 164 pixels (10,25 unidades).
@@ -20,6 +20,11 @@ De onde vem a arte e o som do jogo, como gerar de novo e como levar para a Unity
 | Armas | Arpão de Madeira 34x8, Arpão de Ferro 34x10 e Tridente de Netuno 55x20 px da imagem (2 por pixel do jogo), com o pivô na mão. Aparecem no filho `Visual/DesenhoDaFaca`, que guardou o nome antigo |
 | Peixe passivo | 64x48 px da imagem (32x24 px do jogo, 2 x 1,5 unidades), 9 quadros |
 | Peixe agressivo | 80x64 px da imagem (40x32 px do jogo, 2,5 x 2 unidades), 15 quadros |
+| Peixe-espada | 136x48 px da imagem (4,25 x 1,5 unidades), 9 quadros |
+| Alga que puxa | 64x80 px da imagem (2 x 2,5 unidades), 12 quadros, com a base no meio de baixo |
+| Baiacu | 160x160 px da imagem (5 x 5 unidades), 19 quadros |
+| Enguia | 128x64 px da imagem (4 x 2 unidades), 14 quadros. Raios do choque: 64x112 (2 x 3,5), 3 quadros |
+| Tubarão | 192x80 px da imagem (6 x 2,5 unidades), 4 quadros. Rosto do aviso: 64x80 (2 x 2,5), 6 quadros, com a âncora no meio da borda esquerda |
 | Bolha grande de oxigênio | 20x20 px |
 | Ícones do HUD | 16x16 px |
 
@@ -51,8 +56,8 @@ No Windows, se o `python` abrir a Microsoft Store, use o caminho completo do int
 | `pixel-art/ferramentas/sons.py` | Gera os 8 efeitos e o ambiente | `Assets/Audio` |
 | `pixel-art/mergulhador/base/` | Mergulhador a partir das imagens geradas pelo usuário (`origem-*.png`): `gerar.py` recorta e alinha as poses sem redesenhar, `previa.py` mostra as animações e `empacotar.py` reduz para 32 por unidade e monta as folhas, a arma, o `animacoes.json` e o `entrada.json` da praia. Os pedidos de imagem ficam em `pixel-art/mergulhador/pedido-de-poses.md` | `pixel-art/mergulhador/base/jogo` |
 | `pixel-art/protagonista/animacoes/montar_folhas.py` | Mergulhador antigo (Topete). Não é mais usado pelo jogo | A própria pasta |
-| `pixel-art/peixes/passivo/montar.py` e `pixel-art/peixes/agressivo/montar.py` | Folhas do peixe passivo e do agressivo, a 32 px por unidade. O motor de desenho dos dois fica em `pixel-art/peixes/comum/` | A própria pasta |
-| `pixel-art/peixes/montar_peixes.py` | Folha do peixe-espada (desenhos em `peixes.py`). Grava também as folhas antigas do passivo e do agressivo, que o jogo não usa mais e que servem a outras prévias | A própria pasta |
+| `montar.py` de `passivo/`, `agressivo/`, `espada/`, `alga-que-puxa/`, `baiacu/`, `enguia/` e `tubarao/`, em `pixel-art/peixes/` | Folhas dos peixes e inimigos, a 32 px por unidade. O motor de desenho comum fica em `pixel-art/peixes/comum/` | A própria pasta |
+| `pixel-art/peixes/montar_peixes.py` | Folhas antigas do passivo, do agressivo e do espada, a 16 px por unidade, que o jogo não usa mais e que servem a outras prévias. As antigas dos outros ficam em `pixel-art/alga`, `baiacu`, `enguia` e `tubarao` | A própria pasta |
 | `pixel-art/fundo/fundo.py` | Peças do fundo vivo e o `pecas/fundo.json`, lido pelo **Montar fundo**. O `contraste.py` mede se os personagens se destacam do fundo | `pixel-art/fundo/pecas` |
 | `pixel-art/praia/praia.py` | Camadas da praia e o `pecas/praia.json`, lido pelo **Montar praia** | `pixel-art/praia/pecas` |
 | `pixel-art/navio/navio.py` | Navio, baú e o `pecas/navio.json`, lido pelo **Montar navio e baú** | `pixel-art/navio/pecas` |
@@ -83,8 +88,7 @@ O `hud.py` usa como fundo duas capturas do jogo que não vão para o git, em `pi
 | Tile, rocha, alga, coral ou pérola | `pixel-art/ferramentas/cenario.py` | Configurar importação |
 | Armas na mão | `pixel-art/armas/desenho.py`, depois `personagens.py` | Configurar importação e Ligar armas na mão |
 | Mergulhador | `gerar.py` e `empacotar.py` em `pixel-art/mergulhador/base`, depois `personagens.py` | Configurar importação, Montar animações e, se a entrada na água mudou, Montar praia |
-| Peixe passivo ou agressivo | `montar.py` da pasta dele em `pixel-art/peixes`, depois `personagens.py` | Configurar importação e Montar animações |
-| Peixe-espada | `montar_peixes.py`, depois `personagens.py` | Configurar importação e Montar animações |
+| Peixe ou inimigo | `montar.py` da pasta dele em `pixel-art/peixes`, depois `personagens.py` | Configurar importação e Montar animações |
 | Fundo | `fundo.py`, depois `cenario.py` | Configurar importação e Montar fundo |
 | Praia | `praia.py`, depois `cenario.py` | Configurar importação e Montar praia |
 | Navio ou baú | `navio.py`, depois `cenario.py` | Configurar importação e Montar navio e baú |
