@@ -22,6 +22,7 @@ namespace DeepDiver.Telas
 
         private GerenciadorDaFase faseNova;
         private bool carregou;
+        private bool abrirLoja;
 
         /// <summary>Vale do primeiro pedido até o fim: os outros pedidos são ignorados.</summary>
         public bool Saindo { get; private set; }
@@ -32,6 +33,13 @@ namespace DeepDiver.Telas
         public void Recomecar() => Sair(gameObject.scene.name);
 
         public void IrParaOMenu() => Sair(menu);
+
+        /// <summary>Para a praia, com a loja já aberta quando a cortina sai.</summary>
+        public void IrParaALoja()
+        {
+            abrirLoja = !Saindo;
+            Sair(menu);
+        }
 
         private void Sair(string cena)
         {
@@ -75,6 +83,12 @@ namespace DeepDiver.Telas
             carregou = true;
             foreach (GameObject raiz in cena.GetRootGameObjects())
             {
+                TelaDaLoja loja = abrirLoja ? raiz.GetComponentInChildren<TelaDaLoja>() : null;
+                if (loja != null)
+                {
+                    loja.Abrir();
+                    return;
+                }
                 faseNova = raiz.GetComponentInChildren<GerenciadorDaFase>();
                 if (faseNova != null)
                 {

@@ -134,7 +134,7 @@ Armas: Arpão de Madeira (o jogador começa com ele), Arpão de Ferro e Tridente
 
 Para criar uma arma: **Create > DeepDiver > Config da arma** em `Assets/Settings`, e uma linha nova em `Armas` da `ConfigLoja`, com uma `chave` que não muda mais (é ela que fica salva no aparelho). A primeira da lista é a arma inicial. Para a tela: o ícone na folha `itens-da-loja`, a arma em `ARMAS` no `design/telas/loja.py`, e então `loja.py`, `para_unity.py`, **Configurar importação** e **Montar loja na praia**. Com mais de 4 armas, a lista rola.
 
-A máscara e a lanterna reduzem a água turva e a escuridão em 25%, 50% e 75% (`VeuDaVisao.RedutorDoTurvo` e `RedutorDaEscuridao`). Os efeitos dos outros itens chegam com o DIVE-83.
+A máscara e a lanterna reduzem a água turva e a escuridão em 25%, 50% e 75% (`VeuDaVisao.RedutorDoTurvo` e `RedutorDaEscuridao`). Os itens valem desde o começo da partida (`ItensNaPartida`, DIVE-85): a roupa é a vida de partida, o respirador é o tamanho da barra, e os pés de pato mudam o nado e a distância segura em que os peixes nascem. As cartas do baú somam por cima, com a vida limitada a 10.
 
 ## Como criar um item novo
 

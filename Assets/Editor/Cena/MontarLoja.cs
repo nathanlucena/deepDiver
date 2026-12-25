@@ -18,7 +18,7 @@ namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Monta a loja na praia (DIVE-84), por cima do menu, pelas medidas do loja.json e com as armas da ConfigLoja.
-    /// Reaproveita os objetos que já existem e não mexe no menu. Arma nova: refaça as peças (loja.py e para_unity.py),
+    /// Reaproveita os objetos que já existem e, no menu, só liga o botão Loja a ela. Arma nova: refaça as peças (loja.py e para_unity.py),
     /// importe e rode de novo.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.MontarLoja.Montar
@@ -193,6 +193,10 @@ namespace DeepDiver.EditorTools
                 new Vector2Int(m.itens.valor_xy[0], m.itens.valor_xy[1]);
             ajustes.FindProperty("entrePartesDoValor").intValue = m.itens.entre_partes_do_valor;
             ajustes.ApplyModifiedPropertiesWithoutUndo();
+
+            var botoes = new SerializedObject(menu);
+            botoes.FindProperty("loja").objectReferenceValue = ajustes.targetObject;
+            botoes.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(cena);
             EditorSceneManager.SaveScene(cena);

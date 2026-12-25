@@ -1,0 +1,18 @@
+# arpao-de-madeira 34x8, 32 px por unidade, luz de cima à esquerda
+paleta:
+. = transparente
+k = #1b1a33 contorno
+u = #b87f4c madeira luz
+M = #8a4a30 madeira
+A = #6e2130 amarra
+y = #e3b96c ponta
+Y = #f9e6a6 ponta luz
+grade:
+..................................
+.................kkkkk............
+.kkkkkkkkkkkkkkkkkAuAkkkkkkkkk....
+kuuuuuuuuuuuuuuuuuAuAYYYYYYYYYkkk.
+kMMMMMMMMMMMMMMMMMAMAyyyyyyyyyyyyk
+.kkkkkkkkkkkkkkkkkAMAkkyykkyykkkk.
+.................kkkkkyykkyykk....
+......................kk..kk......

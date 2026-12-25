@@ -44,14 +44,14 @@ Com o jogo rodando, selecione o objeto `GerenciadorDaFase` e abra o menu do comp
 | `[Gestos]` | `InputGestos`, com **Log De Teste** ligado (já vem ligado na cena) | Cada gesto reconhecido |
 | `[Combo]` | `Combo`, com **Log No Editor** ligado | Cada valor do combo e o fim |
 | `[Respiração]` | `Respiracao`, com **Log No Editor** ligado | A barra a cada 10%, as reposições, o dano sem ar e os atalhos de teste |
-| `[Arma]` | `Arma` | Avisos da faca |
+| `[Arma]` | `Arma` | Avisos da arma |
 
 `Combo` e `Respiracao` também têm **Log No Build**, que só escreve em build de desenvolvimento. Na cena, vem desligado.
 | `[DeepDiver]` | Menus do Editor | O que cada menu fez ou o que faltou |
 
 ### Zerar o que fica salvo
 
-As pérolas guardadas e os volumes ficam em PlayerPrefs (chaves `DeepDiver.Perolas`, `DeepDiver.VolumeDosEfeitos` e `DeepDiver.VolumeDoAmbiente`). **Edit > Clear All PlayerPrefs** apaga tudo do projeto no seu PC.
+As pérolas guardadas, o recorde, as compras da loja e os volumes ficam em PlayerPrefs (chaves `DeepDiver.Perolas`, `DeepDiver.Recorde`, `DeepDiver.Loja.*`, `DeepDiver.VolumeDosEfeitos` e `DeepDiver.VolumeDoAmbiente`). **Edit > Clear All PlayerPrefs** apaga tudo do projeto no seu PC.
 
 ## Gerar o APK
 

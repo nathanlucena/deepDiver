@@ -7,7 +7,7 @@ Hoje o jogo tem sete inimigos: cinco peixes (o passivo, o agressivo, o peixe-esp
 - O peixe nada de parede a parede no andar em que nasceu, numa altura sorteada ao nascer, com uma ondulação leve. Vira ao chegar perto da parede.
 - O corpo é `Kinematic` e o colisor é `Trigger`: ele não sente gravidade e não empurra o mergulhador.
 - Encostar tira 1 coração do mergulhador (componente `DanoAoEncostar`, alvo na camada `Mergulhador`). Encostado, ele tira outro quando a invulnerabilidade do mergulhador acaba.
-- A faca tira 1 de vida. Todos têm 1 de vida, então morrem no primeiro golpe. A exceção é o baiacu, que fica imune enquanto avisa e está grande. Com mais de 1, um peixe só leva outro golpe depois de 0,3 s de invulnerabilidade (`Tempo Invulneravel` da `ConfigVida`).
+- A arma tira 1 de vida. Todos têm 1 de vida, então morrem no primeiro golpe. A exceção é o baiacu, que fica imune enquanto avisa e está grande. Com mais de 1, um peixe só leva outro golpe depois de 0,3 s de invulnerabilidade (`Tempo Invulneravel` da `ConfigVida`).
 - Ao morrer: solta uma pérola, dá lugar ao efeito de derrota e avisa a `Fase` (`AvisarMorte`), que conta para a cota, o combo e os drops.
 - O efeito de derrota (`PeixePassivoDerrotado`, `PeixeAgressivoDerrotado`, `PeixeEspadaDerrotado`, `AlgaQuePuxaDerrotada`, `BaiacuDerrotado` e `EnguiaDerrotada`, componente `EfeitoDeDerrota`) toca a animação de dano, sobe até 0,5 unidade (menos perto do piso de cima) e some em 0,5 s, no relógio real. É só desenho.
 - Na descida, o peixe do andar que sai da tela é retirado (`Peixe.Retirar`): não solta pérola e não conta para a cota.
@@ -66,9 +66,9 @@ Comportamento:
 Comportamento:
 
 - Só patrulha, como o passivo, a 1,8 unidade por segundo.
-- O bico só dá dano: encostar tira 1 coração, e o golpe da faca nele não faz nada, porque o bico não tem `Vida`.
+- O bico só dá dano: encostar tira 1 coração, e o golpe da arma nele não faz nada, porque o bico não tem `Vida`.
 - O corpo leva golpe e, como nos outros peixes, também tira 1 coração ao encostar.
-- O bico passa 1,125 unidade da frente do corpo, e a faca alcança uns 0,74 à frente do mergulhador. De frente, o bico encosta antes de a faca chegar ao corpo: o jeito é atacar por trás, por cima ou por baixo.
+- O bico passa 1,125 unidade da frente do corpo, e a arma alcança uns 0,74 à frente do mergulhador. De frente, o bico encosta antes de a arma chegar ao corpo: o jeito é atacar por trás, por cima ou por baixo.
 - O bico é filho do `Visual`, então vira junto com o desenho e fica sempre à frente.
 - `Folga Da Parede` 1,25 cobre o bico: ele vira antes de o bico entrar na parede.
 
@@ -91,7 +91,7 @@ Comportamento:
 - Fica parada no piso, balançando. Não nada e não ondula.
 - Um golpe no corpo a mata, como num peixe. Encostar nela não tira coração.
 - Quando o corpo do mergulhador entra na área do puxão, ela dá o bote: ele é puxado para o piso e até o x dela, e fica preso por 1 s depois de pôr os pés no chão (`Mergulhador.Prender`).
-- Preso, ele não nada, não atende gestos e a faca fica desligada: senão ele mataria a alga ao pousar. Os peixes continuam vindo, e esse é o perigo.
+- Preso, ele não nada, não atende gestos e a arma fica desligada: senão ele mataria a alga ao pousar. Os peixes continuam vindo, e esse é o perigo.
 - Ela segura com os tentáculos fechados por cima dele, desenhada na frente do mergulhador.
 - Depois de soltar, ela passa 1,5 s sem pegar ninguém (`Tempo De Recarga`), para dar tempo de sair.
 - Não pega quem está no meio de um piso. Quem acabou de dar a braçada, ainda todo no andar dela, é pego: a travessia é cancelada e ele fica no andar.
@@ -172,8 +172,8 @@ Cada peixe sorteia ao nascer uma altura do centro, medida do chão do andar, em 
 | Passivo | 0,81 a 1,18 ou 1,86 a 2,69 | 0,81 a 1,18 ou 1,86 a 3,09 |
 | Agressivo | 0,94 a 1,27 ou 1,95 a 2,56 | 0,94 a 1,27 ou 1,95 a 2,96 |
 
-- Com o mergulhador no chão, a faca alcança os peixes da faixa de baixo. Para os da faixa de cima, é preciso subir, descer ou pular na hora certa.
-- Nenhum peixe nasce entre as duas faixas: ali a faca não o alcança do chão e ele bateria de frente na cabeça do mergulhador.
+- Com o mergulhador no chão, a arma alcança os peixes da faixa de baixo. Para os da faixa de cima, é preciso subir, descer ou pular na hora certa.
+- Nenhum peixe nasce entre as duas faixas: ali a arma não o alcança do chão e ele bateria de frente na cabeça do mergulhador.
 - Dois peixes no mesmo andar nascem com pelo menos 0,6 unidade de diferença de altura (`Diferenca De Altura`). Se não couber, a diferença diminui.
 
 ## Como um peixe nasce
@@ -226,8 +226,8 @@ namespace DeepDiver.Peixes
 - `Nadar` só decide a velocidade horizontal. A altura e a ondulação continuam com o `Peixe`.
 - Use `Mergulhador`, `Fase`, `Corpo`, `Config`, `Sentido`, `Andar`, `TemParede(lado)` e `Virar(lado)`, que a base expõe.
 - Para comportamento além do nado, sobrescreva o `FixedUpdate` chamando o `base.FixedUpdate()`.
-- **Parte que só dá dano** (um bico, um espinho): crie um filho do `Visual` com `BoxCollider2D` Trigger e `DanoAoEncostar`, sem `Vida`. A faca não a fere, e ela vira junto com o desenho. Só o colisor da raiz leva golpe.
-- **Momento em que não pode morrer:** ligue e desligue `Vida.Imune`. Ligado, a faca não tira vida.
+- **Parte que só dá dano** (um bico, um espinho): crie um filho do `Visual` com `BoxCollider2D` Trigger e `DanoAoEncostar`, sem `Vida`. A arma não a fere, e ela vira junto com o desenho. Só o colisor da raiz leva golpe.
+- **Momento em que não pode morrer:** ligue e desligue `Vida.Imune`. Ligado, a arma não tira vida.
 - Se o novo comportamento precisa de números, crie um ScriptableObject próprio em `Assets/Scripts/Peixes` com `[CreateAssetMenu(menuName = "DeepDiver/...")]`. Não ponha número fixo no código.
 - O dano por contato é do `DanoAoEncostar`. Um dano diferente pede outro componente na pasta `Combate`.
 
@@ -267,7 +267,7 @@ O `PosicionadorDePeixes` avisa no Console se a linha estiver incompleta.
 
 1. Abra `Assets/Scenes/Fase_Teste.unity` e dê Play.
 2. Confira no Console as linhas `[Fase]` de cota e o nascimento sem aviso de linha incompleta.
-3. Confira que o peixe vira antes da parede, que a faca o acerta e que ele solta a pérola.
+3. Confira que o peixe vira antes da parede, que a arma o acerta e que ele solta a pérola.
 4. Atualize este documento e o [balanceamento.md](balanceamento.md) no mesmo commit (veja [contribuindo.md](contribuindo.md)).
 
 ## Tubarão

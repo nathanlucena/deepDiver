@@ -35,6 +35,7 @@ namespace DeepDiver.EditorTools
 
         // O creme dos números de destaque, o mesmo do título.
         private const string Creme = "#f9e6a6";
+        private const string Claro = "#e8f4f2";
 
         // O desenho mistura o véu com a fase em sRGB (72%); a Unity, com o projeto em espaço linear, mistura de
         // outro jeito e o véu fica mais claro. Com 86% a tela fica mais perto do desenho: na fase de teste, a
@@ -70,9 +71,8 @@ namespace DeepDiver.EditorTools
             canvas.GetComponent<Canvas>().sortingOrder = OrdemDasTelas;
             AceitarToque(canvas);
             MontarPausa(canvas.transform, dados, pausa, gerenciador, fase, saida, som);
-            MontarFim(canvas.transform, "Vitoria", dados.telas.vitoria_A, dados, gerenciador, fase, saida, 0, 0f);
-            MontarFim(canvas.transform, "Derrota", dados.telas.derrota_A, dados, gerenciador, fase, saida, 1,
-                EsperaDaDerrota);
+            MontarVitoria(canvas.transform, dados.telas.vitoria_A, dados, gerenciador, fase, saida);
+            MontarDerrota(canvas.transform, dados, gerenciador, fase, saida);
             MontarCartas(canvas.transform, dados, gerenciador, cartas);
             // Com a tela de derrota, a fase não recomeça sozinha: quem decide é o jogador.
             var ajustesDaFase = new SerializedObject(gerenciador);
@@ -225,11 +225,10 @@ namespace DeepDiver.EditorTools
             return raiz;
         }
 
-        // fim: a ordem do enum do TelaDoFim (0 vitória, 1 derrota).
-        private static void MontarFim(Transform canvas, string nome, DadosDasTelas.Tela desenho, DadosDasTelas dados,
-            GerenciadorDaFase gerenciador, Fase fase, SaidaDaFase saida, int fim, float espera)
+        private static void MontarVitoria(Transform canvas, DadosDasTelas.Tela desenho, DadosDasTelas dados,
+            GerenciadorDaFase gerenciador, Fase fase, SaidaDaFase saida)
         {
-            RectTransform raiz = MontarTela(canvas, nome, dados, desenho.altura, out RectTransform painel);
+            RectTransform raiz = MontarTela(canvas, "Vitoria", dados, desenho.altura, out RectTransform painel);
             MontarPeca(painel, "Titulo", desenho.titulo);
             MontarPeca(painel, "Frase", desenho.frase);
             // A peça de 1 pixel do menu, na cor da luz da borda do painel. Uma cor escura pintada pelo componente
@@ -242,8 +241,6 @@ namespace DeepDiver.EditorTools
 
             var tela = Obter<TelaDoFim>(raiz.gameObject);
             var ajustes = new SerializedObject(tela);
-            ajustes.FindProperty("fim").enumValueIndex = fim;
-            ajustes.FindProperty("espera").floatValue = espera;
             ajustes.FindProperty("gerenciador").objectReferenceValue = gerenciador;
             ajustes.FindProperty("fase").objectReferenceValue = fase;
             ajustes.FindProperty("saidaDaFase").objectReferenceValue = saida;
@@ -255,6 +252,104 @@ namespace DeepDiver.EditorTools
             MontarLinha(ajustes.FindProperty("guardadas"), painel, "Guardadas", desenho.contas.total, dados.numeros,
                 Algarismos(dados.numeros.limite_total), false);
             ajustes.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // A derrota do DIVE-86, pelas medidas do menu-s12.json.
+        private static void MontarDerrota(Transform canvas, DadosDasTelas dados, GerenciadorDaFase gerenciador,
+            Fase fase, SaidaDaFase saida)
+        {
+            DadosDoMenuEDerrota m = DadosDoMenuEDerrota.Ler();
+            // A tela de antes tinha outras peças: sai inteira.
+            Transform antiga = canvas.Find("Derrota");
+            if (antiga != null && antiga.GetComponent<TelaDaDerrota>() == null)
+            {
+                Object.DestroyImmediate(antiga.gameObject);
+            }
+            RectTransform raiz = MontarTela(canvas, "Derrota", dados, m.derrota_altura, out RectTransform painel);
+            Posicionar(Peca(painel, "Frase", "tela-frase-chegou", Image.Type.Simple), m.derrota_frase_xy);
+            Image divisa = Peca(painel, "Divisa", "divisa", Image.Type.Simple, "Menu");
+            PorNoCanto(divisa.rectTransform, Area(m.derrota_divisa_xywh));
+
+            var ajustes = new SerializedObject(Obter<TelaDaDerrota>(raiz.gameObject));
+            ajustes.FindProperty("gerenciador").objectReferenceValue = gerenciador;
+            ajustes.FindProperty("fase").objectReferenceValue = fase;
+            ajustes.FindProperty("profundidade").objectReferenceValue = gerenciador.GetComponent<ProfundidadeDaPartida>();
+            ajustes.FindProperty("saidaDaFase").objectReferenceValue = saida;
+            ajustes.FindProperty("tela").objectReferenceValue = raiz.GetComponent<PainelDaTela>();
+            ajustes.FindProperty("espera").floatValue = EsperaDaDerrota;
+            ajustes.FindProperty("recomecar").objectReferenceValue = MontarBotao(painel, "Recomecar",
+                Desenho("botao", "texto-recomecar-escuro", m.derrota_recomecar_xywh, m.derrota_recomecar_toque,
+                    m.derrota_recomecar_texto_xy), dados);
+            ajustes.FindProperty("loja").objectReferenceValue = MontarBotao(painel, "Loja",
+                Desenho("botao-azul", "tela-texto-loja-claro", m.derrota_loja_xywh, m.derrota_loja_toque,
+                    m.derrota_loja_texto_xy), dados);
+            ajustes.FindProperty("menu").objectReferenceValue = MontarBotao(painel, "Menu",
+                Desenho("botao-azul", "texto-menu-claro", m.derrota_menu_xywh, m.derrota_menu_toque,
+                    m.derrota_menu_texto_xy), dados);
+
+            int andares = Algarismos(m.derrota_limite_andar);
+            MontarRotulo(ajustes.FindProperty("andar"), painel, "Andar", "tela-palavra-andar", "Hud/numeros-20px", andares,
+                m.entre_algarismos_20, m.derrota_andar_y, m.derrota_andar_numero_y, m.derrota_andar_entre, dados);
+            // Cada quadro dos números de 7 px já traz a coluna vazia da direita.
+            MontarRotulo(ajustes.FindProperty("recorde"), painel, "Recorde", "tela-rotulo-recorde", "Menu/numeros-7px",
+                andares, 0, m.derrota_recorde_y, m.derrota_recorde_numero_y, m.derrota_recorde_entre, dados);
+
+            var numeros = new DadosDasTelas.Numeros { espaco = m.entre_algarismos_10 };
+            int perolas = Algarismos(m.derrota_limite_perolas);
+            MontarLinha(ajustes.FindProperty("guardadas"), painel, "Guardadas", Linha(m, "tela-rotulo-guardadas",
+                m.derrota_guardadas_xy, m.derrota_guardadas_perola_y, m.derrota_guardadas_numero_y, Creme), numeros,
+                perolas, false);
+            MontarLinha(ajustes.FindProperty("perdidas"), painel, "Perdidas", Linha(m, "tela-rotulo-perdidas",
+                m.derrota_perdidas_xy, m.derrota_perdidas_perola_y, m.derrota_perdidas_numero_y, Claro), numeros,
+                perolas, false);
+            painel.Find("Perdidas/Perola").GetComponent<Image>().sprite = Imagem("loja-perola-apagada");
+
+            // Por último, por cima da borda do painel.
+            Image selo = Peca(painel, "Selo", "tela-selo", Image.Type.Sliced);
+            PorNoCanto(selo.rectTransform, Area(m.derrota_selo_xywh));
+            selo.transform.SetAsLastSibling();
+            Posicionar(Peca(selo.transform, "Texto", "tela-texto-novo-recorde", Image.Type.Simple), new[]
+            {
+                m.derrota_selo_texto_xy[0] - m.derrota_selo_xywh[0], m.derrota_selo_texto_xy[1] - m.derrota_selo_xywh[1],
+            });
+            ajustes.FindProperty("selo").objectReferenceValue = selo.gameObject;
+            ajustes.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static DadosDasTelas.Botao Desenho(string peca, string texto, int[] xywh, int[] toque, int[] textoXy) =>
+            new DadosDasTelas.Botao { peca = peca, texto = texto, xywh = xywh, toque = toque, texto_xy = textoXy };
+
+        private static DadosDasTelas.Linha Linha(DadosDoMenuEDerrota m, string rotulo, int[] xy, int yDaPerola,
+            int yDoNumero, string cor)
+        {
+            Vector2 tamanho = Imagem(rotulo).rect.size;
+            return new DadosDasTelas.Linha
+            {
+                rotulo_peca = rotulo,
+                rotulo = new[] { xy[0], xy[1], (int)tamanho.x, (int)tamanho.y },
+                perola_y = yDaPerola,
+                numero_y = yDoNumero,
+                numero_direita = m.derrota_numero_direita,
+                numero_cor = cor,
+                perola_ate_o_numero = m.derrota_perola_ate_o_numero,
+            };
+        }
+
+        private static void MontarRotulo(SerializedProperty rotulo, RectTransform painel, string nome, string peca,
+            string folha, int algarismos, int espaco, int yDoRotulo, int yDoNumero, int entre, DadosDasTelas dados)
+        {
+            RectTransform lugar = Filho(painel, nome);
+            PorNoCanto(lugar, new Rect(Vector2.zero, painel.sizeDelta / Pixel));
+            Image imagem = Peca(lugar, "Rotulo", peca, Image.Type.Simple);
+            Posicionar(imagem, new[] { 0, yDoRotulo });
+            PorNumero(rotulo.FindPropertyRelative("numero"), lugar, folha, algarismos, espaco,
+                new Vector2(imagem.sprite.rect.width + entre, yDoNumero));
+            rotulo.FindPropertyRelative("rotulo").objectReferenceValue = imagem;
+            rotulo.FindPropertyRelative("cor").colorValue = Cor(Creme);
+            rotulo.FindPropertyRelative("larguraDoPainel").intValue = dados.largura_do_painel;
+            rotulo.FindPropertyRelative("yDoRotulo").intValue = yDoRotulo;
+            rotulo.FindPropertyRelative("yDoNumero").intValue = yDoNumero;
+            rotulo.FindPropertyRelative("entre").intValue = entre;
         }
 
         // Cada linha num objeto só dela, do tamanho do painel, para os algarismos das duas não se misturarem.

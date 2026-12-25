@@ -40,10 +40,10 @@ Como o código do DeepDiver está organizado e como as peças da fase se ligam. 
 | `DeepDiver.Combate` | `Combate` | `Vida`, `ConfigVida`, `Arma`, `ConfigArma`, `Recarga`, `PreenchimentoDaArma`, `DanoAoEncostar` |
 | `DeepDiver.Coletaveis` | `Coletaveis` | `Coletavel`, `Perola`, `Coracao`, `PerolasDaFase`, `CarteiraDePerolas`, `ConfigPerola`, `ConfigDrops`, `SorteioDeDrops` |
 | `DeepDiver.Cartas` | `Cartas` | `TipoDeCarta`, `CartaOferecida`, `ConfigCartas`, `SorteioDeCartas`, `CartasDaPartida` |
-| `DeepDiver.Loja` | `Loja` | `ItemDaLoja`, `ConfigLoja`, `ComprasDaLoja` |
+| `DeepDiver.Loja` | `Loja` | `ItemDaLoja`, `ConfigLoja`, `ComprasDaLoja`, `ItensNaPartida` |
 | `DeepDiver.Entrada` | `Entrada` e `Assets/Input` | `InputGestos`, `ConfigGestos`, `Direcao`, `Controles` |
 | `DeepDiver.Hud` | `Hud` | Peças do HUD: `VidaNaTela`, `OxigenioNaTela`, `PeixesNaTela`, `PerolasNaTela`, `ComboNaTela`, `NumeroNaTela`, `AreaSegura`, `PixelDaArte` |
-| `DeepDiver.Telas` | `Telas` | `TelaDaPausa`, `TelaDoFim`, `TelaDasCartas`, `TelaDaLoja`, `PainelDaTela`, `SaidaDaFase`, `LinhaDePerolas`, `PrecoNaTela` |
+| `DeepDiver.Telas` | `Telas` | `TelaDaPausa`, `TelaDoFim`, `TelaDaDerrota`, `TelaDasCartas`, `TelaDaLoja`, `TelaDoSom`, `PainelDaTela`, `SaidaDaFase`, `LinhaDePerolas`, `PrecoNaTela` |
 | `DeepDiver.Interface` | `Interface` | `Botao`, `ControleDeVolume`, `Cortina`, `ToqueInterrompido` |
 | `DeepDiver.Menu` | `Menu` | `MenuInicial`, `PassagemParaAFase` |
 | `DeepDiver.Audio` | `Audio` | `GerenciadorDeAudio`, `SaidaDeSom`, `VolumeEscolhido`, `ConfigAudio` |
@@ -138,7 +138,7 @@ DescidaDosAndares.Update (Jogando, sem pausa, Mergulhador.PodeDescer)
   -> GerenciadorDaFase.ComecarDescida -> câmera desce -> TerminarDescida
 
 Vida (mergulhador).AoMorrer -> GerenciadorDaFase.Perder -> AoPerder
-  Combo.Parar, GerenciadorDeAudio, TelaDoFim (derrota)
+  Combo.Parar, GerenciadorDeAudio, TelaDaDerrota
 ```
 
 A ordem de execução importa: `Combo` tem `[DefaultExecutionOrder(-10)]`, `DropsDaFase` tem `-5` e `Respiracao` tem `10`. Assim, quando a cota dispara, o último peixe já está no combo e os drops dele já estão na água; e a falta de ar é conferida depois de a cota ou o baú devolverem ar no mesmo passo de física.
@@ -165,7 +165,7 @@ Ouve `AoPedirBau`. Cria o prefab `NavioComBau` no andar 4, toca o navio surgindo
 
 ### Respiração (`Respiracao` e `Oxigenio`)
 
-`Respiracao` é o componente; `Oxigenio` é a conta. A barra gasta só no `Jogando`, sem pausa e com o mergulhador vivo. O gasto depende do ciclo (`ConfigRespiracao.GastoDoCiclo`). Vazia, tira 1 coração a cada `IntervaloDoDano` (dano `OrigemDoDano.FaltaDeAr`). Repõe na cota (`DevolucaoPorAndar`), no baú (cheia) e na bolha (`ValorDaBolha`). Propriedades: `Atual`, `Maxima`, `Fracao`, `Vazia`, `EmAlerta`, `GastoPorSegundo`. Eventos: `AoRepor` e `AoEsvaziar`. Ganchos para melhorias futuras, sem uso hoje: `MultiplicarMaxima` e `MultiplicarGasto`.
+`Respiracao` é o componente; `Oxigenio` é a conta. A barra gasta só no `Jogando`, sem pausa e com o mergulhador vivo. O gasto depende do ciclo (`ConfigRespiracao.GastoDoCiclo`). Vazia, tira 1 coração a cada `IntervaloDoDano` (dano `OrigemDoDano.FaltaDeAr`). Repõe na cota (`DevolucaoPorAndar`), no baú (cheia) e na bolha (`ValorDaBolha`). Propriedades: `Atual`, `Maxima`, `Fracao`, `Vazia`, `EmAlerta`, `GastoPorSegundo`. Eventos: `AoRepor` e `AoEsvaziar`. O respirador da loja usa `DefinirMaxima`; a carta Guelras, `MultiplicarGasto`.
 
 ### Bolhas de oxigênio (`SoltadorDeBolhas`, `RitmoDasBolhas`, `BolhaDeOxigenio`)
 
@@ -183,7 +183,7 @@ Soma 1 a cada peixe derrotado e marca o fim da barra em `TempoDaBarra` segundos.
 
 `Vida` serve para o mergulhador e para os peixes. `ReceberDano(OrigemDoDano, int)` respeita a invulnerabilidade, menos para `FaltaDeAr`. `Curar(int)` e `Proteger(float)` completam. Eventos: `AoReceberDano`, `AoCurar` e `AoMorrer`. A `Arma` (filho `Faca` do mergulhador, camada `Ataque`) acerta tudo que entra na área a cada passo de física e depois recarrega. O `DanoAoEncostar` dos peixes tira 1 de vida de quem está na camada alvo.
 
-- **Partes que só dão dano:** um filho do inimigo com `BoxCollider2D` Trigger e `DanoAoEncostar`, mas sem `Vida`. A faca o encontra e não fere, porque só fere quem tem `Vida`. O `DanoAoEncostar` usa os limites do próprio colisor, então pode ficar dentro do `Visual` e virar junto. O `Peixe.Retirar` desliga essas partes também.
+- **Partes que só dão dano:** um filho do inimigo com `BoxCollider2D` Trigger e `DanoAoEncostar`, mas sem `Vida`. A arma o encontra e não fere, porque só fere quem tem `Vida`. O `DanoAoEncostar` usa os limites do próprio colisor, então pode ficar dentro do `Visual` e virar junto. O `Peixe.Retirar` desliga essas partes também.
 - **Estado em que não morre:** `Vida.Imune`, que quem usa liga e desliga. Ligado, nenhum golpe tira vida, sem piscar. A falta de ar continua valendo.
 
 ### Drops (`DropsDaFase` e `SorteioDeDrops`)
@@ -200,7 +200,7 @@ Ouve a morte do peixe. Pelo nível do combo (`ConfigCombo.Nivel`), sorteia a pé
 
 `TelaDaLoja` (na `Praia`) mostra o catálogo e chama as compras: não guarda regra nenhuma. `Abrir()` esconde o bloco do menu e abre na aba Itens; voltar, ou o voltar do Android, fecha. Os nomes e os valores são imagens prontas (`loja-*.png`): o preço vem da `ConfigLoja`, mas mudou nome ou valor, é preciso refazer as peças.
 
-Ainda não ligados: os efeitos na partida (DIVE-85). Até lá, a `Arma` do mergulhador usa a `ConfigArpaoDeMadeira`.
+`ItensNaPartida`, no objeto do `GerenciadorDaFase`, aplica as compras uma vez, no começo da partida: `Vida.DefinirBase`, `Respiracao.DefinirMaxima`, `VeuDaVisao.RedutorDoTurvo` e `RedutorDaEscuridao`, `Mergulhador.VelocidadeNado` e `Arma.Trocar`. O `Start` dele roda antes dos outros. As cartas do baú somam ou multiplicam por cima.
 
 **DeepDiver > Loja > Conferir catálogo e compras** testa as regras e devolve as pérolas do computador no fim.
 
@@ -210,8 +210,9 @@ Cada peça só desenha: `VidaNaTela` ouve a `Vida`, `OxigenioNaTela` lê a `Resp
 
 ### Telas, passagem e áudio
 
-- `TelaDaPausa` abre pelo botão do HUD ou quando o app perde o foco. `TelaDoFim` abre na derrota (e na vitória, que não acontece hoje). As duas usam `PainelDaTela` e saem pela `SaidaDaFase`, que cobre a tela com a `Cortina` e troca de cena.
-- Na praia, `MenuInicial` dispara `AoJogar` e a `PassagemParaAFase` carrega a fase por baixo da cortina, chama `Esperar` no `sceneLoaded` e `Comecar` quando a cortina sai.
+- `TelaDaPausa` abre pelo botão do HUD ou quando o app perde o foco. `TelaDaDerrota` abre na derrota e `TelaDoFim`, na vitória, que não acontece hoje. Todas usam `PainelDaTela` e saem pela `SaidaDaFase`, que cobre a tela com a `Cortina` e troca de cena. `IrParaALoja` leva à praia com a loja já aberta.
+- `RecordeDeProfundidade` guarda o andar mais fundo no PlayerPrefs (`DeepDiver.Recorde`). Quem registra é a `TelaDaDerrota`, na hora da morte: sair pela pausa não conta.
+- Na praia, `MenuInicial` abre a `TelaDaLoja` e a `TelaDoSom`, que escondem o bloco do menu enquanto estão abertas. No Jogar, dispara `AoJogar` e a `PassagemParaAFase` carrega a fase por baixo da cortina, chama `Esperar` no `sceneLoaded` e `Comecar` quando a cortina sai.
 - `GerenciadorDeAudio` ouve o mergulhador, a vida, a arma, as pérolas e o fim da fase e toca pelo `SaidaDeSom`, que guarda os volumes escolhidos (`VolumeEscolhido`).
 
 ### Entrada (`InputGestos`)

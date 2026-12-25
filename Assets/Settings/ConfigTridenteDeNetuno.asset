@@ -16,4 +16,6 @@ MonoBehaviour:
   centroDoGolpe: {x: 0.95, y: 0.125}
   dano: 1
   tempoDeRecarga: 0.5
+  desenho: {fileID: 21300000, guid: 745ff4384fcd1e9438444f21f75f9c33, type: 3}
+  inicioDaCarga: 18
   corDescarregada: {r: 0.3, g: 0.3, b: 0.4, a: 1}

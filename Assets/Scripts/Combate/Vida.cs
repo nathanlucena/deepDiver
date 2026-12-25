@@ -38,10 +38,13 @@ namespace DeepDiver.Combate
         private SpriteRenderer[] sprites;
         private float invulneravelAte;
         private bool piscando;
+        private int daLoja;
         private int aMais;
 
-        /// <summary>A da config mais o que uma carta deu.</summary>
-        public int Maxima => config.VidaMaxima + aMais;
+        /// <summary>A da config, mais o que a roupa da loja e as cartas deram.</summary>
+        public int Maxima => Base + aMais;
+
+        private int Base => config.VidaMaxima + daLoja;
         public int Atual { get; private set; }
         public bool EstaMorto => Atual <= 0;
         public bool EstaCheia => Atual >= Maxima;
@@ -127,18 +130,29 @@ namespace DeepDiver.Combate
         }
 
         /// <summary>
-        /// Põe a vida máxima em config + aMais, sem passar do teto e sem ficar abaixo da config. A vida atual não
+        /// Põe a vida máxima na base + a quantidade, sem passar do teto e sem ficar abaixo da base. A vida atual não
         /// sobe junto: quem quer curar chama o Curar. Se a máxima cair abaixo da atual, a atual acompanha.
         /// </summary>
         public void DefinirMaximaAMais(int quantidade, int teto)
         {
-            int novo = Mathf.Clamp(quantidade, 0, Mathf.Max(0, teto - config.VidaMaxima));
+            int novo = Mathf.Clamp(quantidade, 0, Mathf.Max(0, teto - Base));
             if (novo == aMais)
             {
                 return;
             }
             aMais = novo;
             Atual = Mathf.Min(Atual, Maxima);
+            AoMudarMaxima?.Invoke();
+        }
+
+        /// <summary>
+        /// Troca a vida de partida, sem ficar abaixo da config, e enche. É da roupa da loja, no começo da partida; as
+        /// cartas somam por cima.
+        /// </summary>
+        public void DefinirBase(int coracoes)
+        {
+            daLoja = Mathf.Max(0, coracoes - config.VidaMaxima);
+            Atual = Maxima;
             AoMudarMaxima?.Invoke();
         }
 

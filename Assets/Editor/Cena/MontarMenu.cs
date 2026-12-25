@@ -3,6 +3,7 @@ using DeepDiver.Cenario;
 using DeepDiver.Hud;
 using DeepDiver.Interface;
 using DeepDiver.Menu;
+using DeepDiver.Telas;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,8 +14,8 @@ using static DeepDiver.EditorTools.PecasDaInterface;
 namespace DeepDiver.EditorTools
 {
     /// <summary>
-    /// Monta na praia o menu inicial (DIVE-39), o toque, o som e a passagem para a fase (DIVE-45), pelas
-    /// medidas do menu.json, e põe a praia e a fase na lista do build. Reaproveita os objetos que já existem e não mexe
+    /// Monta na praia o menu inicial com o painel de som (DIVE-39 e 87), o toque, o som e a passagem para a
+    /// fase (DIVE-45), pelas medidas do menu-s12.json e do menu.json, e põe a praia e a fase na lista do build. Reaproveita os objetos que já existem e não mexe
     /// no que não é dele. O Montar praia também não mexe no menu.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.MontarMenu.Montar
@@ -25,6 +26,9 @@ namespace DeepDiver.EditorTools
         private const string PastaDosSons = "Assets/Audio";
         private const string CaminhoConfigDoAudio = "Assets/Settings/ConfigAudio.asset";
         private const float Pixel = PixelDaArte.Unidades;
+
+        // Por cima do menu e por baixo da cortina da abertura, como a loja.
+        private const int OrdemDoPainel = 10;
 
         [MenuItem("DeepDiver/Cena/Montar menu")]
         public static void Montar()
@@ -94,56 +98,129 @@ namespace DeepDiver.EditorTools
 
         private static MenuInicial MontarBloco(Transform canvas, DadosDoMenu dados, SaidaDeSom saida)
         {
-            DadosDoMenu.Opcao desenho = dados.opcoes.A;
+            DadosDoMenuEDerrota m = DadosDoMenuEDerrota.Ler();
 
             // No centro da tela inteira, e não no da área segura: é o que mantém o bloco no céu.
             RectTransform bloco = Filho(canvas, "Bloco");
             bloco.anchorMin = bloco.anchorMax = new Vector2(0.5f, 0.5f);
             bloco.pivot = new Vector2(0.5f, 0f);
-            bloco.anchoredPosition = Vector2.down * (dados.base_do_bloco_abaixo_do_centro_da_tela * Pixel);
-            bloco.sizeDelta = new Vector2(dados.largura, desenho.altura) * Pixel;
+            bloco.anchoredPosition = Vector2.down * (m.menu_base_abaixo_do_centro * Pixel);
+            bloco.sizeDelta = new Vector2(m.menu_largura, m.menu_altura) * Pixel;
+            // Os volumes ficavam aqui antes do painel de som (DIVE-87).
+            foreach (string antigo in new[] { "Painel", "Divisa", "Efeitos", "Ambiente" })
+            {
+                Transform peca = bloco.Find(antigo);
+                if (peca != null)
+                {
+                    Object.DestroyImmediate(peca.gameObject);
+                }
+            }
 
-            Image logo = Peca(bloco, "Logo", desenho.titulo.peca, Image.Type.Simple);
-            PorNoCanto(logo.rectTransform, DadosDoMenu.Area(desenho.titulo.xywh));
+            Image logo = Peca(bloco, "Logo", dados.opcoes.A.titulo.peca, Image.Type.Simple);
+            PorNoCanto(logo.rectTransform, Area(m.menu_logo_xywh));
+            // Os nomes são únicos na cena: o MontarCanvas e o MontarSom procuram "Loja" e "Som" pelo nome.
+            Botao jogar = MontarBotao(bloco, "Jogar", "Menu/botao", "Menu/jogar", m.menu_jogar_xywh, m.menu_jogar_toque,
+                m.menu_jogar_texto_xy, m.menu_pressionado_desce);
+            Botao loja = MontarBotao(bloco, "BotaoDaLoja", "Telas/botao-azul", "Telas/tela-texto-loja-claro", m.menu_loja_xywh,
+                m.menu_loja_toque, m.menu_loja_texto_xy, m.menu_pressionado_desce);
+            Botao som = MontarBotao(bloco, "BotaoDoSom", "Telas/botao-azul", "Menu/som-efeitos", m.menu_som_xywh,
+                m.menu_som_toque, m.menu_som_icone_xy, m.menu_pressionado_desce);
 
-            Botao jogar = MontarJogar(bloco, dados);
-
-            Image painel = Peca(bloco, "Painel", "painel", Image.Type.Sliced);
-            PorNoCanto(painel.rectTransform, DadosDoMenu.Area(desenho.painel));
-            Image divisa = Peca(bloco, "Divisa", "divisa", Image.Type.Simple);
-            PorNoCanto(divisa.rectTransform, DadosDoMenu.Area(desenho.divisa));
-
-            ControleDeVolume efeitos = MontarVolume(bloco, "Efeitos", 0, desenho.volumes.efeitos, dados.numeros, saida);
-            ControleDeVolume ambiente = MontarVolume(bloco, "Ambiente", 1, desenho.volumes.ambiente, dados.numeros, saida);
-
-            Obter<CanvasGroup>(bloco.gameObject);
+            CanvasGroup grupo = Obter<CanvasGroup>(bloco.gameObject);
             var menu = Obter<MenuInicial>(bloco.gameObject);
             var ajustes = new SerializedObject(menu);
             ajustes.FindProperty("jogar").objectReferenceValue = jogar;
-            PorLista(ajustes.FindProperty("volumes"), new Object[] { efeitos, ambiente });
+            ajustes.FindProperty("botaoDaLoja").objectReferenceValue = loja;
+            ajustes.FindProperty("botaoDoSom").objectReferenceValue = som;
+            // A loja vem do Montar loja na praia, que também liga este campo.
+            ajustes.FindProperty("loja").objectReferenceValue =
+                Object.FindAnyObjectByType<TelaDaLoja>(FindObjectsInactive.Include);
+            ajustes.FindProperty("som").objectReferenceValue = MontarPainelDoSom(m, dados.numeros, grupo, saida);
+            ajustes.FindProperty("saida").objectReferenceValue = saida;
+            ajustes.FindProperty("iconeDoSom").objectReferenceValue = som.transform.Find("Texto").GetComponent<Image>();
+            ajustes.FindProperty("iconeComSom").objectReferenceValue = Imagem("som-efeitos");
+            ajustes.FindProperty("iconeMudo").objectReferenceValue = ImportarArte.Imagem("Telas/tela-som-mudo");
             ajustes.FindProperty("tempoParaSumir").floatValue = dados.sumir.segundos;
             ajustes.FindProperty("subida").intValue = dados.sumir.sobe;
             ajustes.ApplyModifiedPropertiesWithoutUndo();
             return menu;
         }
 
-        private static Botao MontarJogar(RectTransform bloco, DadosDoMenu dados)
+        // Por cima do menu, centrado na área segura, como a loja.
+        private static TelaDoSom MontarPainelDoSom(DadosDoMenuEDerrota m, DadosDoMenu.Numeros numeros, CanvasGroup menu,
+            SaidaDeSom saida)
         {
-            DadosDoMenu.Jogar desenho = dados.opcoes.A.jogar;
-            Rect area = DadosDoMenu.Area(desenho.botao);
-            Image imagem = Peca(bloco, "Jogar", "botao-normal", Image.Type.Sliced);
+            GameObject canvas = MontarCanvas("PainelDeSom");
+            canvas.GetComponent<Canvas>().sortingOrder = OrdemDoPainel;
+            AceitarToque(canvas);
+            RectTransform raiz = MontarTelas.MontarTela(canvas.transform, "Tela", DadosDasTelas.Ler(), m.audio_altura,
+                out RectTransform painel, true, m.audio_largura);
+
+            Rect area = Area(m.audio_voltar_xywh);
+            Image voltar = PecasDaInterface.Peca(painel, "Voltar", ImportarArte.Imagem("Telas/loja-voltar-normal"),
+                Image.Type.Simple);
+            PorNoCanto(voltar.rectTransform, area);
+            AceitarToqueEm(voltar, area, Area(m.audio_voltar_toque));
+            // O desenho pressionado já traz a seta mais baixa.
+            Botao botao = Ligar(voltar, ImportarArte.Imagem("Telas/loja-voltar-pressionado"), null, 0);
+            Image titulo = PecasDaInterface.Peca(painel, "Titulo", ImportarArte.Imagem("Telas/tela-titulo-som"),
+                Image.Type.Simple);
+            PorNoCanto(titulo.rectTransform, new Rect(new Vector2(m.audio_titulo_xy[0], m.audio_titulo_xy[1]),
+                titulo.sprite.rect.size));
+            Image divisa = Peca(painel, "Divisa", "divisa", Image.Type.Simple);
+            PorNoCanto(divisa.rectTransform, Area(m.audio_divisa_xywh));
+            MontarVolume(painel, "Efeitos", 0, Linha(m, 0, "efeitos"), numeros, saida);
+            MontarVolume(painel, "Ambiente", 1, Linha(m, 1, "ambiente"), numeros, saida);
+
+            var tela = Obter<TelaDoSom>(raiz.gameObject);
+            var ajustes = new SerializedObject(tela);
+            ajustes.FindProperty("tela").objectReferenceValue = raiz.GetComponent<PainelDaTela>();
+            ajustes.FindProperty("menu").objectReferenceValue = menu;
+            ajustes.FindProperty("voltar").objectReferenceValue = botao;
+            ajustes.ApplyModifiedPropertiesWithoutUndo();
+            return tela;
+        }
+
+        // As medidas de um volume, da linha dele para o painel.
+        private static DadosDoMenu.Volume Linha(DadosDoMenuEDerrota m, int ordem, string peca)
+        {
+            int x = m.audio_linha_xywh[0];
+            int y = m.audio_linha_xywh[1] + ordem * (m.audio_linha_xywh[3] + m.audio_entre);
+            int[] NoPainel(int[] lugar, Vector2 tamanho) =>
+                new[] { x + lugar[0], y + lugar[1], (int)tamanho.x, (int)tamanho.y };
+            return new DadosDoMenu.Volume
+            {
+                trilho = NoPainel(m.audio_trilho_xywh, Area(m.audio_trilho_xywh).size),
+                icone = NoPainel(m.audio_icone_xy, Imagem($"som-{peca}").rect.size),
+                rotulo = NoPainel(m.audio_rotulo_xy, Imagem(peca).rect.size),
+                numero_direita = new[] { x + m.audio_numero_direita, y + m.audio_numero_y },
+                toque = NoPainel(m.audio_volume_toque, Area(m.audio_volume_toque).size),
+            };
+        }
+
+        // peca: a base do nome do botão, sem -normal e -pressionado. conteudo: o texto ou o ícone, que desce com ele.
+        private static Botao MontarBotao(RectTransform bloco, string nome, string peca, string conteudo, int[] xywh,
+            int[] toque, int[] lugarDoConteudo, int desce)
+        {
+            Rect area = Area(xywh);
+            Image imagem = PecasDaInterface.Peca(bloco, nome, ImportarArte.Imagem($"{peca}-normal"), Image.Type.Sliced);
             PorNoCanto(imagem.rectTransform, area);
-            AceitarToqueEm(imagem, area, DadosDoMenu.Area(desenho.toque));
+            AceitarToqueEm(imagem, area, Area(toque));
+            Image texto = PecasDaInterface.Peca(imagem.rectTransform, "Texto", ImportarArte.Imagem(conteudo),
+                Image.Type.Simple);
+            PorNoCanto(texto.rectTransform, new Rect(new Vector2(lugarDoConteudo[0], lugarDoConteudo[1]) - area.position,
+                texto.sprite.rect.size));
+            return Ligar(imagem, ImportarArte.Imagem($"{peca}-pressionado"), texto.rectTransform, desce);
+        }
 
-            Image texto = Peca(imagem.rectTransform, "Texto", "jogar", Image.Type.Simple);
-            PorNoCanto(texto.rectTransform, Dentro(area, desenho.texto));
-
+        private static Botao Ligar(Image imagem, Sprite pressionado, RectTransform conteudo, int desce)
+        {
             var botao = Obter<Botao>(imagem.gameObject);
             var ajustes = new SerializedObject(botao);
             ajustes.FindProperty("normal").objectReferenceValue = imagem.sprite;
-            ajustes.FindProperty("pressionado").objectReferenceValue = Imagem("botao-pressionado");
-            ajustes.FindProperty("conteudo").objectReferenceValue = texto.rectTransform;
-            ajustes.FindProperty("descida").floatValue = dados.jogar_pressionado_desce * Pixel;
+            ajustes.FindProperty("pressionado").objectReferenceValue = pressionado;
+            ajustes.FindProperty("conteudo").objectReferenceValue = conteudo;
+            ajustes.FindProperty("descida").floatValue = desce * Pixel;
             ajustes.ApplyModifiedPropertiesWithoutUndo();
             return botao;
         }

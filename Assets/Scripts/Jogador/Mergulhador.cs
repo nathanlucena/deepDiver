@@ -98,7 +98,9 @@ namespace DeepDiver.Jogador
         /// <summary>Caixa do colisor, no mundo.</summary>
         public Bounds Limites => colisor.bounds;
 
-        public float VelocidadeNado => config.VelocidadeNado;
+        /// <summary>Começa na da config; os pés de pato da loja trocam. O sorteio dos peixes usa esta.</summary>
+        public float VelocidadeNado { get; set; }
+
         public float VelocidadeVertical => config.VelocidadeVertical;
 
         private float Pes => colisor.bounds.min.y;
@@ -133,6 +135,7 @@ namespace DeepDiver.Jogador
             corpo = GetComponent<Rigidbody2D>();
             colisor = GetComponent<Collider2D>();
             vida = GetComponent<Vida>();
+            VelocidadeNado = config.VelocidadeNado;
             filtroParede = CriarFiltro(camadaParede);
             filtroChao = CriarFiltro(camadaChao);
         }
@@ -243,7 +246,7 @@ namespace DeepDiver.Jogador
         private float VelocidadePresa()
         {
             float falta = xDoPuxao - corpo.position.x;
-            return Mathf.Clamp(falta / Time.fixedDeltaTime, -config.VelocidadeNado, config.VelocidadeNado);
+            return Mathf.Clamp(falta / Time.fixedDeltaTime, -VelocidadeNado, VelocidadeNado);
         }
 
         /// <summary>Fica sem levar dano, piscando, pelos segundos dados do tempo do jogo.</summary>
@@ -259,7 +262,7 @@ namespace DeepDiver.Jogador
         private void FixedUpdate()
         {
             corpo.linearVelocityX = preso ? VelocidadePresa()
-                : estado == EstadoMergulhador.Nadando ? sentido * config.VelocidadeNado : 0f;
+                : estado == EstadoMergulhador.Nadando ? sentido * VelocidadeNado : 0f;
             SeguirTravessia();
             bool apoiado = EstaApoiado(out RaycastHit2D chao);
             if (apoiado)

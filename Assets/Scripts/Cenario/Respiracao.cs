@@ -109,10 +109,10 @@ namespace DeepDiver.Cenario
             return true;
         }
 
-        /// <summary>Multiplica a barra máxima da config. A barra continua na mesma fração. 1 é sem melhoria.</summary>
-        public void MultiplicarMaxima(float multiplicador)
+        /// <summary>Troca o tamanho da barra, no lugar do da config. Ela continua na mesma fração. É do respirador da loja.</summary>
+        public void DefinirMaxima(float maxima)
         {
-            oxigenio.MudarMaxima(config.BarraMaxima * Mathf.Max(0.01f, multiplicador));
+            oxigenio.MudarMaxima(Mathf.Max(1f, maxima));
         }
 
         /// <summary>Multiplica o gasto, depois do teto: 0,8 gasta 20% menos em qualquer ciclo. 1 é sem melhoria.</summary>
