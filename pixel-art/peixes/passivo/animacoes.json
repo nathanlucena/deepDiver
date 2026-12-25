@@ -1,0 +1,42 @@
+{
+ "peixe-passivo": {
+  "quadro": [
+   64,
+   48
+  ],
+  "escala": 2,
+  "colisor_px": [
+   14,
+   11,
+   36,
+   26
+  ],
+  "ancora_px": [
+   32,
+   24
+  ],
+  "animacoes": {
+   "nadando": {
+    "fps": 6,
+    "repete": true,
+    "quadros": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "dano": {
+    "fps": 10,
+    "repete": false,
+    "quadros": [
+     6,
+     7,
+     8
+    ]
+   }
+  }
+ }
+}

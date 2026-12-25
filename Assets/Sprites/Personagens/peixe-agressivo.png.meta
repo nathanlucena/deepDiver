@@ -69,7 +69,7 @@ TextureImporter:
   spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 16
+  spritePixelsToUnits: 32
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -138,8 +138,8 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 40
-        height: 32
+        width: 80
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -158,10 +158,10 @@ TextureImporter:
       name: peixe-agressivo_1
       rect:
         serializedVersion: 2
-        x: 40
+        x: 80
         y: 0
-        width: 40
-        height: 32
+        width: 80
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -180,10 +180,10 @@ TextureImporter:
       name: peixe-agressivo_2
       rect:
         serializedVersion: 2
-        x: 80
+        x: 160
         y: 0
-        width: 40
-        height: 32
+        width: 80
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -202,10 +202,10 @@ TextureImporter:
       name: peixe-agressivo_3
       rect:
         serializedVersion: 2
-        x: 120
+        x: 240
         y: 0
-        width: 40
-        height: 32
+        width: 80
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -224,10 +224,10 @@ TextureImporter:
       name: peixe-agressivo_4
       rect:
         serializedVersion: 2
-        x: 160
+        x: 320
         y: 0
-        width: 40
-        height: 32
+        width: 80
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -246,10 +246,10 @@ TextureImporter:
       name: peixe-agressivo_5
       rect:
         serializedVersion: 2
-        x: 200
+        x: 400
         y: 0
-        width: 40
-        height: 32
+        width: 80
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -268,10 +268,10 @@ TextureImporter:
       name: peixe-agressivo_6
       rect:
         serializedVersion: 2
-        x: 240
+        x: 480
         y: 0
-        width: 40
-        height: 32
+        width: 80
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -290,10 +290,10 @@ TextureImporter:
       name: peixe-agressivo_7
       rect:
         serializedVersion: 2
-        x: 280
+        x: 560
         y: 0
-        width: 40
-        height: 32
+        width: 80
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -312,10 +312,10 @@ TextureImporter:
       name: peixe-agressivo_8
       rect:
         serializedVersion: 2
-        x: 320
+        x: 640
         y: 0
-        width: 40
-        height: 32
+        width: 80
+        height: 64
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -326,6 +326,138 @@ TextureImporter:
       bones: []
       spriteID: f4c00841c7df81849ba5033f26976eb5
       internalID: 296951840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: peixe-agressivo_9
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 0
+        width: 80
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ae4428d9052d794b813d8cf36403623
+      internalID: -563354822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: peixe-agressivo_10
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 0
+        width: 80
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e82f81e2bce3be429c4731c7c7b95c6
+      internalID: -1107575669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: peixe-agressivo_11
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 0
+        width: 80
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da64b76fecadd6447984a38b0a9b6841
+      internalID: 253556988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: peixe-agressivo_12
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 0
+        width: 80
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a063b23c72f836343a78452e62c190a0
+      internalID: -1227771780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: peixe-agressivo_13
+      rect:
+        serializedVersion: 2
+        x: 1040
+        y: 0
+        width: 80
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b285679f85d395c4d9202eeceecce663
+      internalID: -1258017680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: peixe-agressivo_14
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 0
+        width: 80
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0768b221190975b4b9e06dec836d0009
+      internalID: 1397030918
       vertices: []
       indices: 
       edges: []
@@ -346,6 +478,11 @@ TextureImporter:
     nameFileIdTable:
       peixe-agressivo_0: 743843850235601665
       peixe-agressivo_1: 5162872374320579511
+      peixe-agressivo_10: -1107575669
+      peixe-agressivo_11: 253556988
+      peixe-agressivo_12: -1227771780
+      peixe-agressivo_13: -1258017680
+      peixe-agressivo_14: 1397030918
       peixe-agressivo_2: -7670178013643446184
       peixe-agressivo_3: -174165776605644959
       peixe-agressivo_4: -8197940063512088701
@@ -353,6 +490,7 @@ TextureImporter:
       peixe-agressivo_6: 2448698249181057506
       peixe-agressivo_7: 248390647
       peixe-agressivo_8: 296951840
+      peixe-agressivo_9: -563354822
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

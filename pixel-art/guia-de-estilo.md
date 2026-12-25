@@ -3,7 +3,7 @@
 Paleta e regras tiradas da arte da Sprint 4 (`sprites/`, `ferramentas/` e `saida/`). Na Sprint 6, o protagonista, os peixes, o piso e as paredes são refeitos nas medidas abaixo.
 
 - Escala: 16 px por unidade da Unity, sem suavização.
-- Exceção: o mergulhador e a faca têm 32 px por unidade (2 px da imagem por px do jogo), desde o DIVE-106. O resto continua a 16.
+- Exceção: o mergulhador e as armas, desde o DIVE-106, e os peixes passivo e agressivo, desde o DIVE-107, têm 32 px por unidade (2 px da imagem por px do jogo). O resto continua a 16.
 - Tamanho base: ver "Proporção da fase". Ícones 16x16.
 - Contorno: escuro e colorido, de 1 px, `#1b1a33` em personagens, itens e ícones, `#1f1d3d` em tiles e rocha, `#14353d` em plantas. Respingo, bolha e nuvem não têm contorno.
 - Luz: de cima, à esquerda. Sombra puxa para o frio (azul e roxo), luz puxa para o quente.
@@ -31,7 +31,8 @@ Aprovada pelo usuário em 16/12/2026 (DIVE-49). Amostra e fontes em `proporcao/`
 A posição conta do canto de cima, à esquerda, do desenho. Os colisores estão no jogo: o do mergulhador desde o DIVE-51 (o mesmo no DIVE-106) e os dos peixes, com o agressivo B, no DIVE-52. A posição do mergulhador conta do canto do quadro.
 
 - Mergulhador: a arte do usuário (menino ruivo, óculos azuis nos olhos, calção vermelho estampado, descalço), no lugar da Topete desde o DIVE-106. As poses são geradas pelo usuário e só recortadas, alinhadas e reduzidas, sem redesenho, em `mergulhador/base/` (ver `mergulhador/pedido-de-poses.md`). Quadro de 120x88 px na folha (60x44 px do jogo), com o centro do colisor no centro do quadro. A faca tem 24x12 px na folha (12x6 do jogo). A Topete fica em `protagonista/` só como histórico.
-- Peixe agressivo: o B (`proporcao/peixe-agressivo-b.txt`). Ele nada baixo ou alto: a base do desenho (contando a ondulação) nunca fica entre 10 e 17 px do chão. Medida no jogo no DIVE-54: nessa faixa a faca não o alcança do chão e o mergulhador não passa por baixo.
+- Peixes passivo e agressivo: a arte atual, a 32 px por unidade, fica em `peixes/passivo/` (amarelo listrado) e `peixes/agressivo/` (piranha), com o mesmo colisor. O agressivo abre a boca só ao perseguir. As medidas de desenho da tabela são as da arte antiga, em px do jogo.
+- Peixe agressivo: a medida vem do B (`proporcao/peixe-agressivo-b.txt`). Ele nada baixo ou alto: a base do desenho (contando a ondulação) nunca fica entre 10 e 17 px do chão. Medida no jogo no DIVE-54: nessa faixa a faca não o alcança do chão e o mergulhador não passa por baixo.
 
 ## Paleta
 

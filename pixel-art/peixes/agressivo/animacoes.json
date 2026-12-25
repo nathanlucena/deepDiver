@@ -1,0 +1,54 @@
+{
+ "peixe-agressivo": {
+  "quadro": [
+   80,
+   64
+  ],
+  "escala": 2,
+  "colisor_px": [
+   19,
+   16,
+   42,
+   32
+  ],
+  "ancora_px": [
+   40,
+   32
+  ],
+  "animacoes": {
+   "nadando": {
+    "fps": 8,
+    "repete": true,
+    "quadros": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "dano": {
+    "fps": 10,
+    "repete": false,
+    "quadros": [
+     6,
+     7,
+     8
+    ]
+   },
+   "perseguindo": {
+    "fps": 8,
+    "repete": true,
+    "quadros": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14
+    ]
+   }
+  }
+ }
+}

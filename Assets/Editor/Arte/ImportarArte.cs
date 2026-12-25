@@ -9,8 +9,9 @@ using UnityEngine.U2D;
 namespace DeepDiver.EditorTools
 {
     /// <summary>
-    /// Configura a importação da pixel art: 16 pixels por unidade (32 no mergulhador, desenhado em escala 2),
-    /// Point, sem compressão, corta as folhas em quadros e junta as peças do fundo, as da praia, as do HUD, as do menu e as das telas em atlas.
+    /// Configura a importação da pixel art: 16 pixels por unidade (32 no mergulhador, nas armas e nos
+    /// peixes passivo e agressivo, desenhados em escala 2), Point, sem compressão, corta as folhas em quadros e junta as
+    /// peças do fundo, as da praia, as do HUD, as do menu e as das telas em atlas.
     /// Rode depois de acrescentar uma imagem ou de mudar o número de quadros.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.ImportarArte.Importar
@@ -20,9 +21,9 @@ namespace DeepDiver.EditorTools
         public const string PastaSprites = "Assets/Sprites";
         private const int PixelsPorUnidade = 16;
 
-        // O mergulhador e as armas são desenhados com 2 pixels da imagem para cada pixel do jogo: com 32 por
-        // unidade, ocupam no mundo o mesmo lugar que ocupariam a 16.
-        private const int PixelsPorUnidadeDoMergulhador = PixelsPorUnidade * 2;
+        // O mergulhador, as armas e os peixes passivo e agressivo são desenhados com 2 pixels da imagem para cada
+        // pixel do jogo: com 32 por unidade, ocupam no mundo o mesmo lugar que ocupariam a 16.
+        private const int PixelsPorUnidadeDobrado = PixelsPorUnidade * 2;
 
         // As peças de cada uma destas pastas vão para uma textura só, para a Unity desenhá-las juntas.
         private static readonly string[] PastasComAtlas = { "Fundo", "Praia", "Hud", "Menu", "Telas" };
@@ -115,18 +116,18 @@ namespace DeepDiver.EditorTools
             new Folha("Navio/bau"),
             new Folha("Navio/bau-brilho-folha", 26),
             new Folha("Personagens/mergulhador", 120, altura: 88, total: 23,
-                pixelsPorUnidade: PixelsPorUnidadeDoMergulhador),
+                pixelsPorUnidade: PixelsPorUnidadeDobrado),
             new Folha("Personagens/mergulhador-praia", 120, altura: 88, total: 9,
-                pixelsPorUnidade: PixelsPorUnidadeDoMergulhador),
+                pixelsPorUnidade: PixelsPorUnidadeDobrado),
             // As armas na mão. O pivô é o pivo_px do pixel-art/armas/armas.json, no lugar do centro da faca antiga.
             new Folha("Personagens/arpao-de-madeira", pivo: SpriteAlignment.Custom,
-                pixelsPorUnidade: PixelsPorUnidadeDoMergulhador, pivoLivre: new Vector2(19f / 34f, 0.5f)),
+                pixelsPorUnidade: PixelsPorUnidadeDobrado, pivoLivre: new Vector2(19f / 34f, 0.5f)),
             new Folha("Personagens/arpao-de-ferro", pivo: SpriteAlignment.Custom,
-                pixelsPorUnidade: PixelsPorUnidadeDoMergulhador, pivoLivre: new Vector2(19f / 34f, 0.5f)),
+                pixelsPorUnidade: PixelsPorUnidadeDobrado, pivoLivre: new Vector2(19f / 34f, 0.5f)),
             new Folha("Personagens/tridente-de-netuno", pivo: SpriteAlignment.Custom,
-                pixelsPorUnidade: PixelsPorUnidadeDoMergulhador, pivoLivre: new Vector2(21f / 55f, 0.5f)),
-            new Folha("Personagens/peixe-passivo", 32),
-            new Folha("Personagens/peixe-agressivo", 40),
+                pixelsPorUnidade: PixelsPorUnidadeDobrado, pivoLivre: new Vector2(21f / 55f, 0.5f)),
+            new Folha("Personagens/peixe-passivo", 64, pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Personagens/peixe-agressivo", 80, pixelsPorUnidade: PixelsPorUnidadeDobrado),
             new Folha("Personagens/peixe-espada", 68),
             new Folha("Personagens/alga-que-puxa", 32, SpriteAlignment.BottomCenter),
             new Folha("Personagens/baiacu", 80),
