@@ -1,5 +1,7 @@
 """Baiacu que infla (DIVE-100): desenho por script, em quadros de 80x80 com a âncora no centro.
 
+Arte antiga, a 16 px por unidade, fora do jogo: a atual fica em peixes/baiacu/.
+
 Uso: python -X utf8 -B baiacu.py
 
 Grava nesta pasta a folha (baiacu-folha.png e .svg, e a prévia ampliada -x4), as grades em texto (quadros/),

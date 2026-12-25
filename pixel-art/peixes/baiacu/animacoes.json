@@ -1,0 +1,76 @@
+{
+ "baiacu": {
+  "quadro": [
+   160,
+   160
+  ],
+  "escala": 2,
+  "colisor_px": [
+   68,
+   70,
+   24,
+   20
+  ],
+  "ancora_px": [
+   80,
+   80
+  ],
+  "animacoes": {
+   "pequeno": {
+    "fps": 6,
+    "repete": true,
+    "quadros": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "aviso": {
+    "fps": 4,
+    "repete": true,
+    "quadros": [
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "inflar": {
+    "fps": 12,
+    "repete": false,
+    "quadros": [
+     8,
+     9,
+     10
+    ]
+   },
+   "grande": {
+    "fps": 4,
+    "repete": true,
+    "quadros": [
+     11,
+     12
+    ]
+   },
+   "murchar": {
+    "fps": 10,
+    "repete": false,
+    "quadros": [
+     13,
+     14,
+     15
+    ]
+   },
+   "dano": {
+    "fps": 10,
+    "repete": false,
+    "quadros": [
+     16,
+     17,
+     18
+    ]
+   }
+  }
+ }
+}

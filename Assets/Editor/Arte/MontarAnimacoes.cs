@@ -13,7 +13,7 @@ namespace DeepDiver.EditorTools
     /// <summary>
     /// Cria os clips e os Animator Controllers a partir do pixel-art/animacoes.json, gerado junto com
     /// os quadros. Rodar de novo atualiza os clips no lugar. Um Controller que já existe não muda:
-    /// depois de criado, ele é editado na janela Animator.
+    /// depois de criado, ele é editado na janela Animator. A exceção é o estado Perseguindo, que entra se faltar.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.MontarAnimacoes.Montar
     /// </summary>
@@ -110,20 +110,37 @@ namespace DeepDiver.EditorTools
             }
         }
 
-        // Sem transições: o peixe vivo só nada, e o EfeitoDeDerrota começa direto no Dano.
+        // Sem transições: o EfeitoDeDerrota começa direto no Dano, e o PeixeAgressivo troca entre Nadando e
+        // Perseguindo pelo código, para a cauda continuar de onde estava.
         private static void MontarPeixe(string nome, Dictionary<string, AnimationClip> clips)
         {
             string caminho = $"{Pasta}/{nome}/{nome}.controller";
-            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(caminho) != null)
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(caminho);
+            if (controller == null)
+            {
+                controller = AnimatorController.CreateAnimatorControllerAtPath(caminho);
+                AnimatorStateMachine maquina = controller.layers[0].stateMachine;
+                AnimatorState nadando = maquina.AddState("Nadando");
+                nadando.motion = clips["nadando"];
+                maquina.AddState("Dano").motion = clips["dano"];
+                maquina.defaultState = nadando;
+            }
+            if (clips.TryGetValue("perseguindo", out AnimationClip perseguindo))
+            {
+                AcrescentarEstado(controller, "Perseguindo", perseguindo);
+            }
+        }
+
+        // Também num Controller que já existe. Com o estado lá, não muda nada.
+        private static void AcrescentarEstado(AnimatorController controller, string nome, AnimationClip clip)
+        {
+            AnimatorStateMachine maquina = controller.layers[0].stateMachine;
+            if (Array.Exists(maquina.states, filho => filho.state.name == nome))
             {
                 return;
             }
-            AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(caminho);
-            AnimatorStateMachine maquina = controller.layers[0].stateMachine;
-            AnimatorState nadando = maquina.AddState("Nadando");
-            nadando.motion = clips["nadando"];
-            maquina.AddState("Dano").motion = clips["dano"];
-            maquina.defaultState = nadando;
+            maquina.AddState(nome).motion = clip;
+            EditorUtility.SetDirty(controller);
         }
 
         // Repouso até o Puxando ligar: o bote toca uma vez e fica segurando até ele desligar. O EfeitoDeDerrota

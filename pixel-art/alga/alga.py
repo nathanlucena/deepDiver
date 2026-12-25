@@ -1,5 +1,7 @@
 """Alga que puxa (DIVE-98): desenho por script, em quadros de 32x40 com a base no meio de baixo.
 
+Arte antiga, a 16 px por unidade, fora do jogo: a atual fica em peixes/alga-que-puxa/.
+
 Uso: python -X utf8 -B alga.py
 
 Grava nesta pasta a folha (alga-que-puxa-folha.png e .svg, e a prévia ampliada -x6), as grades em texto (quadros/), o animacoes.json e as

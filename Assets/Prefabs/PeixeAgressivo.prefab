@@ -143,6 +143,8 @@ MonoBehaviour:
     m_Bits: 512
   perola: {fileID: 8399973939702241781, guid: 13e26fa85a4e57a4ea64bf2f4dc5ae82, type: 3}
   efeitoDeDerrota: {fileID: 2363578522352050509, guid: 4ae5b8a43179c744c8b50e9e04cccf69, type: 3}
+  animador: {fileID: 8992646911850933822}
+  tempoDeBocaAberta: 0.25
 --- !u!114 &7874439362530217623
 MonoBehaviour:
   m_ObjectHideFlags: 0

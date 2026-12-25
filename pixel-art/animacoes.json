@@ -194,18 +194,19 @@
  },
  "peixe-passivo": {
   "quadro": [
-   32,
-   24
+   64,
+   48
   ],
+  "escala": 2,
   "colisor_px": [
-   7,
-   5.5,
-   18,
-   13
+   14,
+   11,
+   36,
+   26
   ],
   "ancora_px": [
-   16,
-   12
+   32,
+   24
   ],
   "animacoes": {
    "nadando": {
@@ -233,18 +234,19 @@
  },
  "peixe-agressivo": {
   "quadro": [
-   40,
+   80,
+   64
+  ],
+  "escala": 2,
+  "colisor_px": [
+   19,
+   16,
+   42,
    32
   ],
-  "colisor_px": [
-   9.5,
-   8,
-   21,
-   16
-  ],
   "ancora_px": [
-   20,
-   16
+   40,
+   32
   ],
   "animacoes": {
    "nadando": {
@@ -267,23 +269,36 @@
      7,
      8
     ]
+   },
+   "perseguindo": {
+    "fps": 8,
+    "repete": true,
+    "quadros": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14
+    ]
    }
   }
  },
  "peixe-espada": {
   "quadro": [
-   68,
-   24
+   136,
+   48
   ],
+  "escala": 2,
   "colisor_px": [
-   21,
-   7.5,
-   26,
-   9
+   42,
+   15,
+   52,
+   18
   ],
   "ancora_px": [
-   34,
-   12
+   68,
+   24
   ],
   "animacoes": {
    "nadando": {
@@ -311,12 +326,19 @@
  },
  "alga-que-puxa": {
   "quadro": [
-   32,
-   40
+   64,
+   80
+  ],
+  "escala": 2,
+  "colisor_px": [
+   18,
+   56,
+   28,
+   24
   ],
   "ancora_px": [
-   16,
-   40
+   32,
+   80
   ],
   "animacoes": {
    "repouso": {
@@ -359,12 +381,19 @@
  },
  "baiacu": {
   "quadro": [
-   80,
-   80
+   160,
+   160
+  ],
+  "escala": 2,
+  "colisor_px": [
+   68,
+   70,
+   24,
+   20
   ],
   "ancora_px": [
-   40,
-   40
+   80,
+   80
   ],
   "animacoes": {
    "pequeno": {
@@ -426,12 +455,19 @@
  },
  "enguia": {
   "quadro": [
-   64,
-   32
+   128,
+   64
+  ],
+  "escala": 2,
+  "colisor_px": [
+   20,
+   23,
+   88,
+   18
   ],
   "ancora_px": [
-   32,
-   16
+   64,
+   32
   ],
   "animacoes": {
    "nadando": {
@@ -476,12 +512,13 @@
  },
  "choque-da-enguia": {
   "quadro": [
+   64,
+   112
+  ],
+  "escala": 2,
+  "ancora_px": [
    32,
    56
-  ],
-  "ancora_px": [
-   16,
-   28
   ],
   "animacoes": {
    "choque": {
@@ -497,12 +534,19 @@
  },
  "tubarao": {
   "quadro": [
-   96,
-   40
+   192,
+   80
+  ],
+  "escala": 2,
+  "colisor_px": [
+   16,
+   24,
+   160,
+   32
   ],
   "ancora_px": [
-   48,
-   20
+   96,
+   40
   ],
   "animacoes": {
    "nadando": {
@@ -519,12 +563,13 @@
  },
  "rosto-do-tubarao": {
   "quadro": [
-   32,
-   40
+   64,
+   80
   ],
+  "escala": 2,
   "ancora_px": [
    0,
-   20
+   40
   ],
   "animacoes": {
    "aviso": {

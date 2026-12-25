@@ -20,7 +20,7 @@ Hoje o jogo tem sete inimigos: cinco peixes (o passivo, o agressivo, o peixe-esp
 | Classe | `Peixe` |
 | Config de movimento | `Assets/Settings/ConfigPeixePassivo.asset` |
 | Config de vida | `Assets/Settings/VidaPeixePassivo.asset` |
-| Quadro da arte | 32x24 px (`Assets/Sprites/Personagens/peixe-passivo.png`) |
+| Quadro da arte | 64x48 px da imagem, a 32 por unidade: 2 x 1,5 unidades (`Assets/Sprites/Personagens/peixe-passivo.png`) |
 | Colisor | 1,125 x 0,8125 unidade (18x13 px) |
 | Andares em que nasce | 1, 2, 3 e 4 |
 | Peso no sorteio | 14 (42% dos nascimentos, com todos os tipos no sorteio) |
@@ -35,7 +35,7 @@ Comportamento: só patrulha, a 1,5 unidade por segundo. Não persegue.
 | Classe | `PeixeAgressivo` (herda de `Peixe`) |
 | Config de movimento | `Assets/Settings/ConfigPeixeAgressivo.asset` |
 | Config de vida | `Assets/Settings/VidaPeixeAgressivo.asset` |
-| Quadro da arte | 40x32 px (`Assets/Sprites/Personagens/peixe-agressivo.png`) |
+| Quadro da arte | 80x64 px da imagem, a 32 por unidade: 2,5 x 2 unidades (`Assets/Sprites/Personagens/peixe-agressivo.png`) |
 | Colisor | 1,3125 x 1 unidade (21x16 px) |
 | Andares em que nasce | 3 e 4 |
 | Peso no sorteio | 6 (18% dos nascimentos, com todos os tipos no sorteio) |
@@ -46,6 +46,7 @@ Comportamento:
 - Persegue quando o mergulhador está vivo, no mesmo andar e mais ou menos na mesma altura: o centro do mergulhador até meia altura dele (`Fator Da Altura Na Perseguicao` 0,5) acima ou abaixo do centro do peixe.
 - Perseguindo, nada a 2 unidades por segundo, só para os lados: a altura não muda. Abaixo dos 2,5 do nado do mergulhador, dá para fugir nadando.
 - Se o mergulhador sai dessa faixa, volta à patrulha.
+- Perseguindo, o desenho abre a boca (estado `Perseguindo` do Animator), sem perder o ritmo da cauda. Abre na hora e, se o mergulhador só saiu da faixa de altura, fecha 0,25 s depois (`Tempo De Boca Aberta` no prefab), para não piscar no limite. É só desenho: o nado e o dano não esperam. Com o mergulhador morto ou em outro andar, fecha na hora.
 - Com o jogo rodando, selecione o peixe para ver a faixa no Scene: amarela quando persegue, cinza quando não.
 
 ## Peixe-espada
@@ -56,7 +57,7 @@ Comportamento:
 | Classe | `Peixe` |
 | Config de movimento | `Assets/Settings/ConfigPeixeEspada.asset` |
 | Config de vida | `Assets/Settings/VidaPeixeEspada.asset` |
-| Quadro da arte | 68x24 px (`Assets/Sprites/Personagens/peixe-espada.png`) |
+| Quadro da arte | 136x48 px da imagem, a 32 por unidade: 4,25 x 1,5 unidades (`Assets/Sprites/Personagens/peixe-espada.png`) |
 | Colisor do corpo | 1,625 x 0,5625 unidade (26x9 px), na raiz, com a `Vida` |
 | Bico | filho `Visual/Bico`, 1,125 x 0,25 unidade, centro a 1,375 à frente do corpo |
 | Andares em que nasce | 1, 2, 3 e 4 da tela, a partir do andar 3 da partida (`Andar Minimo` 3) |
@@ -79,7 +80,7 @@ Comportamento:
 | Prefab | `Assets/Prefabs/AlgaQuePuxa.prefab`, criado por `DeepDiver > Inimigos > Montar alga que puxa` (`MontarAlgaQuePuxa`) |
 | Classe | `AlgaQuePuxa` (herda de `Peixe`) |
 | Configs | `ConfigAlgaQuePuxa.asset` (o puxão), `ConfigPeixeAlgaQuePuxa.asset` (a base de peixe, parada) e `VidaAlgaQuePuxa.asset` |
-| Quadro da arte | 32x40 px, com a base no meio de baixo (`Assets/Sprites/Personagens/alga-que-puxa.png`) |
+| Quadro da arte | 64x80 px da imagem, a 32 por unidade: 2 x 2,5 unidades, com a base no meio de baixo (`Assets/Sprites/Personagens/alga-que-puxa.png`) |
 | Colisor do corpo | 0,875 x 0,75 unidade (14x12 px), do piso para cima. A raiz fica no piso |
 | Área do puxão | 1,25 de largura, centrada nela, e 2 de altura, do piso para cima |
 | Andares em que nasce | 1, 2, 3 e 4 da tela, a partir do andar 5 da partida (`Andar Minimo` 5) |
@@ -106,7 +107,7 @@ Comportamento:
 | Prefab | `Assets/Prefabs/Baiacu.prefab`, criado por `DeepDiver > Inimigos > Montar baiacu` (`MontarBaiacu`) |
 | Classe | `Baiacu` (herda de `Peixe`) |
 | Configs | `ConfigBaiacu.asset` (o ciclo e a área do grande), `ConfigPeixeBaiacu.asset` (a base de peixe) e `VidaBaiacu.asset` |
-| Quadro da arte | 80x80 px, com o centro no meio (`Assets/Sprites/Personagens/baiacu.png`) |
+| Quadro da arte | 160x160 px da imagem, a 32 por unidade: 5 x 5 unidades, com o centro no meio (`Assets/Sprites/Personagens/baiacu.png`) |
 | Colisor do corpo | 0,75 x 0,625 unidade (12x10 px): é o corpo pequeno, que leva golpe e dá dano |
 | Área do grande | Círculo de raio 2,2 em volta do centro (4,4 de diâmetro). O corpo grande tem 3,75 e os espinhos chegam a 4,75 |
 | Andares em que nasce | 2 e 3 da tela, a partir do andar 7 da partida (`Andar Minimo` 7) |
@@ -131,8 +132,8 @@ Comportamento:
 | Prefab | `Assets/Prefabs/Enguia.prefab`, criado por `DeepDiver > Inimigos > Montar enguia` (`MontarEnguia`) |
 | Classe | `Enguia` (herda de `Peixe`) |
 | Configs | `ConfigEnguia.asset` (o ciclo e os raios), `ConfigPeixeEnguia.asset` (a base de peixe) e `VidaEnguia.asset` |
-| Quadro da arte | 64x32 px, com o centro no meio (`Assets/Sprites/Personagens/enguia.png`) |
-| Raios do choque | Quadros de 32x56 px (`choque-da-enguia.png`), da altura livre do andar, que se emendam lado a lado, num filho `Choque` em modo Tiled |
+| Quadro da arte | 128x64 px da imagem, a 32 por unidade: 4 x 2 unidades, com o centro no meio (`Assets/Sprites/Personagens/enguia.png`) |
+| Raios do choque | Quadros de 64x112 px da imagem, a 32 por unidade: 2 x 3,5 unidades (`choque-da-enguia.png`), da altura livre do andar, que se emendam lado a lado, num filho `Choque` em modo Tiled |
 | Colisor do corpo | 2,75 x 0,5625 unidade (44x9 px) |
 | Andares em que nasce | 1, 2, 3 e 4 da tela, a partir do andar 9 da partida (`Andar Minimo` 9) |
 | Peso no sorteio | 4 |
@@ -195,9 +196,9 @@ O exemplo é um peixe com outro jeito de nadar. Todo inimigo herda de `Peixe` e 
 
 ### 1. Arte
 
-1. Desenhe os quadros em `pixel-art/peixes/peixes.py` e rode o `montar_peixes.py` dessa pasta. Ele grava a folha e o `animacoes.json` ali.
+1. Desenhe os quadros numa pasta própria em `pixel-art/peixes/`, como a `agressivo/`, com um `montar.py` que use o `comum/montagem.py`. Ele grava a folha e o `animacoes.json` ali. As folhas soltas em `pixel-art/peixes/` e as de `alga/`, `baiacu/`, `enguia/` e `tubarao/` são as antigas, a 16 px por unidade, e o jogo não as usa.
 2. Em `pixel-art/ferramentas/personagens.py`, acrescente a folha nova na lista de cópia e no `animacoes.json` geral. Rode o script: ele copia para `Assets/Sprites/Personagens`.
-3. Em `Assets/Editor/Arte/ImportarArte.cs`, acrescente uma `Folha` com a largura do quadro, como `new Folha("Personagens/peixe-agressivo", 40)`. Rode **DeepDiver > Arte > Configurar importação**.
+3. Em `Assets/Editor/Arte/ImportarArte.cs`, acrescente uma `Folha` com a largura do quadro, como `new Folha("Personagens/peixe-agressivo", 80, pixelsPorUnidade: PixelsPorUnidadeDobrado)`. Sem o `pixelsPorUnidade`, a folha entra a 16. Rode **DeepDiver > Arte > Configurar importação**.
 4. Em `Assets/Editor/Arte/MontarAnimacoes.cs`, acrescente uma chamada `MontarPeixe("NomeDoPrefab", CriarClips("nome-da-folha", "NomeDoPrefab"))`. Rode **DeepDiver > Arte > Montar animações**. O clip `Dano` é usado pelo efeito de derrota.
 
 Detalhes dos scripts em [arte-e-audio.md](arte-e-audio.md).
@@ -277,8 +278,8 @@ O `PosicionadorDePeixes` avisa no Console se a linha estiver incompleta.
 | Prefab | `Assets/Prefabs/Tubarao.prefab`, criado por `DeepDiver > Inimigos > Montar tubarão` (`MontarTubarao`) |
 | Classe | `Tubarao` (herda de `Peixe`, com `VemDeFora` verdadeiro) |
 | Configs | `ConfigTubarao.asset` (aviso e passagem), `ConfigPeixeTubarao.asset` (a base de peixe) e `VidaTubarao.asset` |
-| Quadro da arte | 96x40 px, com o centro no meio (`Assets/Sprites/Personagens/tubarao.png`) |
-| Rosto de aviso | Quadros de 32x40 px, só a cabeça (`rosto-do-tubarao.png`), com a âncora no meio da borda esquerda, num filho `Rosto` |
+| Quadro da arte | 192x80 px da imagem, a 32 por unidade: 6 x 2,5 unidades, com o centro no meio (`Assets/Sprites/Personagens/tubarao.png`) |
+| Rosto de aviso | Quadros de 64x80 px da imagem, a 32 por unidade: 2 x 2,5 unidades, só a cabeça (`rosto-do-tubarao.png`), com a âncora no meio da borda esquerda, num filho `Rosto` |
 | Colisor do corpo | 5 x 1 unidade (80x16 px) |
 | Andares em que nasce | 1, 2, 3 e 4 da tela, a partir do andar 11 da partida (`Andar Minimo` 11) |
 | Peso no sorteio | 3 |
