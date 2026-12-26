@@ -27,8 +27,6 @@ namespace DeepDiver.EditorTools
             public int desde = -50;
             public int volta;
             public int repete;
-            public int corte;
-            public bool do_fundo;
         }
 
         [Serializable]

@@ -20,7 +20,7 @@ Como o código do DeepDiver está organizado e como as peças da fase se ligam. 
 | `Assets/Settings` | ScriptableObjects de configuração e os assets do URP |
 | `Assets/Prefabs` | Mergulhador, peixes, alga que puxa, baiacu, enguia, tubarão, efeitos de derrota, pérola, coração, bolha de oxigênio, aviso de peixe e navio com baú |
 | `Assets/Scenes` | `Praia`, `Fase_Teste` e a `SampleScene` do modelo, fora do build |
-| `Assets/Sprites` | Pixel art importada, uma pasta por grupo (`Cenario`, `Coletaveis`, `Efeitos`, `Fundo`, `Hud`, `Mar`, `Menu`, `Navio`, `Personagens`, `Praia`, `Telas`) |
+| `Assets/Sprites` | Pixel art importada, uma pasta por grupo (`Cenario`, `Coletaveis`, `Efeitos`, `Hud`, `Mar`, `Menu`, `Navio`, `Personagens`, `Praia`, `Telas`) |
 | `Assets/Animacoes` | Clips e Animator Controllers do mergulhador e dos peixes |
 | `Assets/Audio` | Efeitos e som ambiente em WAV |
 | `Assets/Input` | `Controles.inputactions` e a classe gerada `Controles.cs` |

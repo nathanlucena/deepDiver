@@ -1,67 +1,79 @@
 fileFormatVersion: 2
-guid: 1dc28241100476b45b7e61b6277d8e7a
+guid: 02fa64ca10721274883ea303ddcb8a39
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4491479897638445629
-    second: cardume-recife_0
+      213: 2104589904585139795
+    second: cardume-da-praia_0
   - first:
-      213: 8723204384383808604
-    second: cardume-recife_1
+      213: 7116065789586302287
+    second: cardume-da-praia_1
   - first:
-      213: 3807663396898863104
-    second: cardume-recife_2
+      213: 3008961677187446784
+    second: cardume-da-praia_2
   - first:
-      213: 3203304277779901318
-    second: cardume-recife_3
+      213: -1435796891623464596
+    second: cardume-da-praia_3
   - first:
-      213: 7632055229178828402
-    second: cardume-recife_4
+      213: -7086179542033114229
+    second: cardume-da-praia_4
   - first:
-      213: 5879217527870865380
-    second: cardume-recife_5
+      213: 7972521272034092358
+    second: cardume-da-praia_5
   - first:
-      213: -487894441284899447
-    second: cardume-recife_6
+      213: 6577565150077421759
+    second: cardume-da-praia_6
   - first:
-      213: 4521826091298789296
-    second: cardume-recife_7
+      213: 5158029304263078189
+    second: cardume-da-praia_7
   - first:
-      213: -4189665992746834678
-    second: cardume-recife_8
+      213: 1041098117978548264
+    second: cardume-da-praia_8
   - first:
-      213: 8830331268709242304
-    second: cardume-recife_9
+      213: 6677089232028350123
+    second: cardume-da-praia_9
   - first:
-      213: -8052696899845216255
-    second: cardume-recife_10
+      213: -5893970199384797365
+    second: cardume-da-praia_10
   - first:
-      213: -5702918275655847085
-    second: cardume-recife_11
+      213: -1218620562686520918
+    second: cardume-da-praia_11
   - first:
-      213: 2054842623082737132
-    second: cardume-recife_12
+      213: -708385823788004169
+    second: cardume-da-praia_12
   - first:
-      213: 6868711487252421585
-    second: cardume-recife_13
+      213: 430450838740972623
+    second: cardume-da-praia_13
   - first:
-      213: 2171203918260907821
-    second: cardume-recife_14
+      213: -6848004327991639552
+    second: cardume-da-praia_14
   - first:
-      213: 7396919123385914425
-    second: cardume-recife_15
+      213: 4233104453317124364
+    second: cardume-da-praia_15
   - first:
-      213: -5810472520071244663
-    second: cardume-recife_16
+      213: 4268615771839614184
+    second: cardume-da-praia_16
   - first:
-      213: -3651499628645314045
-    second: cardume-recife_17
+      213: 1960531153237871551
+    second: cardume-da-praia_17
   - first:
-      213: 3154022127634736433
-    second: cardume-recife_18
+      213: -2152470112520122311
+    second: cardume-da-praia_18
   - first:
-      213: -5110533027680523412
-    second: cardume-recife_19
+      213: -7880535686813273155
+    second: cardume-da-praia_19
+  - first:
+      213: -3658665580607933169
+    second: cardume-da-praia_20
+  - first:
+      213: 3431188255408204033
+    second: cardume-da-praia_21
+  - first:
+      213: 7511666273587761998
+    second: cardume-da-praia_22
+  - first:
+      213: -1555775340557064671
+    second: cardume-da-praia_23
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -108,7 +120,7 @@ TextureImporter:
   spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 16
+  spritePixelsToUnits: 32
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -172,13 +184,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: cardume-recife_0
+      name: cardume-da-praia_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 38
-        height: 18
+        width: 84
+        height: 40
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -187,20 +199,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3cdd37974de0ba1c0800000000000000
-      internalID: -4491479897638445629
+      spriteID: 356abac1e51053d10800000000000000
+      internalID: 2104589904585139795
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cardume-recife_1
+      name: cardume-da-praia_1
       rect:
         serializedVersion: 2
-        x: 38
+        x: 84
         y: 0
-        width: 38
-        height: 18
+        width: 84
+        height: 40
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -209,20 +221,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c54b35a8b2c0f0970800000000000000
-      internalID: 8723204384383808604
+      spriteID: f45e992122851c260800000000000000
+      internalID: 7116065789586302287
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cardume-recife_2
+      name: cardume-da-praia_2
       rect:
         serializedVersion: 2
-        x: 76
+        x: 168
         y: 0
-        width: 38
-        height: 18
+        width: 84
+        height: 40
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -231,20 +243,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 008f9648fa987d430800000000000000
-      internalID: 3807663396898863104
+      spriteID: 008758704baf1c920800000000000000
+      internalID: 3008961677187446784
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cardume-recife_3
+      name: cardume-da-praia_3
       rect:
         serializedVersion: 2
-        x: 114
+        x: 252
         y: 0
-        width: 38
-        height: 18
+        width: 84
+        height: 40
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -253,8 +265,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 68b6f80d44c647c20800000000000000
-      internalID: 3203304277779901318
+      spriteID: c616c219556031ce0800000000000000
+      internalID: -1435796891623464596
       vertices: []
       indices: 
       edges: []
@@ -263,7 +275,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: ce80d0acb48a9684484c3c3574abdce8
+    spriteID: 6b05b59b91c7f434893b98729b0a29f8
     internalID: 0
     vertices: []
     indices: 
@@ -273,10 +285,10 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      cardume-recife_0: -4491479897638445629
-      cardume-recife_1: 8723204384383808604
-      cardume-recife_2: 3807663396898863104
-      cardume-recife_3: 3203304277779901318
+      cardume-da-praia_0: 2104589904585139795
+      cardume-da-praia_1: 7116065789586302287
+      cardume-da-praia_2: 3008961677187446784
+      cardume-da-praia_3: -1435796891623464596
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

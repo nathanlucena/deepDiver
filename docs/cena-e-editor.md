@@ -18,7 +18,7 @@ Todos ficam em `Assets/Editor`, no namespace `DeepDiver.EditorTools`. Cada um po
 
 | Menu | Método | O que faz |
 |---|---|---|
-| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | 16 pixels por unidade (32 no mergulhador, nas armas, nos peixes e inimigos no cenário e no fundo da fase), Point, sem compressão, corta as folhas em quadros e monta os atlas de `Mar`, `Fundo`, `Praia`, `Hud`, `Menu` e `Telas`. Rode depois de acrescentar uma imagem ou mudar o número de quadros |
+| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | 16 pixels por unidade (32 no mergulhador, nas armas, nos peixes e inimigos, no cenário, no fundo da fase, na praia e no navio), Point, sem compressão, corta as folhas em quadros e monta os atlas de `Mar`, `Praia`, `Hud`, `Menu` e `Telas`. Rode depois de acrescentar uma imagem ou mudar o número de quadros |
 | DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Efeitos descomprimidos na memória e o ambiente em Vorbis. Rode depois de acrescentar um som em `Assets/Audio` |
 | DeepDiver > Arte > Montar animações | `DeepDiver.EditorTools.MontarAnimacoes.Montar` | Cria ou atualiza os clips a partir de `pixel-art/animacoes.json`. O Animator Controller só é criado na primeira vez; depois, edite-o na janela Animator. O estado `Perseguindo` do peixe agressivo entra se ainda faltar |
 | DeepDiver > Inimigos > Ligar animação do peixe agressivo | `DeepDiver.EditorTools.LigarPeixeAgressivo.Ligar` | Liga no `PeixeAgressivo` o Animator do filho `Visual`. Rodar de novo não muda nada |
@@ -222,8 +222,8 @@ As regras do baú estão em [jogabilidade.md](jogabilidade.md#baú).
 | Peça | O que faz | Componente |
 |---|---|---|
 | `Acima`, `ceu-e-mar`, `ilha` e `areia` | Parados | |
-| `brilhos-do-mar`, `espuma`, `coqueiro` e `planta-recife` | Trocam de quadro no lugar | `QuadrosEmLaco` |
-| `nuvem-1` a `nuvem-4`, `nuvens-do-horizonte` e `cardume-recife` | Andam e dão a volta fora da tela | `NadoDoCardume` |
+| `brilhos-do-mar`, `espuma`, `coqueiro` e `capim-do-recife` | Trocam de quadro no lugar | `QuadrosEmLaco` |
+| `nuvem-1` a `nuvem-4`, `nuvens-do-horizonte` e `cardume-da-praia` | Andam e dão a volta fora da tela | `NadoDoCardume` |
 | `raio-fino` e `raio-largo` | Balançam devagar | `BalancoDaLuz` |
 | `Topete` | De pé em laço, com a entrada na água pronta | `QuadrosEmLaco` e `QuadrosUmaVez` |
 
