@@ -35,7 +35,6 @@ namespace DeepDiver.Peixes
         private ContactFilter2D filtroAlvos;
         private Vida vida;
         private Momento momento;
-        private AcimaDoVeu acimaDoVeu;
         private float inicioDoMomento;
         private float fimDoMomento;
 
@@ -43,8 +42,6 @@ namespace DeepDiver.Peixes
         {
             base.Awake();
             vida = GetComponent<Vida>();
-            // No aviso e grande, fica acima do véu da visão, para o perigo ser visto em qualquer degrau.
-            TryGetComponent(out acimaDoVeu);
             filtroAlvos = new ContactFilter2D { useTriggers = false };
             filtroAlvos.SetLayerMask(alvos);
         }
@@ -128,10 +125,6 @@ namespace DeepDiver.Peixes
             inicioDoMomento = Time.time;
             fimDoMomento = Time.time + duracao;
             animador.SetInteger(ParametroEstado, (int)novo);
-            if (acimaDoVeu != null)
-            {
-                acimaDoVeu.Ligar(novo != Momento.Pequeno);
-            }
         }
 
         private void OnDrawGizmosSelected()

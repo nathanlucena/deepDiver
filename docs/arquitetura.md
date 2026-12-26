@@ -221,7 +221,7 @@ Lê o mapa `Jogo` de `Controles` e transforma o dedo ou o mouse em `AoTocar` e `
 
 ### Visão por ciclo
 
-O `VeuDaVisao`, filho da câmera, ouve a `ProfundidadeDaPartida.AoMudar` e, quando o ciclo muda, passa em `TempoDaTroca` (no tempo do jogo) para o degrau novo. São dois quadrados brancos do tamanho da tela, com o material Sprite-Unlit (a luz 2D não os tinge): `Escuro` na ordem 16 e `Turvo` na 17. Todo o jogo fica de 15 para baixo; o HUD e as telas são Canvas em overlay e não escurecem. O `AcimaDoVeu` soma 20 à ordem dos desenhos de um prefab para ficar acima dos véus: sempre no mergulhador (a falta de ar avisa no próprio corpo), na alga que puxa (desenhada por cima dele), no tubarão e no aviso de peixe; o `Baiacu` e a `Enguia` ligam no aviso e no ataque e desligam ao voltar a nadar.
+O `VeuDaVisao`, filho da câmera, ouve a `ProfundidadeDaPartida.AoMudar` e, quando o ciclo muda, passa em `TempoDaTroca` (no tempo do jogo) para o degrau novo. São dois quadrados brancos do tamanho da tela, com o material Sprite-Unlit (a luz 2D não os tinge): `Escuro` na ordem 16 e `Turvo` na 17. Todo o jogo fica de 15 para baixo; o HUD e as telas são Canvas em overlay e não escurecem. O `AcimaDoVeu` soma 20 à ordem dos desenhos de um prefab para ficar acima dos véus: sempre no mergulhador (a falta de ar avisa no próprio corpo), no aviso de peixe e na alga que puxa (desenhada por cima dele). A alga usa `Escurecer`, que tinge os sprites com a `VeuDaVisao.Claridade`, para escurecer junto com o mapa. A `Enguia` sobe só os raios, durante o choque. Os outros inimigos ficam debaixo dos véus e escurecem com o mapa.
 
 ## Camadas e colisão 2D
 

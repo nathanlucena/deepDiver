@@ -37,7 +37,7 @@ namespace DeepDiver.Peixes
         private void Start()
         {
             vidaDoMergulhador = Mergulhador.GetComponent<Vida>();
-            // No aviso e no choque, o corpo e os raios ficam acima do véu da visão.
+            // Os raios do choque são luz: ficam acima do véu da visão. O corpo escurece com o mapa.
             TryGetComponent(out acimaDoVeu);
             raios.gameObject.SetActive(false);
             Mudar(Momento.Nadando, configDaEnguia.TempoNadando);
@@ -123,7 +123,7 @@ namespace DeepDiver.Peixes
             animador.SetInteger(ParametroEstado, (int)novo);
             if (acimaDoVeu != null)
             {
-                acimaDoVeu.Ligar(novo != Momento.Nadando);
+                acimaDoVeu.Ligar(novo == Momento.Choque);
             }
         }
     }
