@@ -55,8 +55,8 @@ TOP = f"{ARTE}/protagonista/animacoes"; INFO = json.load(open(f"{TOP}/animacoes.
 FT, FACA = abrir_com_alfa(f"{TOP}/topete-folha.png"), abrir_com_alfa(f"{TOP}/faca.png")
 FP = {n: abrir_com_alfa(f"{ARTE}/peixes/{n}-folha.png") for n in ("peixe-passivo", "peixe-agressivo")}
 QP = {n: json.load(open(f"{ARTE}/peixes/animacoes.json", encoding="utf-8"))[n]["quadro"] for n in FP}
-PEROLA = sprite("perola"); NAVIO = abrir_com_alfa(f"{ARTE}/navio/pecas/navio.png"); BAU = abrir_com_alfa(f"{ARTE}/navio/pecas/bau.png")
-BRILHO = quadros(abrir_com_alfa(f"{ARTE}/navio/pecas/bau-brilho-folha.png"), 26, 23); NJ = json.load(open(f"{ARTE}/navio/pecas/navio.json", encoding="utf-8"))
+PEROLA = sprite("perola"); NAVIO = abrir_com_alfa(f"{ARTE}/navio/antes/navio.png"); BAU = abrir_com_alfa(f"{ARTE}/navio/antes/bau.png")
+BRILHO = quadros(abrir_com_alfa(f"{ARTE}/navio/antes/bau-brilho-folha.png"), 26, 23); NJ = json.load(open(f"{ARTE}/navio/antes/navio.json", encoding="utf-8"))
 def topete(anim, i):
     a = INFO["animacoes"][anim]; T = tela(72, 40); f = a["faca_px"][i]
     if f: por_misturando(T, FACA, 36 + f[0] - 8, 20 - f[1] - 4)
@@ -74,7 +74,7 @@ CENAS = {
               [((A_, 0), 136, 18, -1), ((P_, 3), 52, 40, 1), ("perola", 92, 4, 1)], [(("nadando", 3), 58, 12, 1), ((A_, 2), 128, 30, -1), ((P_, 0), 100, 40, -1), ("perola", 146, 4, 1)]]}
 def fase(nome, W, H):
     T = fundo(W, H); ox, oy = (W - 176) // 2, (H - 320) // 2; chao4 = oy + TOPO[3] + LIVRE[3]
-    if nome == "vitoria":                                                 # o navio e o baú, como em pixel-art/navio/pecas/navio.json
+    if nome == "vitoria":                                                 # o navio e o baú de 16 px por unidade, em pixel-art/navio/antes
         por_misturando(T, NAVIO, ox + NJ["navio"]["x_na_fase"], chao4 - len(NAVIO))
     moldura(T, nome == "vitoria")
     if nome == "vitoria":

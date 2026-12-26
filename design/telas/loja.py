@@ -172,8 +172,8 @@ def painel_armas(tem, usa, total, apertado=None, voltar=False, outra=False, list
     return P
 def topo_da_loja(p): return SEGURO + (ALTURA[p] - SEGURO - BASE[p] - ALTURA_LOJA) // 2
 
-# ---- a Praia, das peças aprovadas (só leitura), com a mesma conta do menu.py, que grava arquivos ao abrir
-PR = f"{ARTE}/praia/pecas"; PRAIA = json.load(open(f"{PR}/praia.json", encoding="utf-8"))
+# ---- a Praia, das peças do DIVE-44, a 16 px por unidade (só leitura), com a mesma conta do menu.py, que grava arquivos ao abrir
+PR = f"{ARTE}/praia/antes"; PRAIA = json.load(open(f"{PR}/praia.json", encoding="utf-8"))
 JOGO = f"{ARTE}/mergulhador/base/jogo"
 def praia(p):
     """Tela de 1080 px de largura. O mergulhador tem o dobro de pixels por unidade, como no jogo."""

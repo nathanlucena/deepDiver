@@ -1,0 +1,202 @@
+{
+ "cenario": [
+  180,
+  400
+ ],
+ "camera_9x16": [
+  0,
+  40,
+  180,
+  320
+ ],
+ "camera_9x20": [
+  2,
+  4,
+  176,
+  391
+ ],
+ "linha_da_agua": 318,
+ "camadas": [
+  {
+   "peca": "ceu-e-mar",
+   "xy": [
+    0,
+    0
+   ]
+  },
+  {
+   "peca": "nuvem-1",
+   "xy": [
+    17,
+    59
+   ],
+   "px_por_segundo": 1.5,
+   "volta": 240
+  },
+  {
+   "peca": "nuvem-2",
+   "xy": [
+    140,
+    85
+   ],
+   "px_por_segundo": 1.5,
+   "volta": 240
+  },
+  {
+   "peca": "nuvem-3",
+   "xy": [
+    2,
+    151
+   ],
+   "px_por_segundo": 2,
+   "volta": 240
+  },
+  {
+   "peca": "nuvem-4",
+   "xy": [
+    142,
+    171
+   ],
+   "px_por_segundo": 2,
+   "volta": 240
+  },
+  {
+   "peca": "nuvens-do-horizonte",
+   "xy": [
+    0,
+    230
+   ],
+   "px_por_segundo": 1,
+   "repete": 240
+  },
+  {
+   "peca": "ilha",
+   "xy": [
+    90,
+    240
+   ]
+  },
+  {
+   "peca": "brilhos-do-mar",
+   "xy": [
+    0,
+    252
+   ],
+   "fps": 2,
+   "quadros": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "largura": 180
+  },
+  {
+   "peca": "planta-recife",
+   "do_fundo": true,
+   "xy": [
+    148,
+    354
+   ],
+   "fps": 3,
+   "quadros": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "largura": 16
+  },
+  {
+   "peca": "planta-recife",
+   "do_fundo": true,
+   "xy": [
+    129,
+    338
+   ],
+   "fps": 3,
+   "quadros": [
+    2,
+    3,
+    0,
+    1
+   ],
+   "largura": 16
+  },
+  {
+   "peca": "cardume-recife",
+   "do_fundo": true,
+   "xy": [
+    138,
+    323
+   ],
+   "fps": 5,
+   "quadros": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "largura": 38,
+   "px_por_segundo": -6,
+   "desde": 60,
+   "volta": 120,
+   "vira": true
+  },
+  {
+   "peca": "raio-fino",
+   "do_fundo": true,
+   "xy": [
+    124,
+    318
+   ],
+   "corte": 80
+  },
+  {
+   "peca": "raio-largo",
+   "do_fundo": true,
+   "xy": [
+    140,
+    318
+   ],
+   "corte": 80
+  },
+  {
+   "peca": "espuma",
+   "xy": [
+    88,
+    315
+   ],
+   "fps": 3,
+   "quadros": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "largura": 92
+  },
+  {
+   "peca": "areia",
+   "xy": [
+    0,
+    310
+   ]
+  },
+  {
+   "peca": "coqueiro",
+   "xy": [
+    -3,
+    241
+   ],
+   "fps": 2,
+   "quadros": [
+    0,
+    1,
+    2,
+    1
+   ],
+   "largura": 60
+  }
+ ]
+}

@@ -3,7 +3,7 @@
 Paleta e regras tiradas da arte da Sprint 4 (`sprites/`, `ferramentas/` e `saida/`). Na Sprint 6, o protagonista, os peixes, o piso e as paredes são refeitos nas medidas abaixo.
 
 - Escala: 16 px por unidade da Unity, sem suavização.
-- Exceção: o mergulhador e as armas, desde o DIVE-106, todos os peixes e inimigos, desde o DIVE-107, o cenário (piso, parede, rocha da base, coral e alga), desde o DIVE-108, e o fundo da fase, desde o DIVE-110, têm 32 px por unidade (2 px da imagem por px do jogo). O resto continua a 16.
+- Exceção: o mergulhador e as armas, desde o DIVE-106, todos os peixes e inimigos, desde o DIVE-107, o cenário (piso, parede, rocha da base, coral e alga), desde o DIVE-108, o fundo da fase, desde o DIVE-110, e a praia e o navio com o baú, desde o DIVE-111, têm 32 px por unidade (2 px da imagem por px do jogo). O resto continua a 16.
 - Tamanho base: ver "Proporção da fase". Ícones 16x16.
 - Contorno: escuro e colorido, de 1 px, `#1b1a33` em personagens, itens e ícones, `#1f1d3d` em tiles e rocha, `#14353d` em plantas. Respingo, bolha e nuvem não têm contorno.
 - Luz: de cima, à esquerda. Sombra puxa para o frio (azul e roxo), luz puxa para o quente.
@@ -115,7 +115,7 @@ Fundo da fase (DIVE-110), a 32 px por unidade. O desenho, as cores e a montagem 
 - Nenhuma cor é fixa: cada material é uma tinta e a força dela sobre a água daquele ponto (`base.py`). Assim o desenho fica perto da água do andar.
 - Sem contorno. Só personagens, itens e o que está no piso têm contorno: é o que separa a frente do fundo.
 - Luz: a água não passa de `#205599` do andar 5 em diante, e os detalhes não passam de L* 45. Quem escurece o fundo é o véu da visão (DIVE-80), e por isso as formas principais precisam ler pela silhueta, não pelo detalhe.
-- A luz desce para a direita, nos raios e nos feixes desenhados. Na praia, que usa os raios antigos, ela desce para a esquerda.
+- A luz desce para a direita, nos raios e nos feixes desenhados. Na praia também.
 - Nos andares 7, 11 e 15 a metade de baixo é calma: é onde aparecem o navio e o baú.
 - Cada panorama tem a sua cor: azul-claro no recife, verde-azulado na floresta, azul-violeta na cidade e azul profundo com ciano e violeta no abismo.
 - Peixinho de cardume tem a cauda clara e aberta: com a cauda escura ele vira um disco na água funda.
@@ -125,7 +125,7 @@ Fundo da fase (DIVE-110), a 32 px por unidade. O desenho, as cores e a montagem 
 
 ## Fundo antigo
 
-Aprovado pelo usuário em 16/12/2026 (DIVE-56) e trocado na fase pelos panoramas (DIVE-110). Continua na praia, debaixo da água, e nas prévias. Os desenhos, as cores e a montagem ficam nos scripts de `fundo/`, e as peças prontas, em `fundo/pecas/`.
+Aprovado pelo usuário em 16/12/2026 (DIVE-56) e trocado pelos panoramas na fase (DIVE-110) e na praia (DIVE-111). O jogo não usa mais nada dele: serve às prévias. Os desenhos, as cores e a montagem ficam nos scripts de `fundo/`, e as peças prontas, em `fundo/pecas/`.
 
 - Cada andar tem um lugar: recife, ruínas, caverna e abismo. O desenho tem 240 px de largura, com a fase no centro, e 88 px de altura no andar 1 e 64 nos outros.
 - Sem contorno. Só personagens, itens e o que está no piso têm contorno: é o que separa a frente do fundo.
@@ -202,16 +202,26 @@ Aprovados pelo usuário em 21/12/2026 (DIVE-69). Desenho e medidas em `drops/dro
 
 ## Praia da abertura
 
-Aprovada pelo usuário em 17/12/2026 (DIVE-44). Desenho e montagem em `praia/praia.py`, e peças prontas em `praia/pecas/`.
+Primeira versão aprovada pelo usuário em 17/12/2026 (DIVE-44) e redesenhada a 32 px por unidade no DIVE-111, aprovada em 26/12/2026. Montagem em `praia/praia.py`, desenho em `ceu.py`, `recife.py`, `areia.py` e `coqueiro.py`, peças prontas em `praia/pecas/` e comparação em `praia/previa/`. A arte antiga, a 16 px por unidade, fica em `praia/antes/` e serve às prévias do menu e da loja.
 
-- Cenário de 180x400 px em camadas, com as posições e o ritmo em `praia/pecas/praia.json`. Debaixo da superfície aparece o recife do andar 1, lido de `fundo/pecas/`.
-- O tom do meio do céu, `#a0dbeb`, é a única cor fora da paleta.
+- Cenário de 360x800 px da imagem (180x400 px do jogo) em camadas, com as posições e o ritmo em `praia/pecas/praia.json`, em px do jogo.
+- A linha de cima da areia é a de sempre, com no máximo 1 px da imagem de diferença: o mergulhador pisa nela e entra na água por ela. O horizonte (y = 252) e a linha da água (y = 318) também não mudam.
+- Debaixo da superfície é o recife do andar 1 (`panoramas/`): os mesmos tons de água, corais, pedra e raios, que descem para a direita. Assim a passagem para a fase não troca de lugar.
+- Só o que fica na frente tem contorno: areia, pedra, coqueiro, alga e coral do barranco. O céu, o mar, a ilha e o recife de trás não têm.
+- O céu passa de um azul para o outro em pontilhado fino, em seis tons, de `#7cc4e0` a `#d6f4f3`. O de cima, `#7cc4e0`, é o que o jogo pinta acima do cenário, e por isso a primeira linha é lisa.
+- As nuvens soltas ficam mais apagadas que as do horizonte, porque passam atrás do título e dos botões.
+- O cardume nada para a direita: com velocidade negativa, o `NadoDoCardume` espelha o desenho.
+- Depois de mudar um desenho, rode o `praia.py`: ele chama o `conferir.py`, que mede a linha da areia, a entrada na água, as emendas e o alfa.
 
 ## Navio e baú
 
-Aprovados pelo usuário em 17/12/2026 (DIVE-46). Desenho em `navio/navio.py`, e peças prontas em `navio/pecas/`.
+Primeira versão aprovada pelo usuário em 17/12/2026 (DIVE-46) e redesenhada a 32 px por unidade no DIVE-111, aprovada em 26/12/2026. Gerador em `navio/montar.py`, desenho em `navio.py` e `bau.py`, grades em `navio/quadros/`, peças prontas em `navio/pecas/` e comparação em `navio/previa/`. A arte antiga, a 16 px por unidade, fica em `navio/antes/` e serve às prévias das telas.
 
-- Navio: 96x46 px, com 10 px livres até o piso de cima. Os quadros já estão escurecidos em 40%, como os enfeites do andar 4.
-- Baú: 20x17 px, com as cores puras da paleta. Não escurece. O brilho tem 8 quadros de 26x23 px.
-- O navio surge do escuro em pontilhado, em 8 quadros: primeiro um vulto em `#0c1d43`, depois o desenho.
+- Navio: 192x92 px da imagem (96x46 px do jogo), com 10 px do jogo livres até o piso de cima. Os quadros já estão escurecidos em 40%, como os enfeites do andar 4.
+- A areia em volta do casco usa os tons do piso e escurece pela mesma conta dele (multiplica), para as duas não se separarem.
+- Baú: 40x34 px da imagem (20x17 px do jogo), só com cores claras de madeira e ouro. Não escurece. O brilho tem 8 quadros de 52x46 px da imagem.
+- São 24 cores no navio e 12 no baú, acima do limite geral: a madeira precisa de mais tons para ler as tábuas nesta escala. O `conferir.py` cobra esse teto.
+- O navio surge do escuro em pontilhado, em 8 quadros: primeiro um vulto em `#0a1634`, com um fio de luz fria `#2f5590` na borda de cima, depois o desenho. O fio separa o vulto da água nos três andares.
+- Nada no casco pode lembrar um rosto: o rasgo desce na diagonal até a areia, e as vigias são três, não um par em cima dele.
+- O navio aparece nos andares 7, 11 e 15, que têm a metade de baixo calma. O `conferir.py` mede o contraste do navio, do baú e do mergulhador na frente dele nos três.
 - O coral do piso do andar 4 sai quando o navio aparece, para o baú ficar sozinho.
