@@ -3,7 +3,7 @@
 Paleta e regras tiradas da arte da Sprint 4 (`sprites/`, `ferramentas/` e `saida/`). Na Sprint 6, o protagonista, os peixes, o piso e as paredes são refeitos nas medidas abaixo.
 
 - Escala: 16 px por unidade da Unity, sem suavização.
-- Exceção: o mergulhador e as armas, desde o DIVE-106, e todos os peixes e inimigos, desde o DIVE-107, têm 32 px por unidade (2 px da imagem por px do jogo). O resto continua a 16.
+- Exceção: o mergulhador e as armas, desde o DIVE-106, todos os peixes e inimigos, desde o DIVE-107, o cenário (piso, parede, rocha da base, coral e alga), desde o DIVE-108, e o fundo da fase, desde o DIVE-110, têm 32 px por unidade (2 px da imagem por px do jogo). O resto continua a 16.
 - Tamanho base: ver "Proporção da fase". Ícones 16x16.
 - Contorno: escuro e colorido, de 1 px, `#1b1a33` em personagens, itens e ícones, `#1f1d3d` em tiles e rocha, `#14353d` em plantas. Respingo, bolha e nuvem não têm contorno.
 - Luz: de cima, à esquerda. Sombra puxa para o frio (azul e roxo), luz puxa para o quente.
@@ -87,9 +87,45 @@ B = #c8f0f5 bolha
 
 Paredes, chão e enfeites escurecem com a profundidade, puxados para `#101e46`: 0%, 12%, 26% e 40% do andar 1 ao 4. O que o jogador precisa achar (mergulhador, peixes, pérola, baú) não escurece.
 
-## Fundo vivo
+## Cenário em alta resolução
 
-Aprovado pelo usuário em 16/12/2026 (DIVE-56). Os desenhos, as cores e a montagem ficam nos scripts de `fundo/`, e as peças prontas, em `fundo/pecas/`.
+Aprovado pelo usuário em 26/12/2026 (DIVE-108). Desenho em `cenario/` (`montar.py`), com as grades em `cenario/quadros/` e a comparação com a arte antiga em `cenario/previa/`. A arte antiga, a 16 px por unidade, fica em `cenario/antes/` e serve às prévias de outras pastas.
+
+- Rocha em pedras arredondadas, de tamanhos variados, com luz de cima à esquerda nas duas paredes: uma face não é o espelho da outra. O contorno `#1f1d3d` fica só na borda da água; a junta entre as pedras é mais clara.
+- Areia com grão fino, linha de cima cheia e quase reta. Detalhe marcante no tile do meio vira padrão repetido: a conchinha fica só na ponta direita, uma por andar.
+- A alga de enfeite são três folhas finas, sem curva fechada nem ventosa, para não se confundir com a alga que puxa. O segundo quadro não é o espelho do primeiro, e o pé não se mexe.
+- O `conferir.py` mede as emendas, o alfa, as pontas vazias e o limite de cores. Rode-o depois de mudar um desenho.
+
+Tons fora da paleta de cima, todos entre dois tons dela:
+
+```text
+#292848 junta entre pedras
+#5d6590 rocha entre sombra e base
+#cf9c5a areia entre sombra e base
+#f0d28a areia entre base e luz
+#cc528a coral entre sombra e base
+```
+
+## Panoramas do fundo
+
+Fundo da fase (DIVE-110), a 32 px por unidade. O desenho, as cores e a montagem ficam nos scripts de `panoramas/`, e as peças prontas, em `panoramas/pecas/`. A direção foi escolhida em 26/12/2026, sem a aprovação visual do usuário, que ainda vai ver no jogo.
+
+- São 4 panoramas de 4 andares. Cada um é um desenho só, de 480 px de largura, cortado em fatias de 128 px de altura (176 no andar 1). Uma forma grande atravessa os quatro andares: o recife que desce em encosta, as algas gigantes, a estátua, a água-viva.
+- A divisa entre panoramas é a cor lisa `#142f66`: o desenho se desfaz nela em cerca de 26 px. É o que deixa a sequência recomeçar e aparecer espelhada sem emenda. Nada de letra ou símbolo que dependa do lado.
+- Nenhuma cor é fixa: cada material é uma tinta e a força dela sobre a água daquele ponto (`base.py`). Assim o desenho fica perto da água do andar.
+- Sem contorno. Só personagens, itens e o que está no piso têm contorno: é o que separa a frente do fundo.
+- Luz: a água não passa de `#205599` do andar 5 em diante, e os detalhes não passam de L* 45. Quem escurece o fundo é o véu da visão (DIVE-80), e por isso as formas principais precisam ler pela silhueta, não pelo detalhe.
+- A luz desce para a direita, nos raios e nos feixes desenhados. Na praia, que usa os raios antigos, ela desce para a esquerda.
+- Nos andares 7, 11 e 15 a metade de baixo é calma: é onde aparecem o navio e o baú.
+- Cada panorama tem a sua cor: azul-claro no recife, verde-azulado na floresta, azul-violeta na cidade e azul profundo com ciano e violeta no abismo.
+- Peixinho de cardume tem a cauda clara e aberta: com a cauda escura ele vira um disco na água funda.
+- Rosa forte, vermelho e amarelo ficam para os personagens. A anêmona do fundo é azul ou verde, para não parecer a alga-que-puxa.
+- O que se mexe é lento: de 2 a 5 quadros por segundo, e os bichos, no máximo 8 px do jogo por segundo.
+- Depois de mudar um desenho, rode o `montar.py`: ele chama o `conferir.py`, que mede as emendas, a luz e o contraste dos personagens.
+
+## Fundo antigo
+
+Aprovado pelo usuário em 16/12/2026 (DIVE-56) e trocado na fase pelos panoramas (DIVE-110). Continua na praia, debaixo da água, e nas prévias. Os desenhos, as cores e a montagem ficam nos scripts de `fundo/`, e as peças prontas, em `fundo/pecas/`.
 
 - Cada andar tem um lugar: recife, ruínas, caverna e abismo. O desenho tem 240 px de largura, com a fase no centro, e 88 px de altura no andar 1 e 64 nos outros.
 - Sem contorno. Só personagens, itens e o que está no piso têm contorno: é o que separa a frente do fundo.

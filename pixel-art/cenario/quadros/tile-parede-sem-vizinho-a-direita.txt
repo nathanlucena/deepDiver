@@ -1,0 +1,42 @@
+# tile-parede sem-vizinho-a-direita 16x32, luz de cima à esquerda, 32 px por unidade
+paleta:
+. = transparente
+k = #1f1d3d cor
+a = #292848 cor
+b = #34345c cor
+c = #4b4f7d cor
+d = #5d6590 cor
+e = #6f7aa3 cor
+grade:
+aeeeeddaaeebbdk.
+aeeedccaaaabbk..
+eeeddccaaeeaak..
+dddddbbaeeeddak.
+ddddbbbaeeeddddk
+ddcbbbaeeeeddcck
+cccbbbaeeeddccck
+ccbbbaaddddccbbk
+abbbaadddddbbbbk
+cabaaadddbbbbbk.
+ccaaaaddbbbbbbk.
+caaeaaaabbbbbk..
+aaeeeddaaaaaak..
+aeeedddaaeeddak.
+eeeedddaeeeddcck
+eeebbbdaeedddcck
+eebbbbaaeddbbbck
+aabbbbadddbbbbk.
+ddaabbaaabbbbk..
+dccaaaeeeaaaak..
+cccaaeeeeeeddak.
+cbbaeeeeeeeddddk
+bbbaeeeeeddddcck
+bbaaddddddddccck
+bbaddddddcccbbbk
+aaaddddccccbbbbk
+ddadccccbbbbbbk.
+ecdaccbbbbbbbk..
+bccacbbbbbbbbk..
+bbccabbaaaaaaak.
+bbaaaaaaeeeddddk
+baaeeddaeeeddddk

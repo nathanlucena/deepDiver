@@ -18,7 +18,7 @@ Todos ficam em `Assets/Editor`, no namespace `DeepDiver.EditorTools`. Cada um po
 
 | Menu | Método | O que faz |
 |---|---|---|
-| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | 16 pixels por unidade (32 no mergulhador, nas armas e nos peixes e inimigos), Point, sem compressão, corta as folhas em quadros e monta os atlas de `Fundo`, `Praia`, `Hud`, `Menu` e `Telas`. Rode depois de acrescentar uma imagem ou mudar o número de quadros |
+| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | 16 pixels por unidade (32 no mergulhador, nas armas, nos peixes e inimigos no cenário e no fundo da fase), Point, sem compressão, corta as folhas em quadros e monta os atlas de `Mar`, `Fundo`, `Praia`, `Hud`, `Menu` e `Telas`. Rode depois de acrescentar uma imagem ou mudar o número de quadros |
 | DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Efeitos descomprimidos na memória e o ambiente em Vorbis. Rode depois de acrescentar um som em `Assets/Audio` |
 | DeepDiver > Arte > Montar animações | `DeepDiver.EditorTools.MontarAnimacoes.Montar` | Cria ou atualiza os clips a partir de `pixel-art/animacoes.json`. O Animator Controller só é criado na primeira vez; depois, edite-o na janela Animator. O estado `Perseguindo` do peixe agressivo entra se ainda faltar |
 | DeepDiver > Inimigos > Ligar animação do peixe agressivo | `DeepDiver.EditorTools.LigarPeixeAgressivo.Ligar` | Liga no `PeixeAgressivo` o Animator do filho `Visual`. Rodar de novo não muda nada |
@@ -29,7 +29,7 @@ Todos ficam em `Assets/Editor`, no namespace `DeepDiver.EditorTools`. Cada um po
 |---|---|---|
 | DeepDiver > Cena > Criar Fase_Teste | `DeepDiver.EditorTools.CriarFaseTeste.Criar` | Cria a cena com câmera, luz, limite da água, paredes, chão dos 4 andares e fundo. Não sobrescreve a cena se ela existir |
 | DeepDiver > Cena > Montar andares e paredes | `DeepDiver.EditorTools.MontarAndares.MontarNaFaseTeste` | Repinta o chão, as paredes e os enfeites a partir das alturas do componente `Fase` e posiciona o limite de cima da água. Pintura feita à mão nesses Tilemaps se perde |
-| DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Apaga e refaz `Fase/Fundo` pelo `fundo.json` e ajusta a cor de fundo da câmera |
+| DeepDiver > Cena > Montar fundo | `DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste` | Refaz os 16 prefabs de `Assets/Prefabs/Fundo` pelo `panoramas.json`, apaga e refaz `Fase/Fundo` com os 4 primeiros e ajusta a cor de fundo da câmera. Rode depois o Ligar profundidade e descida |
 | DeepDiver > Cena > Montar navio e baú | `DeepDiver.EditorTools.MontarNavio.Montar` | Cria ou ajusta o prefab `NavioComBau` pelo `navio.json` e põe o `ChegadaAoBau` no objeto `GerenciadorDaFase`. Os tempos, o andar e a distância ficam como estão no Inspector |
 | DeepDiver > Cena > Ligar profundidade e descida | `DeepDiver.EditorTools.LigarDescida.LigarNaFaseTeste` | Põe `ProfundidadeDaPartida` e `DescidaDosAndares` no `GerenciadorDaFase` e liga quem os usa, inclusive o `ChegadaAoBau` |
 | DeepDiver > Cena > Ligar respiração | `DeepDiver.EditorTools.LigarRespiracao.LigarNaFaseTeste` | Põe a `Respiracao` no `GerenciadorDaFase` e cria a `ConfigRespiracao` se ela não existir. Os valores da config ficam como estão |
@@ -137,8 +137,8 @@ O chão e as paredes são Tilemaps em grades separadas:
 
 | Grade | Célula | Tilemaps |
 |---|---|---|
-| `Fase/Grade` | 1 x 0,5 unidade (tile de 16x8 px) | `Chao_Andar_1` a `Chao_Andar_4` (camada `Chao`) e `Enfeites` |
-| `Fase/Paredes` | 0,5 x 1 unidade (tile de 8x16 px) | `Parede_Esquerda` e `Parede_Direita` (camada `Parede`) |
+| `Fase/Grade` | 1 x 0,5 unidade (tile de 32x16 px) | `Chao_Andar_1` a `Chao_Andar_4` (camada `Chao`) e `Enfeites` |
+| `Fase/Paredes` | 0,5 x 1 unidade (tile de 16x32 px) | `Parede_Esquerda` e `Parede_Direita` (camada `Parede`) |
 
 - As alturas ficam na lista **Alturas Dos Andares** do componente `Fase`: 2,5; -1,5; -5,5 e -9,5, do topo ao fundo. Use múltiplos de 0,5. A descida pede a mesma distância entre todos (hoje 4).
 - O chão de cada andar tem o próprio colisor. Os andares 1 a 3 têm o `PlataformaAndar`, que abre o chão só para o corpo que pediu. O do fundo não abre.
@@ -149,17 +149,29 @@ O chão e as paredes são Tilemaps em grades separadas:
 
 ### Fundo
 
-Cada andar tem um lugar: recife, ruínas, caverna e abismo. `Fase/Fundo` é só desenho, sem colisor.
+São 16 fundos, um por andar, em 4 panoramas de 4 andares: cada panorama é um desenho só, que continua de um andar para o outro. `Fase/Fundo` é só desenho, sem colisor.
+
+| Andares | Panorama |
+|---|---|
+| 1 a 4 | Encosta do recife |
+| 5 a 8 | Floresta de algas gigantes |
+| 9 a 12 | Cidade perdida |
+| 13 a 16 | Abismo vivo |
+
+Do andar 17 em diante a sequência recomeça do 5, para nunca voltar à água clara: a primeira volta vem espelhada, a segunda não, e assim por diante (`DescidaDosAndares.MoldeDoAndar`).
+
+Cada andar é um prefab, `Assets/Prefabs/Fundo/Fundo_Andar_01` a `16`, com a origem no meio da fase, na altura do chão do andar. A cena tem os 4 primeiros; os outros entram na descida.
 
 | Peça | O que faz | Componente |
 |---|---|---|
-| `Acima` e o cenário de cada andar | Água lisa do HUD e o fundo de cada andar | |
-| Plantas, cristais e fumaça | Trocam de quadro no lugar | `QuadrosEmLaco` |
+| `Fatia` | O pedaço do panorama daquele andar | |
+| `Acima` | Água lisa acima do andar 1, atrás do HUD | |
+| Plantas e outras peças animadas | Trocam de quadro no lugar | `QuadrosEmLaco` |
 | Cardumes | Atravessam a tela, somem atrás de uma parede e voltam pela outra | `QuadrosEmLaco` e `NadoDoCardume` |
 | `Raio` | Raios de luz que balançam devagar | `BalancoDaLuz` |
-| `Base` | Rocha embaixo da fase | |
+| `Base` | Rocha embaixo da fase. Fica na cena, fora dos prefabs | |
 
-Os componentes usam o tempo do jogo: na pausa tudo para. **Montar fundo** volta os valores ao `fundo.json`; para guardar uma mudança, altere o `pixel-art/fundo/fundo.py` e refaça (veja [arte-e-audio.md](arte-e-audio.md)). Na descida, a `DescidaDosAndares` separa as peças por andar e copia o andar 4 para cada andar novo.
+Os componentes usam o tempo do jogo: na pausa tudo para. **Montar fundo** volta os valores ao `panoramas.json`; para guardar uma mudança, altere os scripts de `pixel-art/panoramas` e refaça (veja [arte-e-audio.md](arte-e-audio.md)). Na descida, a `DescidaDosAndares` cria o fundo do andar novo pelo prefab do número dele.
 
 ### Navio e baú
 

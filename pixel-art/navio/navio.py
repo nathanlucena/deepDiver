@@ -135,7 +135,7 @@ json.dump(DADOS, open(f"{PECAS}/navio.json", "w", encoding="utf-8", newline="\n"
 FUNDO = os.path.join(ARTE, "fundo", "pecas"); F = json.load(open(f"{FUNDO}/fundo.json", encoding="utf-8")); ABISMO = abrir(f"{FUNDO}/fundo-abismo.png")
 PF = {n: abrir(f"{FUNDO}/{n}.png") for n in ("planta-abismo", "fumaca", "cardume-abismo")}
 PISO, PAREDE = abrir(f"{ARTE}/proporcao/tile-piso.png"), abrir(f"{ARTE}/proporcao/tile-parede.png")
-BASE = abrir(os.path.join(os.path.dirname(ARTE), "Assets", "Sprites", "Cenario", "base-rocha.png"))      # só leitura
+BASE = abrir(os.path.join(ARTE, "cenario", "antes", "base-rocha.png"))      # a de 16 px por unidade
 TOP = os.path.join(ARTE, "protagonista", "animacoes"); INFO = json.load(open(f"{TOP}/animacoes.json", encoding="utf-8"))["mergulhador"]
 FT, FACA = abrir(f"{TOP}/topete-folha.png"), abrir(f"{TOP}/faca.png")
 W, H, OX, OY = 180, 80, 2, 8                                      # quadro da amostra: 8 px do piso de cima, o andar, o piso e 8 px de rocha

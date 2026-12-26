@@ -12,7 +12,10 @@ namespace DeepDiver.Cenario
     /// <summary>
     /// Descida infinita. A cada cota cumprida, com o mergulhador de pé num chão, o jogo para e a câmera desce um
     /// andar no relógio de verdade: o andar do topo sai por cima, sumindo, e um andar novo entra pelo fundo,
-    /// montado com as peças do andar 4 (chão, algas, coral e o fundo vivo). A tela continua com 4 andares.
+    /// montado com o chão do andar 4, o fundo do número dele e as algas e os corais de um dos andares da cena, em
+    /// rodízio. A tela continua com 4 andares.
+    /// O fundo é um desenho só, contínuo de um andar ao outro (DIVE-110): o do andar que sai não some, sobe com o
+    /// mundo e aparece, sem chão, acima do andar do topo, até sair da tela.
     /// Quem está no mundo (mergulhador, peixes, pérolas, corações, bolhas de oxigênio, navio) não se mexe: a câmera é que desce, e o andar de
     /// cada um passa a ser a posição de cima. Só o mergulhador do andar do topo é levado para baixo, junto com
     /// a câmera, até o novo andar do topo. As paredes são iguais em toda a altura: elas descem um andar no fim,
@@ -34,7 +37,10 @@ namespace DeepDiver.Cenario
             public Matrix4x4 matriz;
         }
 
-        // Um andar do cenário: o chão (com o colisor) e as peças do fundo vivo.
+        // Andares de fundo que ficam acima do andar do topo. Com 3 (12 unidades), nenhuma tela até 9:24 vê onde acabam.
+        private const int FundosAcima = 3;
+
+        // Um andar do cenário: o chão (com o colisor) e o fundo vivo.
         private class Andar
         {
             public Tilemap chao;
@@ -59,24 +65,25 @@ namespace DeepDiver.Cenario
         [Tooltip("As paredes (Paredes/Parede_Esquerda e Parede_Direita).")]
         [SerializeField] private Tilemap[] paredes;
 
-        [Tooltip("O fundo vivo (Fase/Fundo). Cada peça vai com o andar em cujo espaço ela está.")]
+        [Tooltip("O fundo vivo (Fase/Fundo), pai dos fundos dos andares.")]
         [SerializeField] private Transform fundo;
+
+        [Tooltip("O fundo de cada andar da cena, do topo para o fundo (Fundo/Fundo_Andar_01 a 04).")]
+        [SerializeField] private Transform[] fundosDaCena = System.Array.Empty<Transform>();
+
+        [Tooltip("Os prefabs do fundo, um por andar, a partir do andar 1. A origem de cada um é o chão do andar.")]
+        [SerializeField] private GameObject[] moldesDoFundo = System.Array.Empty<GameObject>();
+
+        [Tooltip("Depois do último molde, a sequência recomeça deste andar, espelhada numa volta sim, outra não.")]
+        [SerializeField, Min(1)] private int andarDoRecomeco = 5;
 
         [Tooltip("O que fica no mesmo lugar da tela e desce com a câmera: a rocha embaixo da fase (Fundo/Base) e " +
                  "o limite de cima da água (Superficie).")]
         [SerializeField] private Transform[] presosATela;
 
-        [Tooltip("O tom do topo (Fundo/Acima), preso à tela e atrás dos cenários. Ele cobre o que o andar 1 tem a " +
-                 "mais que os outros, onde o cenário de 4 unidades que sobe para o topo não chega. Vai também em " +
-                 "Presos A Tela.")]
-        [SerializeField] private SpriteRenderer topo;
-
-        [Tooltip("A água do alto de cada cenário, do andar 1 ao 4. O último vale para os andares novos. Na descida, " +
-                 "o tom do topo passa para a cor do cenário que sobe para o andar 1.")]
-        [SerializeField] private Color[] aguaDosCenarios = System.Array.Empty<Color>();
-
         private readonly List<Andar> andares = new List<Andar>();
-        private readonly List<Enfeite> moldeDosEnfeites = new List<Enfeite>();
+        private readonly Queue<Transform> fundosQueSairam = new Queue<Transform>();
+        private readonly List<List<Enfeite>> moldesDosEnfeites = new List<List<Enfeite>>();
         private readonly List<Peixe> retirados = new List<Peixe>();
         private readonly List<BolhaDeOxigenio> bolhasRetiradas = new List<BolhaDeOxigenio>();
         private readonly List<SpriteRenderer> sumindo = new List<SpriteRenderer>();
@@ -84,7 +91,7 @@ namespace DeepDiver.Cenario
         private readonly List<Enfeite> enfeitesQueSomem = new List<Enfeite>();
         private Tilemap moldeDoChao;
         private Tilemap chaoSaindo;
-        private Transform moldeDoFundo;
+        private Color corDosEnfeitesDoFundo = Color.white;
         private Vector3[] lugaresPresos;
         private Estado estado = Estado.Parada;
         private int pendentes;
@@ -100,12 +107,15 @@ namespace DeepDiver.Cenario
             {
                 lugaresPresos[i] = presosATela[i].position;
             }
-            if (topo == null || aguaDosCenarios.Length == 0)
+            for (int i = 0; i < fase.QuantidadeDeAndares; i++)
             {
-                Debug.LogWarning("[Fase] A descida está sem o tom do topo: rode DeepDiver > Cena > Ligar " +
-                                 "profundidade e descida.", this);
+                andares.Add(new Andar { chao = chaos[i], fundo = i < fundosDaCena.Length ? fundosDaCena[i] : null });
             }
-            SepararOFundo();
+            if (fundosDaCena.Length < fase.QuantidadeDeAndares || moldesDoFundo.Length < fase.QuantidadeDeAndares)
+            {
+                Debug.LogWarning("[Fase] A descida está sem o fundo dos andares: rode DeepDiver > Cena > Montar fundo " +
+                                 "e depois Ligar profundidade e descida.", this);
+            }
             GuardarMoldes();
             foreach (Tilemap parede in paredes)
             {
@@ -141,47 +151,31 @@ namespace DeepDiver.Cenario
             AcertarPeixes();
         }
 
-        // Cada peça do fundo vai para o grupo do andar dela, para o andar inteiro sair e entrar de uma vez.
-        private void SepararOFundo()
-        {
-            var pecas = new List<Transform>();
-            foreach (Transform peca in fundo)
-            {
-                if (System.Array.IndexOf(presosATela, peca) < 0)
-                {
-                    pecas.Add(peca);
-                }
-            }
-            for (int andar = 1; andar <= fase.QuantidadeDeAndares; andar++)
-            {
-                var grupo = new GameObject($"Andar_{andar}").transform;
-                grupo.SetParent(fundo, false);
-                andares.Add(new Andar { chao = chaos[andar - 1], fundo = grupo });
-            }
-            foreach (Transform peca in pecas)
-            {
-                float altura = peca.TryGetComponent(out SpriteRenderer desenho) ? desenho.bounds.center.y : peca.position.y;
-                peca.SetParent(andares[fase.AndarDoEspaco(altura) - 1].fundo, true);
-            }
-        }
-
-        // O andar do fundo, como está no começo, é o molde de todo andar novo.
+        // O chão do andar do fundo, como está no começo, é o molde de todo andar novo. As algas e os corais dos
+        // andares da cena entram em rodízio, com a cor do andar do fundo, que é a mais escura.
         private void GuardarMoldes()
         {
             Andar ultimo = andares[andares.Count - 1];
             moldeDoChao = Instantiate(ultimo.chao, ultimo.chao.transform.parent);
             moldeDoChao.gameObject.SetActive(false);
             moldeDoChao.name = "Molde_Chao";
-            moldeDoFundo = Instantiate(ultimo.fundo, fundo);
-            moldeDoFundo.gameObject.SetActive(false);
-            moldeDoFundo.name = "Molde_Andar";
 
+            for (int i = 0; i < fase.QuantidadeDeAndares; i++)
+            {
+                moldesDosEnfeites.Add(new List<Enfeite>());
+            }
             foreach (Vector3Int celula in enfeites.cellBounds.allPositionsWithin)
             {
-                if (enfeites.HasTile(celula)
-                    && fase.AndarDoEspaco(enfeites.GetCellCenterWorld(celula).y) == fase.QuantidadeDeAndares)
+                if (!enfeites.HasTile(celula))
                 {
-                    moldeDosEnfeites.Add(LerEnfeite(celula));
+                    continue;
+                }
+                int andar = fase.AndarDoEspaco(enfeites.GetCellCenterWorld(celula).y);
+                Enfeite enfeite = LerEnfeite(celula);
+                moldesDosEnfeites[andar - 1].Add(enfeite);
+                if (andar == fase.QuantidadeDeAndares)
+                {
+                    corDosEnfeitesDoFundo = enfeite.cor;
                 }
             }
         }
@@ -237,8 +231,6 @@ namespace DeepDiver.Cenario
             andares.RemoveAt(0);
             andares.Add(novo);
             fase.SubirUmAndar();
-            Color topoAntes = topo != null ? topo.color : default;
-            Color topoDepois = AguaDoAndar(fase.Descidas + 1, topoAntes);
 
             float levadoAteAgora = 0f;
             for (float tempo = 0f; tempo < config.DuracaoDaDescida;)
@@ -262,10 +254,6 @@ namespace DeepDiver.Cenario
                     levadoAteAgora = alvo;
                 }
                 Sumir(1f - parte);
-                if (topo != null)
-                {
-                    topo.color = Color.Lerp(topoAntes, topoDepois, parte);
-                }
             }
 
             TerminarSaida(saindo);
@@ -290,7 +278,7 @@ namespace DeepDiver.Cenario
             Debug.Log($"[Fase] Desceu para a profundidade {profundidade.Profundidade}.");
         }
 
-        // O andar que sai some aos poucos e para de segurar quem quer que seja.
+        // O andar que sai some aos poucos e para de segurar quem quer que seja. O fundo dele fica.
         private void PrepararSaida(Andar saindo)
         {
             if (saindo.chao.TryGetComponent(out PlataformaAndar piso))
@@ -302,14 +290,8 @@ namespace DeepDiver.Cenario
                 colisor.enabled = false;
             }
             chaoSaindo = saindo.chao;
-            // Os raios de luz acertam a própria cor a cada quadro: parados, eles deixam o sumiço acontecer.
-            foreach (MonoBehaviour peca in saindo.fundo.GetComponentsInChildren<MonoBehaviour>())
-            {
-                peca.enabled = false;
-            }
             sumindo.Clear();
             coresDeQuemSome.Clear();
-            SomarQuemSome(saindo.fundo);
 
             enfeitesQueSomem.Clear();
             foreach (Vector3Int celula in enfeites.cellBounds.allPositionsWithin)
@@ -387,7 +369,7 @@ namespace DeepDiver.Cenario
         {
             Destroy(saindo.chao.gameObject);
             chaoSaindo = null;
-            Destroy(saindo.fundo.gameObject);
+            ApagarFundoForaDaTela(saindo.fundo);
             foreach (Peixe peixe in retirados)
             {
                 if (peixe != null)
@@ -414,6 +396,51 @@ namespace DeepDiver.Cenario
             coresDeQuemSome.Clear();
         }
 
+        // O fundo que saiu fica acima do andar do topo. O mais antigo já passou da tela.
+        private void ApagarFundoForaDaTela(Transform saiu)
+        {
+            if (saiu != null)
+            {
+                fundosQueSairam.Enqueue(saiu);
+            }
+            while (fundosQueSairam.Count > FundosAcima)
+            {
+                Destroy(fundosQueSairam.Dequeue().gameObject);
+            }
+        }
+
+        /// <summary>
+        /// Qual molde vale para o andar de número dado (o primeiro é 1). Depois do último, a sequência recomeça do
+        /// andarDoRecomeco, para nunca voltar à água clara do começo, e uma volta sim, outra não, vem espelhada.
+        /// </summary>
+        public static int MoldeDoAndar(int numero, int moldes, int recomeco, out bool espelhado)
+        {
+            espelhado = false;
+            if (numero <= moldes)
+            {
+                return numero;
+            }
+            int volta = moldes - recomeco + 1;
+            int passou = numero - moldes - 1;
+            espelhado = passou / volta % 2 == 0;
+            return recomeco + passou % volta;
+        }
+
+        private Transform CriarFundo(int numero, float altura)
+        {
+            if (moldesDoFundo.Length == 0)
+            {
+                return null;
+            }
+            int molde = MoldeDoAndar(numero, moldesDoFundo.Length, Mathf.Min(andarDoRecomeco, moldesDoFundo.Length),
+                out bool espelhado);
+            Transform novo = Instantiate(moldesDoFundo[molde - 1], fundo).transform;
+            novo.localPosition = new Vector3(0f, altura - fundo.position.y, 0f);
+            novo.localScale = new Vector3(espelhado ? -1f : 1f, 1f, 1f);
+            novo.name = $"Fundo_Andar_{numero:00}";
+            return novo;
+        }
+
         // O andar novo fica embaixo do fundo atual, já com todas as peças do molde.
         private Andar CriarAndar(int descidas)
         {
@@ -425,20 +452,45 @@ namespace DeepDiver.Cenario
             chao.name = $"Chao_Andar_{numero}";
             chao.gameObject.SetActive(true);
 
-            Transform pecas = Instantiate(moldeDoFundo, fundo);
-            pecas.localPosition = moldeDoFundo.localPosition + Vector3.up * altura;
-            pecas.name = $"Andar_{numero}";
-            pecas.gameObject.SetActive(true);
+            // Um andar abaixo do último: a Fase ainda não subiu.
+            Transform pecas = CriarFundo(numero,
+                fase.AlturaDoAndar(fase.QuantidadeDeAndares) - fase.DistanciaEntreAndares);
 
-            var abaixo = new Vector3Int(0, LinhasPorAndar(enfeites) * descidas, 0);
-            foreach (Enfeite enfeite in moldeDosEnfeites)
-            {
-                Vector3Int celula = enfeite.celula - abaixo;
-                enfeites.SetTile(celula, enfeite.tile);
-                enfeites.SetTransformMatrix(celula, enfeite.matriz);
-                enfeites.SetColor(celula, enfeite.cor);
-            }
+            PorEnfeites(numero);
             return new Andar { chao = chao, fundo = pecas };
+        }
+
+        // As arrumações dos andares da cena se repetem na ordem, espelhadas numa volta sim, outra não.
+        private void PorEnfeites(int numero)
+        {
+            int voltas = (numero - 1) / moldesDosEnfeites.Count;
+            bool espelhado = voltas % 2 == 1;
+            int abaixo = LinhasPorAndar(enfeites) * moldesDosEnfeites.Count * voltas;
+            foreach (Enfeite enfeite in moldesDosEnfeites[(numero - 1) % moldesDosEnfeites.Count])
+            {
+                Vector3Int celula = enfeite.celula + Vector3Int.down * abaixo;
+                Matrix4x4 matriz = enfeite.matriz;
+                if (espelhado)
+                {
+                    Espelhar(ref celula, ref matriz);
+                }
+                enfeites.SetTile(celula, enfeite.tile);
+                enfeites.SetTransformMatrix(celula, matriz);
+                enfeites.SetColor(celula, corDosEnfeitesDoFundo);
+            }
+        }
+
+        // Vira a peça para o outro lado do meio da fase. O tile fica na célula, e o resto da distância, no deslocamento.
+        private void Espelhar(ref Vector3Int celula, ref Matrix4x4 matriz)
+        {
+            float coluna = enfeites.layoutGrid.cellSize.x;
+            float ancora = enfeites.tileAnchor.x * coluna;
+            float meio = enfeites.transform.InverseTransformPoint(fase.transform.position).x;
+            Vector3 deslocamento = matriz.GetPosition();
+            float x = 2f * meio - (celula.x * coluna + ancora + deslocamento.x);
+            celula.x = Mathf.FloorToInt(x / coluna);
+            deslocamento.x = x - celula.x * coluna - ancora;
+            matriz = Matrix4x4.TRS(deslocamento, Quaternion.identity, new Vector3(-1f, 1f, 1f));
         }
 
         // A parede desce um andar no mundo, e cada linha fica com a cor da que estava um andar abaixo dela: na
@@ -459,16 +511,6 @@ namespace DeepDiver.Cenario
                 }
             }
             parede.transform.localPosition += Vector3.down * distancia;
-        }
-
-        // A água do alto do cenário do andar de número dado (o primeiro é 1). Os novos repetem o último.
-        private Color AguaDoAndar(int numero, Color semCor)
-        {
-            if (aguaDosCenarios.Length == 0)
-            {
-                return semCor;
-            }
-            return aguaDosCenarios[Mathf.Clamp(numero, 1, aguaDosCenarios.Length) - 1];
         }
 
         private int LinhasPorAndar(Tilemap mapa)
