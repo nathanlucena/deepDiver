@@ -301,16 +301,16 @@ Arquivos: `Assets/Settings/ConfiguracaoFaseTeste.asset` e `ConfiguracaoPraia.ass
 
 ## Visão por ciclo
 
-Arquivo: `Assets/Settings/ConfigVisao.asset` (classe `ConfigVisao`). O degrau é o ciclo da profundidade: 0 nas profundidades 1 a 4, 1 nas 5 a 8, 2 nas 9 a 12. O desfoque do plano virou água turva: um véu claro que tira contraste sem borrar o pixel e sem custo no celular.
+Arquivo: `Assets/Settings/ConfigVisao.asset` (classe `ConfigVisao`). O degrau é o ciclo da profundidade: 0 nas profundidades 1 a 4, 1 nas 5 a 8, 2 nas 9 a 12. O desfoque do plano virou água turva: um segundo véu, que tira contraste sem borrar o pixel e sem custo no celular. A escuridão é a parte do brilho que some na tela: o `VeuDaVisao` a converte na opacidade certa para o espaço linear do projeto (`ConfigVisao.OpacidadeEmLinear`). A cor do turvo é escura porque, em linear, uma cor clara acende as partes escuras do fundo.
 
 | Campo | Valor | O que muda no jogo |
 |---|---|---|
-| `escuridaoPorDegrau` | 0,06 | Opacidade do véu escuro somada a cada degrau |
-| `tetoDaEscuridao` | 0,6 | A escuridão para aqui, no degrau 10 (profundidade 41) |
+| `escuridaoPorDegrau` | 0,12 | Parte do brilho que some a cada degrau |
+| `tetoDaEscuridao` | 0,8 | A escuridão para aqui, no degrau 7 (profundidade 29) |
 | `corDaEscuridao` | #050814 | Cor do véu escuro |
-| `turvoPorDegrau` | 0,025 | Opacidade do véu claro somada a cada degrau |
+| `turvoPorDegrau` | 0,025 | Opacidade do véu turvo somada a cada degrau |
 | `tetoDoTurvo` | 0,15 | O turvo para aqui, no degrau 6 |
-| `corDoTurvo` | #739EAD | Cor do véu claro |
+| `corDoTurvo` | #1A3347 | Cor do véu turvo |
 | `tempoDaTroca` | 0,6 | Segundos da passagem de um degrau ao outro, no tempo do jogo |
 
 Redutores da loja: `VeuDaVisao.RedutorDaEscuridao` (lanterna) e `RedutorDoTurvo` (máscara) tiram 0,25, 0,5 ou 0,75 do véu.

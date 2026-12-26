@@ -21,17 +21,15 @@ namespace DeepDiver.EditorTools
         private const string MaterialSemLuz =
             "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat";
 
-        // Sempre acima: o mergulhador avisa a falta de ar no próprio corpo; a alga que puxa é desenhada por cima dele
-        // quando agarra; o tubarão é perigo do começo ao fim; o aviso de peixe só existe para ser visto. O baiacu e
-        // a enguia sobem só no aviso e no ataque.
-        private static readonly (string prefab, bool sempre)[] Acima =
+        // Sempre acima: o mergulhador avisa a falta de ar no próprio corpo; o aviso de peixe só existe para ser visto;
+        // a alga que puxa é desenhada por cima do mergulhador quando agarra, e por isso escurece pela cor. Da enguia,
+        // só os raios (o filho "Choque"), durante o choque. Os outros inimigos ficam debaixo do véu.
+        private static readonly (string prefab, bool sempre, bool escurecer, string filho)[] Acima =
         {
-            ("Assets/Prefabs/Mergulhador.prefab", true),
-            ("Assets/Prefabs/AlgaQuePuxa.prefab", true),
-            ("Assets/Prefabs/Tubarao.prefab", true),
-            ("Assets/Prefabs/AvisoDePeixe.prefab", true),
-            ("Assets/Prefabs/Baiacu.prefab", false),
-            ("Assets/Prefabs/Enguia.prefab", false),
+            ("Assets/Prefabs/Mergulhador.prefab", true, false, null),
+            ("Assets/Prefabs/AlgaQuePuxa.prefab", true, true, null),
+            ("Assets/Prefabs/AvisoDePeixe.prefab", true, false, null),
+            ("Assets/Prefabs/Enguia.prefab", false, false, "Choque"),
         };
 
         [MenuItem("DeepDiver/Cena/Ligar escuridão por ciclo")]
@@ -43,9 +41,9 @@ namespace DeepDiver.EditorTools
                 Debug.LogError($"[DeepDiver] Faltou o material {MaterialSemLuz}. Nada foi alterado.");
                 return;
             }
-            foreach ((string prefab, bool sempre) in Acima)
+            foreach ((string prefab, bool sempre, bool escurecer, string filho) in Acima)
             {
-                if (!PorAcima(prefab, sempre))
+                if (!PorAcima(prefab, sempre, escurecer, filho))
                 {
                     return;
                 }
@@ -102,8 +100,8 @@ namespace DeepDiver.EditorTools
             return desenho;
         }
 
-        // Todos os desenhos do prefab, partículas incluídas, na ordem de agora: o AcimaDoVeu soma a subida no jogo.
-        private static bool PorAcima(string caminho, bool sempre)
+        // Todos os desenhos do prefab (ou só os do filho dado), partículas incluídas, na ordem de agora: o AcimaDoVeu soma a subida no jogo.
+        private static bool PorAcima(string caminho, bool sempre, bool escurecer, string filho)
         {
             GameObject raiz = PrefabUtility.LoadPrefabContents(caminho);
             if (raiz == null)
@@ -111,7 +109,18 @@ namespace DeepDiver.EditorTools
                 Debug.LogError($"[DeepDiver] Faltou o prefab {caminho}. Nada mais foi alterado.");
                 return false;
             }
-            Renderer[] desenhos = raiz.GetComponentsInChildren<Renderer>(true);
+            Transform origem = raiz.transform;
+            if (filho != null)
+            {
+                origem = System.Array.Find(raiz.GetComponentsInChildren<Transform>(true), t => t.name == filho);
+                if (origem == null)
+                {
+                    Debug.LogError($"[DeepDiver] {caminho}: faltou o filho {filho}. Nada mais foi alterado.");
+                    PrefabUtility.UnloadPrefabContents(raiz);
+                    return false;
+                }
+            }
+            Renderer[] desenhos = origem.GetComponentsInChildren<Renderer>(true);
             foreach (Renderer desenho in desenhos)
             {
                 if (desenho.sortingOrder >= AcimaDoVeu.OrdemDoVeu)
@@ -130,6 +139,7 @@ namespace DeepDiver.EditorTools
                 lista.GetArrayElementAtIndex(i).objectReferenceValue = desenhos[i];
             }
             acima.FindProperty("sempre").boolValue = sempre;
+            acima.FindProperty("escurecer").boolValue = escurecer;
             acima.ApplyModifiedPropertiesWithoutUndo();
             PrefabUtility.SaveAsPrefabAsset(raiz, caminho);
             PrefabUtility.UnloadPrefabContents(raiz);
@@ -172,16 +182,18 @@ namespace DeepDiver.EditorTools
                 Ok("achar Assets/Settings/ConfigFaseTeste.asset", false);
             }
             Ok("degrau 0 sem escuridão nem turvo", config.Escuridao(0) == 0f && config.Turvo(0) == 0f);
-            Ok("degrau 1 com 6% de escuridão", Perto(config.Escuridao(1), 0.06f));
+            Ok("degrau 1 com 12% de escuridão", Perto(config.Escuridao(1), 0.12f));
             Ok("degrau 2 pior que o 1", config.Escuridao(2) > config.Escuridao(1) && config.Turvo(2) > config.Turvo(1));
-            Ok("degrau 10 no teto de 60%", Perto(config.Escuridao(10), 0.6f));
-            Ok("degrau 12 no teto de 60%", Perto(config.Escuridao(12), 0.6f));
+            Ok("degrau 7 no teto de 80%", Perto(config.Escuridao(7), 0.8f));
+            Ok("degrau 12 no teto de 80%", Perto(config.Escuridao(12), 0.8f));
             Ok("turvo nunca passa de 15%", config.Turvo(100) <= 0.15f + 0.0001f);
-            Ok("degrau 3 com até 18% de escuridão e 7,5% de turvo",
-                config.Escuridao(3) <= 0.18f + 0.0001f && config.Turvo(3) <= 0.075f + 0.0001f);
+            Ok("degrau 3 com até 36% de escuridão e 7,5% de turvo",
+                config.Escuridao(3) <= 0.36f + 0.0001f && config.Turvo(3) <= 0.075f + 0.0001f);
             Ok("lanterna 1, 2 e 3 tiram 25%, 50% e 75%",
-                Perto(config.Escuridao(10, 0.25f), 0.45f) && Perto(config.Escuridao(10, 0.5f), 0.3f) &&
-                Perto(config.Escuridao(10, 0.75f), 0.15f));
+                Perto(config.Escuridao(10, 0.25f), 0.6f) && Perto(config.Escuridao(10, 0.5f), 0.4f) &&
+                Perto(config.Escuridao(10, 0.75f), 0.2f));
+            Ok("véu de 60% de escuridão com 86,7% de opacidade em linear",
+                Mathf.Abs(ConfigVisao.OpacidadeEmLinear(0.6f) - 0.8668f) < 0.001f);
             Ok("máscara 3 tira 75% do turvo", Perto(config.Turvo(10, 0.75f), 0.0375f));
             Debug.Log(falhas == 0 ? "[Visao] Escuridão conferida." : $"[Visao] {falhas} falha(s).");
         }

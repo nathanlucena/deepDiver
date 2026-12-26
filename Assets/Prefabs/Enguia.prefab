@@ -406,6 +406,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeepDiver.Cenario.AcimaDoVeu
   desenhos:
-  - {fileID: 7984776982289215362}
   - {fileID: 2074101832491658031}
   sempre: 0
