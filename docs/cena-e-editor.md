@@ -18,7 +18,7 @@ Todos ficam em `Assets/Editor`, no namespace `DeepDiver.EditorTools`. Cada um po
 
 | Menu | Método | O que faz |
 |---|---|---|
-| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | 16 pixels por unidade (32 no mergulhador, nas armas e nos peixes e inimigos), Point, sem compressão, corta as folhas em quadros e monta os atlas de `Fundo`, `Praia`, `Hud`, `Menu` e `Telas`. Rode depois de acrescentar uma imagem ou mudar o número de quadros |
+| DeepDiver > Arte > Configurar importação | `DeepDiver.EditorTools.ImportarArte.Importar` | 16 pixels por unidade (32 no mergulhador, nas armas, nos peixes e inimigos e no cenário), Point, sem compressão, corta as folhas em quadros e monta os atlas de `Fundo`, `Praia`, `Hud`, `Menu` e `Telas`. Rode depois de acrescentar uma imagem ou mudar o número de quadros |
 | DeepDiver > Arte > Configurar sons | `DeepDiver.EditorTools.ImportarSons.Importar` | Efeitos descomprimidos na memória e o ambiente em Vorbis. Rode depois de acrescentar um som em `Assets/Audio` |
 | DeepDiver > Arte > Montar animações | `DeepDiver.EditorTools.MontarAnimacoes.Montar` | Cria ou atualiza os clips a partir de `pixel-art/animacoes.json`. O Animator Controller só é criado na primeira vez; depois, edite-o na janela Animator. O estado `Perseguindo` do peixe agressivo entra se ainda faltar |
 | DeepDiver > Inimigos > Ligar animação do peixe agressivo | `DeepDiver.EditorTools.LigarPeixeAgressivo.Ligar` | Liga no `PeixeAgressivo` o Animator do filho `Visual`. Rodar de novo não muda nada |
@@ -137,8 +137,8 @@ O chão e as paredes são Tilemaps em grades separadas:
 
 | Grade | Célula | Tilemaps |
 |---|---|---|
-| `Fase/Grade` | 1 x 0,5 unidade (tile de 16x8 px) | `Chao_Andar_1` a `Chao_Andar_4` (camada `Chao`) e `Enfeites` |
-| `Fase/Paredes` | 0,5 x 1 unidade (tile de 8x16 px) | `Parede_Esquerda` e `Parede_Direita` (camada `Parede`) |
+| `Fase/Grade` | 1 x 0,5 unidade (tile de 32x16 px) | `Chao_Andar_1` a `Chao_Andar_4` (camada `Chao`) e `Enfeites` |
+| `Fase/Paredes` | 0,5 x 1 unidade (tile de 16x32 px) | `Parede_Esquerda` e `Parede_Direita` (camada `Parede`) |
 
 - As alturas ficam na lista **Alturas Dos Andares** do componente `Fase`: 2,5; -1,5; -5,5 e -9,5, do topo ao fundo. Use múltiplos de 0,5. A descida pede a mesma distância entre todos (hoje 4).
 - O chão de cada andar tem o próprio colisor. Os andares 1 a 3 têm o `PlataformaAndar`, que abre o chão só para o corpo que pediu. O do fundo não abre.

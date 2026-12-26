@@ -77,11 +77,13 @@ namespace DeepDiver.EditorTools
 
         private static readonly Folha[] Folhas =
         {
-            new Folha("Cenario/tile-piso", 16),
-            new Folha("Cenario/tile-parede", 8),
-            new Folha("Cenario/base-rocha"),
-            new Folha("Cenario/alga-balanco", 8, SpriteAlignment.BottomCenter),
-            new Folha("Cenario/coral", 0, SpriteAlignment.BottomCenter),
+            new Folha("Cenario/tile-piso", 32, pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Cenario/tile-parede", 16, pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Cenario/base-rocha", pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Cenario/alga-balanco", 16, SpriteAlignment.BottomCenter,
+                pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Cenario/coral", 0, SpriteAlignment.BottomCenter,
+                pixelsPorUnidade: PixelsPorUnidadeDobrado),
             new Folha("Fundo/fundo-recife"),
             new Folha("Fundo/fundo-ruinas"),
             new Folha("Fundo/fundo-caverna"),

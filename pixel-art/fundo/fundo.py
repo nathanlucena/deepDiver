@@ -64,7 +64,7 @@ def fundo_novo(W, H, peixinhos=True, n=0):
     return T
 
 # ---- o que fica na frente: paredes, piso, plantas do piso e personagens, como no jogo
-PISO, PAREDE = abrir(f"{ARTE}/proporcao/tile-piso.png"), abrir(f"{ARTE}/proporcao/tile-parede.png"); ROCHA = abrir(f"{CENARIO}/base-rocha.png")
+PISO, PAREDE = abrir(f"{ARTE}/proporcao/tile-piso.png"), abrir(f"{ARTE}/proporcao/tile-parede.png"); ROCHA = abrir(f"{ARTE}/cenario/antes/base-rocha.png")
 MARINHO, ESCURECE = hx("#101e46"), (0, .12, .26, .40)
 escuro = lambda img, k: misturar(img, MARINHO, ESCURECE[k])
 TOP = os.path.join(ARTE, "protagonista", "animacoes"); INFO = json.load(open(f"{TOP}/animacoes.json", encoding="utf-8"))["mergulhador"]

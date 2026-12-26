@@ -1,0 +1,41 @@
+# tile-parede meio 16x32, luz de cima à esquerda, 32 px por unidade
+paleta:
+. = transparente
+k = #292848 cor
+a = #34345c cor
+b = #4b4f7d cor
+c = #5d6590 cor
+d = #6f7aa3 cor
+grade:
+kdddddcckkkkkkkk
+kddddccbbkccccck
+dddddcbbbkccccck
+ccdcccbbbkccbcck
+cccccbbbakkbaakk
+ccccbbbaaakbaakc
+bbbbbbaaaakkkkkc
+bbbbaaaaakkdddkk
+kbaaaaaakddddccc
+bkaaaaakdddddccb
+bbkkkkkdddddcccb
+bkkdddkdddddccaa
+kkdddcckbbbbaaaa
+kdddccckbbbbaaaa
+ddddaabbkbbaaaak
+bdaaaaabkbaaaakk
+bbaaaaakkkaaakkk
+kkkkkkkcckkkkccc
+ckkddddcckkddccc
+ckdddddccckdcccc
+akddddccbbkcccca
+akccdccbbbkkbbaa
+kkcccccbbbbkbbaa
+kcccccbbaaakkbaa
+kcccbbbaaaaakbbk
+kcbbbaaaaakkkkkk
+ckbbaaaaakkddddc
+cckaaaakkddddddc
+ccbkaakkdddddddc
+aabbkkccddddaaaa
+aakkkkkcddaaaaaa
+akkddddkccaaaaaa

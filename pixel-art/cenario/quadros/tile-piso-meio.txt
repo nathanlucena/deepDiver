@@ -1,0 +1,30 @@
+# tile-piso meio 32x16, luz de cima à esquerda, 32 px por unidade
+paleta:
+. = transparente
+k = #1f1d3d contorno
+a = #292848 cor
+b = #34345c cor
+c = #4b4f7d cor
+d = #5d6590 cor
+e = #b87f4c cor
+f = #cf9c5a cor
+g = #e3b96c cor
+h = #f0d28a cor
+i = #f9e6a6 cor
+grade:
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+iiiiiiiihhhhiiiiiiiiiiihhhhhiiii
+hhiiiihhgggghhhiiiiihhhggggghhhh
+gghhhhggghhgggghhhhhggggggffgggg
+gggggffggggggggggggggggihggggggg
+gffgggggggggffggggghhghhhegggghh
+ggggfffggggggggfffgggggeegffffgg
+fffeeefffgggffffhhegggggffffeeef
+eeekdkeeeffffeeekdkeefffeeeekake
+dddddddakeeeekddddackeeekddddadd
+dddddddaddddddddddaccddddddddadd
+ddddbbbaddddddddbbbacdddddbbbacc
+bbbbbbbkadddddbbbbbaccddbbbbbacc
+bbbbbbk.kbbbbbbbbbkkcddbbbbbbkkc
+kbbbkk...kkbbbbbkk..kkkbbbkkk..k
+.kkk.......kkkkk.......kkk......

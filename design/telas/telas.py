@@ -30,8 +30,7 @@ def fundo(W, H, n=0):
         q = quadro(nome, n + i); por_misturando(T, q if vel > 0 else espelho(q), dx + x, dy + TOPO[k - 1] + y)
     for nome, x in MONTA["raios"]: por_misturando(T, RAIO[nome], dx + x, dy - ACIMA)
     return T
-CEN = os.path.join(os.path.dirname(ARTE), "Assets", "Sprites", "Cenario")       # só leitura
-PISO, PAREDE, ROCHA = abrir_com_alfa(f"{ARTE}/proporcao/tile-piso.png"), abrir_com_alfa(f"{ARTE}/proporcao/tile-parede.png"), abrir_com_alfa(f"{CEN}/base-rocha.png")
+PISO, PAREDE, ROCHA = abrir_com_alfa(f"{ARTE}/proporcao/tile-piso.png"), abrir_com_alfa(f"{ARTE}/proporcao/tile-parede.png"), abrir_com_alfa(f"{ARTE}/cenario/antes/base-rocha.png")
 MARINHO, ESCURECE = hx("#101e46"), (0, .12, .26, .40)
 escuro = lambda img, k: misturar(img, MARINHO, ESCURECE[k])
 def moldura(T, sem_coral_no_4=False):

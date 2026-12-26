@@ -3,7 +3,7 @@
 Paleta e regras tiradas da arte da Sprint 4 (`sprites/`, `ferramentas/` e `saida/`). Na Sprint 6, o protagonista, os peixes, o piso e as paredes são refeitos nas medidas abaixo.
 
 - Escala: 16 px por unidade da Unity, sem suavização.
-- Exceção: o mergulhador e as armas, desde o DIVE-106, e todos os peixes e inimigos, desde o DIVE-107, têm 32 px por unidade (2 px da imagem por px do jogo). O resto continua a 16.
+- Exceção: o mergulhador e as armas, desde o DIVE-106, todos os peixes e inimigos, desde o DIVE-107, e o cenário (piso, parede, rocha da base, coral e alga), desde o DIVE-108, têm 32 px por unidade (2 px da imagem por px do jogo). O resto continua a 16.
 - Tamanho base: ver "Proporção da fase". Ícones 16x16.
 - Contorno: escuro e colorido, de 1 px, `#1b1a33` em personagens, itens e ícones, `#1f1d3d` em tiles e rocha, `#14353d` em plantas. Respingo, bolha e nuvem não têm contorno.
 - Luz: de cima, à esquerda. Sombra puxa para o frio (azul e roxo), luz puxa para o quente.
@@ -86,6 +86,25 @@ B = #c8f0f5 bolha
 Água, três tons por andar: andar 1 `#63bde0` `#3f9fd0` `#3590c6`, andar 2 `#2f80c2` `#2873b5` `#2266a6`, andar 3 `#205599` `#1c4d8f` `#194581`, andar 4 `#173875` `#142f66` `#102654`.
 
 Paredes, chão e enfeites escurecem com a profundidade, puxados para `#101e46`: 0%, 12%, 26% e 40% do andar 1 ao 4. O que o jogador precisa achar (mergulhador, peixes, pérola, baú) não escurece.
+
+## Cenário em alta resolução
+
+Aprovado pelo usuário em 26/12/2026 (DIVE-108). Desenho em `cenario/` (`montar.py`), com as grades em `cenario/quadros/` e a comparação com a arte antiga em `cenario/previa/`. A arte antiga, a 16 px por unidade, fica em `cenario/antes/` e serve às prévias de outras pastas.
+
+- Rocha em pedras arredondadas, de tamanhos variados, com luz de cima à esquerda nas duas paredes: uma face não é o espelho da outra. O contorno `#1f1d3d` fica só na borda da água; a junta entre as pedras é mais clara.
+- Areia com grão fino, linha de cima cheia e quase reta. Detalhe marcante no tile do meio vira padrão repetido: a conchinha fica só na ponta direita, uma por andar.
+- A alga de enfeite são três folhas finas, sem curva fechada nem ventosa, para não se confundir com a alga que puxa. O segundo quadro não é o espelho do primeiro, e o pé não se mexe.
+- O `conferir.py` mede as emendas, o alfa, as pontas vazias e o limite de cores. Rode-o depois de mudar um desenho.
+
+Tons fora da paleta de cima, todos entre dois tons dela:
+
+```text
+#292848 junta entre pedras
+#5d6590 rocha entre sombra e base
+#cf9c5a areia entre sombra e base
+#f0d28a areia entre base e luz
+#cc528a coral entre sombra e base
+```
 
 ## Fundo vivo
 
