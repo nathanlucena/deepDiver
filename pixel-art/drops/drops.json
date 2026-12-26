@@ -1,8 +1,43 @@
 {
+ "pixels_por_unidade": 32,
+ "perola": {
+  "tamanho": [
+   16,
+   16
+  ]
+ },
+ "coracao-drop": {
+  "tamanho": [
+   22,
+   20
+  ]
+ },
+ "bolhas": {
+  "quadro": [
+   16,
+   16
+  ],
+  "desenhos": [
+   0,
+   1,
+   2
+  ]
+ },
+ "falta-de-ar": {
+  "quadro": [
+   12,
+   12
+  ],
+  "desenhos": [
+   0,
+   1,
+   2
+  ]
+ },
  "bolha-grande": {
   "quadro": [
-   20,
-   20
+   40,
+   40
   ],
   "fps": 6,
   "repete": true,
@@ -13,16 +48,10 @@
    3
   ]
  },
- "coracao-drop": {
-  "tamanho": [
-   11,
-   10
-  ]
- },
  "bolha-estouro": {
   "quadro": [
-   32,
-   32
+   64,
+   64
   ],
   "fps": 12,
   "repete": false,
@@ -31,17 +60,6 @@
    1,
    2,
    3
-  ]
- },
- "falta-de-ar": {
-  "quadro": [
-   6,
-   6
-  ],
-  "desenhos": [
-   0,
-   1,
-   2
   ]
  }
 }

@@ -10,8 +10,9 @@ namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Configura a importação da pixel art: 16 pixels por unidade (32 no mergulhador, nas armas, nos
-    /// peixes, nos outros inimigos, no cenário e no fundo da fase, desenhados em escala 2), Point, sem compressão, corta as folhas em quadros e junta as
-    /// peças do fundo, as da praia, as do HUD, as do menu e as das telas em atlas.
+    /// peixes, nos outros inimigos, no cenário, no fundo da fase, nos coletáveis e nas bolhas, desenhados em
+    /// escala 2), Point, sem compressão, corta as folhas em quadros e junta as peças do fundo, as da praia, as do
+    /// HUD, as do menu e as das telas em atlas.
     /// Rode depois de acrescentar uma imagem ou de mudar o número de quadros.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.ImportarArte.Importar
@@ -21,8 +22,9 @@ namespace DeepDiver.EditorTools
         public const string PastaSprites = "Assets/Sprites";
         private const int PixelsPorUnidade = 16;
 
-        // O mergulhador, as armas, os peixes, os outros inimigos, o cenário e o fundo da fase são desenhados com 2
-        // pixels da imagem para cada pixel do jogo: com 32 por unidade, ocupam no mundo o mesmo lugar que ocupariam a 16.
+        // O mergulhador, as armas, os peixes, os outros inimigos, o cenário, o fundo da fase, os coletáveis e as bolhas
+        // são desenhados com 2 pixels da imagem para cada pixel do jogo: com 32 por unidade, ocupam no mundo o mesmo
+        // lugar que ocupariam a 16.
         private const int PixelsPorUnidadeDobrado = PixelsPorUnidade * 2;
 
         // As peças de cada uma destas pastas vão para uma textura só, para a Unity desenhá-las juntas.
@@ -130,12 +132,12 @@ namespace DeepDiver.EditorTools
             new Folha("Telas/icones-das-cartas", 16),
             // 6 itens em linhas, 3 níveis em colunas: o quadro do item i no nível n é i * 3 + n - 1 (DIVE-81).
             new Folha("Telas/itens-da-loja", 16, altura: 16),
-            new Folha("Coletaveis/perola"),
-            new Folha("Coletaveis/bolha-grande-folha", 20),
-            new Folha("Coletaveis/bolha-estouro-folha", 32),
-            new Folha("Coletaveis/coracao-drop"),
-            new Folha("Efeitos/bolhas", 8),
-            new Folha("Efeitos/falta-de-ar-folha", 6),
+            new Folha("Coletaveis/perola", pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Coletaveis/bolha-grande-folha", 40, pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Coletaveis/bolha-estouro-folha", 64, pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Coletaveis/coracao-drop", pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Efeitos/bolhas", 16, pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Efeitos/falta-de-ar-folha", 12, pixelsPorUnidade: PixelsPorUnidadeDobrado),
             new Folha("Hud/combo-nivel-1", borda: 3),
             new Folha("Hud/combo-nivel-2", borda: 3),
             new Folha("Hud/combo-nivel-3-a", borda: 4),

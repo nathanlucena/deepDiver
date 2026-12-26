@@ -33,7 +33,7 @@ namespace DeepDiver.Coletaveis
             CairAte(alturaDoChao);
         }
 
-        // De pixel em pixel da arte, sem girar nem mudar a escala.
+        // De pixel em pixel do jogo (16 por unidade), sem girar nem mudar a escala.
         private void Update()
         {
             float onda = Mathf.Sin(Time.time / config.TempoDoBalanco * 2f * Mathf.PI);

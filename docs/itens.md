@@ -35,7 +35,7 @@ O `DropsDaFase` pode soltar uma segunda pérola, 0,55 unidade para o lado da pri
 | Colisor | Círculo de raio 0,25, em `Trigger` |
 
 - O peixe derrotado às vezes solta um coração, 0,55 unidade para o lado oposto ao da pérola dupla.
-- Ele afunda a 0,5 unidade por segundo e para a 0,4 unidade do chão. O desenho balança 1 pixel da arte para cima e para baixo a cada 1,2 s.
+- Ele afunda a 0,5 unidade por segundo e para a 0,4 unidade do chão. O desenho balança 1 pixel do jogo para cima e para baixo a cada 1,2 s.
 - Pego, cura 1 coração (`Cura Do Coracao`).
 - Com a vida cheia na hora do drop, sai uma pérola no lugar do coração.
 - Se a vida encheu com o coração já na água, pegá-lo vale uma pérola (o `Valor` da `ConfigPerola`).
@@ -62,7 +62,7 @@ A chance da pérola dupla nunca passa de 75% (`Teto Da Dupla`), mesmo com bônus
 | Classe | `BolhaDeOxigenio` (não herda de `Coletavel`) |
 | Quem solta | `SoltadorDeBolhas`, no objeto `GerenciadorDaFase` |
 | Config | `Assets/Settings/ConfigRespiracao.asset` (grupo Bolhas grandes) |
-| Arte | `Assets/Sprites/Coletaveis/bolha-grande-folha.png` (20x20 px por quadro) e `bolha-estouro-folha.png` |
+| Arte | `Assets/Sprites/Coletaveis/bolha-grande-folha.png` (40x40 px por quadro) e `bolha-estouro-folha.png` (64x64), a 32 px por unidade |
 | Colisor | Círculo de raio 0,55, em `Trigger` |
 
 - Nasce sozinha num lugar livre junto ao chão de um andar sorteado e sobe a 0,3 unidade por segundo. O desenho aparece em 0,3 s, mas ela já pode ser pega.
@@ -178,7 +178,7 @@ Crie `Assets/Scripts/Coletaveis/ConfigItemNovo.cs`, um `ScriptableObject` com `[
 
 ### 3. Arte
 
-Desenhe em `pixel-art/drops` (o `drops.py` desenha a bolha e o coração de lá) e leve o PNG para `Assets/Sprites/Coletaveis` pelo `pixel-art/ferramentas/cenario.py`. Acrescente a `Folha` em `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**. Veja [arte-e-audio.md](arte-e-audio.md).
+Desenhe em `pixel-art/drops` (o `drops.py` desenha os itens de lá, a 32 px por unidade) e leve o PNG para `Assets/Sprites/Coletaveis` pelo `pixel-art/ferramentas/cenario.py`. Acrescente a `Folha`, com `pixelsPorUnidade: PixelsPorUnidadeDobrado`, em `Assets/Editor/Arte/ImportarArte.cs` e rode **DeepDiver > Arte > Configurar importação**. Veja [arte-e-audio.md](arte-e-audio.md).
 
 ### 4. Prefab
 

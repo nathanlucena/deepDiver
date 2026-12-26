@@ -1,0 +1,23 @@
+# bolha do nado, 3 de 3, 16x16, luz de cima à esquerda, 32 px por unidade
+paleta:
+. = transparente
+b = #7cc4e0 bolha sombra
+B = #c8f0f5 bolha
+W = #ffffff brilho
+grade:
+.....WWWBBB.....
+...WWWWWBBBBB...
+..WWWW......BB..
+.WWW.........BB.
+.WW..WWW......b.
+WWW.WW........bb
+WW..W.........bb
+WW............bb
+BB............bb
+BB............bb
+BB...........bbb
+.B...........bb.
+.BB.........bbb.
+..BB......bbbb..
+...Bbbbbbbbbb...
+.....bbbbbb.....
