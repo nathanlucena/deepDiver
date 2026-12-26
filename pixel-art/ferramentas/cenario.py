@@ -2,12 +2,12 @@
 
 Uso: python cenario.py [previa.png]
 """
-import glob, json, os, shutil, sys
+import glob, os, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pixels import ler, cores, png, folha, hx, pasta, ARTE as R
 sys.path.append(f"{R}/icones")
 from tela import abrir
-CENARIO, FUNDO, EFEITOS, COLETAVEIS = (pasta("Sprites", n) for n in ("Cenario", "Fundo", "Efeitos", "Coletaveis"))
+CENARIO, EFEITOS, COLETAVEIS = (pasta("Sprites", n) for n in ("Cenario", "Efeitos", "Coletaveis"))
 spr = lambda n: ler(f"{R}/sprites/{n}.txt")
 
 # Piso, parede, rocha da base, coral e alga, a 32 px por unidade: desenhados em cenario/ (montar.py). Aqui eles só são copiados.
@@ -17,15 +17,10 @@ png(f"{COLETAVEIS}/perola.png", cores(*spr("perola")))
 for nome in ("bolha-grande-folha", "bolha-estouro-folha", "coracao-drop"): shutil.copyfile(f"{R}/drops/{nome}.png", f"{COLETAVEIS}/{nome}.png")
 shutil.copyfile(f"{R}/drops/falta-de-ar-folha.png", f"{EFEITOS}/falta-de-ar-folha.png")
 
-# Peças desenhadas em panoramas/ (montar.py), praia/ (praia.py) e navio/ (navio.py). Aqui elas só são copiadas. Do fundo/
-# (fundo.py), o fundo antigo da fase, só vai o que aparece debaixo da água na praia.
+# Peças desenhadas em panoramas/ (montar.py), praia/ (praia.py) e navio/ (montar.py). Aqui elas só são copiadas.
 PRAIA, NAVIO, MAR = pasta("Sprites", "Praia"), pasta("Sprites", "Navio"), pasta("Sprites", "Mar")
-for n in ("planta-recife", "cardume-recife"): shutil.copyfile(f"{R}/fundo/pecas/{n}.png", f"{FUNDO}/{n}.png")
 for nome, destino in (("panoramas", MAR), ("praia", PRAIA), ("navio", NAVIO)):
     for origem in sorted(glob.glob(f"{R}/{nome}/pecas/*.png")): shutil.copyfile(origem, f"{destino}/{os.path.basename(origem)}")
-# Na praia os raios começam na superfície: perdem as linhas de cima, que ficariam no céu.
-for c in json.load(open(f"{R}/praia/pecas/praia.json", encoding="utf-8"))["camadas"]:
-    if "corte" in c: png(f"{PRAIA}/{c['peca']}.png", abrir(f"{R}/fundo/pecas/{c['peca']}.png")[c["corte"]:])
 # Bolhas em 3 tamanhos, numa folha de 8x8.
 B = {".": None, "o": hx("#c8f0f5"), "w": hx("#ffffff"), "d": hx("#7cc4e0")}
 b = [["........"] * 2 + ["...oo...", "..o..o..", "..o..d..", "...dd..."] + ["........"] * 2,

@@ -10,8 +10,9 @@ namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Configura a importação da pixel art: 16 pixels por unidade (32 no mergulhador, nas armas, nos
-    /// peixes, nos outros inimigos, no cenário e no fundo da fase, desenhados em escala 2), Point, sem compressão, corta as folhas em quadros e junta as
-    /// peças do fundo, as da praia, as do HUD, as do menu e as das telas em atlas.
+    /// peixes, nos outros inimigos, no cenário, no fundo da fase, na praia e no navio, desenhados em escala 2), Point,
+    /// sem compressão, corta as folhas em quadros e junta as peças do fundo, as da praia, as do HUD, as do menu e as
+    /// das telas em atlas.
     /// Rode depois de acrescentar uma imagem ou de mudar o número de quadros.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.ImportarArte.Importar
@@ -21,12 +22,13 @@ namespace DeepDiver.EditorTools
         public const string PastaSprites = "Assets/Sprites";
         private const int PixelsPorUnidade = 16;
 
-        // O mergulhador, as armas, os peixes, os outros inimigos, o cenário e o fundo da fase são desenhados com 2
-        // pixels da imagem para cada pixel do jogo: com 32 por unidade, ocupam no mundo o mesmo lugar que ocupariam a 16.
+        // O mergulhador, as armas, os peixes, os outros inimigos, o cenário, o fundo da fase, a praia e o navio são
+        // desenhados com 2 pixels da imagem para cada pixel do jogo: com 32 por unidade, ocupam no mundo o mesmo
+        // lugar que ocupariam a 16.
         private const int PixelsPorUnidadeDobrado = PixelsPorUnidade * 2;
 
         // As peças de cada uma destas pastas vão para uma textura só, para a Unity desenhá-las juntas.
-        private static readonly string[] PastasComAtlas = { "Mar", "Fundo", "Praia", "Hud", "Menu", "Telas" };
+        private static readonly string[] PastasComAtlas = { "Mar", "Praia", "Hud", "Menu", "Telas" };
 
         // As peças das telas que não precisam entrar na lista de folhas: basta o nome começar assim.
         // carta-: cartas do baú (DIVE-77); loja-: loja (DIVE-82); tela-: menu, som e derrota (DIVE-86).
@@ -84,26 +86,25 @@ namespace DeepDiver.EditorTools
                 pixelsPorUnidade: PixelsPorUnidadeDobrado),
             new Folha("Cenario/coral", 0, SpriteAlignment.BottomCenter,
                 pixelsPorUnidade: PixelsPorUnidadeDobrado),
-            // Do fundo antigo, só o que aparece debaixo da água na praia. O da fase é o da pasta Mar.
-            new Folha("Fundo/planta-recife", 16),
-            new Folha("Fundo/cardume-recife", 38),
-            new Folha("Praia/ceu-e-mar"),
-            new Folha("Praia/nuvem-1"),
-            new Folha("Praia/nuvem-2"),
-            new Folha("Praia/nuvem-3"),
-            new Folha("Praia/nuvem-4"),
-            new Folha("Praia/nuvens-do-horizonte"),
-            new Folha("Praia/ilha"),
-            new Folha("Praia/brilhos-do-mar", 180),
-            new Folha("Praia/raio-fino"),
-            new Folha("Praia/raio-largo"),
-            new Folha("Praia/espuma", 92),
-            new Folha("Praia/areia"),
-            new Folha("Praia/coqueiro", 60),
-            new Folha("Navio/navio"),
-            new Folha("Navio/navio-surgindo-folha", 96),
-            new Folha("Navio/bau"),
-            new Folha("Navio/bau-brilho-folha", 26),
+            new Folha("Praia/ceu-e-mar", pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Praia/nuvem-1", pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Praia/nuvem-2", pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Praia/nuvem-3", pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Praia/nuvem-4", pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Praia/nuvens-do-horizonte", pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Praia/ilha", pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Praia/brilhos-do-mar", 360, pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Praia/raio-fino", pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Praia/raio-largo", pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Praia/espuma", 184, pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Praia/areia", pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Praia/capim-do-recife", 32, pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Praia/cardume-da-praia", 84, pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Praia/coqueiro", 120, pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Navio/navio", pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Navio/navio-surgindo-folha", 192, pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Navio/bau", pixelsPorUnidade: PixelsPorUnidadeDobrado),
+            new Folha("Navio/bau-brilho-folha", 52, pixelsPorUnidade: PixelsPorUnidadeDobrado),
             new Folha("Personagens/mergulhador", 120, altura: 88, total: 23,
                 pixelsPorUnidade: PixelsPorUnidadeDobrado),
             new Folha("Personagens/mergulhador-praia", 120, altura: 88, total: 9,

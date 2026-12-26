@@ -1,0 +1,55 @@
+{
+ "navio": {
+  "tamanho": [
+   96,
+   46
+  ],
+  "x_na_fase": 8,
+  "base_no_chao": 0,
+  "ordem": "atrás da personagem, na frente do fundo",
+  "surgir": {
+   "quadro": [
+    96,
+    46
+   ],
+   "quadros": 8,
+   "fps": 3,
+   "repete": false,
+   "ja_escurecido": true
+  }
+ },
+ "bau": {
+  "tamanho": [
+   20,
+   17
+  ],
+  "x_na_fase": 130,
+  "brilho": {
+   "quadro": [
+    26,
+    23
+   ],
+   "canto_do_bau_no_quadro": [
+    3,
+    6
+   ],
+   "fps": 10,
+   "repete": true,
+   "quadros": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  }
+ }
+}

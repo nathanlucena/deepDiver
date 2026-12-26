@@ -136,7 +136,7 @@ def cartao(andar):
 mar1, chao1 = cartao(1); mar4, chao4 = cartao(4)
 PRAIA_RECORTE = [34, 246, 120, 100]
 # O cenário da praia só serve de fundo na prévia. Sem ele, a praia fica com fundo liso.
-CENARIO_DA_PRAIA = f"{ARTE}/praia/praia-cenario.png"
+CENARIO_DA_PRAIA = f"{ARTE}/praia/antes/praia-cenario.png"
 IMAGENS = {"folha": FOLHA, "praia": folha(PE + ENTRA), "faca": faca, "mar1": mar1, "mar4": mar4, "chao1": chao1, "chao4": chao4, "cena1": cena(1), "cena4": cena(4),
            "areia": recorte(abrir(CENARIO_DA_PRAIA), *PRAIA_RECORTE) if os.path.exists(CENARIO_DA_PRAIA) else [[PAL["i"]] * PRAIA_RECORTE[2] for _ in range(PRAIA_RECORTE[3])]}
 molde = open(f"{AQUI}/previa-molde.html", encoding="utf-8").read()

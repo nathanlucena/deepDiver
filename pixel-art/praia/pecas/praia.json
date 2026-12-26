@@ -92,11 +92,10 @@
    "largura": 180
   },
   {
-   "peca": "planta-recife",
-   "do_fundo": true,
+   "peca": "capim-do-recife",
    "xy": [
-    148,
-    354
+    146,
+    371
    ],
    "fps": 3,
    "quadros": [
@@ -108,11 +107,10 @@
    "largura": 16
   },
   {
-   "peca": "planta-recife",
-   "do_fundo": true,
+   "peca": "capim-do-recife",
    "xy": [
-    129,
-    338
+    164,
+    332
    ],
    "fps": 3,
    "quadros": [
@@ -124,11 +122,10 @@
    "largura": 16
   },
   {
-   "peca": "cardume-recife",
-   "do_fundo": true,
+   "peca": "cardume-da-praia",
    "xy": [
-    138,
-    323
+    104,
+    325
    ],
    "fps": 5,
    "quadros": [
@@ -137,29 +134,25 @@
     2,
     3
    ],
-   "largura": 38,
-   "px_por_segundo": -6,
+   "largura": 42,
+   "px_por_segundo": 6,
    "desde": 60,
    "volta": 120,
-   "vira": true
+   "vira": false
   },
   {
    "peca": "raio-fino",
-   "do_fundo": true,
    "xy": [
-    124,
+    106,
     318
-   ],
-   "corte": 80
+   ]
   },
   {
    "peca": "raio-largo",
-   "do_fundo": true,
    "xy": [
-    140,
+    130,
     318
-   ],
-   "corte": 80
+   ]
   },
   {
    "peca": "espuma",

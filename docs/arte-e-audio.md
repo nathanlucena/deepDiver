@@ -5,8 +5,8 @@ De onde vem a arte e o som do jogo, como gerar de novo e como levar para a Unity
 ## Unidade e medidas
 
 - 16 pixels da arte por unidade da Unity. As medidas desta página são nessa escala, que chamamos de pixels do jogo.
-- Exceção: o mergulhador, as armas, todos os peixes e inimigos (com os raios da enguia e o rosto do tubarão) e o cenário (piso, parede, rocha da base, coral e alga) têm 2 pixels da imagem para cada pixel do jogo e são importados com Pixels Per Unit 32. Ocupam no mundo o mesmo lugar que ocupariam a 16. As poses do mergulhador são montadas a 6 (96 por unidade) e reduzidas no fim pelo `empacotar.py`: a 96 o mergulhador destoava do resto. O resto da arte continua a 16; levar tudo para 32 foi pausado (Melhorias futuras, DIVE-109 a 111).
-- Sprites com Pixels Per Unit 16 (32 no mergulhador, nas armas, nos peixes e inimigos e no cenário), Filter Mode Point, sem compressão, sem mipmap e malha Full Rect. Quem aplica é o **DeepDiver > Arte > Configurar importação**.
+- Exceção: o mergulhador, as armas, todos os peixes e inimigos (com os raios da enguia e o rosto do tubarão), o cenário (piso, parede, rocha da base, coral e alga), o fundo da fase, a praia do menu e o navio com o baú têm 2 pixels da imagem para cada pixel do jogo e são importados com Pixels Per Unit 32. Ocupam no mundo o mesmo lugar que ocupariam a 16. As poses do mergulhador são montadas a 6 (96 por unidade) e reduzidas no fim pelo `empacotar.py`: a 96 o mergulhador destoava do resto. O resto da arte continua a 16; a pérola e as bolhas são o DIVE-109.
+- Sprites com Pixels Per Unit 16 (32 no mergulhador, nas armas, nos peixes e inimigos, no cenário, no fundo da fase, na praia e no navio), Filter Mode Point, sem compressão, sem mipmap e malha Full Rect. Quem aplica é o **DeepDiver > Arte > Configurar importação**.
 - A área da fase tem 176x320 pixels da arte (11 x 20 unidades). Os 40 pixels de cima são a faixa do HUD.
 - O andar 1 tem 80 pixels livres (5 unidades). Os andares 2 a 4 têm 56 (3,5 unidades). Cada piso tem 8 pixels. De um chão ao outro são 64 pixels (4 unidades).
 - Cada parede ocupa 6 pixels dentro da área. A água entre as paredes tem 164 pixels (10,25 unidades).
@@ -29,6 +29,9 @@ De onde vem a arte e o som do jogo, como gerar de novo e como levar para a Unity
 | Parede | 16x32 px da imagem (0,5 x 1 unidade), 3 quadros: meio, água à esquerda e água à direita |
 | Rocha da base | 32x160 px da imagem (1 x 5 unidades), repete na horizontal |
 | Coral e alga | 28x26 e 16x40 px da imagem, com a base no meio de baixo. A alga tem 2 quadros |
+| Praia | 360x800 px da imagem (180x400 px do jogo, 11,25 x 25 unidades), em camadas |
+| Navio | 192x92 px da imagem (6 x 2,875 unidades), 8 quadros surgindo |
+| Baú | 40x34 px da imagem (1,25 x 1,0625 unidade), dentro de um quadro de brilho de 52x46, com 8 quadros |
 | Bolha grande de oxigênio | 20x20 px |
 | Ícones do HUD | 16x16 px |
 
@@ -64,9 +67,9 @@ No Windows, se o `python` abrir a Microsoft Store, use o caminho completo do int
 | `montar.py` de `passivo/`, `agressivo/`, `espada/`, `alga-que-puxa/`, `baiacu/`, `enguia/` e `tubarao/`, em `pixel-art/peixes/` | Folhas dos peixes e inimigos, a 32 px por unidade. O motor de desenho comum fica em `pixel-art/peixes/comum/` | A própria pasta |
 | `pixel-art/peixes/montar_peixes.py` | Folhas antigas do passivo, do agressivo e do espada, a 16 px por unidade, que o jogo não usa mais e que servem a outras prévias. As antigas dos outros ficam em `pixel-art/alga`, `baiacu`, `enguia` e `tubarao` | A própria pasta |
 | `pixel-art/panoramas/montar.py` | Os 16 fundos da fase, em 4 panoramas de 4 andares, as peças que se mexem e o `pecas/panoramas.json`, lido pelo **Montar fundo**. O `conferir.py` mede emendas e contraste, e o `previa.py` monta as pranchas | `pixel-art/panoramas/pecas` |
-| `pixel-art/fundo/fundo.py` | Fundo antigo da fase, a 16 px por unidade. O jogo só usa dele o recife que aparece debaixo da água na praia; o resto serve às prévias da praia, do menu, das telas e da loja | `pixel-art/fundo/pecas` |
+| `pixel-art/fundo/fundo.py` | Fundo antigo da fase, a 16 px por unidade. O jogo não usa mais nada dele: serve às prévias do menu, das telas e da loja | `pixel-art/fundo/pecas` |
 | `pixel-art/praia/praia.py` | Camadas da praia e o `pecas/praia.json`, lido pelo **Montar praia** | `pixel-art/praia/pecas` |
-| `pixel-art/navio/navio.py` | Navio, baú e o `pecas/navio.json`, lido pelo **Montar navio e baú** | `pixel-art/navio/pecas` |
+| `pixel-art/navio/montar.py` | Navio, baú e o `pecas/navio.json`, lido pelo **Montar navio e baú** | `pixel-art/navio/pecas` |
 | `pixel-art/drops/drops.py` | Bolha grande, estouro da bolha, coração de drop e bolhinhas da falta de ar | A própria pasta |
 | `pixel-art/cartas/cartas.py` | Ícones das seis cartas do baú e a bolha do escudo | A própria pasta |
 | `pixel-art/loja/loja.py` | Os 18 ícones da loja, 16x16: 6 itens em linhas (roupa, respirador, máscara, lanterna, arpão, pés de pato) e 3 níveis em colunas, com a prancha de conferência. O `personagens.py` copia a folha para `Assets/Sprites/Telas/itens-da-loja.png`; o quadro do item i no nível n é i × 3 + n − 1 | A própria pasta |
@@ -98,7 +101,7 @@ O `hud.py` usa como fundo duas capturas do jogo que não vão para o git, em `pi
 | Peixe ou inimigo | `montar.py` da pasta dele em `pixel-art/peixes`, depois `personagens.py` | Configurar importação e Montar animações |
 | Fundo da fase | `pixel-art/panoramas/montar.py`, depois `cenario.py` | Configurar importação, Montar fundo e Ligar profundidade e descida |
 | Praia | `praia.py`, depois `cenario.py` | Configurar importação e Montar praia |
-| Navio ou baú | `navio.py`, depois `cenario.py` | Configurar importação e Montar navio e baú |
+| Navio ou baú | `montar.py` de `navio/`, depois `cenario.py` | Configurar importação e Montar navio e baú |
 | Bolha, coração ou bolhinhas de falta de ar | `drops.py`, depois `cenario.py` | Configurar importação |
 | HUD | `hud.py` ou `oxigenio.py`, depois `design/hud/para_unity.py` | Configurar importação e, se uma medida mudou, ajuste `MontarHud.cs` e rode Montar HUD |
 | Menu | `pecas.py` e `menu.py`, depois `design/menu/para_unity.py` | Configurar importação e Montar menu |
@@ -107,7 +110,7 @@ O `hud.py` usa como fundo duas capturas do jogo que não vão para o git, em `pi
 
 ## Importar na Unity
 
-- **DeepDiver > Arte > Configurar importação** (`ImportarArte.Importar`) aplica os ajustes de importação, corta as folhas em quadros e monta os atlas `Mar` (fundo da fase), `Fundo`, `Praia`, `Hud`, `Menu` e `Telas` (`*.spriteatlasv2`).
+- **DeepDiver > Arte > Configurar importação** (`ImportarArte.Importar`) aplica os ajustes de importação, corta as folhas em quadros e monta os atlas `Mar` (fundo da fase), `Praia`, `Hud`, `Menu` e `Telas` (`*.spriteatlasv2`).
 - Imagem nova, ou folha com outro número de quadros: acrescente uma `Folha` na lista de `Assets/Editor/Arte/ImportarArte.cs`. O segundo número é a largura de cada quadro; com 0, a imagem é um sprite só. `borda` é a do 9-slice. Folha em várias linhas leva `altura` (do quadro) e `total` (quantos quadros), numerados da esquerda para a direita e de cima para baixo. `pixelsPorUnidade` muda o PPU da folha. Imagens maiores que 2048 px sobem o limite da textura sozinhas.
 - **DeepDiver > Arte > Montar animações** (`MontarAnimacoes.Montar`) lê o `pixel-art/animacoes.json` (quadros, velocidade e posição da arma, em pixels do jogo e com decimais) e atualiza os clips em `Assets/Animacoes`. O Animator Controller só é criado na primeira vez; num peixe com a animação `perseguindo`, o estado `Perseguindo` entra se ainda faltar.
 - A Unity reimporta sozinha os arquivos alterados ao voltar para o Editor. O menu é para os ajustes de importação e para imagens novas.

@@ -39,8 +39,8 @@ def menu(op="A", efeitos=None, ambiente=None, apertado=False, arrasta=None, titu
         K = PECA["punho-arrastado" if puxa else "punho-normal"]; por(T, K, meio - len(K[0]) // 2, y + h // 2 - len(K) // 2)
     return T
 
-# ---- cena da praia, das peças aprovadas no DIVE-44 (só leitura). A mesma conta de pixel-art/praia/praia.py
-PR = f"{ARTE}/praia/pecas"; CENA = json.load(open(f"{PR}/praia.json", encoding="utf-8"))
+# ---- cena da praia, das peças aprovadas no DIVE-44, a 16 px por unidade (só leitura)
+PR = f"{ARTE}/praia/antes"; CENA = json.load(open(f"{PR}/praia.json", encoding="utf-8"))
 IMG = {c["peca"]: abrir_com_alfa(f"{ARTE}/fundo/pecas/{c['peca']}.png" if c.get("do_fundo") else f"{PR}/{c['peca']}.png") for c in CENA["camadas"]}
 TOP = f"{ARTE}/protagonista/animacoes"; ENTRA = json.load(open(f"{TOP}/entrada.json", encoding="utf-8")); IMG["topete"] = abrir_com_alfa(f"{TOP}/topete-praia-folha.png")
 def cena(t=0, entrada=None, nuvens_claras=False):

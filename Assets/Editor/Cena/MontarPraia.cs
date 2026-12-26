@@ -100,8 +100,7 @@ namespace DeepDiver.EditorTools
 
         private static void MontarCamada(Transform cenario, DadosDaPraia dados, DadosDaPraia.Camada camada, int ordem)
         {
-            // A peça do fundo com corte tem uma cópia já cortada na pasta da praia (cenario.py).
-            string caminho = (camada.do_fundo && camada.corte == 0 ? "Fundo/" : "Praia/") + camada.peca;
+            string caminho = $"Praia/{camada.peca}";
             bool animada = camada.fps > 0f;
             Sprite[] quadros = animada
                 ? Array.ConvertAll(camada.quadros, numero => ImportarArte.Quadro(caminho, numero))

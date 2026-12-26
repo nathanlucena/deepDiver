@@ -72,7 +72,7 @@ TextureImporter:
   spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 16
+  spritePixelsToUnits: 32
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -141,8 +141,8 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 26
-        height: 23
+        width: 52
+        height: 46
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -161,10 +161,10 @@ TextureImporter:
       name: bau-brilho-folha_1
       rect:
         serializedVersion: 2
-        x: 26
+        x: 52
         y: 0
-        width: 26
-        height: 23
+        width: 52
+        height: 46
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -183,10 +183,10 @@ TextureImporter:
       name: bau-brilho-folha_2
       rect:
         serializedVersion: 2
-        x: 52
+        x: 104
         y: 0
-        width: 26
-        height: 23
+        width: 52
+        height: 46
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -205,10 +205,10 @@ TextureImporter:
       name: bau-brilho-folha_3
       rect:
         serializedVersion: 2
-        x: 78
+        x: 156
         y: 0
-        width: 26
-        height: 23
+        width: 52
+        height: 46
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -227,10 +227,10 @@ TextureImporter:
       name: bau-brilho-folha_4
       rect:
         serializedVersion: 2
-        x: 104
+        x: 208
         y: 0
-        width: 26
-        height: 23
+        width: 52
+        height: 46
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -249,10 +249,10 @@ TextureImporter:
       name: bau-brilho-folha_5
       rect:
         serializedVersion: 2
-        x: 130
+        x: 260
         y: 0
-        width: 26
-        height: 23
+        width: 52
+        height: 46
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -271,10 +271,10 @@ TextureImporter:
       name: bau-brilho-folha_6
       rect:
         serializedVersion: 2
-        x: 156
+        x: 312
         y: 0
-        width: 26
-        height: 23
+        width: 52
+        height: 46
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -293,10 +293,10 @@ TextureImporter:
       name: bau-brilho-folha_7
       rect:
         serializedVersion: 2
-        x: 182
+        x: 364
         y: 0
-        width: 26
-        height: 23
+        width: 52
+        height: 46
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
