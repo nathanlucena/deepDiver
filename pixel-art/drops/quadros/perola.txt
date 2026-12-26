@@ -1,0 +1,26 @@
+# pérola, 16x16, luz de cima à esquerda, 32 px por unidade
+paleta:
+. = transparente
+k = #1b1a33 contorno
+W = #ffffff brilho
+v = #b9a9d6 pérola sombra
+V = #f3e6f0 pérola
+9 = #ffe1dc concha
+n = #d6c8e3 pérola entre sombra e base
+grade:
+.....kkkkkk.....
+...kkVVVVVVkk...
+..kVVVVVVVVVVk..
+.kVVWWWVVVVVVnk.
+.kVWWWWVVVVVVnk.
+kVVWWWWVVVVV9nnk
+kVVWWWVVVVVV9vnk
+kVVVVVVVVVVV9vnk
+kVVVVVVVVVV99vnk
+kVVVVVVVVVV9vvnk
+kVVVVVVVVV99vvnk
+.kVVVVVVV99vvnk.
+.k9VVVV999vvvnk.
+..k999999vvvnk..
+...kknnvvnnkk...
+.....kkkkkk.....

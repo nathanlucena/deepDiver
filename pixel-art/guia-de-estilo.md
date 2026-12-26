@@ -3,7 +3,7 @@
 Paleta e regras tiradas da arte da Sprint 4 (`sprites/`, `ferramentas/` e `saida/`). Na Sprint 6, o protagonista, os peixes, o piso e as paredes são refeitos nas medidas abaixo.
 
 - Escala: 16 px por unidade da Unity, sem suavização.
-- Exceção: o mergulhador e as armas, desde o DIVE-106, todos os peixes e inimigos, desde o DIVE-107, o cenário (piso, parede, rocha da base, coral e alga), desde o DIVE-108, e o fundo da fase, desde o DIVE-110, têm 32 px por unidade (2 px da imagem por px do jogo). O resto continua a 16.
+- Exceção: o mergulhador e as armas, desde o DIVE-106, todos os peixes e inimigos, desde o DIVE-107, o cenário (piso, parede, rocha da base, coral e alga), desde o DIVE-108, o fundo da fase, desde o DIVE-110, e os coletáveis e as bolhas, desde o DIVE-109, têm 32 px por unidade (2 px da imagem por px do jogo). O resto continua a 16.
 - Tamanho base: ver "Proporção da fase". Ícones 16x16.
 - Contorno: escuro e colorido, de 1 px, `#1b1a33` em personagens, itens e ícones, `#1f1d3d` em tiles e rocha, `#14353d` em plantas. Respingo, bolha e nuvem não têm contorno.
 - Luz: de cima, à esquerda. Sombra puxa para o frio (azul e roxo), luz puxa para o quente.
@@ -191,14 +191,26 @@ andar 4, abismo
   cardume-abismo: #2c5490 peixinho, #223f75 peixinho sombra, #3f9aa0 luz do peixinho
 ```
 
-## Bolha grande e coração de drop
+## Coletáveis e bolhas
 
-Aprovados pelo usuário em 21/12/2026 (DIVE-69). Desenho e medidas em `drops/drops.py`, e quadros e ritmo em `drops/drops.json`. Só cores da paleta, sem escurecer com o andar.
+Aprovados pelo usuário em 26/12/2026 (DIVE-109). Pérola, coração, bolha grande, estouro, bolhas do nado e falta de ar, a 32 px por unidade. As medidas abaixo são em px da imagem. Desenho em `drops/drops.py`, grades em `drops/quadros/`, quadros e ritmo em `drops/drops.json`, e a comparação com a arte antiga em `drops/previa/`. A arte de 16, que ocupa o mesmo lugar no mundo, fica em `drops/antes/`. Não escurecem com o andar: quem escurece a pérola, o coração e a bolha grande é o véu (DIVE-80). As bolhas do nado, as do aviso de peixe e as da falta de ar ficam por cima dele.
 
-- Bolha grande: 20x20 px, 5 cores, 4 quadros a 6 por segundo, em laço. É a família das bolhas do mergulhador, que têm no máximo 8 px, e por isso não tem contorno escuro. O anel duplo, `#ffffff` por fora e `#c8f0f5` por dentro, mais escuro embaixo à direita, é o que a separa da água nos quatro andares. O vidro é `#3fa9c9` com `#7cc4e0`, e a luz de baixo é `#a5ecec`.
-- Coração de drop: 11x10 px, 5 cores, um quadro só. O balanço é feito por código. Por dentro é um coração de 9x8, quase do tamanho da pérola (8x8), nas cores do ícone de vida: contorno `#1b1a33`, `#7d1f4a`, `#d9304a`, `#ff7a5c` e brilho `#e8f4f2`.
-- Borda clara: 1 px de `#e8f4f2` em volta do contorno. Separa o coração do peixe agressivo, que tem o mesmo vermelho e não tem essa borda, e mantém a silhueta na água escura, onde o contorno some. Vale só para o coração: a pérola e os outros itens ficam como estão.
-- Estouro da bolha e falta de ar (DIVE-89, aprovados em 21/12/2026): `bolha-estouro`, 4 quadros de 32x32 px a 12 por segundo, toca uma vez, com o centro da bolha grande; `falta-de-ar`, 3 bolhinhas cheias de 5, 4 e 2 px em células de 6x6, para não parecerem os anéis vazios da braçada e do aviso de peixe.
+- Pérola: 16x16, 6 cores, corpo cheio com contorno `#1b1a33` de 1 px. A sombra lilás não encosta no contorno: sobra um reflexo na beirada, e a passagem é quente (`#ffe1dc`), como nácar. O contorno e o corpo cheio a separam da areia e das bolhas.
+- Coração: 22x20, 6 cores, um quadro só. O balanço é feito por código. É a família do coração do HUD, com brilho `#e8f4f2`.
+- Borda clara: 2 px de `#e8f4f2` em volta do contorno do coração. Separa o coração do peixe agressivo e do coral, que não têm essa borda, e mantém a silhueta na água escura, onde o contorno some. Vale só para o coração.
+- Bolha grande: 40x40, 5 cores, 4 quadros a 6 por segundo, em laço, sem contorno escuro. O que a separa da água é o anel fechado de `#ffffff`. O vidro é `#3fa9c9` e clareia embaixo à direita (`#7cc4e0`, `#a5ecec`, `#c8f0f5`), com três bolhinhas de ar dentro.
+- A bolha grande não pode parecer a água-viva do fundo: o brilho é uma janela curta, nunca um arco longo, e não há violeta nela.
+- Estouro: 64x64, 4 quadros a 12 por segundo, uma vez, com o centro da bolha grande. O anel se parte em oito e as bolhinhas de dentro sobem livres.
+- Bolhas do nado e do aviso de peixe: anéis vazios de 8, 12 e 16 px, em células de 16x16, mais grossos na diagonal da luz.
+- Falta de ar: bolinhas cheias de 10, 8 e 4 px, em células de 12x12, para não parecerem os anéis vazios.
+- O `conferir.py`, que o `drops.py` chama, mede a silhueta e o centro contra a arte de 16, as cores, o laço e o contraste com os 16 fundos, sem véu e com véu de 80%.
+
+Tons fora da paleta de cima, cada um entre dois tons dela:
+
+```text
+#ab284a coração entre sombra e base
+#d6c8e3 pérola entre sombra e base
+```
 
 ## Praia da abertura
 

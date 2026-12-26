@@ -19,7 +19,7 @@ def lab(c):
 lum = lambda c: .2126 * LIN[c[0]] + .7152 * LIN[c[1]] + .0722 * LIN[c[2]]
 de = lambda a, b: sum((p - q) ** 2 for p, q in zip(lab(a), lab(b))) ** .5
 CONTORNO = hx("#1b1a33")
-BOLHA = recorte(abrir(f"{os.path.dirname(CENARIO)}/Efeitos/bolhas.png"), 16, 0, 8, 8)
+BOLHA = recorte(abrir(f"{ARTE}/drops/antes/bolhas.png"), 16, 0, 8, 8)      # a de 16 px por unidade, como o fundo desta pasta
 SPR = {"Topete parada": topete("parado", 0), "Topete nadando": topete("nadando", 1), "passivo": peixe(P, 0), "agressivo": peixe(A, 0), "perola": PEROLA, "bolha": BOLHA}
 def medir(T, k, q):
     ox, oy = (len(T[0]) - 176) // 2, (len(T) - 320) // 2
