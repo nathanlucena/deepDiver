@@ -63,7 +63,8 @@ No Windows, se o `python` abrir a Microsoft Store, use o caminho completo do int
 | `pixel-art/protagonista/animacoes/montar_folhas.py` | Mergulhador antigo (Topete). Não é mais usado pelo jogo | A própria pasta |
 | `montar.py` de `passivo/`, `agressivo/`, `espada/`, `alga-que-puxa/`, `baiacu/`, `enguia/` e `tubarao/`, em `pixel-art/peixes/` | Folhas dos peixes e inimigos, a 32 px por unidade. O motor de desenho comum fica em `pixel-art/peixes/comum/` | A própria pasta |
 | `pixel-art/peixes/montar_peixes.py` | Folhas antigas do passivo, do agressivo e do espada, a 16 px por unidade, que o jogo não usa mais e que servem a outras prévias. As antigas dos outros ficam em `pixel-art/alga`, `baiacu`, `enguia` e `tubarao` | A própria pasta |
-| `pixel-art/fundo/fundo.py` | Peças do fundo vivo e o `pecas/fundo.json`, lido pelo **Montar fundo**. O `contraste.py` mede se os personagens se destacam do fundo | `pixel-art/fundo/pecas` |
+| `pixel-art/panoramas/montar.py` | Os 16 fundos da fase, em 4 panoramas de 4 andares, as peças que se mexem e o `pecas/panoramas.json`, lido pelo **Montar fundo**. O `conferir.py` mede emendas e contraste, e o `previa.py` monta as pranchas | `pixel-art/panoramas/pecas` |
+| `pixel-art/fundo/fundo.py` | Fundo antigo da fase, a 16 px por unidade. O jogo só usa dele o recife que aparece debaixo da água na praia; o resto serve às prévias da praia, do menu, das telas e da loja | `pixel-art/fundo/pecas` |
 | `pixel-art/praia/praia.py` | Camadas da praia e o `pecas/praia.json`, lido pelo **Montar praia** | `pixel-art/praia/pecas` |
 | `pixel-art/navio/navio.py` | Navio, baú e o `pecas/navio.json`, lido pelo **Montar navio e baú** | `pixel-art/navio/pecas` |
 | `pixel-art/drops/drops.py` | Bolha grande, estouro da bolha, coração de drop e bolhinhas da falta de ar | A própria pasta |
@@ -95,7 +96,7 @@ O `hud.py` usa como fundo duas capturas do jogo que não vão para o git, em `pi
 | Armas na mão | `pixel-art/armas/desenho.py`, depois `personagens.py` | Configurar importação e Ligar armas na mão |
 | Mergulhador | `gerar.py` e `empacotar.py` em `pixel-art/mergulhador/base`, depois `personagens.py` | Configurar importação, Montar animações e, se a entrada na água mudou, Montar praia |
 | Peixe ou inimigo | `montar.py` da pasta dele em `pixel-art/peixes`, depois `personagens.py` | Configurar importação e Montar animações |
-| Fundo | `fundo.py`, depois `cenario.py` | Configurar importação e Montar fundo |
+| Fundo da fase | `pixel-art/panoramas/montar.py`, depois `cenario.py` | Configurar importação, Montar fundo e Ligar profundidade e descida |
 | Praia | `praia.py`, depois `cenario.py` | Configurar importação e Montar praia |
 | Navio ou baú | `navio.py`, depois `cenario.py` | Configurar importação e Montar navio e baú |
 | Bolha, coração ou bolhinhas de falta de ar | `drops.py`, depois `cenario.py` | Configurar importação |
@@ -106,7 +107,7 @@ O `hud.py` usa como fundo duas capturas do jogo que não vão para o git, em `pi
 
 ## Importar na Unity
 
-- **DeepDiver > Arte > Configurar importação** (`ImportarArte.Importar`) aplica os ajustes de importação, corta as folhas em quadros e monta os atlas `Fundo`, `Praia`, `Hud`, `Menu` e `Telas` (`*.spriteatlasv2`).
+- **DeepDiver > Arte > Configurar importação** (`ImportarArte.Importar`) aplica os ajustes de importação, corta as folhas em quadros e monta os atlas `Mar` (fundo da fase), `Fundo`, `Praia`, `Hud`, `Menu` e `Telas` (`*.spriteatlasv2`).
 - Imagem nova, ou folha com outro número de quadros: acrescente uma `Folha` na lista de `Assets/Editor/Arte/ImportarArte.cs`. O segundo número é a largura de cada quadro; com 0, a imagem é um sprite só. `borda` é a do 9-slice. Folha em várias linhas leva `altura` (do quadro) e `total` (quantos quadros), numerados da esquerda para a direita e de cima para baixo. `pixelsPorUnidade` muda o PPU da folha. Imagens maiores que 2048 px sobem o limite da textura sozinhas.
 - **DeepDiver > Arte > Montar animações** (`MontarAnimacoes.Montar`) lê o `pixel-art/animacoes.json` (quadros, velocidade e posição da arma, em pixels do jogo e com decimais) e atualiza os clips em `Assets/Animacoes`. O Animator Controller só é criado na primeira vez; num peixe com a animação `perseguindo`, o estado `Perseguindo` entra se ainda faltar.
 - A Unity reimporta sozinha os arquivos alterados ao voltar para o Editor. O menu é para os ajustes de importação e para imagens novas.

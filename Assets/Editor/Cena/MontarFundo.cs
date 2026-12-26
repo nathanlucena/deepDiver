@@ -1,3 +1,4 @@
+using System.IO;
 using DeepDiver.Cenario;
 using DeepDiver.Tela;
 using UnityEditor;
@@ -8,9 +9,10 @@ using UnityEngine.SceneManagement;
 namespace DeepDiver.EditorTools
 {
     /// <summary>
-    /// Monta o fundo vivo (DIVE-56): o cenário de cada andar, as plantas, os cardumes, os raios de luz e
-    /// a rocha embaixo da fase. As alturas vêm do componente Fase, e o lugar de cada peça, do fundo.json.
-    /// Apaga e refaz o objeto Fase/Fundo.
+    /// Monta o fundo vivo (DIVE-56 e DIVE-110): um prefab por andar, com a fatia do panorama, as plantas, os bichos e,
+    /// no andar 1, a água de cima e os raios de luz. A cada 4 andares as fatias formam um desenho só. Os 4 primeiros
+    /// prefabs vão para a cena; os outros entram na descida (DescidaDosAndares). O lugar de cada peça vem do
+    /// panoramas.json. Apaga e refaz o objeto Fase/Fundo: rode depois o Ligar profundidade e descida.
     /// Rodar pelo menu ou em batchmode:
     /// -executeMethod DeepDiver.EditorTools.MontarFundo.MontarNaFaseTeste
     /// </summary>
@@ -18,15 +20,16 @@ namespace DeepDiver.EditorTools
     {
         private const string Nome = "Fundo";
         public const string CaminhoQuadrado = "Assets/Sprites/Quadrado.png";
-        private const string Pasta = "Fundo";
-        private const float PixelsPorUnidade = 16f;
-        private const float LarguraDoCenario = 240f;
+        private const string Pasta = "Mar";
+        private const string PastaDosPrefabs = "Assets/Prefabs/Fundo";
 
-        // Cenário de cada andar, do topo para o fundo. Um quinto andar repetiria o último.
-        private static readonly string[] Cenarios = { "fundo-recife", "fundo-ruinas", "fundo-caverna", "fundo-abismo" };
+        // A arte do fundo tem 32 pixels por unidade. A velocidade dos cardumes é em pixels do jogo, de 16.
+        private const float PixelsPorUnidade = 32f;
+        private const float PixelsDoJogoPorUnidade = 16f;
+        private const float LarguraDoCenario = 480f;
 
-        // As raízes da caverna pendem do teto: a altura delas no fundo.json é a do topo, e não a da base.
-        private const string PecaDoTeto = "planta-caverna";
+        /// <summary>Andares com fundo próprio. Depois do último, a descida recomeça do segundo panorama.</summary>
+        public const int Andares = 16;
 
         // Atrás de tudo, uma camada por ordem. As paredes escondem os cardumes na hora de dar a volta.
         private const int OrdemDoCenario = -20;
@@ -34,25 +37,16 @@ namespace DeepDiver.EditorTools
         private const int OrdemDosCardumes = -18;
         private const int OrdemDosRaios = -17;
 
-        // Na frente das paredes, que descem até o fim da fase, e atrás do piso.
-        private const int OrdemDaBase = MontarAndares.OrdemDasParedes + 1;
+        // Na frente das paredes, do piso, das algas e dos corais: na descida, os do andar novo sobem por trás dela.
+        // Atrás dos peixes, que começam na ordem 5.
+        private const int OrdemDaBase = 3;
 
-        // Quanto o cardume passa da face da parede antes de trocar de lado, em pixels da arte.
+        // Quanto o cardume passa da face da parede antes de trocar de lado, em pixels do jogo.
         private const float FolgaAtrasDaParede = 12f;
 
-        // A água alta (a do alto) de cada cenário, na ordem dos Cenarios, e a mais escura do andar 4, que é a
-        // cor da câmera (CORES, em pixel-art/fundo/cenas.py). A do andar 1 continua acima da fase em telas altas.
-        public static readonly Color[] AguaDosCenarios =
-        {
-            new Color32(0x63, 0xBD, 0xE0, 255),
-            new Color32(0x2F, 0x80, 0xC2, 255),
-            new Color32(0x20, 0x55, 0x99, 255),
-            new Color32(0x17, 0x38, 0x75, 255)
-        };
+        // A água acima do andar 1 é a do alto da primeira fatia. O tom mais escuro é a cor da câmera.
+        private static readonly Color AguaDeCima = new Color32(0x63, 0xBD, 0xE0, 255);
         private static readonly Color TomDoFundo = new Color32(0x10, 0x26, 0x54, 255);
-
-        // Atrás dos cenários: o tom do topo só aparece onde nenhum cenário cobre.
-        private const int OrdemDoTopo = OrdemDoCenario - 1;
 
         [MenuItem("DeepDiver/Cena/Montar fundo")]
         public static void MontarNaFaseTeste()
@@ -78,31 +72,15 @@ namespace DeepDiver.EditorTools
             fundo.SetParent(raiz.transform, false);
 
             var fase = raiz.GetComponent<Fase>();
-            var dados = new DadosDoFundo();
             float origem = raiz.transform.position.y;
             float meiaAltura = configuracao.AlturaEmUnidades * 0.5f;
             float largura = configuracao.LarguraEmUnidades + 2f * MontarAndares.SobraDosLados;
 
-            // O tom do topo cobre a faixa do HUD e a sobra acima da fase, e desce, atrás do cenário, até o chão do
-            // andar 1: na descida infinita ele fica preso à tela e cobre o espaço que o andar 1 tem a mais que os
-            // outros, onde o cenário de 4 unidades que sobe para o topo não chega.
-            float topoDaAgua = configuracao.TopoDaAgua - origem;
-            float topoDoFundo = meiaAltura + MontarAndares.SobraVertical;
-            float baseDoTopo = fase.AlturaDoAndar(1) - origem;
-            SpriteRenderer acima = Criar(fundo, "Acima", AssetDatabase.LoadAssetAtPath<Sprite>(CaminhoQuadrado),
-                new Vector2(0f, (baseDoTopo + topoDoFundo) * 0.5f), OrdemDoTopo);
-            acima.transform.localScale = new Vector3(largura, topoDoFundo - baseDoTopo, 1f);
-            acima.color = AguaDosCenarios[0];
-
-            float[] topos = MontarCenarios(fundo, fase, origem, topoDaAgua);
-            MontarEnfeites(fundo, dados, topos);
-            MontarCardumes(fundo, dados, topos, configuracao);
-
-            foreach ((string peca, int[] valores) in dados.Lista("raios"))
+            MontarPrefabs(fase, configuracao, largura, meiaAltura + MontarAndares.SobraVertical - (fase.AlturaDoAndar(1) - origem));
+            for (int andar = 1; andar <= fase.QuantidadeDeAndares; andar++)
             {
-                Sprite raio = ImportarArte.Imagem($"{Pasta}/{peca}");
-                Criar(fundo, "Raio", raio, new Vector2(Horizontal(valores[0], raio), topoDoFundo - raio.bounds.extents.y),
-                    OrdemDosRaios).gameObject.AddComponent<BalancoDaLuz>();
+                var pecas = (GameObject)PrefabUtility.InstantiatePrefab(Molde(andar), fundo);
+                pecas.transform.localPosition = new Vector3(0f, fase.AlturaDoAndar(andar) - origem, 0f);
             }
 
             Sprite rocha = ImportarArte.Imagem("Cenario/base-rocha");
@@ -116,66 +94,108 @@ namespace DeepDiver.EditorTools
             }
         }
 
-        // Cada cenário termina na base do piso do andar dele. Devolve a altura do topo de cada um.
-        private static float[] MontarCenarios(Transform fundo, Fase fase, float origem, float topoDaAgua)
+        public static string NomeDoAndar(int andar) => $"Fundo_Andar_{andar:00}";
+
+        /// <summary>Os prefabs do fundo, do andar 1 ao último.</summary>
+        public static Object[] Moldes()
         {
-            var topos = new float[fase.QuantidadeDeAndares];
-            float topoDoAndar = topoDaAgua;
-            for (int andar = 1; andar <= topos.Length; andar++)
+            var moldes = new Object[Andares];
+            for (int andar = 1; andar <= Andares; andar++)
             {
-                float baseDoAndar = fase.AlturaDoAndar(andar) - origem - MontarAndares.AlturaDoPiso;
-                Sprite cenario = ImportarArte.Imagem($"{Pasta}/{Cenarios[Mathf.Min(andar, Cenarios.Length) - 1]}");
-                float altura = cenario.bounds.size.y;
-                if (!Mathf.Approximately(topoDoAndar - baseDoAndar, altura))
-                {
-                    Debug.LogWarning($"[DeepDiver] O andar {andar} tem {topoDoAndar - baseDoAndar} unidades de altura, " +
-                                     $"e o cenário dele, {altura}. Ajuste o desenho em pixel-art/fundo/cenas.py.");
-                }
-                topos[andar - 1] = baseDoAndar + altura;
-                Criar(fundo, $"Fundo_Andar_{andar}", cenario, new Vector2(0f, baseDoAndar + altura * 0.5f), OrdemDoCenario);
-                topoDoAndar = baseDoAndar;
+                moldes[andar - 1] = Molde(andar);
             }
-            return topos;
+            return moldes;
         }
 
-        // Valores: andar, x da esquerda, y da base (do topo, na peça do teto), adiantamento em quadros e espelho.
-        private static void MontarEnfeites(Transform fundo, DadosDoFundo dados, float[] topos)
+        private static string CaminhoDoMolde(int andar) => $"{PastaDosPrefabs}/{NomeDoAndar(andar)}.prefab";
+
+        private static GameObject Molde(int andar) => AssetDatabase.LoadAssetAtPath<GameObject>(CaminhoDoMolde(andar));
+
+        // A origem de cada prefab é o meio da fase, na altura do chão do andar. Salvar por cima mantém o ID do arquivo.
+        private static void MontarPrefabs(Fase fase, ConfiguracaoFase configuracao, float largura, float topoDaAgua)
+        {
+            Directory.CreateDirectory(PastaDosPrefabs);
+            var dados = new DadosDoFundo();
+            for (int andar = 1; andar <= Andares; andar++)
+            {
+                Transform molde = new GameObject(NomeDoAndar(andar)).transform;
+                Sprite fatia = ImportarArte.Imagem($"{Pasta}/mar-{andar:00}");
+                float altura = fatia.bounds.size.y;
+                if (andar > 1 && !Mathf.Approximately(altura, fase.DistanciaEntreAndares))
+                {
+                    Debug.LogWarning($"[DeepDiver] A fatia do andar {andar} tem {altura} unidades de altura, e os andares " +
+                                     $"têm {fase.DistanciaEntreAndares}. Ajuste o desenho em pixel-art/panoramas.");
+                }
+                // A fatia termina na base do piso.
+                float topo = altura - MontarAndares.AlturaDoPiso;
+                Criar(molde, "Fatia", fatia, new Vector2(0f, topo - altura * 0.5f), OrdemDoCenario);
+                if (andar == 1)
+                {
+                    SpriteRenderer acima = Criar(molde, "Acima", AssetDatabase.LoadAssetAtPath<Sprite>(CaminhoQuadrado),
+                        new Vector2(0f, (topo + topoDaAgua) * 0.5f), OrdemDoCenario);
+                    acima.transform.localScale = new Vector3(largura, topoDaAgua - topo, 1f);
+                    acima.color = AguaDeCima;
+                    MontarRaios(molde, dados, topoDaAgua);
+                }
+                MontarEnfeites(molde, dados, andar, topo);
+                MontarCardumes(molde, dados, andar, topo, configuracao);
+                PrefabUtility.SaveAsPrefabAsset(molde.gameObject, CaminhoDoMolde(andar));
+                Object.DestroyImmediate(molde.gameObject);
+            }
+        }
+
+        private static void MontarRaios(Transform molde, DadosDoFundo dados, float topoDaAgua)
+        {
+            foreach ((string peca, int[] valores) in dados.Lista("raios"))
+            {
+                Sprite raio = ImportarArte.Imagem($"{Pasta}/{peca}");
+                Criar(molde, "Raio", raio, new Vector2(Horizontal(valores[0], raio), topoDaAgua - raio.bounds.extents.y),
+                    OrdemDosRaios).gameObject.AddComponent<BalancoDaLuz>();
+            }
+        }
+
+        // Valores: andar, x da esquerda e y do topo, na fatia, adiantamento em quadros e espelho.
+        private static void MontarEnfeites(Transform molde, DadosDoFundo dados, int andar, float topo)
         {
             foreach ((string peca, int[] valores) in dados.Lista("enfeites"))
             {
-                if (valores[0] > topos.Length)
+                if (valores[0] != andar)
                 {
                     continue;
                 }
-                SpriteRenderer desenho = CriarAnimado(fundo, dados, peca, valores[3], OrdemDosEnfeites);
-                float meia = desenho.sprite.bounds.extents.y;
-                float y = topos[valores[0] - 1] - valores[2] / PixelsPorUnidade + (peca == PecaDoTeto ? -meia : meia);
-                desenho.transform.localPosition = new Vector3(Horizontal(valores[1], desenho.sprite), y, 0f);
+                SpriteRenderer desenho = CriarAnimado(molde, dados, peca, valores[3], OrdemDosEnfeites);
+                desenho.transform.localPosition = Lugar(valores, desenho.sprite, topo);
                 desenho.flipX = valores[4] != 0;
             }
         }
 
-        // Valores: andar, x de partida, y do topo, pixels por segundo (negativo vai para a esquerda) e onda em pixels.
-        private static void MontarCardumes(Transform fundo, DadosDoFundo dados, float[] topos, ConfiguracaoFase configuracao)
+        // Valores: andar, x de partida e y do topo, na fatia, pixels do jogo por segundo (negativo vai para a
+        // esquerda) e onda em pixels do jogo.
+        private static void MontarCardumes(Transform molde, DadosDoFundo dados, int andar, float topo,
+            ConfiguracaoFase configuracao)
         {
             int numero = 0;
             foreach ((string peca, int[] valores) in dados.Lista("cardumes"))
             {
-                if (valores[0] > topos.Length)
+                numero++;
+                if (valores[0] != andar)
                 {
                     continue;
                 }
-                SpriteRenderer desenho = CriarAnimado(fundo, dados, peca, numero++, OrdemDosCardumes);
-                Vector3 meia = desenho.sprite.bounds.extents;
-                desenho.transform.localPosition = new Vector3(Horizontal(valores[1], desenho.sprite),
-                    topos[valores[0] - 1] - valores[2] / PixelsPorUnidade - meia.y, 0f);
-
+                SpriteRenderer desenho = CriarAnimado(molde, dados, peca, numero, OrdemDosCardumes);
+                desenho.transform.localPosition = Lugar(valores, desenho.sprite, topo);
                 PorParaNadar(desenho.gameObject, valores[3], valores[4],
-                    (configuracao.LarguraEntreParedes * 0.5f + meia.x) * PixelsPorUnidade + FolgaAtrasDaParede);
+                    (configuracao.LarguraEntreParedes * 0.5f + desenho.sprite.bounds.extents.x) * PixelsDoJogoPorUnidade
+                    + FolgaAtrasDaParede);
             }
         }
 
-        /// <summary>Põe um NadoDoCardume no objeto. Medidas em pixels da arte.</summary>
+        private static Vector3 Lugar(int[] valores, Sprite peca, float topo)
+        {
+            return new Vector3(Horizontal(valores[1], peca), topo - valores[2] / PixelsPorUnidade - peca.bounds.extents.y, 0f);
+        }
+
+        /// <summary>Põe um NadoDoCardume no objeto. Medidas em pixels do jogo.</summary>
         public static void PorParaNadar(GameObject objeto, float velocidade, float onda, float alcance)
         {
             var ajustes = new SerializedObject(objeto.AddComponent<NadoDoCardume>());
@@ -219,7 +239,7 @@ namespace DeepDiver.EditorTools
             }
         }
 
-        // O x do fundo.json conta da borda esquerda do cenário até a da peça, em pixels.
+        // O x do panoramas.json conta da borda esquerda do cenário até a da peça, em pixels.
         private static float Horizontal(int x, Sprite peca)
         {
             return (x - LarguraDoCenario * 0.5f) / PixelsPorUnidade + peca.bounds.extents.x;

@@ -10,7 +10,7 @@ namespace DeepDiver.EditorTools
 {
     /// <summary>
     /// Configura a importação da pixel art: 16 pixels por unidade (32 no mergulhador, nas armas, nos
-    /// peixes e nos outros inimigos, desenhados em escala 2), Point, sem compressão, corta as folhas em quadros e junta as
+    /// peixes, nos outros inimigos, no cenário e no fundo da fase, desenhados em escala 2), Point, sem compressão, corta as folhas em quadros e junta as
     /// peças do fundo, as da praia, as do HUD, as do menu e as das telas em atlas.
     /// Rode depois de acrescentar uma imagem ou de mudar o número de quadros.
     /// Rodar pelo menu ou em batchmode:
@@ -21,12 +21,12 @@ namespace DeepDiver.EditorTools
         public const string PastaSprites = "Assets/Sprites";
         private const int PixelsPorUnidade = 16;
 
-        // O mergulhador, as armas, os peixes e os outros inimigos são desenhados com 2 pixels da imagem para cada
-        // pixel do jogo: com 32 por unidade, ocupam no mundo o mesmo lugar que ocupariam a 16.
+        // O mergulhador, as armas, os peixes, os outros inimigos, o cenário e o fundo da fase são desenhados com 2
+        // pixels da imagem para cada pixel do jogo: com 32 por unidade, ocupam no mundo o mesmo lugar que ocupariam a 16.
         private const int PixelsPorUnidadeDobrado = PixelsPorUnidade * 2;
 
         // As peças de cada uma destas pastas vão para uma textura só, para a Unity desenhá-las juntas.
-        private static readonly string[] PastasComAtlas = { "Fundo", "Praia", "Hud", "Menu", "Telas" };
+        private static readonly string[] PastasComAtlas = { "Mar", "Fundo", "Praia", "Hud", "Menu", "Telas" };
 
         // As peças das telas que não precisam entrar na lista de folhas: basta o nome começar assim.
         // carta-: cartas do baú (DIVE-77); loja-: loja (DIVE-82); tela-: menu, som e derrota (DIVE-86).
@@ -84,22 +84,9 @@ namespace DeepDiver.EditorTools
                 pixelsPorUnidade: PixelsPorUnidadeDobrado),
             new Folha("Cenario/coral", 0, SpriteAlignment.BottomCenter,
                 pixelsPorUnidade: PixelsPorUnidadeDobrado),
-            new Folha("Fundo/fundo-recife"),
-            new Folha("Fundo/fundo-ruinas"),
-            new Folha("Fundo/fundo-caverna"),
-            new Folha("Fundo/fundo-abismo"),
+            // Do fundo antigo, só o que aparece debaixo da água na praia. O da fase é o da pasta Mar.
             new Folha("Fundo/planta-recife", 16),
-            new Folha("Fundo/planta-ruinas", 16),
-            new Folha("Fundo/planta-caverna", 20),
-            new Folha("Fundo/planta-abismo", 22),
-            new Folha("Fundo/cristal", 18),
-            new Folha("Fundo/fumaca", 14),
             new Folha("Fundo/cardume-recife", 38),
-            new Folha("Fundo/cardume-ruinas", 30),
-            new Folha("Fundo/cardume-caverna", 32),
-            new Folha("Fundo/cardume-abismo", 26),
-            new Folha("Fundo/raio-fino"),
-            new Folha("Fundo/raio-largo"),
             new Folha("Praia/ceu-e-mar"),
             new Folha("Praia/nuvem-1"),
             new Folha("Praia/nuvem-2"),
@@ -222,6 +209,15 @@ namespace DeepDiver.EditorTools
             foreach (Folha folha in Folhas)
             {
                 ImportarSprite(folha);
+            }
+            // O fundo da fase (DIVE-110): as fatias e os raios são um desenho só, e as peças que se mexem, folhas com
+            // a largura do quadro no panoramas.json.
+            var fundo = new DadosDoFundo();
+            foreach (string caminho in Directory.GetFiles($"{PastaSprites}/Mar", "*.png"))
+            {
+                string nome = Path.GetFileNameWithoutExtension(caminho);
+                ImportarSprite(new Folha($"Mar/{nome}", fundo.LarguraDoQuadro(nome),
+                    pixelsPorUnidade: PixelsPorUnidadeDobrado));
             }
             foreach (string prefixo in PrefixosDasTelas)
             {

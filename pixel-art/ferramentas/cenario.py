@@ -17,9 +17,11 @@ png(f"{COLETAVEIS}/perola.png", cores(*spr("perola")))
 for nome in ("bolha-grande-folha", "bolha-estouro-folha", "coracao-drop"): shutil.copyfile(f"{R}/drops/{nome}.png", f"{COLETAVEIS}/{nome}.png")
 shutil.copyfile(f"{R}/drops/falta-de-ar-folha.png", f"{EFEITOS}/falta-de-ar-folha.png")
 
-# Peças desenhadas em fundo/ (fundo.py), praia/ (praia.py) e navio/ (navio.py). Aqui elas só são copiadas.
-PRAIA, NAVIO = pasta("Sprites", "Praia"), pasta("Sprites", "Navio")
-for nome, destino in (("fundo", FUNDO), ("praia", PRAIA), ("navio", NAVIO)):
+# Peças desenhadas em panoramas/ (montar.py), praia/ (praia.py) e navio/ (navio.py). Aqui elas só são copiadas. Do fundo/
+# (fundo.py), o fundo antigo da fase, só vai o que aparece debaixo da água na praia.
+PRAIA, NAVIO, MAR = pasta("Sprites", "Praia"), pasta("Sprites", "Navio"), pasta("Sprites", "Mar")
+for n in ("planta-recife", "cardume-recife"): shutil.copyfile(f"{R}/fundo/pecas/{n}.png", f"{FUNDO}/{n}.png")
+for nome, destino in (("panoramas", MAR), ("praia", PRAIA), ("navio", NAVIO)):
     for origem in sorted(glob.glob(f"{R}/{nome}/pecas/*.png")): shutil.copyfile(origem, f"{destino}/{os.path.basename(origem)}")
 # Na praia os raios começam na superfície: perdem as linhas de cima, que ficariam no céu.
 for c in json.load(open(f"{R}/praia/pecas/praia.json", encoding="utf-8"))["camadas"]:

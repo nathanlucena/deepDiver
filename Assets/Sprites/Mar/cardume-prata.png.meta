@@ -1,0 +1,309 @@
+fileFormatVersion: 2
+guid: b1356d27ecdf5704a9392b8ee3f348d4
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4790286829850283200
+    second: cardume-prata_0
+  - first:
+      213: 5779997539695115538
+    second: cardume-prata_1
+  - first:
+      213: -3921416987010190050
+    second: cardume-prata_2
+  - first:
+      213: 5567236504006225990
+    second: cardume-prata_3
+  - first:
+      213: 1106950828865928867
+    second: cardume-prata_4
+  - first:
+      213: 8474752988316487863
+    second: cardume-prata_5
+  - first:
+      213: -2798294284936485528
+    second: cardume-prata_6
+  - first:
+      213: -4444888990904165660
+    second: cardume-prata_7
+  - first:
+      213: 1215092352128658706
+    second: cardume-prata_8
+  - first:
+      213: -7935349454666429448
+    second: cardume-prata_9
+  - first:
+      213: -8382521012115136985
+    second: cardume-prata_10
+  - first:
+      213: 7761647198367381132
+    second: cardume-prata_11
+  - first:
+      213: 4321344534617421201
+    second: cardume-prata_12
+  - first:
+      213: 4585028805830124542
+    second: cardume-prata_13
+  - first:
+      213: 6579162848695884026
+    second: cardume-prata_14
+  - first:
+      213: 6385032174642980493
+    second: cardume-prata_15
+  - first:
+      213: -3254742998551971055
+    second: cardume-prata_16
+  - first:
+      213: 6059185449076768859
+    second: cardume-prata_17
+  - first:
+      213: 2341247807411506350
+    second: cardume-prata_18
+  - first:
+      213: 5789237261050165823
+    second: cardume-prata_19
+  - first:
+      213: 4991371597830682493
+    second: cardume-prata_20
+  - first:
+      213: 5588251512643657485
+    second: cardume-prata_21
+  - first:
+      213: -1071672663430816137
+    second: cardume-prata_22
+  - first:
+      213: 5526414023119230691
+    second: cardume-prata_23
+  - first:
+      213: -7721745604688598072
+    second: cardume-prata_24
+  - first:
+      213: 7359599790541884004
+    second: cardume-prata_25
+  - first:
+      213: -248239112353803141
+    second: cardume-prata_26
+  - first:
+      213: -7721084839126191422
+    second: cardume-prata_27
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: cardume-prata_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 84
+        height: 42
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 043ba8e128b758db0800000000000000
+      internalID: -4790286829850283200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cardume-prata_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 0
+        width: 84
+        height: 42
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21db82c732da63050800000000000000
+      internalID: 5779997539695115538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cardume-prata_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 0
+        width: 84
+        height: 42
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e153311e6045499c0800000000000000
+      internalID: -3921416987010190050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cardume-prata_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 0
+        width: 84
+        height: 42
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 640f0e99a1cc24d40800000000000000
+      internalID: 5567236504006225990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 69a119acbd79e8b42a2a8458eb70e6a2
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      cardume-prata_0: -4790286829850283200
+      cardume-prata_1: 5779997539695115538
+      cardume-prata_2: -3921416987010190050
+      cardume-prata_3: 5567236504006225990
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

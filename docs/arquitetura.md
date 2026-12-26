@@ -20,7 +20,7 @@ Como o código do DeepDiver está organizado e como as peças da fase se ligam. 
 | `Assets/Settings` | ScriptableObjects de configuração e os assets do URP |
 | `Assets/Prefabs` | Mergulhador, peixes, alga que puxa, baiacu, enguia, tubarão, efeitos de derrota, pérola, coração, bolha de oxigênio, aviso de peixe e navio com baú |
 | `Assets/Scenes` | `Praia`, `Fase_Teste` e a `SampleScene` do modelo, fora do build |
-| `Assets/Sprites` | Pixel art importada, uma pasta por grupo (`Cenario`, `Coletaveis`, `Efeitos`, `Fundo`, `Hud`, `Menu`, `Navio`, `Personagens`, `Praia`, `Telas`) |
+| `Assets/Sprites` | Pixel art importada, uma pasta por grupo (`Cenario`, `Coletaveis`, `Efeitos`, `Fundo`, `Hud`, `Mar`, `Menu`, `Navio`, `Personagens`, `Praia`, `Telas`) |
 | `Assets/Animacoes` | Clips e Animator Controllers do mergulhador e dos peixes |
 | `Assets/Audio` | Efeitos e som ambiente em WAV |
 | `Assets/Input` | `Controles.inputactions` e a classe gerada `Controles.cs` |
@@ -157,7 +157,7 @@ Cada linha da `ConfigFase` pode ter `Andar Minimo` e `Limite De Vivos`. O andar 
 
 ### Descida dos andares (`DescidaDosAndares`)
 
-A cada cota cumprida, com o mergulhador de pé num chão (`Mergulhador.PodeDescer`), a fase vai para `Descendo` e a câmera (`CameraVerticalFixa.Descida`) desce um andar em `DuracaoDaDescida` segundos de relógio real. O andar do topo some e um andar novo entra pelo fundo, copiado do andar 4 como estava no começo. Peixes e bolhas do andar 1 saem sem contar; pérolas e corações do andar 1 são entregues ao jogador (`Coletavel.Recolher`). O mergulhador do andar 1 é levado (`SubirComOAndar`, `Levar`, `Soltar`) e ganha `ProtecaoDepoisDaDescida` segundos sem dano. A `Fase` guarda quantas descidas houve (`Descidas`) e recalcula `AlturaDoAndar`.
+A cada cota cumprida, com o mergulhador de pé num chão (`Mergulhador.PodeDescer`), a fase vai para `Descendo` e a câmera (`CameraVerticalFixa.Descida`) desce um andar em `DuracaoDaDescida` segundos de relógio real. O andar do topo some e um andar novo entra pelo fundo: o chão é copiado do andar 4 como estava no começo, as algas e os corais repetem em rodízio os dos 4 andares da cena (espelhados numa volta sim, outra não) e o fundo vem do prefab daquele andar (`MoldesDoFundo`, 16 ao todo; veja [cena-e-editor.md](cena-e-editor.md#fundo)). O fundo do andar que sai não some: ele sobe com o mundo e continua o desenho acima do andar do topo. Só os três últimos ficam na cena. Peixes e bolhas do andar 1 saem sem contar; pérolas e corações do andar 1 são entregues ao jogador (`Coletavel.Recolher`). O mergulhador do andar 1 é levado (`SubirComOAndar`, `Levar`, `Soltar`) e ganha `ProtecaoDepoisDaDescida` segundos sem dano. A `Fase` guarda quantas descidas houve (`Descidas`) e recalcula `AlturaDoAndar`.
 
 ### Baú (`ChegadaAoBau`)
 

@@ -6,13 +6,20 @@ using System.Text.RegularExpressions;
 namespace DeepDiver.EditorTools
 {
     /// <summary>
-    /// Lê o fundo.json, gravado pelo fundo.py junto com as peças: quadros, ritmo e lugar de cada uma.
+    /// Lê o panoramas.json, gravado pelo montar.py junto com as peças: quadros, ritmo e lugar de cada uma.
     /// </summary>
     public class DadosDoFundo
     {
-        private const string Caminho = "pixel-art/fundo/pecas/fundo.json";
+        private const string Caminho = "pixel-art/panoramas/pecas/panoramas.json";
 
         private readonly string json = File.ReadAllText(Caminho);
+
+        /// <summary>A largura do quadro, em pixels da imagem, ou 0 se a peça não está na lista (é um desenho só).</summary>
+        public int LarguraDoQuadro(string peca)
+        {
+            Match achado = Regex.Match(json, $"\"{peca}\":\\s*{{.*?\"quadro\":\\s*\\[\\s*(\\d+)", RegexOptions.Singleline);
+            return achado.Success ? int.Parse(achado.Groups[1].Value) : 0;
+        }
 
         /// <summary>Quadros por segundo e a ordem dos quadros de uma peça animada.</summary>
         public (float ritmo, int[] quadros) Animacao(string peca)
